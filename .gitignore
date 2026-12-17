@@ -5,3 +5,8 @@ _site
 vendor
 .vscode
 .obsidian
+site/problems.json
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

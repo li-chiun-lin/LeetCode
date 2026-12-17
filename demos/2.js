@@ -1,0 +1,205 @@
+function buildListItems(arr, activeIdx, doneBefore) {
+    return arr.map((val, idx) => {
+        let state = "default";
+        if (idx === activeIdx) state = "active";
+        else if (idx < doneBefore) state = "muted";
+        return { value: val, state };
+    });
+}
+
+function buildDummyQueueNodes(vals, mode = "step") {
+    const items = [
+        {
+            value: 0,
+            tag: vals.length === 0 ? "dummy, tail" : "dummy",
+            state: "muted",
+        },
+    ];
+    vals.forEach((v, idx) => {
+        let tag;
+        if (idx === 0 && idx === vals.length - 1) tag = "head, tail";
+        else if (idx === 0) tag = "head";
+        else if (idx === vals.length - 1) tag = "tail";
+
+        const state = mode === "final" ? "found" : idx === vals.length - 1 ? "found" : "default";
+        items.push({ value: v, tag, state });
+    });
+    return items;
+}
+
+export default {
+    id: 2,
+    title: "2. Add Two Numbers — Single-Loop Dummy Head Trace",
+    subtitle:
+        "Uses sentinel `dummy` and one loop `while (l1 || l2 || carry)` to add reversed digits and propagate `carry`.",
+    presets: [
+        { name: "Example 1", input: { l1: [2, 4, 3], l2: [5, 6, 4] } },
+        { name: "Carry Chain", input: { l1: [9, 9, 9, 9, 9, 9, 9], l2: [9, 9, 9, 9] } },
+        { name: "Zero", input: { l1: [0], l2: [0] } },
+    ],
+    fields: [
+        { key: "l1", label: "l1 digits (reversed, 0–9)", type: "array", placeholder: "2, 4, 3" },
+        { key: "l2", label: "l2 digits (reversed, 0–9)", type: "array", placeholder: "5, 6, 4" },
+    ],
+    code: [
+        "ListNode dummy(0);",
+        "ListNode *tail = &dummy;",
+        "int carry = 0;",
+        "while (l1 || l2 || carry) {",
+        "    int sum = carry;",
+        "    if (l1) { sum += l1->val; l1 = l1->next; }",
+        "    if (l2) { sum += l2->val; l2 = l2->next; }",
+        "    carry = sum / 10;",
+        "    tail->next = new ListNode(sum % 10);",
+        "    tail = tail->next;",
+        "}",
+        "return dummy.next;",
+    ],
+    trace(input) {
+        const l1 = input?.l1;
+        const l2 = input?.l2;
+        if (!Array.isArray(l1) || l1.length < 1 || l1.length > 20) {
+            throw new Error("l1 must contain 1 to 20 digits.");
+        }
+        if (!Array.isArray(l2) || l2.length < 1 || l2.length > 20) {
+            throw new Error("l2 must contain 1 to 20 digits.");
+        }
+        if (!l1.every((d) => Number.isInteger(d) && d >= 0 && d <= 9)) {
+            throw new Error("All elements of l1 must be integers from 0 to 9.");
+        }
+        if (!l2.every((d) => Number.isInteger(d) && d >= 0 && d <= 9)) {
+            throw new Error("All elements of l2 must be integers from 0 to 9.");
+        }
+
+        const steps = [];
+        const out = [];
+        let i1 = 0;
+        let i2 = 0;
+        let carry = 0;
+
+        steps.push({
+            title: "Initialize sentinel `dummy(0)`, `tail = &dummy`, `carry = 0`",
+            note: "Using `dummy(0)` avoids special-casing the head node; `dummy.next` will be the final answer.",
+            activeLine: 0,
+            vars: { carry },
+            views: [
+                {
+                    type: "kv",
+                    label: "State",
+                    items: [
+                        { label: "Phase", value: "Init" },
+                        { label: "carry", value: 0 },
+                        { label: "Nodes added", value: 0 },
+                    ],
+                },
+                {
+                    type: "array",
+                    label: "l1 (least significant first)",
+                    items: buildListItems(l1, 0, 0),
+                    pointers: [{ index: 0, name: "l1", position: "top" }],
+                },
+                {
+                    type: "array",
+                    label: "l2 (least significant first)",
+                    items: buildListItems(l2, 0, 0),
+                    pointers: [{ index: 0, name: "l2", position: "top" }],
+                },
+                {
+                    type: "queue",
+                    label: "List (dummy -> ... -> tail)",
+                    frontLabel: "dummy",
+                    backLabel: "tail",
+                    items: buildDummyQueueNodes(out),
+                },
+            ],
+        });
+
+        while (i1 < l1.length || i2 < l2.length || carry > 0) {
+            const prevCarry = carry;
+            const has1 = i1 < l1.length;
+            const has2 = i2 < l2.length;
+            const v1 = has1 ? l1[i1] : 0;
+            const v2 = has2 ? l2[i2] : 0;
+            const sum = prevCarry + v1 + v2;
+            carry = Math.floor(sum / 10);
+            const digit = sum % 10;
+            out.push(digit);
+
+            const parts = [String(prevCarry)];
+            if (has1) parts.push(`${v1} (l1[${i1}])`);
+            if (has2) parts.push(`${v2} (l2[${i2}])`);
+
+            const title =
+                has1 || has2
+                    ? "Step " + out.length + " — Add active nodes + `carry`"
+                    : "Final Carry — Append `" + digit + "`";
+
+            steps.push({
+                title,
+                note: "`sum` $= " + parts.join(" + ") + " = " + sum + "$, append `sum % 10` $= " + digit + "$, update `carry` $= " + carry + "$.",
+                activeLine: 8,
+                vars: { sum, digit, carry, i1, i2 },
+                views: [
+                    {
+                        type: "kv",
+                        label: "State",
+                        items: [
+                            { label: "Phase", value: "while (l1 || l2 || carry)" },
+                            { label: "sum", value: sum },
+                            { label: "Digit (sum % 10)", value: digit, accent: true },
+                            { label: "carry", value: carry },
+                        ],
+                    },
+                    {
+                        type: "array",
+                        label: has1 ? "l1" : "l1 (exhausted)",
+                        items: buildListItems(l1, has1 ? i1 : -1, i1),
+                        pointers: has1 ? [{ index: i1, name: "l1", position: "top" }] : [],
+                    },
+                    {
+                        type: "array",
+                        label: has2 ? "l2" : "l2 (exhausted)",
+                        items: buildListItems(l2, has2 ? i2 : -1, i2),
+                        pointers: has2 ? [{ index: i2, name: "l2", position: "top" }] : [],
+                    },
+                    {
+                        type: "queue",
+                        label: "List (dummy -> ... -> tail)",
+                        frontLabel: "dummy",
+                        backLabel: "tail",
+                        items: buildDummyQueueNodes(out),
+                    },
+                ],
+            });
+
+            if (has1) i1 += 1;
+            if (has2) i2 += 1;
+        }
+
+        steps.push({
+            title: "Return `dummy.next` — `[" + out.join(", ") + "]`",
+            note: "All nodes and carries are processed. Return `dummy.next` skipping sentinel `0`: `[" + out.join(", ") + "]`.",
+            activeLine: 11,
+            vars: { length: out.length },
+            views: [
+                {
+                    type: "kv",
+                    label: "Final Result",
+                    items: [
+                        { label: "Phase", value: "Done" },
+                        { label: "Result", value: `[${out.join(", ")}]`, accent: true },
+                    ],
+                },
+                {
+                    type: "queue",
+                    label: "List (return dummy.next)",
+                    frontLabel: "dummy",
+                    backLabel: "tail",
+                    items: buildDummyQueueNodes(out, "final"),
+                },
+            ],
+        });
+
+        return steps;
+    },
+};
