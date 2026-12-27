@@ -1,5 +1,5 @@
-import { loadDemo } from "../demos/registry.js?v=18";
-import { mountPlayer } from "./player.js?v=18";
+import { loadDemo } from "../demos/registry.js?v=25";
+import { mountPlayer } from "./player.js?v=25";
 
 const PAGE_SIZE = 150;
 
@@ -99,23 +99,44 @@ function applyTheme(theme) {
     }
 }
 
-const MOBILE_MQ = window.matchMedia("(max-width: 900px)");
+const MOBILE_MQ = window.matchMedia("(max-width: 1024px)");
 
 function isMobileViewport() {
     return MOBILE_MQ.matches;
 }
 
-function setSidebarOpen(open) {
+function setSidebarInert(isInert) {
+    dom.sidebar.inert = isInert;
+    if (isInert) {
+        dom.sidebar.setAttribute("aria-hidden", "true");
+    } else {
+        dom.sidebar.removeAttribute("aria-hidden");
+    }
+}
+
+function setSidebarOpen(open, { restoreFocus = false } = {}) {
     if (isMobileViewport()) {
         dom.sidebar.classList.toggle("is-open", open);
         dom.sidebarBackdrop.classList.toggle("hidden", !open);
+        setSidebarInert(!open);
+        dom.mainContent.inert = open;
         dom.menuToggle.setAttribute("aria-expanded", String(open));
+        if (open) {
+            dom.searchInput?.focus();
+        } else if (restoreFocus) {
+            dom.menuToggle?.focus();
+        }
     } else {
         dom.sidebar.classList.remove("is-open");
         dom.sidebarBackdrop.classList.add("hidden");
         dom.sidebar.classList.toggle("is-collapsed", !open);
+        setSidebarInert(!open);
+        dom.mainContent.inert = false;
         localStorage.setItem("lc-sidebar-collapsed", open ? "0" : "1");
         dom.menuToggle.setAttribute("aria-expanded", String(open));
+        if (!open && restoreFocus) {
+            dom.menuToggle?.focus();
+        }
     }
 }
 
@@ -125,12 +146,16 @@ function initSidebarDrawer() {
             dom.sidebar.classList.remove("is-collapsed");
             dom.sidebar.classList.remove("is-open");
             dom.sidebarBackdrop.classList.add("hidden");
+            setSidebarInert(true);
+            dom.mainContent.inert = false;
             dom.menuToggle.setAttribute("aria-expanded", "false");
         } else {
             const collapsed = localStorage.getItem("lc-sidebar-collapsed") === "1";
             dom.sidebar.classList.remove("is-open");
             dom.sidebarBackdrop.classList.add("hidden");
             dom.sidebar.classList.toggle("is-collapsed", collapsed);
+            setSidebarInert(collapsed);
+            dom.mainContent.inert = false;
             dom.menuToggle.setAttribute("aria-expanded", String(!collapsed));
         }
     };
@@ -142,12 +167,19 @@ function initSidebarDrawer() {
 
     dom.menuToggle.addEventListener("click", () => {
         if (isMobileViewport()) {
-            setSidebarOpen(!dom.sidebar.classList.contains("is-open"));
+            setSidebarOpen(!dom.sidebar.classList.contains("is-open"), { restoreFocus: true });
         } else {
             setSidebarOpen(dom.sidebar.classList.contains("is-collapsed"));
         }
     });
-    dom.sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
+    dom.sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false, { restoreFocus: true }));
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isMobileViewport() && dom.sidebar.classList.contains("is-open")) {
+            e.preventDefault();
+            setSidebarOpen(false, { restoreFocus: true });
+        }
+    });
 }
 
 function applyFilters() {
@@ -180,9 +212,11 @@ function appendProblemPage() {
 
     for (const p of slice) {
         const a = document.createElement("a");
-        a.className = `problem-item${p.id === state.activeId ? " is-active" : ""}`;
+        const isCurrent = p.id === state.activeId;
+        a.className = `problem-item${isCurrent ? " is-active" : ""}`;
         a.href = `#/${p.id}`;
         a.dataset.id = String(p.id);
+        if (isCurrent) a.setAttribute("aria-current", "page");
 
         const titleSpan = document.createElement("span");
         titleSpan.className = "problem-item-title";
@@ -204,7 +238,7 @@ function appendProblemPage() {
 
         a.appendChild(badges);
         a.addEventListener("click", () => {
-            if (isMobileViewport()) setSidebarOpen(false);
+            if (isMobileViewport()) setSidebarOpen(false, { restoreFocus: false });
         });
         frag.appendChild(a);
     }
@@ -224,13 +258,15 @@ function appendProblemPage() {
 }
 
 function updateActiveSidebarItem(id) {
-    dom.problemList.querySelectorAll(".problem-item.is-active").forEach((el) => {
+    dom.problemList.querySelectorAll(".problem-item.is-active, .problem-item[aria-current]").forEach((el) => {
         el.classList.remove("is-active");
+        el.removeAttribute("aria-current");
     });
     if (id == null) return;
     const target = dom.problemList.querySelector(`.problem-item[data-id="${id}"]`);
     if (target) {
         target.classList.add("is-active");
+        target.setAttribute("aria-current", "page");
         target.scrollIntoView({ block: "nearest" });
     }
 }
@@ -238,7 +274,9 @@ function updateActiveSidebarItem(id) {
 function setFilterButton(filterName, value) {
     state.filters[filterName] = value;
     document.querySelectorAll(`.filter-btn[data-filter="${filterName}"]`).forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.value === value);
+        const active = btn.dataset.value === value;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
     });
     applyFilters();
 }
@@ -259,7 +297,9 @@ function resetAllFilters() {
     if (dom.searchInput) dom.searchInput.value = "";
     state.filters.diff = "all";
     document.querySelectorAll(`.filter-btn[data-filter="diff"]`).forEach((btn) => {
-        btn.classList.toggle("is-active", btn.dataset.value === "all");
+        const active = btn.dataset.value === "all";
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
     });
     setTagFilter("all");
 }

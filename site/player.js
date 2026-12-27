@@ -1,3 +1,5 @@
+import { generateValidRandomInput } from "./random_inputs.js?v=25";
+
 const SPEED_OPTIONS = [
     { label: "0.5x", ms: 1600 },
     { label: "1x", ms: 850 },
@@ -6,9 +8,19 @@ const SPEED_OPTIONS = [
 ];
 
 const VALID_STATES = new Set(["default", "active", "highlight", "found", "muted", "removed"]);
+let playerUid = 0;
 
-const mountedPlayers = new Set();
-let focusedPlayerRoot = null;
+function stripInlineMarkup(text) {
+    return String(text ?? "")
+        .replace(/`/g, "")
+        .replace(/\$/g, "")
+        .replace(/\\to\b/g, "->")
+        .replace(/\\lfloor\b/g, "floor(")
+        .replace(/\\rfloor\b/g, ")")
+        .replace(/\\in\b/g, "in")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -250,6 +262,7 @@ function renderKvView(view) {
 
 function renderCustomView(view) {
     const wrap = el("div", "pv-view pv-view-custom");
+    if (view.frameless) wrap.classList.add("pv-view-frameless");
     if (view.label) wrap.appendChild(el("div", "pv-view-label", view.label));
     const host = el("div", "pv-custom-host");
     if (typeof view.render === "function") {
@@ -1236,6 +1249,8 @@ function renderBarsView(view) {
     return wrap;
 }
 
+const COMPACT_VIEW_TYPES = new Set(["kv", "map", "queue"]);
+
 const VIEW_RENDERERS = {
     array: renderArrayView,
     queue: renderQueueView,
@@ -1256,6 +1271,8 @@ const VIEW_RENDERERS = {
  */
 export function mountPlayer(container, demo) {
     container.innerHTML = "";
+    const uid = ++playerUid;
+    const isStageOnly = Boolean(demo.stageOnly);
 
     const approaches =
         Array.isArray(demo.approaches) && demo.approaches.length > 0
@@ -1264,15 +1281,8 @@ export function mountPlayer(container, demo) {
 
     const root = el("div", "pv-player");
     root.tabIndex = 0;
-    mountedPlayers.add(root);
-    if (mountedPlayers.size === 1) {
-        focusedPlayerRoot = root;
-    }
-    const markFocused = () => {
-        focusedPlayerRoot = root;
-    };
-    root.addEventListener("pointerdown", markFocused);
-    root.addEventListener("focusin", markFocused);
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-label", demo.title ? `${demo.title} interactive visualization` : `Problem ${demo.id} interactive visualization`);
 
     let steps = [];
     let currentIdx = 0;
@@ -1281,6 +1291,7 @@ export function mountPlayer(container, demo) {
     let activePresetIdx = 0;
     let activeApproachIdx = 0;
     let lastParsedInput = null;
+    let resizeObserver = null;
 
     // Header + presets
     const header = el("div", "pv-header");
@@ -1290,25 +1301,37 @@ export function mountPlayer(container, demo) {
     titleWrap.appendChild(subEl);
     header.appendChild(titleWrap);
 
+    const headerRight = el("div", "pv-header-right");
+    const statusPill = el("span", "pv-status-pill", "READY");
+    statusPill.classList.toggle("hidden", isStageOnly);
+    headerRight.appendChild(statusPill);
+
     const presetRow = el("div", "pv-presets");
+    presetRow.setAttribute("role", "group");
+    presetRow.setAttribute("aria-label", "Preset examples");
     const presetButtons = [];
     demo.presets.forEach((preset, idx) => {
         const btn = el("button", "pv-preset-btn", preset.name ?? preset.label ?? `Preset ${idx + 1}`);
         btn.type = "button";
+        btn.setAttribute("aria-pressed", String(idx === activePresetIdx));
         btn.addEventListener("click", () => applyPreset(idx));
         presetRow.appendChild(btn);
         presetButtons.push(btn);
     });
-    if (presetButtons.length > 0) header.appendChild(presetRow);
+    if (presetButtons.length > 0) headerRight.appendChild(presetRow);
+    header.appendChild(headerRight);
     root.appendChild(header);
 
     const approachButtons = [];
     if (approaches.length > 1) {
         const approachBar = el("div", "pv-approach-bar");
+        approachBar.setAttribute("role", "group");
+        approachBar.setAttribute("aria-label", "Solution approach");
         approaches.forEach((app, idx) => {
             const btn = el("button", "pv-approach-btn", app.name || `Approach ${idx + 1}`);
             btn.type = "button";
             btn.classList.toggle("is-active", idx === activeApproachIdx);
+            btn.setAttribute("aria-pressed", String(idx === activeApproachIdx));
             btn.addEventListener("click", () => selectApproach(idx));
             approachBar.appendChild(btn);
             approachButtons.push(btn);
@@ -1333,12 +1356,22 @@ export function mountPlayer(container, demo) {
         fieldInputs.set(fieldKey, { field, input });
     }
 
+    const formActions = el("div", "pv-form-actions");
     const runBtn = el("button", "pv-run-btn", "Run");
     runBtn.type = "submit";
-    form.appendChild(runBtn);
+    formActions.appendChild(runBtn);
+
+    const randomBtn = el("button", "pv-ctrl-btn pv-random-btn", "🎲 Random");
+    randomBtn.type = "button";
+    randomBtn.title = "Generate a random visualization example";
+    formActions.appendChild(randomBtn);
+    form.appendChild(formActions);
     root.appendChild(form);
 
     const errorBox = el("div", "pv-error hidden");
+    errorBox.id = `pv-err-${uid}`;
+    errorBox.setAttribute("role", "alert");
+    errorBox.setAttribute("aria-live", "assertive");
     root.appendChild(errorBox);
 
     // Playback toolbar
@@ -1360,6 +1393,7 @@ export function mountPlayer(container, demo) {
     slider.min = "0";
     slider.max = "0";
     slider.value = "0";
+    slider.setAttribute("aria-label", "Visualization step");
     const stepLabel = el("span", "pv-step-counter", "Step 0 / 0");
     sliderWrap.appendChild(slider);
     sliderWrap.appendChild(stepLabel);
@@ -1374,13 +1408,21 @@ export function mountPlayer(container, demo) {
         speedSelect.appendChild(option);
     });
     controls.appendChild(speedSelect);
+
+    const kbdHint = el("span", "pv-kbd-hint", "Focus player: ←/→ step · Space play");
+    controls.appendChild(kbdHint);
     root.appendChild(controls);
 
-    // Main stage: step narrative + views + optional code trace
+    // Main stage: full-width atelier canvas (views + accessible step summary)
     const stage = el("div", "pv-stage");
-    const visualPane = el("div", "pv-visual-pane");
+    stage.classList.toggle("pv-stage-canvas", isStageOnly);
 
-    const stepBox = el("div", "pv-step-box");
+    const staleBanner = el("div", "pv-stale-banner hidden", "Showing previous valid run — fix input above to update");
+    staleBanner.setAttribute("role", "status");
+    stage.appendChild(staleBanner);
+
+    const stepBox = el("div", isStageOnly ? "pv-step-box pv-step-box-sr" : "pv-step-box");
+    stepBox.id = `pv-summary-${uid}`;
     const stepTitle = el("div", "pv-step-title");
     const stepNote = el("div", "pv-step-note");
     const varsRow = el("div", "pv-vars-row");
@@ -1388,44 +1430,65 @@ export function mountPlayer(container, demo) {
     stepBox.appendChild(stepNote);
     stepBox.appendChild(varsRow);
 
+    const liveAnnouncer = el("div", "sr-only");
+    liveAnnouncer.setAttribute("aria-live", "polite");
+    liveAnnouncer.setAttribute("aria-atomic", "true");
+    root.appendChild(liveAnnouncer);
+
     const viewsHost = el("div", "pv-views-host");
-    visualPane.appendChild(stepBox);
-    visualPane.appendChild(viewsHost);
-    stage.appendChild(visualPane);
-
-    const codePane = el("div", "pv-code-pane");
-    codePane.appendChild(el("div", "pv-view-label", "Algorithm Trace"));
-    const codePre = el("pre", "pv-code-list");
-    codePane.appendChild(codePre);
-    stage.appendChild(codePane);
-
-    let codeLines = [];
+    viewsHost.setAttribute("role", "region");
+    viewsHost.setAttribute("aria-label", "Interactive visualization stage");
+    stage.appendChild(viewsHost);
+    const panHint = el("div", "pv-pan-hint", "Scroll horizontally (or focus stage and press ←/→) to pan");
+    if (isStageOnly) {
+        stage.appendChild(panHint);
+    }
+    stage.appendChild(stepBox);
 
     function renderApproachChrome() {
         const active = approaches[activeApproachIdx];
         const subtitle = active.subtitle ?? demo.subtitle ?? "";
         subEl.innerHTML = subtitle ? renderRichInline(subtitle) : "";
         subEl.classList.toggle("hidden", !subtitle);
-
-        const codeArr = Array.isArray(active.code) ? active.code : [];
-        const hasCode = codeArr.length > 0;
-        stage.classList.toggle("pv-has-code", hasCode);
-        codePane.classList.toggle("hidden", !hasCode);
-        codePre.innerHTML = "";
-        codeLines = [];
-        codeArr.forEach((lineText, idx) => {
-            const lineEl = el("div", "pv-code-line");
-            lineEl.appendChild(el("span", "pv-code-num", idx + 1));
-            lineEl.appendChild(el("span", "pv-code-text", lineText));
-            codePre.appendChild(lineEl);
-            codeLines.push(lineEl);
-        });
     }
 
     renderApproachChrome();
 
     root.appendChild(stage);
     container.appendChild(root);
+
+    function syncScrollableState() {
+        if (!isStageOnly) return;
+        const isOverflow = viewsHost.scrollWidth > viewsHost.clientWidth + 2;
+        stage.classList.toggle("is-scrollable", isOverflow);
+        viewsHost.tabIndex = isOverflow ? 0 : -1;
+    }
+
+    if (isStageOnly && typeof ResizeObserver === "function") {
+        resizeObserver = new ResizeObserver(syncScrollableState);
+        resizeObserver.observe(viewsHost);
+    }
+
+    function plainStepSummary(step) {
+        if (!step) return "";
+        const title = stripInlineMarkup(step.title || `Step ${currentIdx + 1}`);
+        const note = step.note ? stripInlineMarkup(step.note) : "";
+        const total = steps.length;
+        return `Step ${currentIdx + 1} of ${total}: ${title}${note ? ". " + note : ""}`;
+    }
+
+    function announceStep() {
+        const step = steps[currentIdx];
+        if (!step) return;
+        liveAnnouncer.textContent = plainStepSummary(step);
+    }
+
+    function clearFieldErrors() {
+        for (const { input } of fieldInputs.values()) {
+            input.removeAttribute("aria-invalid");
+            input.removeAttribute("aria-describedby");
+        }
+    }
 
     function stopPlay() {
         if (timerId !== null) {
@@ -1437,13 +1500,20 @@ export function mountPlayer(container, demo) {
 
     function startPlay() {
         if (steps.length <= 1) return;
-        if (currentIdx >= steps.length - 1) currentIdx = 0;
         stopPlay();
+        if (currentIdx >= steps.length - 1) {
+            currentIdx = 0;
+            renderStep();
+        }
         playBtn.textContent = "⏸ Pause";
         timerId = setInterval(() => {
             if (currentIdx < steps.length - 1) {
                 currentIdx += 1;
                 renderStep();
+                if (currentIdx >= steps.length - 1) {
+                    stopPlay();
+                    announceStep();
+                }
             } else {
                 stopPlay();
             }
@@ -1459,11 +1529,25 @@ export function mountPlayer(container, demo) {
         const total = steps.length;
         slider.max = String(Math.max(0, total - 1));
         slider.value = String(currentIdx);
+        slider.setAttribute("aria-valuetext", total ? `Step ${currentIdx + 1} of ${total}` : "No steps");
         stepLabel.textContent = total ? `Step ${currentIdx + 1} / ${total}` : "Step 0 / 0";
         prevBtn.disabled = currentIdx <= 0;
         resetBtn.disabled = currentIdx <= 0;
         nextBtn.disabled = currentIdx >= total - 1;
         playBtn.disabled = total <= 1;
+
+        const isComplete = total > 1 && currentIdx === total - 1;
+        stepBox.classList.toggle("is-complete", isComplete);
+        statusPill.classList.remove("is-active", "is-complete");
+        if (total === 0) {
+            statusPill.textContent = "READY";
+        } else if (isComplete) {
+            statusPill.textContent = "COMPLETE ✓";
+            statusPill.classList.add("is-complete");
+        } else {
+            statusPill.textContent = currentIdx === 0 ? "INTRO" : "IN PROGRESS";
+            statusPill.classList.add("is-active");
+        }
 
         const step = steps[currentIdx];
         if (!step) return;
@@ -1483,84 +1567,162 @@ export function mountPlayer(container, demo) {
         }
 
         viewsHost.innerHTML = "";
-        for (const view of step.views || []) {
-            const renderer = VIEW_RENDERERS[view.type];
-            if (renderer) {
-                viewsHost.appendChild(renderer(view));
+        const views = Array.isArray(step.views) ? step.views : [];
+        if (isStageOnly) {
+            for (const view of views) {
+                const renderer = VIEW_RENDERERS[view.type];
+                if (renderer) viewsHost.appendChild(renderer(view));
             }
+            const svg = viewsHost.querySelector("svg");
+            if (svg) {
+                svg.setAttribute("aria-label", plainStepSummary(step));
+                svg.setAttribute("aria-describedby", stepBox.id);
+            }
+            requestAnimationFrame(syncScrollableState);
+            return;
         }
-
-        codeLines.forEach((lineEl, idx) => {
-            lineEl.classList.toggle("pv-code-active", step.activeLine === idx);
+        const primary = [];
+        const compact = [];
+        for (const view of views) {
+            const renderer = VIEW_RENDERERS[view.type];
+            if (!renderer) continue;
+            const node = renderer(view);
+            if (COMPACT_VIEW_TYPES.has(view.type)) compact.push(node);
+            else primary.push(node);
+        }
+        for (const node of primary) {
+            node.classList.add("pv-view-full");
+            viewsHost.appendChild(node);
+        }
+        const pairCount = compact.length - (compact.length % 2);
+        compact.forEach((node, idx) => {
+            node.classList.add(idx < pairCount ? "pv-view-pair" : "pv-view-full");
+            viewsHost.appendChild(node);
         });
     }
 
-    function runTrace(inputObj) {
+    function runTrace(inputObj, { precomputedSteps = null, announce = false } = {}) {
         stopPlay();
-        lastParsedInput = structuredClone(inputObj);
         errorBox.classList.add("hidden");
         errorBox.textContent = "";
         try {
-            const result = approaches[activeApproachIdx].trace(inputObj);
+            const result = precomputedSteps ?? approaches[activeApproachIdx].trace(inputObj);
             if (!Array.isArray(result) || result.length === 0) {
                 throw new Error("trace() did not produce any steps.");
             }
+            lastParsedInput = structuredClone(inputObj);
+            stage.classList.remove("is-stale");
+            staleBanner.classList.add("hidden");
             steps = result;
             currentIdx = 0;
             renderStep();
+            if (announce) announceStep();
         } catch (err) {
             errorBox.textContent = err instanceof Error ? err.message : String(err);
             errorBox.classList.remove("hidden");
+            if (steps.length > 0) {
+                stage.classList.add("is-stale");
+                staleBanner.classList.remove("hidden");
+            }
         }
     }
 
     function selectApproach(idx) {
         if (idx === activeApproachIdx || idx < 0 || idx >= approaches.length) return;
         activeApproachIdx = idx;
-        approachButtons.forEach((b, i) => b.classList.toggle("is-active", i === idx));
+        approachButtons.forEach((b, i) => {
+            const active = i === idx;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+        });
         renderApproachChrome();
         if (lastParsedInput !== null) {
-            runTrace(lastParsedInput);
+            runTrace(lastParsedInput, { announce: true });
         }
     }
 
-    function applyPreset(idx) {
+    function applyPreset(idx, { announce = false } = {}) {
         const preset = demo.presets[idx];
         if (!preset) return;
         activePresetIdx = idx;
-        presetButtons.forEach((b, i) => b.classList.toggle("is-active", i === idx));
+        presetButtons.forEach((b, i) => {
+            const active = i === idx;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+        });
+        clearFieldErrors();
         for (const [key, { field, input }] of fieldInputs.entries()) {
             input.value = formatFieldValue(field, preset.input?.[key]);
         }
-        runTrace(structuredClone(preset.input));
+        runTrace(structuredClone(preset.input), { announce });
     }
 
     form.addEventListener("submit", (e) => {
         e.preventDefault();
+        stopPlay();
         activePresetIdx = -1;
-        presetButtons.forEach((b) => b.classList.remove("is-active"));
+        presetButtons.forEach((b) => {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-pressed", "false");
+        });
+        clearFieldErrors();
+        let invalidInput = null;
         try {
             const parsed = {};
             for (const [key, { field, input }] of fieldInputs.entries()) {
+                invalidInput = input;
                 parsed[key] = parseFieldValue(field, input.value);
             }
-            runTrace(parsed);
+            invalidInput = null;
+            runTrace(parsed, { announce: true });
         } catch (err) {
             errorBox.textContent = err instanceof Error ? err.message : String(err);
             errorBox.classList.remove("hidden");
+            if (invalidInput) {
+                invalidInput.setAttribute("aria-invalid", "true");
+                invalidInput.setAttribute("aria-describedby", errorBox.id);
+                invalidInput.focus();
+            }
+            if (steps.length > 0) {
+                stage.classList.add("is-stale");
+                staleBanner.classList.remove("hidden");
+            }
         }
+    });
+
+    randomBtn.addEventListener("click", () => {
+        stopPlay();
+        activePresetIdx = -1;
+        presetButtons.forEach((b) => {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-pressed", "false");
+        });
+        clearFieldErrors();
+        const { input: nextInput, steps: precomputed } = generateValidRandomInput({
+            demo,
+            approach: approaches[activeApproachIdx],
+            fields: demo.fields,
+            presets: demo.presets,
+            lastInput: lastParsedInput,
+        });
+        for (const [key, { field, input }] of fieldInputs.entries()) {
+            input.value = formatFieldValue(field, nextInput?.[key]);
+        }
+        runTrace(nextInput, { precomputedSteps: precomputed, announce: true });
     });
 
     resetBtn.addEventListener("click", () => {
         stopPlay();
         currentIdx = 0;
         renderStep();
+        announceStep();
     });
     prevBtn.addEventListener("click", () => {
         stopPlay();
         if (currentIdx > 0) {
             currentIdx -= 1;
             renderStep();
+            announceStep();
         }
     });
     nextBtn.addEventListener("click", () => {
@@ -1568,6 +1730,7 @@ export function mountPlayer(container, demo) {
         if (currentIdx < steps.length - 1) {
             currentIdx += 1;
             renderStep();
+            announceStep();
         }
     });
     playBtn.addEventListener("click", togglePlay);
@@ -1581,30 +1744,26 @@ export function mountPlayer(container, demo) {
         if (timerId !== null) startPlay();
     });
 
-    function isActivePlayer() {
-        if (mountedPlayers.size <= 1) return true;
-        const activeEl = document.activeElement;
-        if (activeEl && root.contains(activeEl)) return true;
-        if (activeEl && activeEl.closest && activeEl.closest(".pv-player")) return false;
-        return focusedPlayerRoot === root;
-    }
-
     function onKeyDown(e) {
-        if (!isActivePlayer()) return;
-        const tag = document.activeElement?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-        if (e.key === "ArrowLeft") {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        const target = e.target;
+        if (target && target.closest && target.closest('INPUT, TEXTAREA, SELECT, BUTTON, A, [contenteditable="true"]')) {
+            return;
+        }
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            const scroller = target && target.closest ? target.closest(".pv-views-host, .pv-svg-scroll, .pv-grid-scroll, .pv-queue-wrap") : null;
+            if (scroller && scroller.scrollWidth > scroller.clientWidth + 2) {
+                return;
+            }
             e.preventDefault();
-            prevBtn.click();
-        } else if (e.key === "ArrowRight") {
-            e.preventDefault();
-            nextBtn.click();
+            if (e.key === "ArrowLeft") prevBtn.click();
+            else nextBtn.click();
         } else if (e.key === " ") {
             e.preventDefault();
             togglePlay();
         }
     }
-    document.addEventListener("keydown", onKeyDown);
+    root.addEventListener("keydown", onKeyDown);
 
     if (demo.presets.length > 0) {
         applyPreset(activePresetIdx);
@@ -1613,12 +1772,10 @@ export function mountPlayer(container, demo) {
     return {
         destroy() {
             stopPlay();
-            document.removeEventListener("keydown", onKeyDown);
-            root.removeEventListener("pointerdown", markFocused);
-            root.removeEventListener("focusin", markFocused);
-            mountedPlayers.delete(root);
-            if (focusedPlayerRoot === root) {
-                focusedPlayerRoot = mountedPlayers.values().next().value ?? null;
+            root.removeEventListener("keydown", onKeyDown);
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+                resizeObserver = null;
             }
             container.innerHTML = "";
         },

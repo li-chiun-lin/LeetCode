@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
     <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css" disabled>
-    <link rel="stylesheet" href="site/styles.css?v=18">
+    <link rel="stylesheet" href="site/styles.css?v=25">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js"></script>
-    <script type="module" src="site/app.js?v=18"></script>
+    <script type="module" src="site/app.js?v=25"></script>
 </head>
 <body>
     <header class="topbar">
@@ -54,13 +54,14 @@
         <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
         <aside id="sidebar" class="sidebar" aria-label="Problem navigation">
             <div class="sidebar-controls">
+                <label for="search-input" class="sr-only">Search problems by number or title</label>
                 <input id="search-input" class="search-input" type="search" placeholder="Search by # or title..." autocomplete="off">
 
                 <div class="filter-group" role="group" aria-label="Filter by difficulty">
-                    <button class="filter-btn is-active" type="button" data-filter="diff" data-value="all">All</button>
-                    <button class="filter-btn" type="button" data-filter="diff" data-value="Easy">Easy</button>
-                    <button class="filter-btn" type="button" data-filter="diff" data-value="Medium">Medium</button>
-                    <button class="filter-btn" type="button" data-filter="diff" data-value="Hard">Hard</button>
+                    <button class="filter-btn is-active" type="button" data-filter="diff" data-value="all" aria-pressed="true">All</button>
+                    <button class="filter-btn" type="button" data-filter="diff" data-value="Easy" aria-pressed="false">Easy</button>
+                    <button class="filter-btn" type="button" data-filter="diff" data-value="Medium" aria-pressed="false">Medium</button>
+                    <button class="filter-btn" type="button" data-filter="diff" data-value="Hard" aria-pressed="false">Hard</button>
                 </div>
 
                 <select id="tag-filter" class="tag-select" aria-label="Filter by topic tag">
