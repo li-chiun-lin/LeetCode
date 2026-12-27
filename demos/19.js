@@ -13,26 +13,140 @@ function validateListInput(input) {
     return { list, n };
 }
 
-function buildListWithDummy(nodes, fastIdx, slowIdx, removedIdx = -1, finalMode = false) {
-    return nodes.map((v, idx) => {
+function buildApproach1ListView(nodes, fastIdx, slowIdx, options = {}) {
+    const {
+        label = "dummy -> Linked List",
+        removedIdx = -1,
+        finalMode = false,
+        showBypass = false,
+        arcLabel = "slow->next",
+    } = options;
+
+    const llNodes = nodes.map((v, idx) => {
+        let state = "default";
         if (finalMode) {
-            if (idx === 0) return { value: v, state: "muted" };
-            return { value: v, state: idx === removedIdx ? "removed" : "found" };
+            state = idx === 0 ? "muted" : idx === removedIdx ? "removed" : "found";
+        } else if (idx === removedIdx) {
+            state = "removed";
+        } else if (idx === fastIdx || idx === slowIdx) {
+            state = "active";
+        } else if (idx === 0) {
+            state = "muted";
         }
-        if (idx === removedIdx) return { value: v, state: "removed" };
-        if (idx === fastIdx || idx === slowIdx) return { value: v, state: "active" };
-        if (idx === 0) return { value: v, state: "muted" };
-        return { value: v, state: "default" };
+
+        const isBrokenEdge = showBypass && removedIdx >= 1 && (idx === removedIdx - 1 || idx === removedIdx);
+        return {
+            value: v,
+            state,
+            sentinel: idx === 0,
+            nextArrow: isBrokenEdge ? "broken" : "right",
+            nextState: isBrokenEdge ? "removed" : finalMode && idx > 0 ? "found" : "default",
+        };
     });
+
+    const pointers = [];
+    if (!finalMode) {
+        if (fastIdx >= 0 && fastIdx < nodes.length) {
+            pointers.push({ index: fastIdx, name: "fast", position: "top" });
+        }
+        if (slowIdx >= 0 && slowIdx < nodes.length) {
+            pointers.push({ index: slowIdx, name: "slow", position: "bottom", color: "#0f766e" });
+        }
+    } else if (nodes.length > 1 && removedIdx !== 1) {
+        pointers.push({ index: 1, name: "head", position: "top", color: "#0f766e" });
+    } else if (nodes.length > 2) {
+        pointers.push({ index: 2, name: "new head", position: "top", color: "#0f766e" });
+    }
+
+    const arcs = [];
+    if (showBypass && removedIdx >= 1 && removedIdx < nodes.length) {
+        const target = removedIdx + 1 < nodes.length ? removedIdx + 1 : "null";
+        arcs.push({
+            from: removedIdx - 1,
+            to: target,
+            position: "top",
+            label: arcLabel,
+            state: finalMode ? "found" : "active",
+        });
+    }
+
+    return {
+        type: "linked-list",
+        label,
+        showNull: true,
+        nodes: llNodes,
+        pointers,
+        arcs,
+    };
 }
 
-function buildDfsList(list, curIdx, removedIdx = -1, finalMode = false) {
-    return list.map((v, idx) => {
-        if (finalMode) return { value: v, state: idx === removedIdx ? "removed" : "found" };
-        if (idx === removedIdx) return { value: v, state: "removed" };
-        if (idx === curIdx) return { value: v, state: "active" };
-        return { value: v, state: "default" };
+function buildDfsListView(list, curIdx, options = {}) {
+    const {
+        label = "dummy -> Linked List",
+        removedIdx = -1,
+        finalMode = false,
+        showBypass = false,
+        pointerName = "curr",
+        pointerColor,
+        arcLabel = "bypass",
+    } = options;
+
+    const nodes = ["dummy(0)", ...list];
+    const removedNodeIdx = removedIdx >= 0 ? removedIdx + 1 : -1;
+    const curNodeIdx = curIdx >= 0 ? curIdx + 1 : -1;
+
+    const llNodes = nodes.map((v, idx) => {
+        let state = "default";
+        if (finalMode) {
+            state = idx === 0 ? "muted" : idx === removedNodeIdx ? "removed" : "found";
+        } else if (idx === removedNodeIdx) {
+            state = "removed";
+        } else if (idx === curNodeIdx) {
+            state = "active";
+        } else if (idx === 0) {
+            state = "muted";
+        }
+
+        const isBrokenEdge = showBypass && removedNodeIdx >= 1 && (idx === removedNodeIdx - 1 || idx === removedNodeIdx);
+        return {
+            value: v,
+            state,
+            sentinel: idx === 0,
+            nextArrow: isBrokenEdge ? "broken" : "right",
+            nextState: isBrokenEdge ? "removed" : finalMode && idx > 0 ? "found" : "default",
+        };
     });
+
+    const pointers = [];
+    if (!finalMode && curNodeIdx >= 0 && curNodeIdx < nodes.length) {
+        pointers.push({
+            index: curNodeIdx,
+            name: pointerName,
+            position: "top",
+            ...(pointerColor ? { color: pointerColor } : {}),
+        });
+    }
+
+    const arcs = [];
+    if (showBypass && removedNodeIdx >= 1 && removedNodeIdx < nodes.length) {
+        const target = removedNodeIdx + 1 < nodes.length ? removedNodeIdx + 1 : "null";
+        arcs.push({
+            from: removedNodeIdx - 1,
+            to: target,
+            position: "top",
+            label: arcLabel,
+            state: finalMode ? "found" : "active",
+        });
+    }
+
+    return {
+        type: "linked-list",
+        label,
+        showNull: true,
+        nodes: llNodes,
+        pointers,
+        arcs,
+    };
 }
 
 function stackQueue(frames) {
@@ -82,15 +196,7 @@ const approach1 = {
                         { label: "slow", value: "dummy" },
                     ],
                 },
-                {
-                    type: "array",
-                    label: "dummy -> Linked List",
-                    items: buildListWithDummy(nodes, fast, slow),
-                    pointers: [
-                        { index: 0, name: "fast", position: "top" },
-                        { index: 0, name: "slow", position: "bottom", color: "#0f766e" },
-                    ],
-                },
+                buildApproach1ListView(nodes, fast, slow),
             ],
         });
 
@@ -112,15 +218,7 @@ const approach1 = {
                             { label: "slow node", value: nodes[slow] },
                         ],
                     },
-                    {
-                        type: "array",
-                        label: "dummy -> Linked List",
-                        items: buildListWithDummy(nodes, fast, slow),
-                        pointers: [
-                            { index: fast, name: "fast", position: "top" },
-                            { index: slow, name: "slow", position: "bottom", color: "#0f766e" },
-                        ],
-                    },
+                    buildApproach1ListView(nodes, fast, slow),
                 ],
             });
         }
@@ -143,15 +241,7 @@ const approach1 = {
                             { label: "slow node", value: nodes[slow] },
                         ],
                     },
-                    {
-                        type: "array",
-                        label: "dummy -> Linked List",
-                        items: buildListWithDummy(nodes, fast, slow),
-                        pointers: [
-                            { index: fast, name: "fast", position: "top" },
-                            { index: slow, name: "slow", position: "bottom", color: "#0f766e" },
-                        ],
-                    },
+                    buildApproach1ListView(nodes, fast, slow),
                 ],
             });
         }
@@ -173,15 +263,12 @@ const approach1 = {
                         { label: "Removed Value", value: nodes[removedIdx], accent: true },
                     ],
                 },
-                {
-                    type: "array",
+                buildApproach1ListView(nodes, fast, slow, {
                     label: "dummy -> Linked List (red = unlinked)",
-                    items: buildListWithDummy(nodes, fast, slow, removedIdx),
-                    pointers: [
-                        { index: fast, name: "fast", position: "top" },
-                        { index: slow, name: "slow", position: "bottom", color: "#0f766e" },
-                    ],
-                },
+                    removedIdx,
+                    showBypass: true,
+                    arcLabel: "slow->next",
+                }),
             ],
         });
 
@@ -196,11 +283,13 @@ const approach1 = {
                     label: "Final Result",
                     items: [{ label: "Result", value: `[${after.join(", ")}]`, accent: true }],
                 },
-                {
-                    type: "array",
+                buildApproach1ListView(nodes, -1, -1, {
                     label: "dummy -> Linked List (red = unlinked)",
-                    items: buildListWithDummy(nodes, -1, -1, removedIdx, true),
-                },
+                    removedIdx,
+                    finalMode: true,
+                    showBypass: true,
+                    arcLabel: "bypass",
+                }),
             ],
         });
 
@@ -245,7 +334,7 @@ const approach2 = {
                                 { label: "Remaining n", value: n, accent: true },
                             ],
                         },
-                        { type: "array", label: "Linked List", items: buildDfsList(list, -1, removedIdx) },
+                        buildDfsListView(list, -1, { removedIdx, showBypass: removedIdx >= 0 }),
                         { type: "queue", label: "DFS Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(callStack) },
                     ],
                 });
@@ -269,12 +358,7 @@ const approach2 = {
                             { label: "Remaining n", value: n },
                         ],
                     },
-                    {
-                        type: "array",
-                        label: "Linked List",
-                        items: buildDfsList(list, idx, removedIdx),
-                        pointers: [{ index: idx, name: "head", position: "top" }],
-                    },
+                    buildDfsListView(list, idx, { removedIdx, showBypass: removedIdx >= 0, pointerName: "curr" }),
                     { type: "queue", label: "DFS Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(callStack) },
                 ],
             });
@@ -299,12 +383,14 @@ const approach2 = {
                                 { label: "Remaining n", value: 0 },
                             ],
                         },
-                        {
-                            type: "array",
-                            label: "Linked List (red = unlinked)",
-                            items: buildDfsList(list, idx, removedIdx),
-                            pointers: [{ index: idx, name: "bypass", position: "top", color: "#b91c1c" }],
-                        },
+                        buildDfsListView(list, idx, {
+                            label: "dummy -> Linked List (red = unlinked)",
+                            removedIdx,
+                            showBypass: true,
+                            pointerName: "curr",
+                            pointerColor: "#b91c1c",
+                            arcLabel: "curr->next",
+                        }),
                         { type: "queue", label: "DFS Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(callStack) },
                     ],
                 });
@@ -324,12 +410,11 @@ const approach2 = {
                                 { label: "Remaining n", value: n },
                             ],
                         },
-                        {
-                            type: "array",
-                            label: "Linked List",
-                            items: buildDfsList(list, idx, removedIdx),
-                            pointers: [{ index: idx, name: "head", position: "top" }],
-                        },
+                        buildDfsListView(list, idx, {
+                            removedIdx,
+                            showBypass: removedIdx >= 0,
+                            pointerName: "curr",
+                        }),
                         { type: "queue", label: "DFS Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(callStack) },
                     ],
                 });
@@ -351,11 +436,13 @@ const approach2 = {
                     label: "Final Result",
                     items: [{ label: "Result", value: `[${after.join(", ")}]`, accent: true }],
                 },
-                {
-                    type: "array",
-                    label: "Linked List (red = unlinked)",
-                    items: buildDfsList(list, -1, removedIdx, true),
-                },
+                buildDfsListView(list, -1, {
+                    label: "dummy -> Linked List (red = unlinked)",
+                    removedIdx,
+                    finalMode: true,
+                    showBypass: removedIdx >= 0,
+                    arcLabel: "bypass",
+                }),
             ],
         });
 

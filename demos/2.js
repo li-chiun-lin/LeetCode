@@ -1,30 +1,57 @@
-function buildListItems(arr, activeIdx, doneBefore) {
-    return arr.map((val, idx) => {
-        let state = "default";
-        if (idx === activeIdx) state = "active";
-        else if (idx < doneBefore) state = "muted";
-        return { value: val, state };
-    });
+function buildInputListSpec(arr, activeIdx, doneBefore, name, exhaustedLabel) {
+    return {
+        label: activeIdx >= 0 ? name : exhaustedLabel,
+        showNull: true,
+        nodes: arr.map((val, idx) => ({
+            value: val,
+            state: idx === activeIdx ? "active" : idx < doneBefore ? "muted" : "default",
+            nextState: idx < doneBefore ? "muted" : "default",
+        })),
+        pointers: activeIdx >= 0 && activeIdx < arr.length
+            ? [{ index: activeIdx, name, position: "top" }]
+            : [],
+    };
 }
 
-function buildDummyQueueNodes(vals, mode = "step") {
-    const items = [
+function buildDummyListSpec(vals, mode = "step") {
+    const nodes = [
         {
-            value: 0,
-            tag: vals.length === 0 ? "dummy, tail" : "dummy",
+            value: "dummy(0)",
             state: "muted",
+            sentinel: true,
+            nextState: vals.length === 0 ? "muted" : mode === "final" ? "found" : "default",
         },
     ];
     vals.forEach((v, idx) => {
-        let tag;
-        if (idx === 0 && idx === vals.length - 1) tag = "head, tail";
-        else if (idx === 0) tag = "head";
-        else if (idx === vals.length - 1) tag = "tail";
-
-        const state = mode === "final" ? "found" : idx === vals.length - 1 ? "found" : "default";
-        items.push({ value: v, tag, state });
+        const state = mode === "final" ? "found" : idx === vals.length - 1 ? "active" : "highlight";
+        nodes.push({
+            value: v,
+            state,
+            nextState: mode === "final" ? "found" : "default",
+        });
     });
-    return items;
+
+    const pointers = [];
+    if (mode === "final") {
+        if (vals.length > 0) {
+            pointers.push({ index: 1, name: "head", position: "top", color: "#0f766e" });
+        }
+    } else {
+        if (vals.length > 0) {
+            pointers.push({ index: 1, name: "head", position: "top" });
+        }
+        pointers.push({ index: vals.length, name: "tail", position: "bottom", color: "#0f766e" });
+    }
+
+    return {
+        label: mode === "final" ? "Result (return dummy.next)" : "Result (dummy -> ... -> tail)",
+        showNull: true,
+        nodes,
+        pointers,
+        arcs: mode === "final" && vals.length > 0
+            ? [{ from: 0, to: 1, position: "top", label: "dummy.next", state: "found" }]
+            : [],
+    };
 }
 
 export default {
@@ -93,23 +120,13 @@ export default {
                     ],
                 },
                 {
-                    type: "array",
-                    label: "l1 (least significant first)",
-                    items: buildListItems(l1, 0, 0),
-                    pointers: [{ index: 0, name: "l1", position: "top" }],
-                },
-                {
-                    type: "array",
-                    label: "l2 (least significant first)",
-                    items: buildListItems(l2, 0, 0),
-                    pointers: [{ index: 0, name: "l2", position: "top" }],
-                },
-                {
-                    type: "queue",
-                    label: "List (dummy -> ... -> tail)",
-                    frontLabel: "dummy",
-                    backLabel: "tail",
-                    items: buildDummyQueueNodes(out),
+                    type: "linked-list",
+                    label: "Linked Lists (l1, l2, result)",
+                    lists: [
+                        buildInputListSpec(l1, 0, 0, "l1", "l1 (exhausted)"),
+                        buildInputListSpec(l2, 0, 0, "l2", "l2 (exhausted)"),
+                        buildDummyListSpec(out),
+                    ],
                 },
             ],
         });
@@ -151,23 +168,13 @@ export default {
                         ],
                     },
                     {
-                        type: "array",
-                        label: has1 ? "l1" : "l1 (exhausted)",
-                        items: buildListItems(l1, has1 ? i1 : -1, i1),
-                        pointers: has1 ? [{ index: i1, name: "l1", position: "top" }] : [],
-                    },
-                    {
-                        type: "array",
-                        label: has2 ? "l2" : "l2 (exhausted)",
-                        items: buildListItems(l2, has2 ? i2 : -1, i2),
-                        pointers: has2 ? [{ index: i2, name: "l2", position: "top" }] : [],
-                    },
-                    {
-                        type: "queue",
-                        label: "List (dummy -> ... -> tail)",
-                        frontLabel: "dummy",
-                        backLabel: "tail",
-                        items: buildDummyQueueNodes(out),
+                        type: "linked-list",
+                        label: "Linked Lists (l1, l2, result)",
+                        lists: [
+                            buildInputListSpec(l1, has1 ? i1 : -1, i1, "l1", "l1 (exhausted)"),
+                            buildInputListSpec(l2, has2 ? i2 : -1, i2, "l2", "l2 (exhausted)"),
+                            buildDummyListSpec(out),
+                        ],
                     },
                 ],
             });
@@ -191,11 +198,8 @@ export default {
                     ],
                 },
                 {
-                    type: "queue",
-                    label: "List (return dummy.next)",
-                    frontLabel: "dummy",
-                    backLabel: "tail",
-                    items: buildDummyQueueNodes(out, "final"),
+                    type: "linked-list",
+                    ...buildDummyListSpec(out, "final"),
                 },
             ],
         });

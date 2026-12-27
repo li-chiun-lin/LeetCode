@@ -4,22 +4,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LeetCode Practice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
     <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css" disabled>
-    <link rel="stylesheet" href="site/styles.css?v=2">
+    <link rel="stylesheet" href="site/styles.css?v=18">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js"></script>
-    <script type="module" src="site/app.js?v=2"></script>
+    <script type="module" src="site/app.js?v=18"></script>
 </head>
 <body>
     <header class="topbar">
+        <div class="topbar-atelier-bg" aria-hidden="true"></div>
+        <svg class="topbar-atelier-svg" viewBox="0 0 1200 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="var(--brass)" stroke-linecap="round" opacity="0.45">
+                <circle cx="712" cy="30" r="46" stroke-width="0.7" stroke-dasharray="3 5"/>
+                <path d="M622 60 A 90 90 0 0 1 802 60" stroke-width="0.8"/>
+                <line x1="712" y1="0" x2="712" y2="8" stroke-width="0.9"/>
+                <line x1="674" y1="6" x2="678" y2="12" stroke-width="0.75"/>
+                <line x1="750" y1="6" x2="746" y2="12" stroke-width="0.75"/>
+            </g>
+            <path class="atelier-thread-base" d="M240 42 C 420 46, 560 36, 712 28 S 880 18, 1020 22" fill="none" stroke="var(--crimson)" stroke-width="0.85" opacity="0.45"/>
+            <path class="atelier-thread-pulse" pathLength="100" d="M240 42 C 420 46, 560 36, 712 28 S 880 18, 1020 22" fill="none" stroke="var(--brass)" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
         <div class="topbar-left">
-            <button id="menu-toggle" class="icon-btn mobile-only" type="button" aria-label="Toggle sidebar">☰</button>
-            <a class="home-link" href="/">← Li-Chiun Lin</a>
-            <a class="brand-link" href="#/">LeetCode Practice</a>
+            <button id="menu-toggle" class="icon-btn" type="button" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle sidebar">☰</button>
+            <a class="brand-link" href="#/">
+                <svg class="brand-emblem" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="8.6" fill="none" stroke="var(--brass)" stroke-width="1.3" opacity="0.85"/>
+                    <path d="M12 3.8 L7.6 18.8 M12 3.8 L16.4 18.8" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                    <path d="M8.8 14.2 A 4.8 4.8 0 0 0 15.2 14.2" fill="none" stroke="var(--brass)" stroke-width="1.15" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="2.1" fill="var(--crimson)"/>
+                </svg>
+                <span>LeetCode Practice</span>
+            </a>
             <span id="total-pill" class="count-pill">Loading…</span>
         </div>
         <div class="topbar-right">
@@ -34,15 +56,6 @@
             <div class="sidebar-controls">
                 <input id="search-input" class="search-input" type="search" placeholder="Search by # or title..." autocomplete="off">
 
-                <div class="filter-group" role="group" aria-label="Filter by folder">
-                    <button class="filter-btn is-active" type="button" data-filter="bucket" data-value="all">All</button>
-                    <button class="filter-btn" type="button" data-filter="bucket" data-value="0">0</button>
-                    <button class="filter-btn" type="button" data-filter="bucket" data-value="1000">1000</button>
-                    <button class="filter-btn" type="button" data-filter="bucket" data-value="2000">2000</button>
-                    <button class="filter-btn" type="button" data-filter="bucket" data-value="3000">3000</button>
-                    <button class="filter-btn" type="button" data-filter="bucket" data-value="4000">4000</button>
-                </div>
-
                 <div class="filter-group" role="group" aria-label="Filter by difficulty">
                     <button class="filter-btn is-active" type="button" data-filter="diff" data-value="all">All</button>
                     <button class="filter-btn" type="button" data-filter="diff" data-value="Easy">Easy</button>
@@ -50,11 +63,9 @@
                     <button class="filter-btn" type="button" data-filter="diff" data-value="Hard">Hard</button>
                 </div>
 
-                <div class="filter-group" role="group" aria-label="Filter by status">
-                    <button class="filter-btn is-active" type="button" data-filter="status" data-value="all">All</button>
-                    <button class="filter-btn" type="button" data-filter="status" data-value="demo">Has Demo</button>
-                    <button class="filter-btn" type="button" data-filter="status" data-value="unsolved">Unsolved</button>
-                </div>
+                <select id="tag-filter" class="tag-select" aria-label="Filter by topic tag">
+                    <option value="all">All Topics</option>
+                </select>
 
                 <div id="result-count" class="result-count">Loading problems…</div>
             </div>

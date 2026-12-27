@@ -122,7 +122,7 @@ function renderArrayView(view) {
         const topLane = el("div", "pv-ptr-lane pv-ptr-top");
         for (const ptr of topByIdx.get(idx) || []) {
             const badge = el("span", "pv-ptr", `${ptr.name} ↓`);
-            if (ptr.color) badge.style.setProperty("--ptr-color", ptr.color);
+            if (ptr.color) badge.style.setProperty("--ptr-color", mapPointerTextToken(ptr.color));
             topLane.appendChild(badge);
         }
         col.appendChild(topLane);
@@ -134,7 +134,7 @@ function renderArrayView(view) {
         const bottomLane = el("div", "pv-ptr-lane pv-ptr-bottom");
         for (const ptr of bottomByIdx.get(idx) || []) {
             const badge = el("span", "pv-ptr", `↑ ${ptr.name}`);
-            if (ptr.color) badge.style.setProperty("--ptr-color", ptr.color);
+            if (ptr.color) badge.style.setProperty("--ptr-color", mapPointerTextToken(ptr.color));
             bottomLane.appendChild(badge);
         }
         col.appendChild(bottomLane);
@@ -259,12 +259,992 @@ function renderCustomView(view) {
     return wrap;
 }
 
+let svgUid = 0;
+
+function svgEl(tag, attrs = {}, text = null) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+}
+
+function measureSvgPillWidth(text, minW = 28, charW = 6.8, pad = 12) {
+    return Math.max(minW, String(text ?? "").length * charW + pad);
+}
+
+function svgStateStrokeVar(state) {
+    switch (normalizeState(state)) {
+        case "active": return "var(--accent)";
+        case "highlight": return "var(--medium)";
+        case "found": return "var(--easy)";
+        case "removed": return "var(--hard)";
+        case "muted": return "var(--border)";
+        default: return "var(--border-strong)";
+    }
+}
+
+const POINTER_TEXT_MAP = {
+    "#0f766e": "var(--teal)",
+    "#15803d": "var(--easy)",
+    "#17445b": "var(--accent)",
+    "#2563eb": "var(--accent)",
+    "#64748b": "var(--text-muted)",
+    "#b45309": "var(--medium)",
+    "#d97706": "var(--medium)",
+    "#b91c1c": "var(--hard)",
+    "#dc2626": "var(--hard)",
+    highlight: "var(--medium)",
+};
+
+function mapPointerTextToken(color) {
+    if (!color) return "var(--accent)";
+    const key = String(color).trim().toLowerCase();
+    return POINTER_TEXT_MAP[key] || color;
+}
+
+function normalizePointerFill(color) {
+    if (!color) return "var(--accent)";
+    const key = String(color).trim().toLowerCase();
+    if (key === "highlight") return "var(--medium)";
+    return color;
+}
+
+function pickContrastingTextColor(fill) {
+    const raw = String(fill || "").trim().toLowerCase();
+    if (!raw || raw === "var(--accent)") return "var(--on-accent)";
+    if (raw === "var(--teal)") return "var(--on-teal)";
+    if (raw === "var(--easy)" || raw === "var(--medium)" || raw === "var(--hard)") {
+        return "var(--overlay-text)";
+    }
+    const hexMatch = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(raw);
+    if (!hexMatch) return "#ffffff";
+    let hex = hexMatch[1];
+    if (hex.length === 3) {
+        hex = hex.split("").map((c) => c + c).join("");
+    }
+    const toLin = (v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+    return lum > 0.22 ? "#0c1219" : "#ffffff";
+}
+
+function appendSvgPointerBadge(svg, x, y, text, color, side = "top") {
+    const label = String(text ?? "");
+    const w = measureSvgPillWidth(label, 28, 6.2, 12);
+    const h = 16;
+    const fill = normalizePointerFill(color);
+    const textFill = pickContrastingTextColor(fill);
+    const pillY = side === "bottom" ? y + 4 : y - h - 4;
+    const g = svgEl("g", { class: "pv-svg-ptr" });
+    g.appendChild(svgEl("rect", {
+        x: x - w / 2,
+        y: pillY,
+        width: w,
+        height: h,
+        rx: 8,
+        fill,
+    }));
+    g.appendChild(svgEl("text", {
+        x,
+        y: pillY + h / 2 + 3.5,
+        "text-anchor": "middle",
+        fill: textFill,
+        "font-size": 10,
+        "font-weight": 700,
+    }, label));
+    if (side === "bottom") {
+        g.appendChild(svgEl("polygon", {
+            points: `${x - 3.5},${pillY + 1} ${x + 3.5},${pillY + 1} ${x},${pillY - 4}`,
+            fill,
+        }));
+    } else {
+        g.appendChild(svgEl("polygon", {
+            points: `${x - 3.5},${pillY + h - 1} ${x + 3.5},${pillY + h - 1} ${x},${pillY + h + 4}`,
+            fill,
+        }));
+    }
+    svg.appendChild(g);
+}
+
+function addSvgArrowMarkers(svg, prefix) {
+    const defs = svgEl("defs");
+    const colorMap = {
+        default: "var(--border-strong)",
+        active: "var(--accent)",
+        highlight: "var(--medium)",
+        found: "var(--easy)",
+        removed: "var(--hard)",
+        muted: "var(--border)",
+    };
+    const ids = {};
+    for (const [st, col] of Object.entries(colorMap)) {
+        const id = `${prefix}-${st}`;
+        ids[st] = id;
+        const marker = svgEl("marker", {
+            id,
+            viewBox: "0 0 10 10",
+            refX: 8.5,
+            refY: 5,
+            markerWidth: 6.5,
+            markerHeight: 6.5,
+            orient: "auto-start-reverse",
+        });
+        marker.appendChild(svgEl("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: col }));
+        defs.appendChild(marker);
+    }
+    svg.appendChild(defs);
+    return ids;
+}
+
+function renderSingleBinaryTreeSvg(root, opts = {}) {
+    if (!root) {
+        return el("span", "pv-queue-empty", opts.emptyText ?? "Empty tree");
+    }
+
+    const nodes = [];
+    const edges = [];
+    let col = 0;
+    let maxDepth = 0;
+    let hasSublabels = false;
+    let maxPtrCount = 0;
+
+    function walk(node, depth) {
+        if (!node) return null;
+        if (depth > maxDepth) maxDepth = depth;
+        const leftInfo = walk(node.left, depth + 1);
+        const curCol = col++;
+        const valText = String(node.val ?? "");
+        const ptrs = Array.isArray(node.pointers) ? node.pointers : [];
+        if (ptrs.length > maxPtrCount) maxPtrCount = ptrs.length;
+        if (node.sublabel) hasSublabels = true;
+        const info = {
+            node,
+            col: curCol,
+            depth,
+            valText,
+            w: valText.length > 3 ? measureSvgPillWidth(valText, 40, 7.2, 16) : 36,
+            h: 36,
+            isPill: valText.length > 3,
+            ptrs,
+        };
+        nodes.push(info);
+        const rightInfo = walk(node.right, depth + 1);
+        if (leftInfo) {
+            edges.push({ from: info, to: leftInfo, state: node.leftEdgeState || leftInfo.node.edgeState || "default" });
+        }
+        if (rightInfo) {
+            edges.push({ from: info, to: rightInfo, state: node.rightEdgeState || rightInfo.node.edgeState || "default" });
+        }
+        return info;
+    }
+
+    walk(root, 0);
+
+    const xStep = opts.compact ? (hasSublabels ? 64 : 46) : (hasSublabels ? 76 : 58);
+    const yStep = opts.compact ? (hasSublabels ? 64 : 52) : (hasSublabels ? 76 : 64);
+    const padX = opts.compact ? 30 : 48;
+    const padTop = 26 + maxPtrCount * 22;
+    const padBottom = hasSublabels ? 40 : 28;
+    const contentW = Math.max(1, col - 1) * xStep;
+    const maxNodeW = Math.max(36, ...nodes.map((n) => n.w));
+    const width = Math.max(opts.compact ? 140 : 220, contentW + padX * 2 + maxNodeW * 0.6);
+    const height = maxDepth * yStep + padTop + padBottom;
+    const startX = (width - contentW) / 2;
+
+    for (const info of nodes) {
+        info.x = startX + info.col * xStep;
+        info.y = padTop + info.depth * yStep;
+    }
+
+    const svg = svgEl("svg", {
+        class: "pv-svg pv-svg-tree",
+        viewBox: `0 0 ${width} ${height}`,
+        width,
+        height,
+        role: "img",
+        "aria-label": opts.title || "Binary tree diagram",
+    });
+
+    for (const edge of edges) {
+        const st = normalizeState(edge.state);
+        svg.appendChild(svgEl("line", {
+            class: `pv-svg-edge pv-state-${st}`,
+            x1: edge.from.x,
+            y1: edge.from.y,
+            x2: edge.to.x,
+            y2: edge.to.y,
+            "stroke-dasharray": st === "removed" ? "4 3" : null,
+        }));
+    }
+
+    for (const info of nodes) {
+        const st = normalizeState(info.node.state);
+        const g = svgEl("g", { class: `pv-svg-node pv-state-${st}` });
+        if (info.isPill) {
+            g.appendChild(svgEl("rect", {
+                x: info.x - info.w / 2,
+                y: info.y - 16,
+                width: info.w,
+                height: 32,
+                rx: 16,
+            }));
+        } else {
+            g.appendChild(svgEl("circle", {
+                cx: info.x,
+                cy: info.y,
+                r: opts.compact ? 15 : 18,
+            }));
+        }
+        g.appendChild(svgEl("text", {
+            class: "pv-svg-node-text",
+            x: info.x,
+            y: info.y + 4.5,
+            "text-anchor": "middle",
+            "font-size": opts.compact ? 11.5 : 12.5,
+        }, info.valText));
+        svg.appendChild(g);
+
+        if (info.node.sublabel) {
+            const subW = measureSvgPillWidth(info.node.sublabel, 34, 5.7, 10);
+            const subY = info.y + (opts.compact ? 19 : 23);
+            svg.appendChild(svgEl("rect", {
+                class: `pv-svg-sublabel-bg pv-state-${st}`,
+                x: info.x - subW / 2,
+                y: subY,
+                width: subW,
+                height: 15,
+                rx: 4,
+            }));
+            svg.appendChild(svgEl("text", {
+                class: "pv-svg-sublabel",
+                x: info.x,
+                y: subY + 10.5,
+                "text-anchor": "middle",
+                "font-size": 9.5,
+            }, info.node.sublabel));
+        }
+
+        info.ptrs.forEach((ptr, idx) => {
+            const pObj = ptr && typeof ptr === "object" ? ptr : { name: String(ptr) };
+            appendSvgPointerBadge(svg, info.x, info.y - (opts.compact ? 16 : 19) - idx * 20, pObj.name, pObj.color, "top");
+        });
+    }
+
+    return svg;
+}
+
+function renderSingleNaryTreeSvg(root, opts = {}) {
+    if (!root) {
+        return el("span", "pv-queue-empty", opts.emptyText ?? "Empty tree");
+    }
+
+    const hGap = 14;
+    const yStep = 74;
+    let maxDepth = 0;
+    let maxPtrCount = 0;
+    let hasSublabels = false;
+
+    function measure(node, depth) {
+        if (depth > maxDepth) maxDepth = depth;
+        const valText = String(node.val ?? node.label ?? "");
+        const ownW = valText.length > 3 ? measureSvgPillWidth(valText, 46, 7.2, 20) : 42;
+        const ptrs = Array.isArray(node.pointers) ? node.pointers : [];
+        if (ptrs.length > maxPtrCount) maxPtrCount = ptrs.length;
+        if (node.sublabel) hasSublabels = true;
+        const rawChildren = Array.isArray(node.children) ? node.children : [];
+        const children = rawChildren.map((ch) => measure(ch, depth + 1));
+        const childrenW = children.length > 0
+            ? children.reduce((acc, c) => acc + c.subW, 0) + hGap * (children.length - 1)
+            : 0;
+        const subW = Math.max(ownW, childrenW);
+        return { node, depth, valText, ownW, isPill: valText.length > 3, subW, children, ptrs };
+    }
+
+    const measuredRoot = measure(root, 0);
+    const padX = 28;
+    const padTop = 30 + maxPtrCount * 22;
+    const padBottom = hasSublabels ? 40 : 28;
+    const width = Math.max(240, measuredRoot.subW + padX * 2);
+    const height = maxDepth * yStep + padTop + padBottom;
+
+    const nodes = [];
+    const edges = [];
+
+    function place(info, leftX) {
+        info.x = leftX + info.subW / 2;
+        info.y = padTop + info.depth * yStep;
+        nodes.push(info);
+        if (info.children.length > 0) {
+            const totalKidsW = info.children.reduce((a, c) => a + c.subW, 0) + hGap * (info.children.length - 1);
+            let curX = info.x - totalKidsW / 2;
+            for (const ch of info.children) {
+                place(ch, curX);
+                edges.push({
+                    from: info,
+                    to: ch,
+                    state: ch.node.edgeState || "default",
+                    label: ch.node.edgeLabel,
+                });
+                curX += ch.subW + hGap;
+            }
+        }
+    }
+
+    place(measuredRoot, padX);
+
+    const svg = svgEl("svg", {
+        class: "pv-svg pv-svg-tree",
+        viewBox: `0 0 ${width} ${height}`,
+        width,
+        height,
+        role: "img",
+        "aria-label": opts.title || "Decision tree diagram",
+    });
+
+    for (const edge of edges) {
+        const st = normalizeState(edge.state);
+        const y1 = edge.from.y + (edge.from.isPill ? 14 : 16);
+        const y2 = edge.to.y - (edge.to.isPill ? 14 : 16);
+        const midY = (y1 + y2) / 2;
+        svg.appendChild(svgEl("path", {
+            class: `pv-svg-edge pv-state-${st}`,
+            fill: "none",
+            d: `M ${edge.from.x} ${y1} C ${edge.from.x} ${midY}, ${edge.to.x} ${midY}, ${edge.to.x} ${y2}`,
+            "stroke-dasharray": st === "removed" ? "4 3" : null,
+        }));
+        if (edge.label !== undefined && edge.label !== null && String(edge.label) !== "") {
+            const mx = (edge.from.x + edge.to.x) / 2;
+            const my = midY;
+            const lw = measureSvgPillWidth(edge.label, 20, 5.8, 8);
+            svg.appendChild(svgEl("rect", {
+                class: `pv-svg-edge-label-bg pv-state-${st}`,
+                x: mx - lw / 2,
+                y: my - 8,
+                width: lw,
+                height: 15,
+                rx: 4,
+            }));
+            svg.appendChild(svgEl("text", {
+                class: "pv-svg-edge-label",
+                x: mx,
+                y: my + 3,
+                "text-anchor": "middle",
+                "font-size": 9.5,
+            }, edge.label));
+        }
+    }
+
+    for (const info of nodes) {
+        const st = normalizeState(info.node.state);
+        const g = svgEl("g", { class: `pv-svg-node pv-state-${st}` });
+        if (info.isPill) {
+            const pillW = Math.max(40, info.valText.length * 7 + 16);
+            g.appendChild(svgEl("rect", {
+                x: info.x - pillW / 2,
+                y: info.y - 14,
+                width: pillW,
+                height: 28,
+                rx: 14,
+            }));
+        } else {
+            g.appendChild(svgEl("circle", { cx: info.x, cy: info.y, r: 16 }));
+        }
+        g.appendChild(svgEl("text", {
+            class: "pv-svg-node-text",
+            x: info.x,
+            y: info.y + 4,
+            "text-anchor": "middle",
+            "font-size": 11.5,
+        }, info.valText));
+        svg.appendChild(g);
+
+        if (info.node.sublabel) {
+            const subW = measureSvgPillWidth(info.node.sublabel, 30, 5.6, 8);
+            const subY = info.y + (info.isPill ? 17 : 20);
+            svg.appendChild(svgEl("rect", {
+                class: `pv-svg-sublabel-bg pv-state-${st}`,
+                x: info.x - subW / 2,
+                y: subY,
+                width: subW,
+                height: 14,
+                rx: 4,
+            }));
+            svg.appendChild(svgEl("text", {
+                class: "pv-svg-sublabel",
+                x: info.x,
+                y: subY + 10,
+                "text-anchor": "middle",
+                "font-size": 9,
+            }, info.node.sublabel));
+        }
+
+        info.ptrs.forEach((ptr, idx) => {
+            const pObj = ptr && typeof ptr === "object" ? ptr : { name: String(ptr) };
+            appendSvgPointerBadge(svg, info.x, info.y - 18 - idx * 20, pObj.name, pObj.color, "top");
+        });
+    }
+
+    return svg;
+}
+
+function renderTreeSvg(root, opts = {}) {
+    if (!root) {
+        return el("span", "pv-queue-empty", opts.emptyText ?? "Empty tree");
+    }
+    const isNary = opts.mode === "nary" || (opts.mode !== "binary" && Array.isArray(root.children));
+    return isNary ? renderSingleNaryTreeSvg(root, opts) : renderSingleBinaryTreeSvg(root, opts);
+}
+
+function renderTreeView(view) {
+    const wrap = el("div", "pv-view pv-view-tree");
+    if (view.label) wrap.appendChild(el("div", "pv-view-label", view.label));
+
+    if (Array.isArray(view.trees)) {
+        const grid = el("div", "pv-tree-multi");
+        const count = view.trees.length;
+        if (view.columns) {
+            grid.style.gridTemplateColumns = `repeat(${view.columns}, minmax(0, 1fr))`;
+        } else if (count === 2) {
+            grid.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+        } else {
+            grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+        }
+
+        for (const t of view.trees) {
+            const card = el("div", "pv-tree-card");
+            if (t.title || t.label) {
+                card.appendChild(el("div", "pv-tree-subhead", t.title || t.label));
+            }
+            const scroller = el("div", "pv-svg-scroll");
+            scroller.appendChild(renderTreeSvg(t.root, {
+                mode: t.mode ?? view.mode,
+                compact: t.compact ?? (count >= 3),
+                emptyText: t.emptyText ?? view.emptyText,
+                title: t.title || t.label,
+            }));
+            card.appendChild(scroller);
+            grid.appendChild(card);
+        }
+        wrap.appendChild(grid);
+        return wrap;
+    }
+
+    const scroller = el("div", "pv-svg-scroll");
+    scroller.appendChild(renderTreeSvg(view.root, {
+        mode: view.mode,
+        compact: view.compact,
+        emptyText: view.emptyText,
+        title: view.label,
+    }));
+    wrap.appendChild(scroller);
+    return wrap;
+}
+
+function renderSingleLinkedList(spec) {
+    const rawNodes = Array.isArray(spec.nodes) ? spec.nodes : [];
+    if (rawNodes.length === 0) {
+        return el("span", "pv-queue-empty", spec.emptyText ?? "NULL");
+    }
+
+    const nodes = rawNodes.map((n) => (n && typeof n === "object" ? n : { value: n }));
+    const pointers = Array.isArray(spec.pointers) ? spec.pointers : [];
+    const arcs = Array.isArray(spec.arcs) ? spec.arcs : [];
+    const gap = 38;
+    const nodeH = 34;
+
+    const topPtrs = new Map();
+    const botPtrs = new Map();
+    let maxTopPtrs = 0;
+    let maxBotPtrs = 0;
+    for (const ptr of pointers) {
+        const isBot = ptr.position === "bottom";
+        const bucket = isBot ? botPtrs : topPtrs;
+        if (!bucket.has(ptr.index)) bucket.set(ptr.index, []);
+        bucket.get(ptr.index).push(ptr);
+        const len = bucket.get(ptr.index).length;
+        if (isBot) maxBotPtrs = Math.max(maxBotPtrs, len);
+        else maxTopPtrs = Math.max(maxTopPtrs, len);
+    }
+
+    const hasTopArc = arcs.some((a) => (a.position || "top") === "top");
+    const hasBotArc = arcs.some((a) => a.position === "bottom");
+
+    const topPad = 18 + maxTopPtrs * 22 + (hasTopArc ? 38 : 0);
+    const botPad = 18 + maxBotPtrs * 22 + (hasBotArc ? 38 : 0);
+    const nodeY = topPad;
+
+    const hasArcToNull = arcs.some((a) => a.to === "null");
+    const lastNode = nodes[nodes.length - 1];
+    const showNull = spec.showNull !== false && (lastNode.nextArrow !== "none" || hasArcToNull);
+
+    let cursorX = 24;
+    const boxes = nodes.map((node, idx) => {
+        const label = String(node.value ?? node.val ?? "");
+        const w = Math.max(68, label.length * 7.6 + 34);
+        const box = {
+            idx,
+            node,
+            label,
+            x: cursorX,
+            y: nodeY,
+            w,
+            h: nodeH,
+            cx: cursorX + w / 2,
+            ptrCx: cursorX + w - 11,
+        };
+        cursorX += w + gap;
+        return box;
+    });
+
+    let nullBox = null;
+    if (showNull) {
+        nullBox = { x: cursorX, y: nodeY + 4, w: 46, h: nodeH - 8, cx: cursorX + 23 };
+        cursorX += 46 + 24;
+    } else {
+        cursorX += 10;
+    }
+
+    const width = Math.max(200, cursorX);
+    const height = topPad + nodeH + botPad;
+
+    const svg = svgEl("svg", {
+        class: "pv-svg pv-svg-ll",
+        viewBox: `0 0 ${width} ${height}`,
+        width,
+        height,
+        role: "img",
+        "aria-label": spec.label || "Linked list diagram",
+    });
+
+    const markers = addSvgArrowMarkers(svg, `pv-m-${++svgUid}`);
+
+    // Straight next arrows between consecutive boxes
+    for (let i = 0; i < boxes.length; i += 1) {
+        const cur = boxes[i];
+        const arrowType = cur.node.nextArrow || "right";
+        if (arrowType === "none") continue;
+        const target = i + 1 < boxes.length ? boxes[i + 1] : nullBox;
+        if (!target) continue;
+
+        const y = nodeY + nodeH / 2;
+        const st = normalizeState(cur.node.nextState || (arrowType === "broken" ? "removed" : "default"));
+        if (arrowType === "left") {
+            svg.appendChild(svgEl("line", {
+                class: `pv-svg-edge pv-state-${st}`,
+                x1: target.x - 1,
+                y1: y,
+                x2: cur.x + cur.w + 3,
+                y2: y,
+                "marker-end": `url(#${markers[st]})`,
+            }));
+        } else if (arrowType === "broken") {
+            const x1 = cur.x + cur.w;
+            const x2 = target.x - 3;
+            svg.appendChild(svgEl("line", {
+                class: "pv-svg-edge pv-state-removed",
+                x1,
+                y1: y,
+                x2,
+                y2: y,
+                "stroke-dasharray": "4 3",
+            }));
+            const mx = (x1 + x2) / 2;
+            svg.appendChild(svgEl("path", {
+                d: `M ${mx - 4.5} ${y - 4.5} L ${mx + 4.5} ${y + 4.5} M ${mx + 4.5} ${y - 4.5} L ${mx - 4.5} ${y + 4.5}`,
+                stroke: "var(--hard)",
+                "stroke-width": 2,
+                "stroke-linecap": "round",
+            }));
+        } else {
+            svg.appendChild(svgEl("line", {
+                class: `pv-svg-edge pv-state-${st}`,
+                x1: cur.x + cur.w,
+                y1: y,
+                x2: target.x - 2,
+                y2: y,
+                "marker-end": `url(#${markers[st]})`,
+            }));
+        }
+    }
+
+    // Node boxes
+    for (const box of boxes) {
+        const st = normalizeState(box.node.state);
+        const g = svgEl("g", { class: `pv-svg-node pv-state-${st}${box.node.sentinel ? " pv-svg-sentinel" : ""}` });
+        g.appendChild(svgEl("rect", {
+            x: box.x,
+            y: box.y,
+            width: box.w,
+            height: box.h,
+            rx: 8,
+            "stroke-dasharray": box.node.sentinel ? "5 3" : null,
+        }));
+        const splitX = box.x + box.w - 22;
+        g.appendChild(svgEl("line", {
+            class: "pv-svg-ll-divider",
+            x1: splitX,
+            y1: box.y + 4,
+            x2: splitX,
+            y2: box.y + box.h - 4,
+        }));
+        g.appendChild(svgEl("circle", {
+            class: "pv-svg-ll-dot",
+            cx: box.ptrCx,
+            cy: box.y + box.h / 2,
+            r: 3,
+        }));
+        g.appendChild(svgEl("text", {
+            class: "pv-svg-node-text",
+            x: box.x + (box.w - 22) / 2,
+            y: box.y + box.h / 2 + 4.2,
+            "text-anchor": "middle",
+            "font-size": 12.2,
+        }, box.label));
+        svg.appendChild(g);
+    }
+
+    if (nullBox) {
+        const g = svgEl("g", { class: "pv-svg-null" });
+        g.appendChild(svgEl("rect", {
+            x: nullBox.x,
+            y: nullBox.y,
+            width: nullBox.w,
+            height: nullBox.h,
+            rx: 6,
+            "stroke-dasharray": "4 3",
+        }));
+        g.appendChild(svgEl("text", {
+            x: nullBox.cx,
+            y: nullBox.y + nullBox.h / 2 + 3.8,
+            "text-anchor": "middle",
+            "font-size": 10.5,
+            "font-weight": 700,
+        }, "NULL"));
+        svg.appendChild(g);
+    }
+
+    // Curved rewiring / bypass / cycle arcs
+    for (const arc of arcs) {
+        const fromBox = boxes[arc.from];
+        const toBox = arc.to === "null" ? nullBox : boxes[arc.to];
+        if (!fromBox || !toBox) continue;
+        const pos = arc.position === "bottom" ? "bottom" : "top";
+        const st = normalizeState(arc.state || "active");
+        const x1 = fromBox.cx;
+        const x2 = toBox.cx;
+        const span = Math.abs(x2 - x1);
+        const arcDepth = Math.min(48, Math.max(24, span * 0.18)) + (pos === "top" ? maxTopPtrs * 12 : maxBotPtrs * 12);
+        const y1 = pos === "top" ? nodeY : nodeY + nodeH;
+        const y2 = pos === "top" ? (arc.to === "null" ? nullBox.y : nodeY) : (arc.to === "null" ? nullBox.y + nullBox.h : nodeY + nodeH);
+        const cy = pos === "top" ? y1 - arcDepth : y1 + arcDepth;
+        const mx = (x1 + x2) / 2;
+
+        svg.appendChild(svgEl("path", {
+            class: `pv-svg-edge pv-svg-arc pv-state-${st}`,
+            fill: "none",
+            d: `M ${x1} ${y1} Q ${mx} ${cy}, ${x2} ${y2}`,
+            "stroke-dasharray": arc.dashed ? "5 3" : null,
+            "marker-end": `url(#${markers[st]})`,
+        }));
+
+        if (arc.label) {
+            const ly = (y1 + cy) / 2 + (pos === "top" ? -3 : 6);
+            const lw = measureSvgPillWidth(arc.label, 28, 5.8, 10);
+            svg.appendChild(svgEl("rect", {
+                class: `pv-svg-edge-label-bg pv-state-${st}`,
+                x: mx - lw / 2,
+                y: ly - 7,
+                width: lw,
+                height: 15,
+                rx: 4,
+            }));
+            svg.appendChild(svgEl("text", {
+                class: "pv-svg-edge-label",
+                x: mx,
+                y: ly + 3.5,
+                "text-anchor": "middle",
+                "font-size": 9.5,
+            }, arc.label));
+        }
+    }
+
+    // Pointer badges
+    for (const [idx, list] of topPtrs.entries()) {
+        const box = boxes[idx];
+        if (!box) continue;
+        list.forEach((ptr, k) => {
+            appendSvgPointerBadge(svg, box.cx, nodeY - k * 21, ptr.name, ptr.color, "top");
+        });
+    }
+    for (const [idx, list] of botPtrs.entries()) {
+        const box = boxes[idx];
+        if (!box) continue;
+        list.forEach((ptr, k) => {
+            appendSvgPointerBadge(svg, box.cx, nodeY + nodeH + k * 21, ptr.name, ptr.color, "bottom");
+        });
+    }
+
+    return svg;
+}
+
+function renderLinkedListView(view) {
+    const wrap = el("div", "pv-view pv-view-ll");
+    if (view.label) wrap.appendChild(el("div", "pv-view-label", view.label));
+
+    if (Array.isArray(view.lists)) {
+        const stack = el("div", "pv-ll-stack");
+        for (const listSpec of view.lists) {
+            const row = el("div", "pv-ll-row");
+            if (listSpec.label) {
+                row.appendChild(el("div", "pv-ll-row-label", listSpec.label));
+            }
+            const scroller = el("div", "pv-svg-scroll");
+            scroller.appendChild(renderSingleLinkedList(listSpec));
+            row.appendChild(scroller);
+            stack.appendChild(row);
+        }
+        wrap.appendChild(stack);
+        return wrap;
+    }
+
+    const scroller = el("div", "pv-svg-scroll");
+    scroller.appendChild(renderSingleLinkedList(view));
+    wrap.appendChild(scroller);
+    return wrap;
+}
+
+function renderBarsView(view) {
+    const wrap = el("div", "pv-view pv-view-bars");
+    if (view.label) wrap.appendChild(el("div", "pv-view-label", view.label));
+
+    const rawItems = Array.isArray(view.items) ? view.items : [];
+    if (rawItems.length === 0) {
+        wrap.appendChild(el("span", "pv-queue-empty", view.emptyText ?? "Empty"));
+        return wrap;
+    }
+
+    const items = rawItems.map((it) => (it && typeof it === "object" ? it : { value: Number(it) || 0 }));
+    const pointers = Array.isArray(view.pointers) ? view.pointers : [];
+    const overlays = Array.isArray(view.overlays) ? view.overlays : [];
+
+    const maxVal = Math.max(
+        1,
+        Number(view.maxValue) || 0,
+        ...items.map((it) => Math.max(0, Number(it.value) || 0) + Math.max(0, Number(it.water) || 0)),
+        ...overlays.map((ov) => Math.max(0, Number(ov.height) || 0))
+    );
+
+    const topPtrs = new Map();
+    const botPtrs = new Map();
+    let maxTopPtrs = 0;
+    let maxBotPtrs = 0;
+    for (const ptr of pointers) {
+        const isBot = ptr.position === "bottom";
+        const bucket = isBot ? botPtrs : topPtrs;
+        if (!bucket.has(ptr.index)) bucket.set(ptr.index, []);
+        bucket.get(ptr.index).push(ptr);
+        const len = bucket.get(ptr.index).length;
+        if (isBot) maxBotPtrs = Math.max(maxBotPtrs, len);
+        else maxTopPtrs = Math.max(maxTopPtrs, len);
+    }
+
+    const barW = 30;
+    const gap = 12;
+    const padLeft = 36;
+    const padRight = 20;
+    const plotH = 148;
+    const padTop = 26 + maxTopPtrs * 20;
+    const padBottom = 34 + maxBotPtrs * 20;
+    const plotW = items.length * barW + Math.max(0, items.length - 1) * gap;
+    const width = Math.max(240, padLeft + plotW + padRight);
+    const height = padTop + plotH + padBottom;
+    const baseY = padTop + plotH;
+
+    const yFor = (v) => baseY - (Math.max(0, Number(v) || 0) / maxVal) * plotH;
+    const xFor = (idx) => padLeft + idx * (barW + gap);
+    const cxFor = (idx) => xFor(idx) + barW / 2;
+
+    const svg = svgEl("svg", {
+        class: "pv-svg pv-svg-bars",
+        viewBox: `0 0 ${width} ${height}`,
+        width,
+        height,
+        role: "img",
+        "aria-label": view.label || "Bar chart diagram",
+    });
+
+    // Horizontal Y-axis gridlines
+    const ticks = [0, maxVal / 2, maxVal];
+    ticks.forEach((tickVal, idx) => {
+        const y = yFor(tickVal);
+        svg.appendChild(svgEl("line", {
+            class: idx === 0 ? "pv-svg-axis" : "pv-svg-gridline",
+            x1: padLeft - 6,
+            y1: y,
+            x2: padLeft + plotW + 6,
+            y2: y,
+        }));
+        const label = Number.isInteger(tickVal) ? String(tickVal) : tickVal.toFixed(1);
+        svg.appendChild(svgEl("text", {
+            class: "pv-svg-axis-label",
+            x: padLeft - 10,
+            y: y + 3.5,
+            "text-anchor": "end",
+            "font-size": 9.5,
+        }, label));
+    });
+
+    // Bars + water columns
+    items.forEach((item, idx) => {
+        const st = normalizeState(item.state);
+        const val = Math.max(0, Number(item.value) || 0);
+        const water = Math.max(0, Number(item.water) || 0);
+        const x = xFor(idx);
+        const barH = (val / maxVal) * plotH;
+        const barY = baseY - barH;
+
+        svg.appendChild(svgEl("rect", {
+            class: `pv-svg-bar pv-state-${st}`,
+            x,
+            y: val > 0 ? barY : baseY - 2,
+            width: barW,
+            height: val > 0 ? barH : 2,
+            rx: 4,
+        }));
+
+        if (water > 0) {
+            const wH = (water / maxVal) * plotH;
+            const wY = barY - wH;
+            svg.appendChild(svgEl("rect", {
+                class: "pv-svg-water",
+                x: x + 1,
+                y: wY,
+                width: barW - 2,
+                height: wH,
+                rx: 2,
+            }));
+            svg.appendChild(svgEl("line", {
+                class: "pv-svg-water-top",
+                x1: x + 1,
+                y1: wY,
+                x2: x + barW - 1,
+                y2: wY,
+            }));
+            if (wH >= 14) {
+                svg.appendChild(svgEl("text", {
+                    class: "pv-svg-water-text",
+                    x: cxFor(idx),
+                    y: wY + wH / 2 + 3.5,
+                    "text-anchor": "middle",
+                    "font-size": 9.5,
+                }, `+${water}`));
+            }
+        }
+
+        const valLabelY = (water > 0 ? yFor(val + water) : barY) - 6;
+        svg.appendChild(svgEl("text", {
+            class: "pv-svg-bar-val",
+            x: cxFor(idx),
+            y: Math.max(12, valLabelY),
+            "text-anchor": "middle",
+            "font-size": 10.5,
+        }, String(item.value ?? 0)));
+
+        svg.appendChild(svgEl("text", {
+            class: "pv-svg-bar-idx",
+            x: cxFor(idx),
+            y: baseY + 14,
+            "text-anchor": "middle",
+            "font-size": 10,
+        }, item.label ?? idx));
+    });
+
+    // Shaded overlays (container area / active rectangle)
+    for (const ov of overlays) {
+        const from = Math.max(0, Math.min(items.length - 1, Number(ov.from) || 0));
+        const to = Math.max(0, Math.min(items.length - 1, Number(ov.to) || 0));
+        const lo = Math.min(from, to);
+        const hi = Math.max(from, to);
+        const ovH = Math.max(0, Number(ov.height) || 0);
+        if (ovH <= 0) continue;
+
+        const st = normalizeState(ov.state || "active");
+        const mode = ov.mode === "container" ? "container" : "rect";
+        const x1 = mode === "container" ? cxFor(lo) : xFor(lo);
+        const x2 = mode === "container" ? cxFor(hi) : xFor(hi) + barW;
+        const ovY = yFor(ovH);
+        const ovPxH = Math.max(2, baseY - ovY);
+
+        svg.appendChild(svgEl("rect", {
+            class: `pv-svg-overlay pv-state-${st}`,
+            x: x1,
+            y: ovY,
+            width: Math.max(4, x2 - x1),
+            height: ovPxH,
+            rx: 4,
+            "stroke-dasharray": mode === "rect" ? "5 3" : null,
+        }));
+
+        if (ov.label) {
+            const lw = measureSvgPillWidth(ov.label, 38, 6.2, 12);
+            const rawMx = (x1 + x2) / 2;
+            const mx = Math.max(padLeft + lw / 2, Math.min(padLeft + plotW - lw / 2, rawMx));
+            const ly = Math.max(padTop + 10, ovY + Math.min(18, ovPxH / 2 + 4));
+            svg.appendChild(svgEl("rect", {
+                class: `pv-svg-overlay-pill pv-state-${st}`,
+                x: mx - lw / 2,
+                y: ly - 10,
+                width: lw,
+                height: 17,
+                rx: 8,
+            }));
+            svg.appendChild(svgEl("text", {
+                class: "pv-svg-overlay-text",
+                x: mx,
+                y: ly + 2,
+                "text-anchor": "middle",
+                "font-size": 10,
+                "font-weight": 700,
+            }, ov.label));
+        }
+    }
+
+    // Pointers
+    for (const [idx, list] of topPtrs.entries()) {
+        if (idx < 0 || idx >= items.length) continue;
+        list.forEach((ptr, k) => {
+            appendSvgPointerBadge(svg, cxFor(idx), padTop - 2 - k * 20, ptr.name, ptr.color, "top");
+        });
+    }
+    for (const [idx, list] of botPtrs.entries()) {
+        if (idx < 0 || idx >= items.length) continue;
+        list.forEach((ptr, k) => {
+            appendSvgPointerBadge(svg, cxFor(idx), baseY + 18 + k * 20, ptr.name, ptr.color, "bottom");
+        });
+    }
+
+    const scroller = el("div", "pv-svg-scroll");
+    scroller.appendChild(svg);
+    wrap.appendChild(scroller);
+    return wrap;
+}
+
 const VIEW_RENDERERS = {
     array: renderArrayView,
     queue: renderQueueView,
     grid: renderGridView,
     map: renderMapView,
     kv: renderKvView,
+    tree: renderTreeView,
+    "linked-list": renderLinkedListView,
+    bars: renderBarsView,
     custom: renderCustomView,
 };
 
@@ -305,7 +1285,7 @@ export function mountPlayer(container, demo) {
     // Header + presets
     const header = el("div", "pv-header");
     const titleWrap = el("div", "pv-title-wrap");
-    titleWrap.appendChild(el("h3", "pv-title", demo.title || `Problem ${demo.id} Demo`));
+    titleWrap.appendChild(el("h3", "pv-title", demo.title || `Problem ${demo.id}`));
     const subEl = el("p", "pv-subtitle");
     titleWrap.appendChild(subEl);
     header.appendChild(titleWrap);
@@ -313,7 +1293,7 @@ export function mountPlayer(container, demo) {
     const presetRow = el("div", "pv-presets");
     const presetButtons = [];
     demo.presets.forEach((preset, idx) => {
-        const btn = el("button", "pv-preset-btn", preset.name);
+        const btn = el("button", "pv-preset-btn", preset.name ?? preset.label ?? `Preset ${idx + 1}`);
         btn.type = "button";
         btn.addEventListener("click", () => applyPreset(idx));
         presetRow.appendChild(btn);
@@ -340,6 +1320,7 @@ export function mountPlayer(container, demo) {
     const form = el("form", "pv-form");
     const fieldInputs = new Map();
     for (const field of demo.fields) {
+        const fieldKey = field.key ?? field.name;
         const group = el("label", "pv-field");
         group.appendChild(el("span", "pv-field-label", field.label));
         const input = el("input", "pv-field-input");
@@ -349,7 +1330,7 @@ export function mountPlayer(container, demo) {
         if (field.placeholder) input.placeholder = field.placeholder;
         group.appendChild(input);
         form.appendChild(group);
-        fieldInputs.set(field.key, { field, input });
+        fieldInputs.set(fieldKey, { field, input });
     }
 
     const runBtn = el("button", "pv-run-btn", "Run");

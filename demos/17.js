@@ -1,5 +1,57 @@
 const KEYPAD = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
 const MAX_STEPS = 200;
+const MAX_TREE_NODES = 42;
+
+function createDecisionTree(rootVal, rootSublabel) {
+    let nextId = 1;
+    let nodeCount = 1;
+    let capped = false;
+    const root = { id: 0, val: rootVal, sublabel: rootSublabel, edgeLabel: null, status: "default", children: [] };
+
+    function addChild(parent, val, edgeLabel, sublabel = null, status = "default") {
+        if (!parent) return null;
+        if (nodeCount >= MAX_TREE_NODES) {
+            capped = true;
+            return null;
+        }
+        const child = { id: nextId++, val, sublabel, edgeLabel, status, children: [] };
+        parent.children.push(child);
+        nodeCount += 1;
+        return child;
+    }
+
+    function snapshot(activeIds, activeId) {
+        const activeSet = new Set(activeIds);
+        function clone(node) {
+            const onPath = activeSet.has(node.id);
+            const isCur = node.id === activeId;
+            let state = "default";
+            if (node.status === "found") state = "found";
+            else if (node.status === "removed") state = "removed";
+            else if (isCur) state = "active";
+            else if (onPath) state = "highlight";
+
+            const out = { val: node.val, state };
+            if (node.sublabel) out.sublabel = node.sublabel;
+            if (node.edgeLabel !== null && node.edgeLabel !== undefined) {
+                out.edgeLabel = node.edgeLabel;
+                out.edgeState = node.status === "removed" ? "removed" : (onPath || isCur ? "active" : "default");
+            }
+            if (node.children.length > 0) {
+                out.children = node.children.map(clone);
+            }
+            return out;
+        }
+        return {
+            type: "tree",
+            mode: "nary",
+            label: capped ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)` : "Decision Tree",
+            root: clone(root),
+        };
+    }
+
+    return { root, addChild, snapshot };
+}
 
 export default {
     id: 17,
@@ -61,6 +113,8 @@ export default {
         const len = digits.length;
         const current = Array(len).fill("_");
         let truncated = false;
+        const tree = createDecisionTree(current.join(""), `idx=${len - 1}`);
+        const activeStack = [tree.root.id];
 
         steps.push({
             title: "Start `dfs(digits, " + (len - 1) + ", current, result)`",
@@ -76,6 +130,7 @@ export default {
                         { label: "Total Found", value: 0 },
                     ],
                 },
+                tree.snapshot(activeStack, tree.root.id),
                 {
                     type: "array",
                     label: "digits",
@@ -91,11 +146,15 @@ export default {
             ],
         });
 
-        function dfs(idx) {
+        function dfs(idx, parentNode) {
             if (truncated) return;
             if (idx < 0) {
                 const word = current.join("");
                 result.push(word);
+                if (parentNode) {
+                    parentNode.status = "found";
+                    parentNode.sublabel = `#${result.length}`;
+                }
                 if (steps.length >= MAX_STEPS) {
                     truncated = true;
                     return;
@@ -115,6 +174,7 @@ export default {
                                 { label: "Total Found", value: result.length },
                             ],
                         },
+                        tree.snapshot(activeStack, parentNode ? parentNode.id : -1),
                         {
                             type: "array",
                             label: "current buffer",
@@ -140,7 +200,15 @@ export default {
             for (const c of letters) {
                 if (truncated) return;
                 current[idx] = c;
+                const childNode = tree.addChild(
+                    parentNode,
+                    current.join(""),
+                    c,
+                    idx > 0 ? `idx=${idx - 1}` : null,
+                );
+                if (childNode) activeStack.push(childNode.id);
                 if (steps.length >= MAX_STEPS) {
+                    if (childNode) activeStack.pop();
                     truncated = true;
                     return;
                 }
@@ -159,6 +227,7 @@ export default {
                                 { label: "Total Found", value: result.length },
                             ],
                         },
+                        tree.snapshot(activeStack, childNode ? childNode.id : -1),
                         {
                             type: "array",
                             label: "digits",
@@ -176,11 +245,12 @@ export default {
                         },
                     ],
                 });
-                dfs(idx - 1);
+                dfs(idx - 1, childNode);
+                if (childNode) activeStack.pop();
             }
         }
 
-        dfs(len - 1);
+        dfs(len - 1, tree.root);
 
         steps.push({
             title: truncated ? "Trace capped at `" + MAX_STEPS + "` steps" : "Return `result` (`" + result.length + "` combinations)",
@@ -195,6 +265,7 @@ export default {
                     label: "Final Result",
                     items: [{ label: "Total Combinations", value: result.length, accent: true }],
                 },
+                tree.snapshot([], -1),
                 {
                     type: "queue",
                     label: "result Combinations",

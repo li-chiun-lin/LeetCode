@@ -1,5 +1,5 @@
-import { loadDemo } from "../demos/registry.js?v=2";
-import { mountPlayer } from "./player.js?v=2";
+import { loadDemo } from "../demos/registry.js?v=18";
+import { mountPlayer } from "./player.js?v=18";
 
 const PAGE_SIZE = 150;
 
@@ -8,7 +8,7 @@ const state = {
     problemsById: new Map(),
     filtered: [],
     renderedCount: 0,
-    filters: { query: "", bucket: "all", diff: "all", status: "all" },
+    filters: { query: "", diff: "all", tag: "all" },
     activeId: null,
     activePlayers: [],
     renderToken: 0,
@@ -21,7 +21,7 @@ function destroyActivePlayers() {
     }
 }
 
-function createDemoSection(kickerText = "Interactive Demonstration", id = null) {
+function createDemoSection(kickerText = "Interactive Visualization", id = null) {
     const section = document.createElement("section");
     if (id) section.id = id;
     section.className = "demo-section";
@@ -33,7 +33,7 @@ function createDemoSection(kickerText = "Interactive Demonstration", id = null) 
 
     const host = document.createElement("div");
     host.className = "demo-host";
-    host.innerHTML = `<div class="loading-box">Loading interactive demo…</div>`;
+    host.innerHTML = `<div class="loading-box">Loading interactive visualization…</div>`;
     section.appendChild(host);
 
     return { section, host };
@@ -60,6 +60,7 @@ const dom = {
     sidebar: document.getElementById("sidebar"),
     sidebarBackdrop: document.getElementById("sidebar-backdrop"),
     searchInput: document.getElementById("search-input"),
+    tagFilter: document.getElementById("tag-filter"),
     resultCount: document.getElementById("result-count"),
     problemList: document.getElementById("problem-list"),
     mainContent: document.getElementById("main-content"),
@@ -98,14 +99,53 @@ function applyTheme(theme) {
     }
 }
 
+const MOBILE_MQ = window.matchMedia("(max-width: 900px)");
+
+function isMobileViewport() {
+    return MOBILE_MQ.matches;
+}
+
 function setSidebarOpen(open) {
-    dom.sidebar.classList.toggle("is-open", open);
-    dom.sidebarBackdrop.classList.toggle("hidden", !open);
+    if (isMobileViewport()) {
+        dom.sidebar.classList.toggle("is-open", open);
+        dom.sidebarBackdrop.classList.toggle("hidden", !open);
+        dom.menuToggle.setAttribute("aria-expanded", String(open));
+    } else {
+        dom.sidebar.classList.remove("is-open");
+        dom.sidebarBackdrop.classList.add("hidden");
+        dom.sidebar.classList.toggle("is-collapsed", !open);
+        localStorage.setItem("lc-sidebar-collapsed", open ? "0" : "1");
+        dom.menuToggle.setAttribute("aria-expanded", String(open));
+    }
 }
 
 function initSidebarDrawer() {
+    const syncViewport = () => {
+        if (isMobileViewport()) {
+            dom.sidebar.classList.remove("is-collapsed");
+            dom.sidebar.classList.remove("is-open");
+            dom.sidebarBackdrop.classList.add("hidden");
+            dom.menuToggle.setAttribute("aria-expanded", "false");
+        } else {
+            const collapsed = localStorage.getItem("lc-sidebar-collapsed") === "1";
+            dom.sidebar.classList.remove("is-open");
+            dom.sidebarBackdrop.classList.add("hidden");
+            dom.sidebar.classList.toggle("is-collapsed", collapsed);
+            dom.menuToggle.setAttribute("aria-expanded", String(!collapsed));
+        }
+    };
+
+    syncViewport();
+    if (typeof MOBILE_MQ.addEventListener === "function") {
+        MOBILE_MQ.addEventListener("change", syncViewport);
+    }
+
     dom.menuToggle.addEventListener("click", () => {
-        setSidebarOpen(!dom.sidebar.classList.contains("is-open"));
+        if (isMobileViewport()) {
+            setSidebarOpen(!dom.sidebar.classList.contains("is-open"));
+        } else {
+            setSidebarOpen(dom.sidebar.classList.contains("is-collapsed"));
+        }
     });
     dom.sidebarBackdrop.addEventListener("click", () => setSidebarOpen(false));
 }
@@ -113,15 +153,13 @@ function initSidebarDrawer() {
 function applyFilters() {
     if (!state.manifest) return;
     const q = state.filters.query.trim().toLowerCase();
-    const { bucket, diff, status } = state.filters;
+    const { diff, tag } = state.filters;
 
     state.filtered = state.manifest.problems.filter((p) => {
-        if (bucket !== "all" && p.bucket !== bucket) return false;
         if (diff !== "all" && p.diff !== diff) return false;
-        if (status === "demo" && !p.demo) return false;
-        if (status === "unsolved" && p.solved) return false;
+        if (tag !== "all" && !(Array.isArray(p.tags) && p.tags.includes(tag))) return false;
         if (q) {
-            const hay = `${p.id}. ${p.title}`.toLowerCase();
+            const hay = `${p.id}. ${p.title} ${(p.tags || []).join(" ")}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -165,7 +203,9 @@ function appendProblemPage() {
         badges.appendChild(diffEl);
 
         a.appendChild(badges);
-        a.addEventListener("click", () => setSidebarOpen(false));
+        a.addEventListener("click", () => {
+            if (isMobileViewport()) setSidebarOpen(false);
+        });
         frag.appendChild(a);
     }
 
@@ -203,6 +243,27 @@ function setFilterButton(filterName, value) {
     applyFilters();
 }
 
+function setTagFilter(tagValue) {
+    state.filters.tag = tagValue || "all";
+    if (dom.tagFilter) {
+        dom.tagFilter.value = state.filters.tag;
+    }
+    if (!isMobileViewport() && dom.sidebar.classList.contains("is-collapsed")) {
+        setSidebarOpen(true);
+    }
+    applyFilters();
+}
+
+function resetAllFilters() {
+    state.filters.query = "";
+    if (dom.searchInput) dom.searchInput.value = "";
+    state.filters.diff = "all";
+    document.querySelectorAll(`.filter-btn[data-filter="diff"]`).forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.value === "all");
+    });
+    setTagFilter("all");
+}
+
 function initFilters() {
     let debounceTimer = null;
     dom.searchInput.addEventListener("input", () => {
@@ -218,6 +279,13 @@ function initFilters() {
             setFilterButton(btn.dataset.filter, btn.dataset.value);
         });
     });
+
+    if (dom.tagFilter) {
+        dom.tagFilter.addEventListener("change", () => {
+            state.filters.tag = dom.tagFilter.value || "all";
+            applyFilters();
+        });
+    }
 
     dom.problemList.addEventListener("scroll", () => {
         if (state.renderedCount >= state.filtered.length) return;
@@ -291,10 +359,15 @@ function renderInlineMathToken(expr) {
 }
 
 function renderMarkdownWithMath(rawMd, bucket) {
-    const lines = rawMd.replace(/\r\n/g, "\n").split("\n");
+    const strippedMd = rawMd.replace(/\r\n/g, "\n").replace(/^---\n[\s\S]*?\n---(?:\n|$)/, "");
+    const lines = strippedMd.split("\n");
     const firstNonEmptyIdx = lines.findIndex((l) => l.trim().length > 0);
     if (firstNonEmptyIdx !== -1 && /^\s*#\s*(easy|mediu+m|hard)\b/i.test(lines[firstNonEmptyIdx])) {
         lines.splice(firstNonEmptyIdx, 1);
+        const nextNonEmptyIdx = lines.findIndex((l) => l.trim().length > 0);
+        if (nextNonEmptyIdx !== -1 && /^\s*\*\*Tags:\*\*\s*.+$/i.test(lines[nextNonEmptyIdx])) {
+            lines.splice(nextNonEmptyIdx, 1);
+        }
     }
 
     let text = lines.join("\n");
@@ -360,14 +433,44 @@ function renderMarkdownWithMath(rawMd, bucket) {
     return container;
 }
 
-function makeProblemSectionCard(kickerText, cardClass, nodes) {
+function makeProblemSectionCard(kickerText, cardClass, nodes, options = {}) {
     const section = document.createElement("section");
     section.className = `problem-card ${cardClass}`;
 
-    const kicker = document.createElement("div");
-    kicker.className = "card-kicker";
-    kicker.textContent = kickerText;
-    section.appendChild(kicker);
+    if (options.collapsible) {
+        const startCollapsed = Boolean(options.defaultCollapsed);
+        section.classList.add("is-collapsible");
+        if (startCollapsed) {
+            section.classList.add("is-collapsed");
+        }
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "card-kicker-toggle";
+        toggleBtn.setAttribute("aria-expanded", String(!startCollapsed));
+
+        const kicker = document.createElement("span");
+        kicker.className = "card-kicker";
+        kicker.textContent = kickerText;
+        toggleBtn.appendChild(kicker);
+
+        const indicator = document.createElement("span");
+        indicator.className = "card-toggle-indicator";
+        indicator.setAttribute("aria-hidden", "true");
+        indicator.textContent = startCollapsed ? "Show ▸" : "Hide ▾";
+        toggleBtn.appendChild(indicator);
+
+        toggleBtn.addEventListener("click", () => {
+            const collapsed = section.classList.toggle("is-collapsed");
+            toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+            indicator.textContent = collapsed ? "Show ▸" : "Hide ▾";
+        });
+        section.appendChild(toggleBtn);
+    } else {
+        const kicker = document.createElement("div");
+        kicker.className = "card-kicker";
+        kicker.textContent = kickerText;
+        section.appendChild(kicker);
+    }
 
     const body = document.createElement("div");
     body.className = "markdown-body";
@@ -431,10 +534,20 @@ function splitProblemSections(parsedContainer) {
                 group.appendChild(heading);
 
                 if (expNodes.length > 0) {
-                    group.appendChild(makeProblemSectionCard("Solution", "explanation-card", expNodes));
+                    group.appendChild(
+                        makeProblemSectionCard("Solution", "explanation-card", expNodes, {
+                            collapsible: true,
+                            defaultCollapsed: true,
+                        })
+                    );
                 }
                 if (subCodeNodes.length > 0) {
-                    group.appendChild(makeProblemSectionCard("Source Code", "solution-card", subCodeNodes));
+                    group.appendChild(
+                        makeProblemSectionCard("Source Code", "solution-card", subCodeNodes, {
+                            collapsible: true,
+                            defaultCollapsed: true,
+                        })
+                    );
                 }
                 approachSections.push(group);
             }
@@ -468,9 +581,18 @@ function splitProblemSections(parsedContainer) {
         approachSections,
         explanationCard:
             explanationNodes.length > 0
-                ? makeProblemSectionCard("Solution", "explanation-card", explanationNodes)
+                ? makeProblemSectionCard("Solution", "explanation-card", explanationNodes, {
+                      collapsible: true,
+                      defaultCollapsed: true,
+                  })
                 : null,
-        codeCard: codeNodes.length > 0 ? makeProblemSectionCard("Source Code", "solution-card", codeNodes) : null,
+        codeCard:
+            codeNodes.length > 0
+                ? makeProblemSectionCard("Source Code", "solution-card", codeNodes, {
+                      collapsible: true,
+                      defaultCollapsed: true,
+                  })
+                : null,
     };
 }
 
@@ -565,6 +687,48 @@ async function enhanceCodeAndDiagrams(root) {
     }
 }
 
+function buildHeroAtelierLayer() {
+    return `
+        <div class="hero-atelier-bg" aria-hidden="true"></div>
+        <svg class="hero-atelier-svg" viewBox="0 0 960 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+                <radialGradient id="atelier-ember-grad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f5b454" stop-opacity="0.34"/>
+                    <stop offset="50%" stop-color="#c97a24" stop-opacity="0.12"/>
+                    <stop offset="100%" stop-color="#c97a24" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+
+            <ellipse class="atelier-ember" cx="732" cy="88" rx="145" ry="74" fill="url(#atelier-ember-grad)"/>
+
+            <g class="atelier-ring-outer" fill="none" stroke="var(--brass)">
+                <circle cx="732" cy="88" r="68" stroke-width="0.9" stroke-dasharray="4 6" opacity="0.5"/>
+                <circle cx="732" cy="88" r="82" stroke-width="0.65" opacity="0.28"/>
+            </g>
+            <g class="atelier-ring-inner" fill="none" stroke="var(--brass)">
+                <circle cx="732" cy="88" r="46" stroke-width="1" stroke-dasharray="14 8 2 8" opacity="0.6"/>
+                <path d="M732 34 L732 42 M732 134 L732 142 M678 88 L686 88 M778 88 L786 88" stroke-width="1.05" opacity="0.55"/>
+            </g>
+
+            <g fill="none" stroke="var(--brass)" stroke-linecap="round" opacity="0.32">
+                <path d="M846 -6 L760 156"/>
+                <path d="M846 -6 L916 144"/>
+                <path d="M784 112 A 58 58 0 0 0 894 98" stroke-width="0.85" stroke-dasharray="2 4"/>
+            </g>
+
+            <path class="atelier-thread-base" d="M350 156 C 480 144, 595 148, 706 106 S 845 58, 960 40" fill="none" stroke="var(--crimson)" stroke-width="1.2" opacity="0.65"/>
+            <path class="atelier-thread-pulse" pathLength="100" d="M350 156 C 480 144, 595 148, 706 106 S 845 58, 960 40" fill="none" stroke="#f6c76d" stroke-width="1.6" stroke-linecap="round"/>
+
+            <circle class="atelier-mote" style="--d: 0s" cx="690" cy="128" r="1.8" fill="#f3c56e"/>
+            <circle class="atelier-mote" style="--d: 1.6s" cx="764" cy="116" r="1.5" fill="#e9b25a"/>
+            <circle class="atelier-mote" style="--d: 3.1s" cx="812" cy="74" r="1.9" fill="#f6d58f"/>
+            <circle class="atelier-mote" style="--d: 0.9s" cx="642" cy="68" r="1.3" fill="#e4a951"/>
+            <circle class="atelier-mote" style="--d: 2.3s" cx="876" cy="132" r="1.6" fill="#f2bf64"/>
+            <circle class="atelier-mote" style="--d: 4.0s" cx="722" cy="52" r="1.4" fill="#d94b3d"/>
+        </svg>
+    `;
+}
+
 function renderOverview() {
     state.activeId = null;
     updateActiveSidebarItem(null);
@@ -579,44 +743,55 @@ function renderOverview() {
     const hero = document.createElement("section");
     hero.className = "hero-card";
     hero.innerHTML = `
-        <h1>LeetCode Practice Archive</h1>
-        <p>Browse ${counts.total.toLocaleString()} problem notes organized into 1,000-problem folders, with KaTeX math rendering and interactive step-by-step trace demos.</p>
+        ${buildHeroAtelierLayer()}
+        <div class="hero-content">
+            <h1>LeetCode Practice Archive</h1>
+        </div>
     `;
     wrap.appendChild(hero);
+
+    const demoSection = document.createElement("section");
+    demoSection.className = "section-card";
+    demoSection.innerHTML = "<h2>Interactive Visualizations</h2>";
 
     const stats = document.createElement("section");
     stats.className = "stats-grid";
 
     const statCards = [
-        { label: "Total Problems", value: counts.total.toLocaleString(), action: () => setFilterButton("bucket", "all") },
-        { label: "Solved Notes", value: counts.solved.toLocaleString(), action: () => setFilterButton("status", "all") },
-        { label: "Unsolved / Todo", value: counts.unsolved.toLocaleString(), action: () => setFilterButton("status", "unsolved") },
-        { label: "Interactive Demos", value: counts.demos.toLocaleString(), action: () => setFilterButton("status", "demo") },
+        { label: "Total Problems", value: counts.total.toLocaleString(), action: resetAllFilters },
+        { label: "Solved Notes", value: counts.solved.toLocaleString(), action: null },
+        { label: "Unsolved / Todo", value: counts.unsolved.toLocaleString(), action: null },
+        {
+            label: "Visualizations",
+            value: counts.demos.toLocaleString(),
+            action: () => demoSection.scrollIntoView({ behavior: "smooth" }),
+        },
     ];
     for (const [bucket, count] of Object.entries(counts.byBucket)) {
         statCards.push({
             label: `Folder ${bucket}/`,
             value: count.toLocaleString(),
-            action: () => setFilterButton("bucket", bucket),
+            action: null,
         });
     }
 
     for (const item of statCards) {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "stat-card";
+        const card = document.createElement(item.action ? "button" : "div");
+        if (item.action) {
+            card.type = "button";
+            card.className = "stat-card";
+            card.addEventListener("click", item.action);
+        } else {
+            card.className = "stat-card stat-card-static";
+        }
         card.innerHTML = `<div class="stat-label">${item.label}</div><div class="stat-value">${item.value}</div>`;
-        card.addEventListener("click", item.action);
         stats.appendChild(card);
     }
     wrap.appendChild(stats);
 
-    const demoSection = document.createElement("section");
-    demoSection.className = "section-card";
-    demoSection.innerHTML = "<h2>Interactive Demos</h2>";
     if (demoProblems.length === 0) {
         const note = document.createElement("p");
-        note.textContent = "No interactive demos have been added yet. Add demos/<id>.js to enable an interactive trace player for a problem.";
+        note.textContent = "No interactive visualizations have been added yet.";
         demoSection.appendChild(note);
     } else {
         const grid = document.createElement("div");
@@ -687,6 +862,15 @@ async function renderProblem(probId) {
             todoEl.textContent = "No Solution Yet";
             meta.appendChild(todoEl);
         }
+        for (const tag of problem.tags || []) {
+            const tagBtn = document.createElement("button");
+            tagBtn.type = "button";
+            tagBtn.className = "badge badge-tag";
+            tagBtn.textContent = tag;
+            tagBtn.title = `Filter by ${tag}`;
+            tagBtn.addEventListener("click", () => setTagFilter(tag));
+            meta.appendChild(tagBtn);
+        }
         left.appendChild(meta);
         header.appendChild(left);
         wrap.appendChild(header);
@@ -703,12 +887,12 @@ async function renderProblem(probId) {
         if (problem.demo) {
             if (approachSections.length >= 2) {
                 for (const sec of approachSections) {
-                    const slot = createDemoSection("Interactive Demonstration");
+                    const slot = createDemoSection("Interactive Visualization");
                     sec.appendChild(slot.section);
                     approachDemoSlots.push(slot);
                 }
             } else {
-                fallbackDemoSlot = createDemoSection("Interactive Demonstration", "demo-section");
+                fallbackDemoSlot = createDemoSection("Interactive Visualization", "demo-section");
                 wrap.appendChild(fallbackDemoSlot.section);
             }
         }
@@ -741,20 +925,20 @@ async function renderProblem(probId) {
                         } else if (idx < approachDemoSlots.length) {
                             approachDemoSlots[idx].section.remove();
                         } else {
-                            const extraSlot = createDemoSection("Interactive Demonstration");
+                            const extraSlot = createDemoSection("Interactive Visualization");
                             wrap.appendChild(extraSlot.section);
                             state.activePlayers.push(mountPlayer(extraSlot.host, demoList[idx]));
                         }
                     }
                 } else if (approachDemoSlots.length > 0 && demoList.length === 1) {
                     approachDemoSlots.forEach((s) => s.section.remove());
-                    const singleSlot = createDemoSection("Interactive Demonstration", "demo-section");
+                    const singleSlot = createDemoSection("Interactive Visualization", "demo-section");
                     wrap.appendChild(singleSlot.section);
                     state.activePlayers.push(mountPlayer(singleSlot.host, demoList[0]));
                 } else if (fallbackDemoSlot) {
                     state.activePlayers.push(mountPlayer(fallbackDemoSlot.host, demoList[0]));
                     for (let idx = 1; idx < demoList.length; idx += 1) {
-                        const extraSlot = createDemoSection("Interactive Demonstration");
+                        const extraSlot = createDemoSection("Interactive Visualization");
                         wrap.appendChild(extraSlot.section);
                         state.activePlayers.push(mountPlayer(extraSlot.host, demoList[idx]));
                     }
@@ -762,10 +946,10 @@ async function renderProblem(probId) {
             } catch (demoErr) {
                 const msg = escapeHtml(demoErr instanceof Error ? demoErr.message : String(demoErr));
                 if (approachDemoSlots.length > 0) {
-                    approachDemoSlots[0].host.innerHTML = `<div class="error-card">Could not load demo: ${msg}</div>`;
+                    approachDemoSlots[0].host.innerHTML = `<div class="error-card">Could not load visualization: ${msg}</div>`;
                     approachDemoSlots.slice(1).forEach((s) => s.section.remove());
                 } else if (fallbackDemoSlot) {
-                    fallbackDemoSlot.host.innerHTML = `<div class="error-card">Could not load demo: ${msg}</div>`;
+                    fallbackDemoSlot.host.innerHTML = `<div class="error-card">Could not load visualization: ${msg}</div>`;
                 }
             }
         }
@@ -801,6 +985,15 @@ async function boot() {
             state.problemsById.set(p.id, p);
         }
         dom.totalPill.textContent = `${state.manifest.counts.total.toLocaleString()} problems`;
+        if (dom.tagFilter && state.manifest.counts.byTag) {
+            const entries = Object.entries(state.manifest.counts.byTag).sort((a, b) => a[0].localeCompare(b[0]));
+            for (const [tagName, count] of entries) {
+                const opt = document.createElement("option");
+                opt.value = tagName;
+                opt.textContent = `${tagName} (${count})`;
+                dom.tagFilter.appendChild(opt);
+            }
+        }
         applyFilters();
         window.addEventListener("hashchange", handleRoute);
         handleRoute();

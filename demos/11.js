@@ -54,12 +54,15 @@ export default {
             throw new Error("All heights must be non-negative integers.");
         }
 
+        const maxH = Math.max(1, ...height);
         const steps = [];
         let left = 0;
         let right = height.length - 1;
         let bestArea = 0;
         let bestLeft = -1;
         let bestRight = -1;
+        let bestMinH = 0;
+        let bestWidth = 0;
 
         steps.push({
             title: "Initialize `left = 0`, `right = " + right + "`, `bestArea = 0`",
@@ -76,8 +79,9 @@ export default {
                     ],
                 },
                 {
-                    type: "array",
+                    type: "bars",
                     label: "height",
+                    maxValue: maxH,
                     items: buildBarItems(height, left, right, bestLeft, bestRight),
                     pointers: [
                         { index: left, name: "left", position: "top" },
@@ -97,6 +101,8 @@ export default {
                 bestArea = curArea;
                 bestLeft = left;
                 bestRight = right;
+                bestMinH = minH;
+                bestWidth = width;
             }
 
             const moveNote = leftIsShorter
@@ -120,13 +126,24 @@ export default {
                         ],
                     },
                     {
-                        type: "array",
+                        type: "bars",
                         label: "height",
+                        maxValue: maxH,
                         items: buildBarItems(height, left, right, bestLeft, bestRight),
                         pointers: [
                             { index: left, name: "left", position: "top" },
                             { index: right, name: "right", position: "bottom", color: "#0f766e" },
                         ],
+                        overlays: minH > 0 ? [
+                            {
+                                from: left,
+                                to: right,
+                                height: minH,
+                                mode: "container",
+                                state: improved ? "found" : "active",
+                                label: `${minH}×${width} = ${curArea}`,
+                            },
+                        ] : [],
                     },
                 ],
             });
@@ -150,13 +167,24 @@ export default {
                     ],
                 },
                 {
-                    type: "array",
-                    label: "height (winning walls highlighted)",
+                    type: "bars",
+                    label: "height (winning container highlighted)",
+                    maxValue: maxH,
                     items: buildBarItems(height, -1, -1, bestLeft, bestRight, true),
-                    pointers: [
+                    pointers: bestLeft >= 0 ? [
                         { index: bestLeft, name: "bestLeft", position: "top", color: "#15803d" },
                         { index: bestRight, name: "bestRight", position: "bottom", color: "#0f766e" },
-                    ],
+                    ] : [],
+                    overlays: bestLeft >= 0 && bestMinH > 0 ? [
+                        {
+                            from: bestLeft,
+                            to: bestRight,
+                            height: bestMinH,
+                            mode: "container",
+                            state: "found",
+                            label: `${bestMinH}×${bestWidth} = ${bestArea}`,
+                        },
+                    ] : [],
                 },
             ],
         });
