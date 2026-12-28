@@ -420,8 +420,7 @@ textarea {
 }
 
 .view-toggle-btn:focus-visible,
-.family-group-summary:focus-visible,
-.archive-details-summary:focus-visible {
+.family-group-summary:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
 }
@@ -787,7 +786,7 @@ textarea {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 .stats-grid-primary {
@@ -813,71 +812,6 @@ textarea {
 .stat-card:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-}
-
-.archive-details {
-    margin-bottom: 20px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    overflow: hidden;
-}
-
-.archive-details-summary {
-    padding: 8px 14px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.archive-details-summary::-webkit-details-marker {
-    display: none;
-}
-
-.archive-details-summary::before {
-    content: "▸";
-    font-size: 0.78rem;
-    display: inline-block;
-    transition: transform 0.15s ease;
-}
-
-.archive-details[open] .archive-details-summary::before {
-    transform: rotate(90deg);
-}
-
-.archive-buckets-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
-    gap: 8px;
-    padding: 0 14px 12px;
-}
-
-.archive-bucket-chip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    font-size: 0.8rem;
-}
-
-.archive-bucket-label {
-    color: var(--text-muted);
-}
-
-.archive-bucket-value {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--text);
 }
 
 .stat-card:hover {
@@ -1117,8 +1051,122 @@ textarea {
     white-space: nowrap;
 }
 
+.family-group-body {
+    padding: 12px;
+}
+
 .family-group .demo-grid {
     padding: 12px;
+}
+
+.family-group-body .demo-grid {
+    padding: 0;
+}
+
+.overview-load-more {
+    margin-top: 12px;
+}
+
+.demo-card-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.topic-family-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.topic-family-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    padding: 12px 14px;
+}
+
+.topic-family-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.topic-family-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.topic-family-meta {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.topic-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.topic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.topic-chip:hover {
+    border-color: var(--accent);
+}
+
+.topic-chip.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.topic-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.topic-chip-name {
+    line-height: 1.2;
+}
+
+.topic-chip-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 999px;
+}
+
+.topic-chip-viz {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--demo);
+    background: var(--demo-bg);
+    padding: 1px 6px;
+    border-radius: 999px;
 }
 
 .demo-grid {

@@ -3,6 +3,7 @@ import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./famil
 import { mountPlayer } from "./player.js?v=31";
 
 const PAGE_SIZE = 150;
+const OVERVIEW_PAGE_SIZE = 120;
 
 const state = {
     manifest: null,
@@ -12,6 +13,7 @@ const state = {
     renderedCount: 0,
     filters: { query: "", diff: "all", tag: "all", demoOnly: false },
     overviewView: localStorage.getItem("lc-overview-view") === "family" ? "family" : "number",
+    overviewTab: "visualizations",
     familyOpenState: new Map(),
     activeId: null,
     activePlayers: [],
@@ -283,8 +285,15 @@ function applyFilters() {
     dom.resultCount.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems`;
     if (dom.filterLiveRegion) {
         if (state.activeId === null) {
-            const vizCount = state.filtered.filter((p) => p.demo).length;
-            dom.filterLiveRegion.textContent = `Showing ${vizCount.toLocaleString()} of ${state.manifest.counts.demos.toLocaleString()} visualizations; ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
+            if (state.overviewTab === "topics") {
+                const totalTopics = Object.keys(state.manifest.counts.byTag || {}).length;
+                dom.filterLiveRegion.textContent = `Showing topics across ${totalTopics.toLocaleString()} tags; ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
+            } else if (state.overviewTab === "problems") {
+                dom.filterLiveRegion.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} solved problems.`;
+            } else {
+                const vizCount = state.filtered.filter((p) => p.demo).length;
+                dom.filterLiveRegion.textContent = `Showing ${vizCount.toLocaleString()} of ${state.manifest.counts.demos.toLocaleString()} visualizations; ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
+            }
         } else {
             dom.filterLiveRegion.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
         }
@@ -915,30 +924,81 @@ function buildHeroAtelierLayer() {
     `;
 }
 
-function createDemoLinkCard(p) {
+function createDemoLinkCard(p, { showVizDot = false } = {}) {
     const link = document.createElement("a");
     link.className = "demo-link-card";
     link.href = `#/${p.id}`;
     const titleSpan = document.createElement("span");
     titleSpan.className = "demo-link-title";
     titleSpan.textContent = `${p.id}. ${p.title}`;
+    const meta = document.createElement("span");
+    meta.className = "demo-card-meta";
+    if (showVizDot && p.demo) {
+        const dot = document.createElement("span");
+        dot.className = "viz-dot";
+        dot.setAttribute("role", "img");
+        dot.setAttribute("aria-label", "Has interactive visualization");
+        dot.title = "Has interactive visualization";
+        meta.appendChild(dot);
+    }
     const diffSpan = document.createElement("span");
     diffSpan.className = diffBadgeClass(p.diff);
     diffSpan.textContent = p.diff;
+    meta.appendChild(diffSpan);
     link.appendChild(titleSpan);
-    link.appendChild(diffSpan);
+    link.appendChild(meta);
     return link;
+}
+
+function renderPaginatedGrid(items, { showVizDot = false } = {}) {
+    const container = document.createDocumentFragment();
+    const grid = document.createElement("div");
+    grid.className = "demo-grid";
+    container.appendChild(grid);
+
+    let rendered = 0;
+    let loadBtn = null;
+
+    function appendBatch() {
+        const slice = items.slice(rendered, rendered + OVERVIEW_PAGE_SIZE);
+        const frag = document.createDocumentFragment();
+        for (const p of slice) {
+            frag.appendChild(createDemoLinkCard(p, { showVizDot }));
+        }
+        grid.appendChild(frag);
+        rendered += slice.length;
+
+        const remaining = items.length - rendered;
+        if (remaining > 0) {
+            if (!loadBtn) {
+                loadBtn = document.createElement("button");
+                loadBtn.type = "button";
+                loadBtn.className = "load-more-btn overview-load-more";
+                loadBtn.addEventListener("click", appendBatch);
+                grid.after(loadBtn);
+            }
+            loadBtn.textContent = `Load more (${remaining.toLocaleString()} remaining)`;
+        } else if (loadBtn) {
+            loadBtn.remove();
+            loadBtn = null;
+        }
+    }
+
+    appendBatch();
+    return container;
 }
 
 function updateOverviewDemos() {
     if (!state.manifest) return;
+    const headingEl = document.getElementById("demo-section-heading");
+    const viewToggleEl = document.getElementById("overview-view-toggle");
     const countEl = document.getElementById("demo-result-count");
     const statusEl = document.getElementById("demo-filter-status");
     const hostEl = document.getElementById("demo-grid-host");
     if (!countEl || !statusEl || !hostEl) return;
 
-    const totalDemos = state.manifest.counts.demos;
-    const filteredDemos = state.filtered.filter((p) => p.demo);
+    const isTopicsTab = state.overviewTab === "topics";
+    const isVizTab = state.overviewTab === "visualizations";
     const filtersActive = hasActiveFilters();
 
     document.querySelectorAll(".view-toggle-btn").forEach((btn) => {
@@ -946,18 +1006,15 @@ function updateOverviewDemos() {
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", String(active));
     });
+    if (viewToggleEl) {
+        viewToggleEl.classList.toggle("hidden", isTopicsTab);
+    }
 
     document.querySelectorAll(".stat-card[data-stat]").forEach((card) => {
-        const key = card.dataset.stat;
-        const active =
-            (key === "all" && !filtersActive) ||
-            (key === "demos" && state.filters.demoOnly) ||
-            (key === "topics" && state.filters.tag !== "all");
+        const active = card.dataset.stat === state.overviewTab;
         card.classList.toggle("is-active", active);
         card.setAttribute("aria-pressed", String(active));
     });
-
-    countEl.textContent = `Showing ${filteredDemos.length.toLocaleString()} of ${totalDemos.toLocaleString()} visualizations`;
 
     const focusAfterClear = () =>
         resetAllFilters({ restoreFocusEl: document.getElementById("demo-section-heading") });
@@ -981,22 +1038,134 @@ function updateOverviewDemos() {
 
     hostEl.innerHTML = "";
 
-    if (totalDemos === 0) {
+    if (isTopicsTab) {
+        if (headingEl) headingEl.textContent = "Topics by Algorithm Family";
+        const byTag = state.manifest.counts.byTag || {};
+        const totalTopics = Object.keys(byTag).length;
+        const q = state.filters.query.trim().toLowerCase();
+        const grouped = new Map(ALGORITHM_FAMILIES.map((f) => [f.id, []]));
+        let visibleTopicCount = 0;
+
+        for (const [tagName, solvedCount] of Object.entries(byTag)) {
+            const vizCount = state.demoCountsByTag[tagName] || 0;
+            if (state.filters.demoOnly && vizCount === 0) continue;
+            const fam = getFamilyForTag(tagName);
+            if (q && !tagName.toLowerCase().includes(q) && !fam.label.toLowerCase().includes(q)) {
+                continue;
+            }
+            grouped.get(fam.id)?.push({ tagName, solvedCount, vizCount });
+            visibleTopicCount += 1;
+        }
+
+        countEl.textContent = `Showing ${visibleTopicCount.toLocaleString()} of ${totalTopics.toLocaleString()} topics`;
+
+        if (visibleTopicCount === 0) {
+            const empty = document.createElement("div");
+            empty.className = "demo-empty-state";
+            const msg = document.createElement("p");
+            msg.textContent = "No topics match your current sidebar filters.";
+            empty.appendChild(msg);
+            const resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "action-btn";
+            resetBtn.textContent = "Clear filters";
+            resetBtn.addEventListener("click", focusAfterClear);
+            empty.appendChild(resetBtn);
+            hostEl.appendChild(empty);
+            return;
+        }
+
+        const listEl = document.createElement("div");
+        listEl.className = "topic-family-list";
+        for (const fam of ALGORITHM_FAMILIES) {
+            const entries = grouped.get(fam.id) || [];
+            if (entries.length === 0) continue;
+            entries.sort((a, b) => b.solvedCount - a.solvedCount || a.tagName.localeCompare(b.tagName));
+
+            const card = document.createElement("div");
+            card.className = "topic-family-card";
+
+            const header = document.createElement("div");
+            header.className = "topic-family-header";
+            const title = document.createElement("h3");
+            title.className = "topic-family-title";
+            title.textContent = fam.label;
+            const meta = document.createElement("span");
+            meta.className = "topic-family-meta";
+            meta.textContent = `${entries.length.toLocaleString()} ${entries.length === 1 ? "topic" : "topics"}`;
+            header.appendChild(title);
+            header.appendChild(meta);
+            card.appendChild(header);
+
+            const chipGrid = document.createElement("div");
+            chipGrid.className = "topic-chip-grid";
+            for (const { tagName, solvedCount, vizCount } of entries) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                const isSelected = state.filters.tag === tagName;
+                chip.className = `topic-chip${isSelected ? " is-active" : ""}`;
+                chip.setAttribute("aria-pressed", String(isSelected));
+                chip.addEventListener("click", () => {
+                    state.filters.tag = tagName;
+                    if (dom.tagFilter) dom.tagFilter.value = tagName;
+                    state.overviewTab = state.filters.demoOnly ? "visualizations" : "problems";
+                    applyFilters();
+                });
+
+                const nameEl = document.createElement("span");
+                nameEl.className = "topic-chip-name";
+                nameEl.textContent = tagName;
+                const countBadge = document.createElement("span");
+                countBadge.className = "topic-chip-count";
+                countBadge.textContent = solvedCount.toLocaleString();
+                chip.appendChild(nameEl);
+                chip.appendChild(countBadge);
+                if (vizCount > 0) {
+                    const vizBadge = document.createElement("span");
+                    vizBadge.className = "topic-chip-viz";
+                    vizBadge.textContent = `${vizCount.toLocaleString()} viz`;
+                    chip.appendChild(vizBadge);
+                }
+                chipGrid.appendChild(chip);
+            }
+            card.appendChild(chipGrid);
+            listEl.appendChild(card);
+        }
+        hostEl.appendChild(listEl);
+        return;
+    }
+
+    const items = isVizTab ? state.filtered.filter((p) => p.demo) : state.filtered;
+    const totalPool = isVizTab ? state.manifest.counts.demos : state.manifest.counts.total;
+    const showVizDot = !isVizTab;
+    const famNounSingular = isVizTab ? "visualization" : "problem";
+    const famNounPlural = isVizTab ? "visualizations" : "problems";
+
+    if (headingEl) {
+        headingEl.textContent = isVizTab ? "Interactive Visualizations" : "Solved Problems";
+    }
+    countEl.textContent = `Showing ${items.length.toLocaleString()} of ${totalPool.toLocaleString()} ${isVizTab ? "visualizations" : "solved problems"}`;
+
+    if (totalPool === 0) {
         const note = document.createElement("p");
-        note.textContent = "No interactive visualizations have been added yet.";
+        note.textContent = isVizTab
+            ? "No interactive visualizations have been added yet."
+            : "No solved problems found.";
         hostEl.appendChild(note);
         return;
     }
 
-    if (filteredDemos.length === 0) {
+    if (items.length === 0) {
         const empty = document.createElement("div");
         empty.className = "demo-empty-state";
         const msg = document.createElement("p");
         const activeTag = state.filters.tag;
-        if (activeTag !== "all" && (state.demoCountsByTag[activeTag] || 0) === 0) {
+        if (isVizTab && activeTag !== "all" && (state.demoCountsByTag[activeTag] || 0) === 0) {
             msg.textContent = `No visualizations match yet — the topic “${activeTag}” currently has 0 interactive visualizations.`;
-        } else {
+        } else if (isVizTab) {
             msg.textContent = "No interactive visualizations match your current sidebar filters.";
+        } else {
+            msg.textContent = "No solved problems match your current sidebar filters.";
         }
         empty.appendChild(msg);
 
@@ -1011,19 +1180,12 @@ function updateOverviewDemos() {
     }
 
     if (state.overviewView === "number") {
-        const grid = document.createElement("div");
-        grid.className = "demo-grid";
-        const frag = document.createDocumentFragment();
-        for (const p of filteredDemos) {
-            frag.appendChild(createDemoLinkCard(p));
-        }
-        grid.appendChild(frag);
-        hostEl.appendChild(grid);
+        hostEl.appendChild(renderPaginatedGrid(items, { showVizDot }));
         return;
     }
 
     const byFamily = new Map(ALGORITHM_FAMILIES.map((f) => [f.id, []]));
-    for (const p of filteredDemos) {
+    for (const p of items) {
         for (const fam of getFamiliesForTags(p.tags)) {
             byFamily.get(fam.id)?.push(p);
         }
@@ -1088,19 +1250,15 @@ function updateOverviewDemos() {
         label.textContent = fam.label;
         const count = document.createElement("span");
         count.className = "family-group-count";
-        count.textContent = `${items.length.toLocaleString()} ${items.length === 1 ? "visualization" : "visualizations"}`;
+        count.textContent = `${items.length.toLocaleString()} ${items.length === 1 ? famNounSingular : famNounPlural}`;
         summary.appendChild(label);
         summary.appendChild(count);
         details.appendChild(summary);
 
-        const grid = document.createElement("div");
-        grid.className = "demo-grid";
-        const frag = document.createDocumentFragment();
-        for (const p of items) {
-            frag.appendChild(createDemoLinkCard(p));
-        }
-        grid.appendChild(frag);
-        details.appendChild(grid);
+        const bodyWrap = document.createElement("div");
+        bodyWrap.className = "family-group-body";
+        bodyWrap.appendChild(renderPaginatedGrid(items, { showVizDot }));
+        details.appendChild(bodyWrap);
         listEl.appendChild(details);
     }
 
@@ -1148,9 +1306,10 @@ function renderOverview() {
     demoHeader.appendChild(titleGroup);
 
     const viewToggle = document.createElement("div");
+    viewToggle.id = "overview-view-toggle";
     viewToggle.className = "view-toggle";
     viewToggle.setAttribute("role", "group");
-    viewToggle.setAttribute("aria-label", "Visualization layout");
+    viewToggle.setAttribute("aria-label", "Overview layout");
     for (const [view, label] of [
         ["number", "By number"],
         ["family", "By algorithm family"],
@@ -1183,31 +1342,32 @@ function renderOverview() {
 
     const stats = document.createElement("section");
     stats.className = "stats-grid stats-grid-primary";
-    stats.setAttribute("aria-label", "Archive summary filters");
-
-    const ensureDesktopSidebarVisible = () => {
-        if (!isMobileViewport() && dom.sidebar.classList.contains("is-collapsed")) {
-            setSidebarOpen(true);
-        }
-    };
+    stats.setAttribute("aria-label", "Overview views");
 
     const statCards = [
         {
-            key: "all",
+            key: "problems",
             label: "Solved Problems",
             value: counts.total.toLocaleString(),
-            action: () => resetAllFilters(),
+            action: () => {
+                state.overviewTab = "problems";
+                if (state.filters.demoOnly) {
+                    state.filters.demoOnly = false;
+                    updateDemoFilterButton();
+                    populateTagFilter();
+                    applyFilters();
+                } else {
+                    updateOverviewDemos();
+                }
+            },
         },
         {
-            key: "demos",
+            key: "visualizations",
             label: "Visualizations",
             value: counts.demos.toLocaleString(),
             action: () => {
-                state.filters.demoOnly = true;
-                updateDemoFilterButton();
-                populateTagFilter();
-                applyFilters();
-                demoSection.scrollIntoView({ behavior: "smooth" });
+                state.overviewTab = "visualizations";
+                updateOverviewDemos();
             },
         },
         {
@@ -1215,12 +1375,8 @@ function renderOverview() {
             label: "Topics",
             value: Object.keys(counts.byTag).length.toLocaleString(),
             action: () => {
-                if (isMobileViewport()) {
-                    setSidebarOpen(true);
-                } else {
-                    ensureDesktopSidebarVisible();
-                }
-                dom.tagFilter?.focus();
+                state.overviewTab = "topics";
+                updateOverviewDemos();
             },
         },
     ];
@@ -1243,32 +1399,6 @@ function renderOverview() {
         stats.appendChild(card);
     }
     wrap.appendChild(stats);
-
-    const bucketEntries = Object.entries(counts.byBucket);
-    const archiveDetails = document.createElement("details");
-    archiveDetails.className = "archive-details";
-    const archiveSummary = document.createElement("summary");
-    archiveSummary.className = "archive-details-summary";
-    archiveSummary.textContent = `Archive details · ${bucketEntries.length} folder buckets`;
-    archiveDetails.appendChild(archiveSummary);
-
-    const bucketsGrid = document.createElement("div");
-    bucketsGrid.className = "archive-buckets-grid";
-    for (const [bucket, count] of bucketEntries) {
-        const chip = document.createElement("div");
-        chip.className = "archive-bucket-chip";
-        const labelEl = document.createElement("span");
-        labelEl.className = "archive-bucket-label";
-        labelEl.textContent = `Folder ${bucket}/`;
-        const valueEl = document.createElement("span");
-        valueEl.className = "archive-bucket-value";
-        valueEl.textContent = count.toLocaleString();
-        chip.appendChild(labelEl);
-        chip.appendChild(valueEl);
-        bucketsGrid.appendChild(chip);
-    }
-    archiveDetails.appendChild(bucketsGrid);
-    wrap.appendChild(archiveDetails);
     wrap.appendChild(demoSection);
 
     dom.mainContent.innerHTML = "";
