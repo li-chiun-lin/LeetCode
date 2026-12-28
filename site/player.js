@@ -1481,6 +1481,37 @@ export function mountPlayer(container, demo, options = {}) {
     fsBtn.title = "Toggle fullscreen visualization";
     secondaryRow.appendChild(fsBtn);
 
+    const shareBtn = el("button", "pv-ctrl-btn pv-share-btn", "🔗 Share");
+    shareBtn.type = "button";
+    shareBtn.title = "Copy link to this step";
+    shareBtn.addEventListener("click", async () => {
+        const params = new URLSearchParams();
+        const appIdx = options.approachIndex ?? activeApproachIdx;
+        if (appIdx > 0) params.set("approach", String(appIdx));
+        if (activePresetIdx >= 0) {
+            params.set("preset", String(activePresetIdx));
+        } else if (lastParsedInput !== null) {
+            try {
+                params.set("in", JSON.stringify(lastParsedInput));
+            } catch {
+                // Skip non-serializable input
+            }
+        }
+        params.set("step", String(currentIdx));
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const url = `${base}#/${demo.id}?${params.toString()}`;
+        try {
+            await navigator.clipboard.writeText(url);
+            shareBtn.textContent = "Copied!";
+        } catch {
+            shareBtn.textContent = "Failed";
+        }
+        setTimeout(() => {
+            shareBtn.textContent = "🔗 Share";
+        }, 1500);
+    });
+    secondaryRow.appendChild(shareBtn);
+
     const kbdHint = el("span", "pv-kbd-hint", "Focus player: ←/→ step · Space play");
     secondaryRow.appendChild(kbdHint);
     controls.appendChild(secondaryRow);
@@ -1935,8 +1966,58 @@ export function mountPlayer(container, demo, options = {}) {
     }
     root.addEventListener("keydown", onKeyDown);
 
-    if (demo.presets.length > 0) {
-        applyPreset(activePresetIdx);
+    const initState = options.initialState;
+    const initApplies =
+        initState &&
+        (initState.approach === null ||
+            options.approachIndex === undefined ||
+            approaches.length > 1 ||
+            initState.approach === options.approachIndex);
+
+    if (initApplies && initState.approach !== null && initState.approach < approaches.length) {
+        activeApproachIdx = initState.approach;
+        approachButtons.forEach((b, i) => {
+            const active = i === activeApproachIdx;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-pressed", String(active));
+        });
+        renderApproachChrome();
+    }
+
+    let initialized = false;
+    if (initApplies && initState.inputsJson) {
+        try {
+            const parsedInit = JSON.parse(initState.inputsJson);
+            if (parsedInit && typeof parsedInit === "object") {
+                activePresetIdx = -1;
+                presetButtons.forEach((b) => {
+                    b.classList.remove("is-active");
+                    b.setAttribute("aria-pressed", "false");
+                });
+                for (const [key, { field, input }] of fieldInputs.entries()) {
+                    input.value = formatFieldValue(field, parsedInit[key]);
+                }
+                runTrace(parsedInit);
+                if (steps.length > 0 && errorBox.classList.contains("hidden")) {
+                    initialized = true;
+                }
+            }
+        } catch {
+            // Fall back to preset below
+        }
+    }
+
+    if (!initialized && demo.presets.length > 0) {
+        const startPreset =
+            initApplies && initState.preset !== null && initState.preset < demo.presets.length
+                ? initState.preset
+                : activePresetIdx;
+        applyPreset(startPreset);
+    }
+
+    if (initApplies && initState.step !== null && steps.length > 0) {
+        currentIdx = Math.max(0, Math.min(initState.step, steps.length - 1));
+        renderStep();
     }
 
     return {

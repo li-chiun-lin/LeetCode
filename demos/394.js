@@ -609,6 +609,10 @@ export default {
                 `Complete: return "${truncateMiddle(finalResult, 28)}"`,
                 `Finished scanning all ${encoded.length} characters. Final decoded length is ${finalResult.length}.`,
                 {
+                    encoded,
+                    idx,
+                    stack: [],
+                    highlightIndices: [],
                     outputText: finalResult,
                     badgeText: "COMPLETE",
                     badgeTone: "emerald",

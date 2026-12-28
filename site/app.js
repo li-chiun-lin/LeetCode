@@ -1,6 +1,6 @@
 import { loadDemo } from "../demos/registry.js?v=25";
-import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=29";
-import { mountPlayer } from "./player.js?v=31";
+import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=34";
+import { mountPlayer } from "./player.js?v=34";
 
 const PAGE_SIZE = 150;
 const OVERVIEW_PAGE_SIZE = 120;
@@ -681,7 +681,16 @@ function splitProblemSections(parsedContainer) {
             if (child.tagName === "H3") h3Indices.push(idx);
         });
 
-        if (h3Indices.length >= 2) {
+        let codeBearingH3Count = 0;
+        for (let k = 0; k < h3Indices.length; k += 1) {
+            const start = h3Indices[k];
+            const end = k + 1 < h3Indices.length ? h3Indices[k + 1] : afterSol.length;
+            if (afterSol.slice(start + 1, end).some((child) => isCodePre(child))) {
+                codeBearingH3Count += 1;
+            }
+        }
+
+        if (codeBearingH3Count >= 2) {
             if (h3Indices[0] > 0) {
                 explanationNodes = afterSol.slice(0, h3Indices[0]);
             }
@@ -1406,7 +1415,36 @@ function renderOverview() {
     updateOverviewDemos();
 }
 
-async function renderProblem(probId) {
+function findRelatedVisualizations(problem, limit = 6) {
+    if (!state.manifest || !problem) return [];
+    const byTag = state.manifest.counts?.byTag || {};
+    const targetTags = new Set(Array.isArray(problem.tags) ? problem.tags : []);
+    const targetFamilies = new Set(getFamiliesForTags(problem.tags).map((f) => f.id));
+    if (targetTags.size === 0 && targetFamilies.size === 0) return [];
+
+    const tagWeight = (tag) => 1 / Math.log2(2 + (byTag[tag] || 1));
+    const scored = [];
+    for (const cand of state.manifest.problems) {
+        if (!cand.demo || cand.id === problem.id) continue;
+        let score = 0;
+        if (Array.isArray(cand.tags)) {
+            for (const tag of cand.tags) {
+                if (targetTags.has(tag)) score += tagWeight(tag);
+            }
+        }
+        const candFamilies = getFamiliesForTags(cand.tags);
+        for (const fam of candFamilies) {
+            if (targetFamilies.has(fam.id)) score += 0.35;
+        }
+        if (score > 0) {
+            scored.push({ cand, score, dist: Math.abs(cand.id - problem.id) });
+        }
+    }
+    scored.sort((a, b) => b.score - a.score || a.dist - b.dist || a.cand.id - b.cand.id);
+    return scored.slice(0, limit).map((x) => x.cand);
+}
+
+async function renderProblem(probId, initialPlayerState = null) {
     const token = ++state.renderToken;
     const problem = state.problemsById.get(probId);
 
@@ -1481,6 +1519,22 @@ async function renderProblem(probId) {
             }
         }
 
+        const related = findRelatedVisualizations(problem, 6);
+        if (related.length > 0) {
+            const relatedSection = document.createElement("section");
+            relatedSection.className = "section-card related-section";
+            const relHeading = document.createElement("h2");
+            relHeading.textContent = "Related Visualizations";
+            relatedSection.appendChild(relHeading);
+            const relGrid = document.createElement("div");
+            relGrid.className = "demo-grid";
+            for (const relProb of related) {
+                relGrid.appendChild(createDemoLinkCard(relProb));
+            }
+            relatedSection.appendChild(relGrid);
+            wrap.appendChild(relatedSection);
+        }
+
         dom.mainContent.innerHTML = "";
         dom.mainContent.appendChild(wrap);
         dom.mainContent.scrollTop = 0;
@@ -1507,7 +1561,11 @@ async function renderProblem(probId) {
                     for (let idx = 0; idx < total; idx += 1) {
                         if (idx < approachDemoSlots.length && idx < demoList.length) {
                             state.activePlayers.push(
-                                mountPlayer(approachDemoSlots[idx].host, demoList[idx], { problemTitle: problem.title })
+                                mountPlayer(approachDemoSlots[idx].host, demoList[idx], {
+                                    problemTitle: problem.title,
+                                    initialState: initialPlayerState,
+                                    approachIndex: idx,
+                                })
                             );
                         } else if (idx < approachDemoSlots.length) {
                             approachDemoSlots[idx].section.remove();
@@ -1515,7 +1573,11 @@ async function renderProblem(probId) {
                             const extraSlot = createDemoSection("Interactive Visualization");
                             wrap.appendChild(extraSlot.section);
                             state.activePlayers.push(
-                                mountPlayer(extraSlot.host, demoList[idx], { problemTitle: problem.title })
+                                mountPlayer(extraSlot.host, demoList[idx], {
+                                    problemTitle: problem.title,
+                                    initialState: initialPlayerState,
+                                    approachIndex: idx,
+                                })
                             );
                         }
                     }
@@ -1524,17 +1586,29 @@ async function renderProblem(probId) {
                     const singleSlot = createDemoSection("Interactive Visualization", "demo-section");
                     wrap.appendChild(singleSlot.section);
                     state.activePlayers.push(
-                        mountPlayer(singleSlot.host, demoList[0], { problemTitle: problem.title })
+                        mountPlayer(singleSlot.host, demoList[0], {
+                            problemTitle: problem.title,
+                            initialState: initialPlayerState,
+                            approachIndex: 0,
+                        })
                     );
                 } else if (fallbackDemoSlot) {
                     state.activePlayers.push(
-                        mountPlayer(fallbackDemoSlot.host, demoList[0], { problemTitle: problem.title })
+                        mountPlayer(fallbackDemoSlot.host, demoList[0], {
+                            problemTitle: problem.title,
+                            initialState: initialPlayerState,
+                            approachIndex: 0,
+                        })
                     );
                     for (let idx = 1; idx < demoList.length; idx += 1) {
                         const extraSlot = createDemoSection("Interactive Visualization");
                         wrap.appendChild(extraSlot.section);
                         state.activePlayers.push(
-                            mountPlayer(extraSlot.host, demoList[idx], { problemTitle: problem.title })
+                            mountPlayer(extraSlot.host, demoList[idx], {
+                                problemTitle: problem.title,
+                                initialState: initialPlayerState,
+                                approachIndex: idx,
+                            })
                         );
                     }
                 }
@@ -1560,9 +1634,24 @@ function handleRoute() {
     destroyActivePlayers();
 
     const hash = window.location.hash || "#/";
-    const match = hash.match(/^#\/(\d+)$/);
+    const match = hash.match(/^#\/(\d+)(?:\?(.*))?$/);
     if (match) {
-        renderProblem(Number(match[1]));
+        let initialPlayerState = null;
+        if (match[2]) {
+            const params = new URLSearchParams(match[2]);
+            const parseNonNegInt = (key) => {
+                const raw = params.get(key);
+                if (raw === null || !/^\d+$/.test(raw)) return null;
+                return Number(raw);
+            };
+            initialPlayerState = {
+                approach: parseNonNegInt("approach"),
+                preset: parseNonNegInt("preset"),
+                step: parseNonNegInt("step"),
+                inputsJson: params.get("in"),
+            };
+        }
+        renderProblem(Number(match[1]), initialPlayerState);
     } else {
         renderOverview();
     }
