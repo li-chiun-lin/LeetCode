@@ -1,6 +1,6 @@
-import { loadDemo } from "../demos/registry.js?v=25";
+import { loadDemo } from "../demos/registry.js?v=37";
 import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=34";
-import { mountPlayer } from "./player.js?v=34";
+import { mountPlayer } from "./player.js?v=35";
 
 const PAGE_SIZE = 150;
 const OVERVIEW_PAGE_SIZE = 120;
@@ -1520,8 +1520,9 @@ async function renderProblem(probId, initialPlayerState = null) {
         }
 
         const related = findRelatedVisualizations(problem, 6);
+        let relatedSection = null;
         if (related.length > 0) {
-            const relatedSection = document.createElement("section");
+            relatedSection = document.createElement("section");
             relatedSection.className = "section-card related-section";
             const relHeading = document.createElement("h2");
             relHeading.textContent = "Related Visualizations";
@@ -1534,6 +1535,14 @@ async function renderProblem(probId, initialPlayerState = null) {
             relatedSection.appendChild(relGrid);
             wrap.appendChild(relatedSection);
         }
+
+        const appendBeforeRelated = (el) => {
+            if (relatedSection && relatedSection.parentNode === wrap) {
+                wrap.insertBefore(el, relatedSection);
+            } else {
+                wrap.appendChild(el);
+            }
+        };
 
         dom.mainContent.innerHTML = "";
         dom.mainContent.appendChild(wrap);
@@ -1571,7 +1580,7 @@ async function renderProblem(probId, initialPlayerState = null) {
                             approachDemoSlots[idx].section.remove();
                         } else {
                             const extraSlot = createDemoSection("Interactive Visualization");
-                            wrap.appendChild(extraSlot.section);
+                            appendBeforeRelated(extraSlot.section);
                             state.activePlayers.push(
                                 mountPlayer(extraSlot.host, demoList[idx], {
                                     problemTitle: problem.title,
@@ -1584,7 +1593,7 @@ async function renderProblem(probId, initialPlayerState = null) {
                 } else if (approachDemoSlots.length > 0 && demoList.length === 1) {
                     approachDemoSlots.forEach((s) => s.section.remove());
                     const singleSlot = createDemoSection("Interactive Visualization", "demo-section");
-                    wrap.appendChild(singleSlot.section);
+                    appendBeforeRelated(singleSlot.section);
                     state.activePlayers.push(
                         mountPlayer(singleSlot.host, demoList[0], {
                             problemTitle: problem.title,
@@ -1602,7 +1611,7 @@ async function renderProblem(probId, initialPlayerState = null) {
                     );
                     for (let idx = 1; idx < demoList.length; idx += 1) {
                         const extraSlot = createDemoSection("Interactive Visualization");
-                        wrap.appendChild(extraSlot.section);
+                        appendBeforeRelated(extraSlot.section);
                         state.activePlayers.push(
                             mountPlayer(extraSlot.host, demoList[idx], {
                                 problemTitle: problem.title,
@@ -1621,6 +1630,10 @@ async function renderProblem(probId, initialPlayerState = null) {
                     fallbackDemoSlot.host.innerHTML = `<div class="error-card">Could not load visualization: ${msg}</div>`;
                 }
             }
+        }
+
+        if (relatedSection && wrap.lastElementChild !== relatedSection) {
+            wrap.appendChild(relatedSection);
         }
     } catch (err) {
         if (token !== state.renderToken) return;

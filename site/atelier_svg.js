@@ -288,45 +288,6 @@ export function createAtelierCanvas(w, h, ariaLabel) {
 export function drawAtelierHeader(svg, { title, subtitle = "", badgeText = "READY", badgeTone = "neutral", badgeIcon = null, width = 920 }) {
     const headerY = 33;
     const badgeW = Math.max(146, Math.min(196, Math.ceil(estTextWidth(badgeText, 11, false) + (badgeIcon ? 42 : 28))));
-    const titleMaxW = width - 64 - badgeW - 24;
-    const titleSize = fitFontSize(title, Math.max(200, titleMaxW * 0.52), 26, 17, false);
-
-    svg.appendChild(
-        svgEl(
-            "text",
-            {
-                x: 32,
-                y: headerY,
-                fill: PALETTE.text,
-                "font-family": FONT_TITLE,
-                "font-size": titleSize,
-                "font-weight": 700,
-                "dominant-baseline": "central",
-            },
-            title
-        )
-    );
-
-    if (subtitle) {
-        const subX = 32 + estTextWidth(title, titleSize, false) + 16;
-        const subMaxW = width - 32 - badgeW - 18 - subX;
-        if (subMaxW > 80) {
-            svg.appendChild(
-                svgEl(
-                    "text",
-                    {
-                        x: subX,
-                        y: headerY + 1,
-                        fill: PALETTE.textMuted,
-                        "font-family": FONT_UI,
-                        "font-size": fitFontSize(subtitle, subMaxW, 12, 9.5, false),
-                        "dominant-baseline": "central",
-                    },
-                    subtitle
-                )
-            );
-        }
-    }
 
     const tone = TONES[badgeTone] || TONES.neutral;
     drawPill(svg, width - 32 - badgeW / 2, headerY, badgeW, 28, badgeText, {

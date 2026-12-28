@@ -1305,11 +1305,6 @@ export function mountPlayer(container, demo, options = {}) {
 
     // Header + presets
     const header = el("div", "pv-header");
-    const titleWrap = el("div", "pv-title-wrap");
-    const subEl = el("p", "pv-subtitle");
-    titleWrap.appendChild(subEl);
-    header.appendChild(titleWrap);
-
     const headerRight = el("div", "pv-header-right");
     const statusPill = el("span", "pv-status-pill", "READY");
     statusPill.classList.toggle("hidden", isStageOnly);
@@ -1329,7 +1324,9 @@ export function mountPlayer(container, demo, options = {}) {
     });
     if (presetButtons.length > 0) headerRight.appendChild(presetRow);
     header.appendChild(headerRight);
-    root.appendChild(header);
+    if (!isStageOnly || presetButtons.length > 0) {
+        root.appendChild(header);
+    }
 
     const approachButtons = [];
     if (approaches.length > 1) {
@@ -1548,16 +1545,6 @@ export function mountPlayer(container, demo, options = {}) {
         stage.appendChild(panHint);
     }
     stage.appendChild(stepBox);
-
-    function renderApproachChrome() {
-        const active = approaches[activeApproachIdx];
-        const subtitle = active.subtitle ?? demo.subtitle ?? "";
-        subEl.innerHTML = subtitle ? renderRichInline(subtitle) : "";
-        subEl.classList.toggle("hidden", !subtitle);
-        titleWrap.classList.toggle("hidden", !subtitle);
-    }
-
-    renderApproachChrome();
 
     root.appendChild(stage);
     container.appendChild(root);
@@ -1822,7 +1809,6 @@ export function mountPlayer(container, demo, options = {}) {
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-pressed", String(active));
         });
-        renderApproachChrome();
         if (lastParsedInput !== null) {
             runTrace(lastParsedInput, { announce: true });
         }
@@ -1981,7 +1967,6 @@ export function mountPlayer(container, demo, options = {}) {
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-pressed", String(active));
         });
-        renderApproachChrome();
     }
 
     let initialized = false;
