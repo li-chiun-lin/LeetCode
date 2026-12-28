@@ -521,7 +521,12 @@ function makeProblemSectionCard(kickerText, cardClass, nodes, options = {}) {
 }
 
 function splitProblemSections(parsedContainer) {
-    const nodes = Array.from(parsedContainer.children);
+    const allNodes = Array.from(parsedContainer.children);
+    const promptHeadIdx = allNodes.findIndex(
+        (child) => child.tagName === "H2" && /^(?:ai\s+)?prompt$/i.test((child.textContent || "").trim())
+    );
+    const nodes = promptHeadIdx === -1 ? allNodes : allNodes.slice(0, promptHeadIdx);
+    const promptNodes = promptHeadIdx === -1 ? [] : allNodes.slice(promptHeadIdx + 1);
     const solHeadIdx = nodes.findIndex((child) => {
         if (child.tagName === "H2" || child.tagName === "H3") {
             return /solution|approach|explanation/i.test(child.textContent || "");
@@ -561,7 +566,12 @@ function splitProblemSections(parsedContainer) {
                 const start = h3Indices[k];
                 const end = k + 1 < h3Indices.length ? h3Indices[k + 1] : afterSol.length;
                 const headingText = (afterSol[start].textContent || "").trim();
-                const sliceNodes = afterSol.slice(start + 1, end);
+                const rawSliceNodes = afterSol.slice(start + 1, end);
+                const h4PromptIdx = rawSliceNodes.findIndex(
+                    (child) => child.tagName === "H4" && /^(?:ai\s+)?prompt$/i.test((child.textContent || "").trim())
+                );
+                const sliceNodes = h4PromptIdx === -1 ? rawSliceNodes : rawSliceNodes.slice(0, h4PromptIdx);
+                const subPromptNodes = h4PromptIdx === -1 ? [] : rawSliceNodes.slice(h4PromptIdx + 1);
                 const codeIdx = sliceNodes.findIndex((child) => isCodePre(child));
                 const expNodes = codeIdx === -1 ? sliceNodes : sliceNodes.slice(0, codeIdx);
                 const subCodeNodes = codeIdx === -1 ? [] : sliceNodes.slice(codeIdx);
@@ -584,6 +594,14 @@ function splitProblemSections(parsedContainer) {
                 if (subCodeNodes.length > 0) {
                     group.appendChild(
                         makeProblemSectionCard("Source Code", "solution-card", subCodeNodes, {
+                            collapsible: true,
+                            defaultCollapsed: true,
+                        })
+                    );
+                }
+                if (subPromptNodes.length > 0) {
+                    group.appendChild(
+                        makeProblemSectionCard("Prompt", "prompt-card", subPromptNodes, {
                             collapsible: true,
                             defaultCollapsed: true,
                         })
@@ -633,6 +651,13 @@ function splitProblemSections(parsedContainer) {
                       defaultCollapsed: true,
                   })
                 : null,
+        promptCard:
+            promptNodes.length > 0
+                ? makeProblemSectionCard("Prompt", "prompt-card", promptNodes, {
+                      collapsible: true,
+                      defaultCollapsed: true,
+                  })
+                : null,
     };
 }
 
@@ -650,16 +675,20 @@ async function enhanceCodeAndDiagrams(root) {
 
         const langClass = Array.from(code.classList).find((c) => c.startsWith("language-"));
         const rawLang = langClass ? langClass.slice(9).toLowerCase() : "";
-        const langLabel = LANG_LABELS[rawLang] || (rawLang ? rawLang.toUpperCase() : "Code");
+        const isPrompt =
+            Boolean(pre.closest(".prompt-card")) &&
+            (rawLang === "text" || rawLang === "prompt" || rawLang === "");
+        const langLabel = isPrompt ? "Plain Text" : LANG_LABELS[rawLang] || (rawLang ? rawLang.toUpperCase() : "Code");
+        const copyLabel = isPrompt ? "Copy Prompt" : "Copy Code";
 
         const rawText = code.textContent || "";
 
-        if (window.hljs) {
+        if (!isPrompt && window.hljs) {
             window.hljs.highlightElement(code);
         }
 
         const frame = document.createElement("div");
-        frame.className = "code-frame";
+        frame.className = isPrompt ? "code-frame prompt-frame" : "code-frame";
 
         const header = document.createElement("div");
         header.className = "code-frame-header";
@@ -672,23 +701,26 @@ async function enhanceCodeAndDiagrams(root) {
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "copy-code-btn";
-        copyBtn.textContent = "Copy Code";
+        copyBtn.textContent = copyLabel;
         copyBtn.addEventListener("click", async () => {
             try {
                 await navigator.clipboard.writeText(code.textContent || "");
                 copyBtn.textContent = "Copied!";
                 setTimeout(() => {
-                    copyBtn.textContent = "Copy Code";
+                    copyBtn.textContent = copyLabel;
                 }, 1500);
             } catch {
                 copyBtn.textContent = "Failed";
+                setTimeout(() => {
+                    copyBtn.textContent = copyLabel;
+                }, 1500);
             }
         });
         header.appendChild(copyBtn);
 
         const body = document.createElement("div");
         body.className = "code-body";
-        if (rawLang !== "text") {
+        if (!isPrompt && rawLang !== "text") {
             const normalized = rawText.replace(/\r\n/g, "\n").replace(/\n$/, "");
             const lineCount = Math.max(1, normalized ? normalized.split("\n").length : 1);
             const gutter = document.createElement("div");
@@ -916,11 +948,12 @@ async function renderProblem(probId) {
         wrap.appendChild(header);
 
         const parsedContainer = renderMarkdownWithMath(mdText, problem.bucket);
-        const { descCard, approachSections, explanationCard, codeCard } = splitProblemSections(parsedContainer);
+        const { descCard, approachSections, explanationCard, codeCard, promptCard } = splitProblemSections(parsedContainer);
         if (descCard) wrap.appendChild(descCard);
         if (explanationCard) wrap.appendChild(explanationCard);
         for (const sec of approachSections) wrap.appendChild(sec);
         if (codeCard) wrap.appendChild(codeCard);
+        if (promptCard) wrap.appendChild(promptCard);
 
         const approachDemoSlots = [];
         let fallbackDemoSlot = null;
@@ -945,6 +978,7 @@ async function renderProblem(probId) {
         await enhanceCodeAndDiagrams(explanationCard);
         for (const sec of approachSections) await enhanceCodeAndDiagrams(sec);
         await enhanceCodeAndDiagrams(codeCard);
+        await enhanceCodeAndDiagrams(promptCard);
 
         if (problem.demo && token === state.renderToken) {
             try {

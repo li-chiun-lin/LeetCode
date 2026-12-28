@@ -1142,6 +1142,27 @@ textarea {
     border-color: var(--accent);
 }
 
+.prompt-frame {
+    border-left: 3px solid var(--brass);
+}
+
+.prompt-frame pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: visible;
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    line-height: 1.65;
+}
+
+.prompt-frame pre code {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    white-space: pre-wrap;
+    color: var(--text);
+}
+
 .math-block {
     overflow-x: auto;
     padding: 6px 0;
