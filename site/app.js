@@ -1,14 +1,18 @@
 import { loadDemo } from "../demos/registry.js?v=25";
-import { mountPlayer } from "./player.js?v=25";
+import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=29";
+import { mountPlayer } from "./player.js?v=31";
 
 const PAGE_SIZE = 150;
 
 const state = {
     manifest: null,
     problemsById: new Map(),
+    demoCountsByTag: {},
     filtered: [],
     renderedCount: 0,
-    filters: { query: "", diff: "all", tag: "all" },
+    filters: { query: "", diff: "all", tag: "all", demoOnly: false },
+    overviewView: localStorage.getItem("lc-overview-view") === "family" ? "family" : "number",
+    familyOpenState: new Map(),
     activeId: null,
     activePlayers: [],
     renderToken: 0,
@@ -42,7 +46,7 @@ function createDemoSection(kickerText = "Interactive Visualization", id = null) 
 function buildApproachDemo(demo, approach, idx) {
     return {
         id: demo.id,
-        title: approach.name || `${demo.title || `Problem ${demo.id}`} — Approach ${idx + 1}`,
+        title: approach.name || `Approach ${idx + 1}`,
         subtitle: approach.subtitle ?? demo.subtitle ?? "",
         presets: approach.presets ?? demo.presets,
         fields: approach.fields ?? demo.fields,
@@ -60,8 +64,10 @@ const dom = {
     sidebar: document.getElementById("sidebar"),
     sidebarBackdrop: document.getElementById("sidebar-backdrop"),
     searchInput: document.getElementById("search-input"),
+    demoFilterBtn: document.getElementById("demo-filter-btn"),
     tagFilter: document.getElementById("tag-filter"),
     resultCount: document.getElementById("result-count"),
+    filterLiveRegion: document.getElementById("filter-live-region"),
     problemList: document.getElementById("problem-list"),
     mainContent: document.getElementById("main-content"),
 };
@@ -150,7 +156,7 @@ function initSidebarDrawer() {
             dom.mainContent.inert = false;
             dom.menuToggle.setAttribute("aria-expanded", "false");
         } else {
-            const collapsed = localStorage.getItem("lc-sidebar-collapsed") === "1";
+            const collapsed = localStorage.getItem("lc-sidebar-collapsed") !== "0";
             dom.sidebar.classList.remove("is-open");
             dom.sidebarBackdrop.classList.add("hidden");
             dom.sidebar.classList.toggle("is-collapsed", collapsed);
@@ -182,12 +188,89 @@ function initSidebarDrawer() {
     });
 }
 
+function hasActiveFilters() {
+    return (
+        state.filters.query.trim().length > 0 ||
+        state.filters.diff !== "all" ||
+        state.filters.tag !== "all" ||
+        state.filters.demoOnly
+    );
+}
+
+function describeActiveFilters() {
+    const parts = [];
+    const q = state.filters.query.trim();
+    if (q) parts.push(`Search: “${q}”`);
+    if (state.filters.diff !== "all") parts.push(state.filters.diff);
+    if (state.filters.tag !== "all") parts.push(state.filters.tag);
+    if (state.filters.demoOnly) parts.push("Has visualization");
+    return parts;
+}
+
+function updateDemoFilterButton() {
+    if (!dom.demoFilterBtn) return;
+    const active = state.filters.demoOnly;
+    dom.demoFilterBtn.classList.toggle("is-active", active);
+    dom.demoFilterBtn.setAttribute("aria-pressed", String(active));
+    const count = state.manifest?.counts?.demos;
+    const text = count != null ? `Has visualization (${count.toLocaleString()})` : "Has visualization";
+    dom.demoFilterBtn.textContent = "";
+    const dot = document.createElement("span");
+    dot.className = "filter-btn-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = text;
+    dom.demoFilterBtn.appendChild(dot);
+    dom.demoFilterBtn.appendChild(label);
+}
+
+function populateTagFilter() {
+    if (!dom.tagFilter || !state.manifest?.counts?.byTag) return;
+    const byTag = state.manifest.counts.byTag;
+    const demoOnly = state.filters.demoOnly;
+    const currentValue = state.filters.tag || "all";
+
+    dom.tagFilter.innerHTML = "";
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = "All Topics";
+    dom.tagFilter.appendChild(allOpt);
+
+    const grouped = new Map(ALGORITHM_FAMILIES.map((f) => [f.id, []]));
+    for (const [tagName, totalCount] of Object.entries(byTag)) {
+        const fam = getFamilyForTag(tagName);
+        const displayCount = demoOnly ? state.demoCountsByTag[tagName] || 0 : totalCount;
+        if (demoOnly && displayCount === 0 && tagName !== currentValue) continue;
+        grouped.get(fam.id)?.push({ tagName, displayCount });
+    }
+
+    for (const fam of ALGORITHM_FAMILIES) {
+        const entries = grouped.get(fam.id) || [];
+        if (entries.length === 0) continue;
+        entries.sort((a, b) => a.tagName.localeCompare(b.tagName));
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = fam.label;
+        for (const { tagName, displayCount } of entries) {
+            const opt = document.createElement("option");
+            opt.value = tagName;
+            opt.textContent = demoOnly
+                ? `${tagName} (${displayCount} viz)`
+                : `${tagName} (${displayCount})`;
+            optgroup.appendChild(opt);
+        }
+        dom.tagFilter.appendChild(optgroup);
+    }
+
+    dom.tagFilter.value = currentValue;
+}
+
 function applyFilters() {
     if (!state.manifest) return;
     const q = state.filters.query.trim().toLowerCase();
-    const { diff, tag } = state.filters;
+    const { diff, tag, demoOnly } = state.filters;
 
     state.filtered = state.manifest.problems.filter((p) => {
+        if (demoOnly && !p.demo) return false;
         if (diff !== "all" && p.diff !== diff) return false;
         if (tag !== "all" && !(Array.isArray(p.tags) && p.tags.includes(tag))) return false;
         if (q) {
@@ -197,10 +280,22 @@ function applyFilters() {
         return true;
     });
 
-    dom.resultCount.textContent = `Showing ${state.filtered.length} of ${state.manifest.counts.total}`;
+    dom.resultCount.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems`;
+    if (dom.filterLiveRegion) {
+        if (state.activeId === null) {
+            const vizCount = state.filtered.filter((p) => p.demo).length;
+            dom.filterLiveRegion.textContent = `Showing ${vizCount.toLocaleString()} of ${state.manifest.counts.demos.toLocaleString()} visualizations; ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
+        } else {
+            dom.filterLiveRegion.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
+        }
+    }
     state.renderedCount = 0;
     dom.problemList.innerHTML = "";
     appendProblemPage();
+
+    if (state.activeId === null) {
+        updateOverviewDemos();
+    }
 }
 
 function appendProblemPage() {
@@ -225,11 +320,13 @@ function appendProblemPage() {
 
         const badges = document.createElement("span");
         badges.className = "problem-item-badges";
-        if (!p.solved) {
-            const ub = document.createElement("span");
-            ub.className = "badge badge-unsolved";
-            ub.textContent = "Todo";
-            badges.appendChild(ub);
+        if (p.demo) {
+            const dot = document.createElement("span");
+            dot.className = "viz-dot";
+            dot.setAttribute("role", "img");
+            dot.setAttribute("aria-label", "Has interactive visualization");
+            dot.title = "Has interactive visualization";
+            badges.appendChild(dot);
         }
         const diffEl = document.createElement("span");
         diffEl.className = diffBadgeClass(p.diff);
@@ -292,7 +389,7 @@ function setTagFilter(tagValue) {
     applyFilters();
 }
 
-function resetAllFilters() {
+function resetAllFilters({ restoreFocusEl = null } = {}) {
     state.filters.query = "";
     if (dom.searchInput) dom.searchInput.value = "";
     state.filters.diff = "all";
@@ -301,7 +398,15 @@ function resetAllFilters() {
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", String(active));
     });
-    setTagFilter("all");
+    state.filters.demoOnly = false;
+    state.familyOpenState.clear();
+    updateDemoFilterButton();
+    state.filters.tag = "all";
+    populateTagFilter();
+    applyFilters();
+    if (restoreFocusEl && typeof restoreFocusEl.focus === "function") {
+        restoreFocusEl.focus();
+    }
 }
 
 function initFilters() {
@@ -314,11 +419,20 @@ function initFilters() {
         }, 120);
     });
 
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
+    document.querySelectorAll(`.filter-btn[data-filter="diff"]`).forEach((btn) => {
         btn.addEventListener("click", () => {
             setFilterButton(btn.dataset.filter, btn.dataset.value);
         });
     });
+
+    if (dom.demoFilterBtn) {
+        dom.demoFilterBtn.addEventListener("click", () => {
+            state.filters.demoOnly = !state.filters.demoOnly;
+            updateDemoFilterButton();
+            populateTagFilter();
+            applyFilters();
+        });
+    }
 
     if (dom.tagFilter) {
         dom.tagFilter.addEventListener("change", () => {
@@ -801,13 +915,206 @@ function buildHeroAtelierLayer() {
     `;
 }
 
+function createDemoLinkCard(p) {
+    const link = document.createElement("a");
+    link.className = "demo-link-card";
+    link.href = `#/${p.id}`;
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "demo-link-title";
+    titleSpan.textContent = `${p.id}. ${p.title}`;
+    const diffSpan = document.createElement("span");
+    diffSpan.className = diffBadgeClass(p.diff);
+    diffSpan.textContent = p.diff;
+    link.appendChild(titleSpan);
+    link.appendChild(diffSpan);
+    return link;
+}
+
+function updateOverviewDemos() {
+    if (!state.manifest) return;
+    const countEl = document.getElementById("demo-result-count");
+    const statusEl = document.getElementById("demo-filter-status");
+    const hostEl = document.getElementById("demo-grid-host");
+    if (!countEl || !statusEl || !hostEl) return;
+
+    const totalDemos = state.manifest.counts.demos;
+    const filteredDemos = state.filtered.filter((p) => p.demo);
+    const filtersActive = hasActiveFilters();
+
+    document.querySelectorAll(".view-toggle-btn").forEach((btn) => {
+        const active = btn.dataset.view === state.overviewView;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+    });
+
+    document.querySelectorAll(".stat-card[data-stat]").forEach((card) => {
+        const key = card.dataset.stat;
+        const active =
+            (key === "all" && !filtersActive) ||
+            (key === "demos" && state.filters.demoOnly) ||
+            (key === "topics" && state.filters.tag !== "all");
+        card.classList.toggle("is-active", active);
+        card.setAttribute("aria-pressed", String(active));
+    });
+
+    countEl.textContent = `Showing ${filteredDemos.length.toLocaleString()} of ${totalDemos.toLocaleString()} visualizations`;
+
+    const focusAfterClear = () =>
+        resetAllFilters({ restoreFocusEl: document.getElementById("demo-section-heading") });
+
+    statusEl.innerHTML = "";
+    if (filtersActive) {
+        const summary = document.createElement("span");
+        summary.textContent = `Filtered by: ${describeActiveFilters().join(" · ")}`;
+        statusEl.appendChild(summary);
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "inline-reset-btn";
+        clearBtn.textContent = "Clear filters";
+        clearBtn.addEventListener("click", focusAfterClear);
+        statusEl.appendChild(clearBtn);
+        statusEl.classList.remove("hidden");
+    } else {
+        statusEl.classList.add("hidden");
+    }
+
+    hostEl.innerHTML = "";
+
+    if (totalDemos === 0) {
+        const note = document.createElement("p");
+        note.textContent = "No interactive visualizations have been added yet.";
+        hostEl.appendChild(note);
+        return;
+    }
+
+    if (filteredDemos.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "demo-empty-state";
+        const msg = document.createElement("p");
+        const activeTag = state.filters.tag;
+        if (activeTag !== "all" && (state.demoCountsByTag[activeTag] || 0) === 0) {
+            msg.textContent = `No visualizations match yet — the topic “${activeTag}” currently has 0 interactive visualizations.`;
+        } else {
+            msg.textContent = "No interactive visualizations match your current sidebar filters.";
+        }
+        empty.appendChild(msg);
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "action-btn";
+        resetBtn.textContent = "Clear filters";
+        resetBtn.addEventListener("click", focusAfterClear);
+        empty.appendChild(resetBtn);
+        hostEl.appendChild(empty);
+        return;
+    }
+
+    if (state.overviewView === "number") {
+        const grid = document.createElement("div");
+        grid.className = "demo-grid";
+        const frag = document.createDocumentFragment();
+        for (const p of filteredDemos) {
+            frag.appendChild(createDemoLinkCard(p));
+        }
+        grid.appendChild(frag);
+        hostEl.appendChild(grid);
+        return;
+    }
+
+    const byFamily = new Map(ALGORITHM_FAMILIES.map((f) => [f.id, []]));
+    for (const p of filteredDemos) {
+        for (const fam of getFamiliesForTags(p.tags)) {
+            byFamily.get(fam.id)?.push(p);
+        }
+    }
+    const nonEmptyFamilies = ALGORITHM_FAMILIES.filter((f) => (byFamily.get(f.id)?.length || 0) > 0);
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "family-toolbar";
+    const note = document.createElement("span");
+    note.className = "family-note";
+    note.textContent = "Problems with multiple tags appear in each matching family.";
+    toolbar.appendChild(note);
+
+    const listEl = document.createElement("div");
+    listEl.className = "family-list";
+    const detailsEntries = [];
+
+    if (nonEmptyFamilies.length > 1) {
+        const actions = document.createElement("div");
+        actions.className = "family-actions";
+        const expandBtn = document.createElement("button");
+        expandBtn.type = "button";
+        expandBtn.className = "inline-reset-btn";
+        expandBtn.textContent = "Expand all";
+        expandBtn.addEventListener("click", () => {
+            for (const { id, el } of detailsEntries) {
+                el.open = true;
+                state.familyOpenState.set(id, true);
+            }
+        });
+        const collapseBtn = document.createElement("button");
+        collapseBtn.type = "button";
+        collapseBtn.className = "inline-reset-btn";
+        collapseBtn.textContent = "Collapse all";
+        collapseBtn.addEventListener("click", () => {
+            for (const { id, el } of detailsEntries) {
+                el.open = false;
+                state.familyOpenState.set(id, false);
+            }
+        });
+        actions.appendChild(expandBtn);
+        actions.appendChild(collapseBtn);
+        toolbar.appendChild(actions);
+    }
+
+    for (const fam of nonEmptyFamilies) {
+        const items = byFamily.get(fam.id) || [];
+        const details = document.createElement("details");
+        details.className = "family-group";
+        details.open = state.familyOpenState.has(fam.id)
+            ? state.familyOpenState.get(fam.id)
+            : filtersActive || nonEmptyFamilies.length === 1;
+        details.addEventListener("toggle", () => {
+            state.familyOpenState.set(fam.id, details.open);
+        });
+        detailsEntries.push({ id: fam.id, el: details });
+
+        const summary = document.createElement("summary");
+        summary.className = "family-group-summary";
+        const label = document.createElement("span");
+        label.className = "family-group-label";
+        label.textContent = fam.label;
+        const count = document.createElement("span");
+        count.className = "family-group-count";
+        count.textContent = `${items.length.toLocaleString()} ${items.length === 1 ? "visualization" : "visualizations"}`;
+        summary.appendChild(label);
+        summary.appendChild(count);
+        details.appendChild(summary);
+
+        const grid = document.createElement("div");
+        grid.className = "demo-grid";
+        const frag = document.createDocumentFragment();
+        for (const p of items) {
+            frag.appendChild(createDemoLinkCard(p));
+        }
+        grid.appendChild(frag);
+        details.appendChild(grid);
+        listEl.appendChild(details);
+    }
+
+    hostEl.appendChild(toolbar);
+    hostEl.appendChild(listEl);
+}
+
 function renderOverview() {
+    state.renderToken += 1;
     state.activeId = null;
     updateActiveSidebarItem(null);
     document.title = "LeetCode Practice";
 
-    const { counts, problems } = state.manifest;
-    const demoProblems = problems.filter((p) => p.demo);
+    const { counts } = state.manifest;
 
     const wrap = document.createElement("div");
     wrap.className = "main-inner";
@@ -824,69 +1131,149 @@ function renderOverview() {
 
     const demoSection = document.createElement("section");
     demoSection.className = "section-card";
-    demoSection.innerHTML = "<h2>Interactive Visualizations</h2>";
+
+    const demoHeader = document.createElement("div");
+    demoHeader.className = "demo-section-header";
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "demo-section-title-group";
+    const heading = document.createElement("h2");
+    heading.id = "demo-section-heading";
+    heading.tabIndex = -1;
+    heading.textContent = "Interactive Visualizations";
+    const demoCount = document.createElement("div");
+    demoCount.id = "demo-result-count";
+    demoCount.className = "result-count";
+    titleGroup.appendChild(heading);
+    titleGroup.appendChild(demoCount);
+    demoHeader.appendChild(titleGroup);
+
+    const viewToggle = document.createElement("div");
+    viewToggle.className = "view-toggle";
+    viewToggle.setAttribute("role", "group");
+    viewToggle.setAttribute("aria-label", "Visualization layout");
+    for (const [view, label] of [
+        ["number", "By number"],
+        ["family", "By algorithm family"],
+    ]) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `view-toggle-btn${state.overviewView === view ? " is-active" : ""}`;
+        btn.dataset.view = view;
+        btn.setAttribute("aria-pressed", String(state.overviewView === view));
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+            if (state.overviewView === view) return;
+            state.overviewView = view;
+            localStorage.setItem("lc-overview-view", view);
+            updateOverviewDemos();
+        });
+        viewToggle.appendChild(btn);
+    }
+    demoHeader.appendChild(viewToggle);
+    demoSection.appendChild(demoHeader);
+
+    const filterStatus = document.createElement("div");
+    filterStatus.id = "demo-filter-status";
+    filterStatus.className = "demo-filter-status hidden";
+    demoSection.appendChild(filterStatus);
+
+    const gridHost = document.createElement("div");
+    gridHost.id = "demo-grid-host";
+    demoSection.appendChild(gridHost);
 
     const stats = document.createElement("section");
-    stats.className = "stats-grid";
+    stats.className = "stats-grid stats-grid-primary";
+    stats.setAttribute("aria-label", "Archive summary filters");
+
+    const ensureDesktopSidebarVisible = () => {
+        if (!isMobileViewport() && dom.sidebar.classList.contains("is-collapsed")) {
+            setSidebarOpen(true);
+        }
+    };
 
     const statCards = [
-        { label: "Total Problems", value: counts.total.toLocaleString(), action: resetAllFilters },
-        { label: "Solved Notes", value: counts.solved.toLocaleString(), action: null },
-        { label: "Unsolved / Todo", value: counts.unsolved.toLocaleString(), action: null },
         {
+            key: "all",
+            label: "Solved Problems",
+            value: counts.total.toLocaleString(),
+            action: () => resetAllFilters(),
+        },
+        {
+            key: "demos",
             label: "Visualizations",
             value: counts.demos.toLocaleString(),
-            action: () => demoSection.scrollIntoView({ behavior: "smooth" }),
+            action: () => {
+                state.filters.demoOnly = true;
+                updateDemoFilterButton();
+                populateTagFilter();
+                applyFilters();
+                demoSection.scrollIntoView({ behavior: "smooth" });
+            },
+        },
+        {
+            key: "topics",
+            label: "Topics",
+            value: Object.keys(counts.byTag).length.toLocaleString(),
+            action: () => {
+                if (isMobileViewport()) {
+                    setSidebarOpen(true);
+                } else {
+                    ensureDesktopSidebarVisible();
+                }
+                dom.tagFilter?.focus();
+            },
         },
     ];
-    for (const [bucket, count] of Object.entries(counts.byBucket)) {
-        statCards.push({
-            label: `Folder ${bucket}/`,
-            value: count.toLocaleString(),
-            action: null,
-        });
-    }
 
     for (const item of statCards) {
-        const card = document.createElement(item.action ? "button" : "div");
-        if (item.action) {
-            card.type = "button";
-            card.className = "stat-card";
-            card.addEventListener("click", item.action);
-        } else {
-            card.className = "stat-card stat-card-static";
-        }
-        card.innerHTML = `<div class="stat-label">${item.label}</div><div class="stat-value">${item.value}</div>`;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "stat-card";
+        card.dataset.stat = item.key;
+        card.setAttribute("aria-pressed", "false");
+        card.addEventListener("click", item.action);
+        const labelEl = document.createElement("div");
+        labelEl.className = "stat-label";
+        labelEl.textContent = item.label;
+        const valueEl = document.createElement("div");
+        valueEl.className = "stat-value";
+        valueEl.textContent = item.value;
+        card.appendChild(labelEl);
+        card.appendChild(valueEl);
         stats.appendChild(card);
     }
     wrap.appendChild(stats);
 
-    if (demoProblems.length === 0) {
-        const note = document.createElement("p");
-        note.textContent = "No interactive visualizations have been added yet.";
-        demoSection.appendChild(note);
-    } else {
-        const grid = document.createElement("div");
-        grid.className = "demo-grid";
-        for (const p of demoProblems) {
-            const link = document.createElement("a");
-            link.className = "demo-link-card";
-            link.href = `#/${p.id}`;
-            const titleSpan = document.createElement("span");
-            titleSpan.textContent = `${p.id}. ${p.title}`;
-            const diffSpan = document.createElement("span");
-            diffSpan.className = diffBadgeClass(p.diff);
-            diffSpan.textContent = p.diff;
-            link.appendChild(titleSpan);
-            link.appendChild(diffSpan);
-            grid.appendChild(link);
-        }
-        demoSection.appendChild(grid);
+    const bucketEntries = Object.entries(counts.byBucket);
+    const archiveDetails = document.createElement("details");
+    archiveDetails.className = "archive-details";
+    const archiveSummary = document.createElement("summary");
+    archiveSummary.className = "archive-details-summary";
+    archiveSummary.textContent = `Archive details · ${bucketEntries.length} folder buckets`;
+    archiveDetails.appendChild(archiveSummary);
+
+    const bucketsGrid = document.createElement("div");
+    bucketsGrid.className = "archive-buckets-grid";
+    for (const [bucket, count] of bucketEntries) {
+        const chip = document.createElement("div");
+        chip.className = "archive-bucket-chip";
+        const labelEl = document.createElement("span");
+        labelEl.className = "archive-bucket-label";
+        labelEl.textContent = `Folder ${bucket}/`;
+        const valueEl = document.createElement("span");
+        valueEl.className = "archive-bucket-value";
+        valueEl.textContent = count.toLocaleString();
+        chip.appendChild(labelEl);
+        chip.appendChild(valueEl);
+        bucketsGrid.appendChild(chip);
     }
+    archiveDetails.appendChild(bucketsGrid);
+    wrap.appendChild(archiveDetails);
     wrap.appendChild(demoSection);
 
     dom.mainContent.innerHTML = "";
     dom.mainContent.appendChild(wrap);
+    updateOverviewDemos();
 }
 
 async function renderProblem(probId) {
@@ -928,12 +1315,6 @@ async function renderProblem(probId) {
         diffEl.textContent = problem.diff;
         meta.appendChild(diffEl);
 
-        if (!problem.solved) {
-            const todoEl = document.createElement("span");
-            todoEl.className = "badge badge-unsolved";
-            todoEl.textContent = "No Solution Yet";
-            meta.appendChild(todoEl);
-        }
         for (const tag of problem.tags || []) {
             const tagBtn = document.createElement("button");
             tagBtn.type = "button";
@@ -995,26 +1376,36 @@ async function renderProblem(probId) {
                     const total = Math.max(approachDemoSlots.length, demoList.length);
                     for (let idx = 0; idx < total; idx += 1) {
                         if (idx < approachDemoSlots.length && idx < demoList.length) {
-                            state.activePlayers.push(mountPlayer(approachDemoSlots[idx].host, demoList[idx]));
+                            state.activePlayers.push(
+                                mountPlayer(approachDemoSlots[idx].host, demoList[idx], { problemTitle: problem.title })
+                            );
                         } else if (idx < approachDemoSlots.length) {
                             approachDemoSlots[idx].section.remove();
                         } else {
                             const extraSlot = createDemoSection("Interactive Visualization");
                             wrap.appendChild(extraSlot.section);
-                            state.activePlayers.push(mountPlayer(extraSlot.host, demoList[idx]));
+                            state.activePlayers.push(
+                                mountPlayer(extraSlot.host, demoList[idx], { problemTitle: problem.title })
+                            );
                         }
                     }
                 } else if (approachDemoSlots.length > 0 && demoList.length === 1) {
                     approachDemoSlots.forEach((s) => s.section.remove());
                     const singleSlot = createDemoSection("Interactive Visualization", "demo-section");
                     wrap.appendChild(singleSlot.section);
-                    state.activePlayers.push(mountPlayer(singleSlot.host, demoList[0]));
+                    state.activePlayers.push(
+                        mountPlayer(singleSlot.host, demoList[0], { problemTitle: problem.title })
+                    );
                 } else if (fallbackDemoSlot) {
-                    state.activePlayers.push(mountPlayer(fallbackDemoSlot.host, demoList[0]));
+                    state.activePlayers.push(
+                        mountPlayer(fallbackDemoSlot.host, demoList[0], { problemTitle: problem.title })
+                    );
                     for (let idx = 1; idx < demoList.length; idx += 1) {
                         const extraSlot = createDemoSection("Interactive Visualization");
                         wrap.appendChild(extraSlot.section);
-                        state.activePlayers.push(mountPlayer(extraSlot.host, demoList[idx]));
+                        state.activePlayers.push(
+                            mountPlayer(extraSlot.host, demoList[idx], { problemTitle: problem.title })
+                        );
                     }
                 }
             } catch (demoErr) {
@@ -1035,6 +1426,7 @@ async function renderProblem(probId) {
 
 function handleRoute() {
     if (!state.manifest) return;
+    state.renderToken += 1;
     destroyActivePlayers();
 
     const hash = window.location.hash || "#/";
@@ -1054,20 +1446,44 @@ async function boot() {
     try {
         const resp = await fetch("site/problems.json");
         if (!resp.ok) throw new Error(`HTTP ${resp.status} loading site/problems.json`);
-        state.manifest = await resp.json();
-        for (const p of state.manifest.problems) {
-            state.problemsById.set(p.id, p);
+        const rawManifest = await resp.json();
+        const solvedProblems = rawManifest.problems.filter((p) => p.solved);
+        const byBucket = {};
+        for (const bucket of Object.keys(rawManifest.counts?.byBucket || {})) {
+            byBucket[bucket] = 0;
         }
-        dom.totalPill.textContent = `${state.manifest.counts.total.toLocaleString()} problems`;
-        if (dom.tagFilter && state.manifest.counts.byTag) {
-            const entries = Object.entries(state.manifest.counts.byTag).sort((a, b) => a[0].localeCompare(b[0]));
-            for (const [tagName, count] of entries) {
-                const opt = document.createElement("option");
-                opt.value = tagName;
-                opt.textContent = `${tagName} (${count})`;
-                dom.tagFilter.appendChild(opt);
+        const byTagMap = new Map();
+        let demoCount = 0;
+        for (const p of solvedProblems) {
+            state.problemsById.set(p.id, p);
+            byBucket[p.bucket] = (byBucket[p.bucket] || 0) + 1;
+            if (p.demo) demoCount += 1;
+            if (Array.isArray(p.tags)) {
+                for (const tag of p.tags) {
+                    byTagMap.set(tag, (byTagMap.get(tag) || 0) + 1);
+                    if (p.demo) {
+                        state.demoCountsByTag[tag] = (state.demoCountsByTag[tag] || 0) + 1;
+                    }
+                }
             }
         }
+        const byTag = Object.fromEntries(
+            [...byTagMap.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+        );
+        state.manifest = {
+            counts: {
+                total: solvedProblems.length,
+                solved: solvedProblems.length,
+                unsolved: 0,
+                demos: demoCount,
+                byBucket,
+                byTag,
+            },
+            problems: solvedProblems,
+        };
+        dom.totalPill.textContent = `${state.manifest.counts.total.toLocaleString()} problems`;
+        updateDemoFilterButton();
+        populateTagFilter();
         applyFilters();
         window.addEventListener("hashchange", handleRoute);
         handleRoute();

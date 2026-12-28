@@ -126,30 +126,37 @@ function renderArrayView(view) {
         bucket.get(ptr.index).push(ptr);
     }
 
+    const hasTopPtrs = topByIdx.size > 0;
+    const hasBottomPtrs = bottomByIdx.size > 0;
+
     const row = el("div", "pv-array-row");
     items.forEach((rawItem, idx) => {
         const item = rawItem && typeof rawItem === "object" ? rawItem : { value: rawItem };
         const col = el("div", "pv-array-col");
 
-        const topLane = el("div", "pv-ptr-lane pv-ptr-top");
-        for (const ptr of topByIdx.get(idx) || []) {
-            const badge = el("span", "pv-ptr", `${ptr.name} ↓`);
-            if (ptr.color) badge.style.setProperty("--ptr-color", mapPointerTextToken(ptr.color));
-            topLane.appendChild(badge);
+        if (hasTopPtrs) {
+            const topLane = el("div", "pv-ptr-lane pv-ptr-top");
+            for (const ptr of topByIdx.get(idx) || []) {
+                const badge = el("span", "pv-ptr", `${ptr.name} ↓`);
+                if (ptr.color) badge.style.setProperty("--ptr-color", mapPointerTextToken(ptr.color));
+                topLane.appendChild(badge);
+            }
+            col.appendChild(topLane);
         }
-        col.appendChild(topLane);
 
         const cell = el("div", `pv-cell pv-state-${normalizeState(item.state)}`, item.value);
         col.appendChild(cell);
         col.appendChild(el("div", "pv-idx", idx));
 
-        const bottomLane = el("div", "pv-ptr-lane pv-ptr-bottom");
-        for (const ptr of bottomByIdx.get(idx) || []) {
-            const badge = el("span", "pv-ptr", `↑ ${ptr.name}`);
-            if (ptr.color) badge.style.setProperty("--ptr-color", mapPointerTextToken(ptr.color));
-            bottomLane.appendChild(badge);
+        if (hasBottomPtrs) {
+            const bottomLane = el("div", "pv-ptr-lane pv-ptr-bottom");
+            for (const ptr of bottomByIdx.get(idx) || []) {
+                const badge = el("span", "pv-ptr", `↑ ${ptr.name}`);
+                if (ptr.color) badge.style.setProperty("--ptr-color", mapPointerTextToken(ptr.color));
+                bottomLane.appendChild(badge);
+            }
+            col.appendChild(bottomLane);
         }
-        col.appendChild(bottomLane);
 
         row.appendChild(col);
     });
@@ -1267,12 +1274,14 @@ const VIEW_RENDERERS = {
  * Mount the shared interactive trace player into container for a given demo definition.
  * @param {HTMLElement} container
  * @param {object} demo
+ * @param {object} [options]
  * @returns {{ destroy: () => void }}
  */
-export function mountPlayer(container, demo) {
+export function mountPlayer(container, demo, options = {}) {
     container.innerHTML = "";
     const uid = ++playerUid;
     const isStageOnly = Boolean(demo.stageOnly);
+    const problemTitle = options.problemTitle ?? demo.problemTitle ?? "";
 
     const approaches =
         Array.isArray(demo.approaches) && demo.approaches.length > 0
@@ -1282,7 +1291,8 @@ export function mountPlayer(container, demo) {
     const root = el("div", "pv-player");
     root.tabIndex = 0;
     root.setAttribute("role", "region");
-    root.setAttribute("aria-label", demo.title ? `${demo.title} interactive visualization` : `Problem ${demo.id} interactive visualization`);
+    const ariaSubject = problemTitle || demo.title || `Problem ${demo.id}`;
+    root.setAttribute("aria-label", `${ariaSubject} interactive visualization`);
 
     let steps = [];
     let currentIdx = 0;
@@ -1296,7 +1306,6 @@ export function mountPlayer(container, demo) {
     // Header + presets
     const header = el("div", "pv-header");
     const titleWrap = el("div", "pv-title-wrap");
-    titleWrap.appendChild(el("h3", "pv-title", demo.title || `Problem ${demo.id}`));
     const subEl = el("p", "pv-subtitle");
     titleWrap.appendChild(subEl);
     header.appendChild(titleWrap);
@@ -1341,6 +1350,7 @@ export function mountPlayer(container, demo) {
 
     // Input form
     const form = el("form", "pv-form");
+    form.id = `pv-form-${uid}`;
     const fieldInputs = new Map();
     for (const field of demo.fields) {
         const fieldKey = field.key ?? field.name;
@@ -1376,16 +1386,51 @@ export function mountPlayer(container, demo) {
 
     // Playback toolbar
     const controls = el("div", "pv-controls");
-    const btnGroup = el("div", "pv-ctrl-buttons");
-    const resetBtn = el("button", "pv-ctrl-btn", "⏮ Reset");
-    const prevBtn = el("button", "pv-ctrl-btn", "◀ Prev");
-    const playBtn = el("button", "pv-ctrl-btn pv-ctrl-primary", "▶ Play");
-    const nextBtn = el("button", "pv-ctrl-btn", "Next ▶");
-    [resetBtn, prevBtn, playBtn, nextBtn].forEach((b) => {
-        b.type = "button";
-        btnGroup.appendChild(b);
+    const primaryRow = el("div", "pv-controls-primary");
+    const prevBtn = el("button", "pv-ctrl-btn pv-btn-prev");
+    prevBtn.setAttribute("aria-label", "Previous step");
+    prevBtn.appendChild(document.createTextNode("◀"));
+    prevBtn.appendChild(el("span", "pv-btn-label", " Prev"));
+
+    const playBtn = el("button", "pv-ctrl-btn pv-ctrl-primary pv-btn-play");
+    playBtn.setAttribute("aria-label", "Play");
+    const playIcon = el("span", "pv-play-icon", "▶");
+    const playText = el("span", "pv-btn-label", " Play");
+    playBtn.appendChild(playIcon);
+    playBtn.appendChild(playText);
+
+    const nextBtn = el("button", "pv-ctrl-btn pv-btn-next");
+    nextBtn.setAttribute("aria-label", "Next step");
+    nextBtn.appendChild(el("span", "pv-btn-label", "Next "));
+    nextBtn.appendChild(document.createTextNode("▶"));
+
+    const stepLabel = el("span", "pv-step-counter", "0 / 0");
+
+    const moreBtn = el("button", "pv-ctrl-btn pv-more-btn", "⚙");
+    moreBtn.type = "button";
+    moreBtn.setAttribute("aria-expanded", "false");
+    moreBtn.setAttribute("aria-controls", `pv-more-${uid}`);
+    moreBtn.setAttribute("aria-label", "More playback settings");
+    moreBtn.title = "Playback settings";
+    moreBtn.addEventListener("click", () => {
+        const open = controls.classList.toggle("is-more-open");
+        moreBtn.setAttribute("aria-expanded", String(open));
     });
-    controls.appendChild(btnGroup);
+
+    [prevBtn, playBtn, nextBtn].forEach((b) => {
+        b.type = "button";
+        primaryRow.appendChild(b);
+    });
+    primaryRow.appendChild(stepLabel);
+    primaryRow.appendChild(moreBtn);
+    controls.appendChild(primaryRow);
+
+    const secondaryRow = el("div", "pv-controls-secondary");
+    secondaryRow.id = `pv-more-${uid}`;
+
+    const resetBtn = el("button", "pv-ctrl-btn", "⏮ Reset");
+    resetBtn.type = "button";
+    secondaryRow.appendChild(resetBtn);
 
     const sliderWrap = el("div", "pv-slider-wrap");
     const slider = el("input", "pv-slider");
@@ -1394,10 +1439,8 @@ export function mountPlayer(container, demo) {
     slider.max = "0";
     slider.value = "0";
     slider.setAttribute("aria-label", "Visualization step");
-    const stepLabel = el("span", "pv-step-counter", "Step 0 / 0");
     sliderWrap.appendChild(slider);
-    sliderWrap.appendChild(stepLabel);
-    controls.appendChild(sliderWrap);
+    secondaryRow.appendChild(sliderWrap);
 
     const speedSelect = el("select", "pv-speed-select");
     speedSelect.ariaLabel = "Playback speed";
@@ -1407,10 +1450,40 @@ export function mountPlayer(container, demo) {
         if (opt.ms === speedMs) option.selected = true;
         speedSelect.appendChild(option);
     });
-    controls.appendChild(speedSelect);
+    secondaryRow.appendChild(speedSelect);
+
+    let isCssFullscreen = false;
+    let inputsCollapsed = false;
+
+    let inputsToggleBtn = null;
+    function setInputsCollapsed(collapsed) {
+        inputsCollapsed = Boolean(collapsed);
+        form.classList.toggle("is-collapsed", inputsCollapsed);
+        if (inputsToggleBtn) {
+            inputsToggleBtn.setAttribute("aria-expanded", String(!inputsCollapsed));
+            inputsToggleBtn.textContent = inputsCollapsed ? "Inputs ▸" : "Inputs ▾";
+        }
+    }
+
+    if (demo.fields.length > 0) {
+        inputsToggleBtn = el("button", "pv-ctrl-btn pv-inputs-toggle", "Inputs ▾");
+        inputsToggleBtn.type = "button";
+        inputsToggleBtn.setAttribute("aria-expanded", "true");
+        inputsToggleBtn.setAttribute("aria-controls", form.id);
+        inputsToggleBtn.title = "Show or hide input fields";
+        inputsToggleBtn.addEventListener("click", () => setInputsCollapsed(!inputsCollapsed));
+        secondaryRow.appendChild(inputsToggleBtn);
+    }
+
+    const fsBtn = el("button", "pv-ctrl-btn pv-fullscreen-btn", "⛶ Fullscreen");
+    fsBtn.type = "button";
+    fsBtn.setAttribute("aria-pressed", "false");
+    fsBtn.title = "Toggle fullscreen visualization";
+    secondaryRow.appendChild(fsBtn);
 
     const kbdHint = el("span", "pv-kbd-hint", "Focus player: ←/→ step · Space play");
-    controls.appendChild(kbdHint);
+    secondaryRow.appendChild(kbdHint);
+    controls.appendChild(secondaryRow);
     root.appendChild(controls);
 
     // Main stage: full-width atelier canvas (views + accessible step summary)
@@ -1450,6 +1523,7 @@ export function mountPlayer(container, demo) {
         const subtitle = active.subtitle ?? demo.subtitle ?? "";
         subEl.innerHTML = subtitle ? renderRichInline(subtitle) : "";
         subEl.classList.toggle("hidden", !subtitle);
+        titleWrap.classList.toggle("hidden", !subtitle);
     }
 
     renderApproachChrome();
@@ -1464,10 +1538,77 @@ export function mountPlayer(container, demo) {
         viewsHost.tabIndex = isOverflow ? 0 : -1;
     }
 
-    if (isStageOnly && typeof ResizeObserver === "function") {
-        resizeObserver = new ResizeObserver(syncScrollableState);
+    function isFullscreenActive() {
+        return document.fullscreenElement === root || isCssFullscreen;
+    }
+
+    function syncFullscreenUi() {
+        const active = isFullscreenActive();
+        root.classList.toggle("is-fullscreen", active);
+        container.classList.toggle("has-fullscreen-player", active);
+        fsBtn.setAttribute("aria-pressed", String(active));
+        fsBtn.textContent = active ? "✕ Exit" : "⛶ Fullscreen";
+        if (active) setInputsCollapsed(true);
+        requestAnimationFrame(onViewportLayoutChange);
+    }
+
+    fsBtn.addEventListener("click", () => {
+        if (isFullscreenActive()) {
+            if (document.fullscreenElement === root && typeof document.exitFullscreen === "function") {
+                document.exitFullscreen().catch(() => {
+                    isCssFullscreen = false;
+                    syncFullscreenUi();
+                });
+            } else {
+                isCssFullscreen = false;
+                syncFullscreenUi();
+            }
+        } else if (typeof root.requestFullscreen === "function") {
+            root.requestFullscreen().catch(() => {
+                isCssFullscreen = true;
+                syncFullscreenUi();
+            });
+        } else {
+            isCssFullscreen = true;
+            syncFullscreenUi();
+        }
+    });
+    document.addEventListener("fullscreenchange", syncFullscreenUi);
+
+    function scrollActiveItemsIntoView() {
+        const scrollers = viewsHost.querySelectorAll(
+            ".pv-queue-lane, .pv-queue-wrap, .pv-grid-scroll, .pv-array-row, .pv-svg-scroll"
+        );
+        for (const scroller of scrollers) {
+            if (scroller.scrollWidth <= scroller.clientWidth + 2) continue;
+            const activeMatches = scroller.querySelectorAll(".pv-state-active");
+            const fallbackMatches =
+                activeMatches.length > 0
+                    ? activeMatches
+                    : scroller.querySelectorAll(".pv-state-highlight, .pv-state-found");
+            if (fallbackMatches.length === 0) continue;
+            const target = fallbackMatches[fallbackMatches.length - 1];
+            const sRect = scroller.getBoundingClientRect();
+            const tRect = target.getBoundingClientRect();
+            const offsetLeft = tRect.left - sRect.left + scroller.scrollLeft;
+            const centeredLeft = offsetLeft - (scroller.clientWidth - tRect.width) / 2;
+            const rightSafeLeft = offsetLeft + tRect.width + 12 - scroller.clientWidth;
+            const desiredLeft = Math.max(centeredLeft, rightSafeLeft);
+            const clampedLeft = Math.max(0, Math.min(desiredLeft, scroller.scrollWidth - scroller.clientWidth));
+            scroller.scrollLeft = clampedLeft;
+        }
+    }
+
+    function onViewportLayoutChange() {
+        if (isStageOnly) syncScrollableState();
+        else scrollActiveItemsIntoView();
+    }
+
+    if (typeof ResizeObserver === "function") {
+        resizeObserver = new ResizeObserver(onViewportLayoutChange);
         resizeObserver.observe(viewsHost);
     }
+    window.addEventListener("resize", onViewportLayoutChange);
 
     function plainStepSummary(step) {
         if (!step) return "";
@@ -1495,7 +1636,9 @@ export function mountPlayer(container, demo) {
             clearInterval(timerId);
             timerId = null;
         }
-        playBtn.textContent = "▶ Play";
+        playIcon.textContent = "▶";
+        playText.textContent = " Play";
+        playBtn.setAttribute("aria-label", "Play");
     }
 
     function startPlay() {
@@ -1505,7 +1648,9 @@ export function mountPlayer(container, demo) {
             currentIdx = 0;
             renderStep();
         }
-        playBtn.textContent = "⏸ Pause";
+        playIcon.textContent = "⏸";
+        playText.textContent = " Pause";
+        playBtn.setAttribute("aria-label", "Pause");
         timerId = setInterval(() => {
             if (currentIdx < steps.length - 1) {
                 currentIdx += 1;
@@ -1530,7 +1675,7 @@ export function mountPlayer(container, demo) {
         slider.max = String(Math.max(0, total - 1));
         slider.value = String(currentIdx);
         slider.setAttribute("aria-valuetext", total ? `Step ${currentIdx + 1} of ${total}` : "No steps");
-        stepLabel.textContent = total ? `Step ${currentIdx + 1} / ${total}` : "Step 0 / 0";
+        stepLabel.textContent = total ? `${currentIdx + 1} / ${total}` : "0 / 0";
         prevBtn.disabled = currentIdx <= 0;
         resetBtn.disabled = currentIdx <= 0;
         nextBtn.disabled = currentIdx >= total - 1;
@@ -1581,15 +1726,24 @@ export function mountPlayer(container, demo) {
             requestAnimationFrame(syncScrollableState);
             return;
         }
+        const shortArrays = [];
         const primary = [];
         const compact = [];
         for (const view of views) {
             const renderer = VIEW_RENDERERS[view.type];
             if (!renderer) continue;
             const node = renderer(view);
-            if (COMPACT_VIEW_TYPES.has(view.type)) compact.push(node);
+            const isShortArray =
+                view.type === "array" && Array.isArray(view.items) && view.items.length <= 10;
+            if (isShortArray) shortArrays.push(node);
+            else if (COMPACT_VIEW_TYPES.has(view.type)) compact.push(node);
             else primary.push(node);
         }
+        const shortPairCount = shortArrays.length - (shortArrays.length % 2);
+        shortArrays.forEach((node, idx) => {
+            node.classList.add(idx < shortPairCount ? "pv-view-pair" : "pv-view-full");
+            viewsHost.appendChild(node);
+        });
         for (const node of primary) {
             node.classList.add("pv-view-full");
             viewsHost.appendChild(node);
@@ -1599,6 +1753,7 @@ export function mountPlayer(container, demo) {
             node.classList.add(idx < pairCount ? "pv-view-pair" : "pv-view-full");
             viewsHost.appendChild(node);
         });
+        requestAnimationFrame(onViewportLayoutChange);
     }
 
     function runTrace(inputObj, { precomputedSteps = null, announce = false } = {}) {
@@ -1618,6 +1773,7 @@ export function mountPlayer(container, demo) {
             renderStep();
             if (announce) announceStep();
         } catch (err) {
+            setInputsCollapsed(false);
             errorBox.textContent = err instanceof Error ? err.message : String(err);
             errorBox.classList.remove("hidden");
             if (steps.length > 0) {
@@ -1675,7 +1831,15 @@ export function mountPlayer(container, demo) {
             }
             invalidInput = null;
             runTrace(parsed, { announce: true });
+            if (
+                errorBox.classList.contains("hidden") &&
+                window.matchMedia &&
+                window.matchMedia("(max-width: 640px)").matches
+            ) {
+                setInputsCollapsed(true);
+            }
         } catch (err) {
+            setInputsCollapsed(false);
             errorBox.textContent = err instanceof Error ? err.message : String(err);
             errorBox.classList.remove("hidden");
             if (invalidInput) {
@@ -1745,6 +1909,12 @@ export function mountPlayer(container, demo) {
     });
 
     function onKeyDown(e) {
+        if (e.key === "Escape" && isCssFullscreen) {
+            e.preventDefault();
+            isCssFullscreen = false;
+            syncFullscreenUi();
+            return;
+        }
         if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target;
         if (target && target.closest && target.closest('INPUT, TEXTAREA, SELECT, BUTTON, A, [contenteditable="true"]')) {
@@ -1773,6 +1943,13 @@ export function mountPlayer(container, demo) {
         destroy() {
             stopPlay();
             root.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("resize", onViewportLayoutChange);
+            document.removeEventListener("fullscreenchange", syncFullscreenUi);
+            if (isCssFullscreen) {
+                isCssFullscreen = false;
+                root.classList.remove("is-fullscreen");
+                container.classList.remove("has-fullscreen-player");
+            }
             if (resizeObserver) {
                 resizeObserver.disconnect();
                 resizeObserver = null;

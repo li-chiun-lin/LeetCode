@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
     <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css" disabled>
-    <link rel="stylesheet" href="site/styles.css?v=26">
+    <link rel="stylesheet" href="site/styles.css?v=29">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js"></script>
-    <script type="module" src="site/app.js?v=26"></script>
+    <script type="module" src="site/app.js?v=31"></script>
 </head>
 <body>
     <header class="topbar">
@@ -32,7 +32,7 @@
             <path class="atelier-thread-pulse" pathLength="100" d="M240 42 C 420 46, 560 36, 712 28 S 880 18, 1020 22" fill="none" stroke="var(--brass)" stroke-width="1.35" stroke-linecap="round"/>
         </svg>
         <div class="topbar-left">
-            <button id="menu-toggle" class="icon-btn" type="button" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle sidebar">☰</button>
+            <button id="menu-toggle" class="icon-btn" type="button" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false" title="Toggle sidebar">☰</button>
             <a class="brand-link" href="#/">
                 <svg class="brand-emblem" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="8.6" fill="none" stroke="var(--brass)" stroke-width="1.3" opacity="0.85"/>
@@ -52,7 +52,7 @@
 
     <div class="app-shell">
         <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
-        <aside id="sidebar" class="sidebar" aria-label="Problem navigation">
+        <aside id="sidebar" class="sidebar is-collapsed" aria-label="Problem navigation">
             <div class="sidebar-controls">
                 <label for="search-input" class="sr-only">Search problems by number or title</label>
                 <input id="search-input" class="search-input" type="search" placeholder="Search by # or title..." autocomplete="off">
@@ -64,11 +64,17 @@
                     <button class="filter-btn" type="button" data-filter="diff" data-value="Hard" aria-pressed="false">Hard</button>
                 </div>
 
+                <button id="demo-filter-btn" class="filter-btn filter-btn-viz" type="button" aria-pressed="false">
+                    <span class="filter-btn-dot" aria-hidden="true"></span>
+                    <span>Has visualization</span>
+                </button>
+
                 <select id="tag-filter" class="tag-select" aria-label="Filter by topic tag">
                     <option value="all">All Topics</option>
                 </select>
 
                 <div id="result-count" class="result-count">Loading problems…</div>
+                <div id="filter-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
             </div>
 
             <div id="problem-list" class="problem-list"></div>
