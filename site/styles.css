@@ -505,11 +505,67 @@ textarea {
 }
 
 /* Main Content */
-.main-content {
+.main-pane {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
+}
+
+.main-content {
+    flex: 1 0 auto;
+    min-width: 0;
     padding: clamp(14px, 2.2vw, 32px) clamp(12px, 3vw, 48px) 56px;
+}
+
+.main-pane.has-footer .main-content {
+    padding-bottom: clamp(24px, 3vw, 40px);
+}
+
+.site-footer {
+    flex-shrink: 0;
+    border-top: 1px solid var(--border);
+    padding: 18px clamp(12px, 3vw, 48px) calc(22px + env(safe-area-inset-bottom, 0px));
+    color: var(--text-muted);
+    font-size: clamp(0.74rem, 0.7rem + 0.18vw, 0.8rem);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+.site-footer[hidden],
+.site-footer.hidden {
+    display: none;
+}
+
+.site-footer-inner {
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.site-footer p {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.site-footer strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.site-footer a {
+    color: var(--brass-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 2px 0;
+}
+
+.site-footer a:hover {
+    color: var(--text);
 }
 
 .main-inner {
@@ -3109,7 +3165,15 @@ textarea {
     }
 
     .main-content {
-        padding: 16px;
+        padding: 16px 16px 36px;
+    }
+
+    .main-pane.has-footer .main-content {
+        padding-bottom: 24px;
+    }
+
+    .site-footer {
+        padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
     }
 
     .hero-card {
@@ -3237,6 +3301,12 @@ textarea {
         padding: 14px 12px;
         font-size: 0.82rem;
     }
+
+    .site-footer {
+        padding: 14px 12px calc(20px + env(safe-area-inset-bottom, 0px));
+        font-size: 0.75rem;
+        line-height: 1.55;
+    }
 }
 
 @media (max-width: 480px) {
@@ -3264,6 +3334,10 @@ textarea {
     .nav-link {
         font-size: 0.8rem;
         padding: 3px 6px;
+    }
+
+    .site-footer-inner {
+        gap: 6px;
     }
 }
 

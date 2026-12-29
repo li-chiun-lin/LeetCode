@@ -1,37 +1,89 @@
-function buildItems(nums, write, read, done = false) {
-    return nums.map((val, idx) => {
-        let state = "default";
-        if (done) {
-            state = idx < write ? "found" : "muted";
-        } else if (idx === read) {
-            state = "active";
-        } else if (idx === write - 2) {
-            state = "highlight";
-        } else if (idx < write) {
-            state = "found";
-        } else if (idx < read) {
-            state = "muted";
-        }
-        return { value: val, state };
-    });
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
 }
 
-function buildPointers(nums, write, read) {
-    const ptrs = [];
-    const cmp = write - 2;
-    if (cmp >= 0 && cmp < nums.length) {
-        ptrs.push({ index: cmp, name: "write-2", position: "bottom", color: "#b45309" });
-    }
-    if (write >= 0 && write < nums.length) {
-        ptrs.push({ index: write, name: "write", position: "bottom", color: "#15803d" });
-    }
-    if (read >= 0 && read < nums.length) {
-        ptrs.push({ index: read, name: "read", position: "top", color: "#2563eb" });
-    }
-    return ptrs;
+function paint({ nums, write, read, dest, done }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(85, 802 / Math.max(1, nums.length));
+    const x = j => 460 + (j - (nums.length - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 228);
+    if (!nums.length) label(460, 165, "∅   Empty input", 260);
+    nums.forEach((v, j) => {
+        const tone = !done && j === read ? "brass" : !done && j === dest - 2 ? "indigo" : j < write ? "emerald" : "neutral";
+        tile(x(j), 144, dx - 4, 43, v, tone);
+        label(x(j), 185, j, dx, P.textMuted, 12);
+        if (!done && j === read) pill(x(j), 221, 56, "read");
+        if (!done && j === dest) pill(x(j), 258, 57, "write", "teal");
+    });
+    if (!done) arc(x(read), 119, x(dest - 2), 119, -85, P.indigo);
+    metrics(329, [["read", done ? "–" : read, "brass"], ["compare slot", done ? "–" : dest - 2, "indigo"], ["kept count", write, "emerald"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 80,
     title: "80. Remove Duplicates from Sorted Array II — Fast/Slow Pointers",
     subtitle:
@@ -79,142 +131,27 @@ export default {
 
         const nums = [...raw];
         const steps = [];
-
+        let write = 2;
+        function emit(read, dest, title, note, done = false) {
+            const vars = { write, read, kept: nums.slice(0, write).join(", ") };
+            steps.push(frame(title, note, vars, { height: 465, nums: [...nums], write, read, dest, done },
+                done ? "RETURN" : "COMPARE", done ? "emerald" : "brass"));
+        }
         if (nums.length <= 2) {
-            steps.push({
-                title: `Length ${nums.length} <= 2 — Return ${nums.length}`,
-                note: "An array with at most two elements already satisfies the at-most-twice rule.",
-                activeLine: 2,
-                vars: { "nums.size()": nums.length, result: nums.length },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Result",
-                        items: [
-                            { label: "Phase", value: "Solved" },
-                            { label: "k (return)", value: nums.length, accent: true },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "nums",
-                        items: nums.length
-                            ? nums.map((v) => ({ value: v, state: "found" }))
-                            : [{ value: "(empty)", state: "muted" }],
-                    },
-                ],
-            });
+            write = nums.length;
+            emit(-1, -1, `Return ${write}`, "At most two values are present. Keep the entire input.", true);
             return steps;
         }
-
-        let write = 2;
-
-        steps.push({
-            title: "Initialize `write = 2`, `read = 2`",
-            note: "The first two elements `nums[0]` and `nums[1]` are always kept. Scan from index `2` onward.",
-            activeLine: 0,
-            vars: { write, read: 2 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Pointers",
-                    items: [
-                        { label: "write", value: write },
-                        { label: "read", value: 2 },
-                        { label: "compare", value: "nums[read] != nums[write - 2]" },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: buildItems(nums, write, 2),
-                    pointers: buildPointers(nums, write, 2),
-                },
-            ],
-        });
-
-        for (let read = 2; read < nums.length; read += 1) {
-            const readVal = nums[read];
-            const cmpVal = nums[write - 2];
-            if (readVal !== cmpVal) {
-                const prevWrite = write;
-                nums[write] = readVal;
-                write += 1;
-                steps.push({
-                    title: `Keep \`nums[${read}] = ${readVal}\` (!= \`${cmpVal}\`)`,
-                    note: "`nums[" + read + "] = " + readVal + "` differs from `nums[" + (prevWrite - 2) + "] = " + cmpVal + "`, so write it to `nums[" + prevWrite + "]` and advance `write` to `" + write + "`.",
-                    activeLine: 5,
-                    vars: { read, write, readVal, cmpVal, action: `nums[${prevWrite}] = ${readVal}` },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointers",
-                            items: [
-                                { label: "read", value: read },
-                                { label: "write", value: write },
-                                { label: "Check", value: `${readVal} != ${cmpVal}` },
-                                { label: "Action", value: `keep at idx ${prevWrite}`, accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildItems(nums, write, read),
-                            pointers: buildPointers(nums, write, read),
-                        },
-                    ],
-                });
+        for (let read = 2; read < nums.length; ++read) {
+            const dest = write;
+            if (nums[read] !== nums[write - 2]) {
+                nums[write++] = nums[read];
+                emit(read, dest, `Copy slot ${read} to ${dest}`, "The value differs from the one two places behind the write position. Extend the prefix.");
             } else {
-                steps.push({
-                    title: `Skip \`nums[${read}] = ${readVal}\` (== \`${cmpVal}\`)`,
-                    note: "`nums[" + read + "]` equals `nums[" + (write - 2) + "]`, meaning two copies of `" + readVal + "` are already kept.",
-                    activeLine: 4,
-                    vars: { read, write, readVal, cmpVal, action: "skip" },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointers",
-                            items: [
-                                { label: "read", value: read },
-                                { label: "write", value: write },
-                                { label: "Check", value: `${readVal} == ${cmpVal}` },
-                                { label: "Action", value: "skip duplicate" },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildItems(nums, write, read),
-                            pointers: buildPointers(nums, write, read),
-                        },
-                    ],
-                });
+                emit(read, dest, `Skip slot ${read}`, "The prefix already ends in two copies. Leave the write pointer in place.");
             }
         }
-
-        steps.push({
-            title: `Done — Return \`write = ${write}\``,
-            note: "First `" + write + "` elements hold the valid result: `[" + nums.slice(0, write).join(", ") + "]`.",
-            activeLine: 7,
-            vars: { result: write, prefix: `[${nums.slice(0, write).join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Result",
-                    items: [
-                        { label: "Phase", value: "Solved" },
-                        { label: "k (write)", value: write, accent: true },
-                        { label: "Kept Prefix", value: `[${nums.slice(0, write).join(", ")}]` },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums (green = kept prefix)",
-                    items: buildItems(nums, write, nums.length, true),
-                },
-            ],
-        });
-
+        emit(-1, -1, `Return ${write}`, "The green prefix contains at most two copies of every value.", true);
         return steps;
     },
 };

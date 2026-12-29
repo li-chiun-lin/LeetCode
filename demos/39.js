@@ -1,58 +1,103 @@
-const MAX_STEPS = 160;
-const MAX_TREE_NODES = 42;
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
 
-function createDecisionTree(rootVal, rootSublabel) {
-    let nextId = 1;
-    let nodeCount = 1;
-    let capped = false;
-    const root = { id: 0, val: rootVal, sublabel: rootSublabel, edgeLabel: null, status: "default", children: [] };
+const W = 920;
 
-    function addChild(parent, val, edgeLabel, sublabel = null, status = "default") {
-        if (!parent) return null;
-        if (nodeCount >= MAX_TREE_NODES) {
-            capped = true;
-            return null;
-        }
-        const child = { id: nextId++, val, sublabel, edgeLabel, status, children: [] };
-        parent.children.push(child);
-        nodeCount += 1;
-        return child;
-    }
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
 
-    function snapshot(activeIds, activeId) {
-        const activeSet = new Set(activeIds);
-        function clone(node) {
-            const onPath = activeSet.has(node.id);
-            const isCur = node.id === activeId;
-            let state = "default";
-            if (node.status === "found") state = "found";
-            else if (node.status === "removed") state = "removed";
-            else if (isCur) state = "active";
-            else if (onPath) state = "highlight";
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
 
-            const out = { val: node.val, state };
-            if (node.sublabel) out.sublabel = node.sublabel;
-            if (node.edgeLabel !== null && node.edgeLabel !== undefined) {
-                out.edgeLabel = node.edgeLabel;
-                out.edgeState = node.status === "removed" ? "removed" : (onPath || isCur ? "active" : "default");
-            }
-            if (node.children.length > 0) {
-                out.children = node.children.map(clone);
-            }
-            return out;
-        }
-        return {
-            type: "tree",
-            mode: "nary",
-            label: capped ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)` : "Decision Tree",
-            root: clone(root),
-        };
-    }
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
 
-    return { root, addChild, snapshot };
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
 }
 
+function paint({ candidates, path, idx, remaining, target, results, total, badge }, { svg, label, tile, pill, arc, metrics }) {
+    const stride = Math.min(100, 810 / candidates.length);
+    drawCard(svg, 32, 58, 856, 110);
+    candidates.forEach((v, i) => {
+        const x = 460 + stride * (i - (candidates.length - 1) / 2);
+        tile(x, 124, stride - 10, 46, v, i === idx ? badge === "PRUNE" ? "crimson" : "brass" : i < idx ? "indigo" : "neutral");
+        if (i === idx) pill(x, 81, 68, `idx ${idx}`);
+    });
+    const rows = Math.max(1, Math.ceil(path.length / 10));
+    drawCard(svg, 32, 180, 856, 55 + rows * 66);
+    label(166, 205, "Path · remaining sum", 245, P.textMuted, 14);
+    if (!path.length) label(460, 253, `∅   Start at ${target}`, 450, P.indigo);
+    let balance = target;
+    path.forEach((v, i) => {
+        const row = Math.floor(i / 10);
+        const dir = row % 2 ? -1 : 1;
+        const x = 460 + dir * (i % 10 - 4.5) * 82, y = 247 + row * 66;
+        balance -= v;
+        if (i % 10) arc(x - 55 * dir, y, x - 28 * dir, y, 0, P.indigo);
+        else if (i) arc(x + 28, y - 66, x + 28, y, 0, P.indigo);
+        tile(x, y, 52, 33, `+${v}`, balance ? "teal" : "emerald", 16);
+        label(x, y + 32, balance, 62, P.textMuted, 13);
+    });
+    const y = 278 + rows * 66;
+    metrics(y, [["target", target], ["remaining", remaining, "brass"], ["solutions", total, "emerald"]]);
+    results.forEach((line, i) => label(460, y + 55 + 24 * i, line, 810, P.emerald, 15));
+}
+
+const MAX_STEPS = 160;
+
 export default {
+    stageOnly: true,
     id: 39,
     title: "39. Combination Sum",
     subtitle:
@@ -98,146 +143,45 @@ export default {
         }
 
         const candidates = [...raw].sort((a, b) => a - b);
-        const steps = [];
-        const path = [];
-        const result = [];
-        let truncated = false;
-        const tree = createDecisionTree("[]", `rem=${target}`);
-        const activeStack = [tree.root.id];
-
-        function record(step) {
-            if (steps.length < MAX_STEPS) steps.push(step);
-            else truncated = true;
+        const steps = [], path = [], result = [];
+        function emit(idx, remaining, title, note, badge) {
+            const done = badge === "RETURN";
+            if (steps.length >= MAX_STEPS && !done) return;
+            const results = result.slice(-3).map((p, i) => `#${result.length - Math.min(3, result.length) + i + 1}   ${p.join(" + ")} = ${target}`);
+            const rows = Math.max(1, Math.ceil(path.length / 10));
+            const vars = { idx, remaining, path: path.join(", "), total: result.length };
+            if (done) vars.result = JSON.stringify(result);
+            steps.push(frame(title, note, vars, { height: 424 + rows * 66 + results.length * 24,
+                candidates, path: [...path], idx, remaining, target, results, total: result.length, badge },
+                badge, done || badge === "SAVE" ? "emerald" : badge === "PRUNE" ? "crimson" : "brass"));
         }
-
-        function resultQueue() {
-            return result.map((arr, idx) => ({
-                value: `[${arr.join(",")}]`,
-                state: idx === result.length - 1 ? "found" : "default",
-            }));
-        }
-
-        function candView(activeIdx, state = "active") {
-            return {
-                type: "array",
-                label: "Sorted candidates",
-                items: candidates.map((v, i) => ({
-                    value: v,
-                    state: i === activeIdx ? state : i < activeIdx ? "default" : "muted",
-                })),
-                pointers: activeIdx >= 0 ? [{ index: activeIdx, name: "idx", position: "top" }] : [],
-            };
-        }
-
-        record({
-            title: `Sorted \`candidates = [${candidates.join(", ")}]\`, start \`idx = ${candidates.length - 1}\`, \`remaining = ${target}\``,
-            note: "Right-to-left scan skips candidates exceeding `remaining` before entering recursive calls.",
-            activeLine: 7,
-            vars: { idx: candidates.length - 1, remaining: target },
-            views: [
-                { type: "kv", label: "Search State", items: [{ label: "remaining", value: target, accent: true }, { label: "Found", value: 0 }] },
-                tree.snapshot(activeStack, tree.root.id),
-                candView(candidates.length - 1, "highlight"),
-                { type: "array", label: "path", items: [{ value: "∅", state: "muted" }] },
-            ],
-        });
-
-        function backtrack(startIdx, remaining, parentNode) {
-            if (startIdx < 0) return;
-
-            if (remaining === 0) {
+        function backtrack(idx, remaining) {
+            if (idx < 0) return;
+            if (!remaining) {
                 result.push([...path]);
-                if (parentNode) {
-                    parentNode.status = "found";
-                    parentNode.sublabel = `#${result.length}`;
-                }
-                record({
-                    title: `Match! \`remaining == 0\` $\\to$ record \`[${path.join(", ")}]\``,
-                    note: `Found valid combination #${result.length}.`,
-                    activeLine: 4,
-                    vars: { remaining: 0, foundCount: result.length },
-                    views: [
-                        { type: "kv", label: "Search State", items: [{ label: "remaining", value: 0 }, { label: "Found", value: result.length, accent: true }] },
-                        tree.snapshot(activeStack, parentNode ? parentNode.id : -1),
-                        candView(startIdx, "found"),
-                        { type: "array", label: "path", items: path.map((v) => ({ value: v, state: "found" })) },
-                        { type: "queue", label: "result", items: resultQueue() },
-                    ],
-                });
+                emit(idx, 0, `Save combination ${result.length}`, "The path reaches the target. Return to the previous choice.", "SAVE");
                 return;
             }
-
-            let idx = startIdx;
             while (idx >= 0) {
-                if (candidates[idx] > remaining) {
-                    const prunedNode = tree.addChild(
-                        parentNode,
-                        "×",
-                        `${candidates[idx]}`,
-                        `>${remaining}`,
-                        "removed",
-                    );
-                    record({
-                        title: `Skip \`candidates[${idx}] = ${candidates[idx]} > remaining (${remaining})\``,
-                        note: "Prune oversized candidate directly without recursing.",
-                        activeLine: 8,
-                        vars: { idx, skipped: candidates[idx], remaining },
-                        views: [
-                            { type: "kv", label: "Search State", items: [{ label: "idx", value: idx }, { label: "remaining", value: remaining }, { label: "Found", value: result.length }] },
-                            tree.snapshot(activeStack, prunedNode ? prunedNode.id : (parentNode ? parentNode.id : -1)),
-                            candView(idx, "removed"),
-                            { type: "array", label: "path", items: path.length ? path.map((v) => ({ value: v, state: "highlight" })) : [{ value: "∅", state: "muted" }] },
-                            { type: "queue", label: "result", emptyText: "None yet", items: resultQueue() },
-                        ],
-                    });
-                    idx -= 1;
+                const value = candidates[idx];
+                if (value > remaining) {
+                    emit(idx, remaining, `Skip ${value}`, "This value exceeds the balance. Try a smaller candidate.", "PRUNE");
+                    --idx;
                     continue;
                 }
-
-                path.push(candidates[idx]);
-                const childNode = tree.addChild(
-                    parentNode,
-                    `[${path.join(",")}]`,
-                    `${candidates[idx]}`,
-                    `rem=${remaining - candidates[idx]}`,
-                );
-                if (childNode) activeStack.push(childNode.id);
-                record({
-                    title: `Pick \`candidates[${idx}] = ${candidates[idx]}\` $\\to$ \`remaining = ${remaining - candidates[idx]}\``,
-                    note: `Recurse at same \`idx = ${idx}\` so \`${candidates[idx]}\` can be reused.`,
-                    activeLine: 10,
-                    vars: { idx, picked: candidates[idx], remaining: remaining - candidates[idx] },
-                    views: [
-                        { type: "kv", label: "Search State", items: [{ label: "idx", value: idx }, { label: "remaining", value: remaining - candidates[idx], accent: true }, { label: "Found", value: result.length }] },
-                        tree.snapshot(activeStack, childNode ? childNode.id : -1),
-                        candView(idx, "active"),
-                        { type: "array", label: "path", items: path.map((v, pi) => ({ value: v, state: pi === path.length - 1 ? "active" : "highlight" })) },
-                        { type: "queue", label: "result", emptyText: "None yet", items: resultQueue() },
-                    ],
-                });
-                backtrack(idx, remaining - candidates[idx], childNode);
-                if (childNode) activeStack.pop();
+                path.push(value);
+                emit(idx, remaining - value, `Choose ${value}`, "Recurse at the same index to allow reuse. Each node shows the balance below it.", "PICK");
+                backtrack(idx, remaining - value);
                 path.pop();
-                idx -= 1;
+                emit(idx, remaining, `Remove ${value}`, "Restore the balance and continue one index to the left.", "POP");
+                --idx;
             }
         }
-
-        backtrack(candidates.length - 1, target, tree.root);
-
-        steps.push({
-            title: `Done — Found \`${result.length}\` combination(s)`,
-            note: truncated
-                ? `Result contains all ${result.length} combinations (trace frames capped at ${MAX_STEPS}).`
-                : `Returned ${result.length} unique combination(s) summing to ${target}.`,
-            activeLine: 14,
-            vars: { total: result.length },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Combinations", value: result.length, accent: true }] },
-                tree.snapshot([], -1),
-                { type: "queue", label: "result (all combinations)", emptyText: "[] (None)", items: result.map((a) => ({ value: `[${a.join(",")}]`, state: "found" })) },
-            ],
-        });
-
+        emit(candidates.length - 1, target, "Sort the candidates", "Start at the largest index and explore choices from right to left.", "START");
+        backtrack(candidates.length - 1, target);
+        emit(-1, target, `Return ${result.length} combinations`, steps.length >= MAX_STEPS ?
+            "Playback stops after 160 moves. The total includes every branch. Recent matches appear above." :
+            "All branches are complete. The most recent combinations appear above.", "RETURN");
         return steps;
     },
 };

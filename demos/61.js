@@ -1,28 +1,104 @@
-function buildLLNodes(values, states = {}, arrowOverrides = {}) {
-    return values.map((val, idx) => ({
-        value: val,
-        state: states[idx] || "default",
-        ...(arrowOverrides[idx] ? arrowOverrides[idx] : {}),
-    }));
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
 }
 
-function makeRangeStates(length, start, end, state) {
-    const states = {};
-    for (let i = start; i <= end && i < length; i += 1) {
-        if (i >= 0) states[i] = state;
+function paint({ list, links, curr, prev, split, order, k, done }, { svg, label, tile, pill, arc, metrics }) {
+    const n = list.length, dx = Math.min(115, 820 / Math.max(n, 1));
+    const x = j => 460 + (j - (n - 1) / 2) * dx;
+    const w = dx - 16;
+    drawCard(svg, 32, 58, 856, 227);
+    if (!n) label(460, 166, "head → NULL", 410, P.textMuted);
+    list.forEach((v, i) => {
+        const tone = i === curr ? "brass" : i === split ? "indigo" : i === prev ? "teal" : "neutral";
+        tile(x(i), 161, w, 48, v, tone);
+        label(x(i), 198, `#${i}`, dx - 2, P.textMuted, 12);
+        if (i === curr || i === split || i === prev) pill(x(i), 226, 48, i === curr ? "curr" : i === split ? "cut" : "prev", tone);
+        const j = links[i];
+        if (j < 0) label(x(i), 258, "NULL", dx - 3, P.textMuted, 12);
+        else if (Math.abs(j - i) === 1) {
+            const d = Math.sign(j - i) * (w / 2 + 1);
+            arc(x(i) + d, 161, x(j) - d, 161, 0, j < i ? P.tealBright : P.brassBright);
+        } else {
+            arc(x(i), 135, x(j), 135, -110, P.emerald);
+        }
+    });
+    if (order.length) {
+        label(460, 308, "Traversal from head", 350, P.tealBright, 14);
+        order.forEach((id, j) => {
+            tile(x(j), 351, w, 41, list[id], done ? "emerald" : "teal");
+            if (j) arc(x(j - 1) + w / 2 + 1, 351, x(j) - w / 2 - 1, 351, 0, P.tealBright);
+            label(x(j), 390, `#${id}`, dx - 3, P.textMuted, 12);
+        });
     }
-    return states;
-}
-
-function makeRangeArrows(length, start, end, spec) {
-    const overrides = {};
-    for (let i = start; i <= end && i < length; i += 1) {
-        if (i >= 0) overrides[i] = { ...spec };
-    }
-    return overrides;
+    metrics(order.length ? 445 : 328, [["length", n], ["k", k, "brass"], ["split node", split < 0 ? "–" : `#${split}`, "indigo"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 61,
     title: "61. Rotate List — Three-Reversal Trace",
     subtitle:
@@ -81,439 +157,55 @@ export default {
         if (!Number.isInteger(kInput) || kInput < 0) {
             throw new Error("k must be a non-negative integer.");
         }
-
         const steps = [];
-        const nodes = [...list];
-
-        if (nodes.length <= 1) {
-            steps.push({
-                title: "Base Case — List Has Fewer Than 2 Nodes",
-                note: "An empty or single-node list is unchanged under any rotation `k = " + kInput + "`.",
-                activeLine: 2,
-                vars: { length: nodes.length, k: kInput },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Phase", value: "Base case" },
-                            { label: "length", value: nodes.length },
-                            { label: "k", value: kInput },
-                            { label: "Result", value: `[${nodes.join(", ")}]`, accent: true },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "Linked List",
-                        emptyText: "NULL",
-                        nodes: buildLLNodes(nodes, makeRangeStates(nodes.length, 0, nodes.length - 1, "found")),
-                    },
-                ],
-            });
+        const links = list.map((_, i) => i + 1 < list.length ? i + 1 : -1);
+        let k = kInput, split = -1;
+        function emit(title, note, badge, curr = -1, prev = -1, head = -1) {
+            const order = [];
+            for (let i = head; i >= 0; i = links[i]) order.push(i);
+            const done = badge === "RETURN";
+            const vars = { k, curr, prev, split, links: links.join(", "), traversal: order.map(i => list[i]).join(", ") };
+            steps.push(frame(title, note, vars, { height: order.length ? 581 : 464, list, links: [...links], curr, prev, split, order, k, done },
+                badge, done ? "emerald" : "brass"));
+        }
+        if (list.length < 2) {
+            emit("Return the original head", "An empty or single-node list needs no rotation.", "RETURN", -1, -1, list.length - 1);
             return steps;
         }
-
-        const length = nodes.length;
-        const kMod = kInput % length;
-
-        steps.push({
-            title: "Count Nodes with `countNodes(head)`",
-            note: "Traversed the list to find `length = " + length + "`. Input rotation is `k = " + kInput + "`.",
-            activeLine: 3,
-            vars: { length, k: kInput },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Count" },
-                        { label: "length", value: length },
-                        { label: "k (original)", value: kInput },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Original List",
-                    nodes: buildLLNodes(
-                        nodes,
-                        makeRangeStates(length, 0, length - 1, "active"),
-                        makeRangeArrows(length, 0, length - 2, { nextState: "active" })
-                    ),
-                    pointers: [{ index: 0, name: "head", position: "top", color: "#2563eb" }],
-                },
-            ],
-        });
-
-        steps.push({
-            title: "Reduce Rotation `k %= length`",
-            note: "`" + kInput + " mod " + length + " = " + kMod + "`. Rotating by multiples of `length` restores the original list.",
-            activeLine: 4,
-            vars: { length, k: kMod },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Modulo" },
-                        { label: "length", value: length },
-                        { label: "k %= length", value: kMod, accent: true },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Original List",
-                    nodes: buildLLNodes(nodes),
-                    pointers: [{ index: 0, name: "head", position: "top", color: "#2563eb" }],
-                },
-            ],
-        });
-
-        if (kMod === 0) {
-            steps.push({
-                title: "No Rotation Needed (`k == 0`)",
-                note: "Effective rotation is `0`, so return `head` without modifying any links.",
-                activeLine: 6,
-                vars: { length, k: 0 },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Phase", value: "Done" },
-                            { label: "length", value: length },
-                            { label: "k", value: 0 },
-                            { label: "Result", value: `[${nodes.join(", ")}]`, accent: true },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "Result List",
-                        nodes: buildLLNodes(
-                            nodes,
-                            makeRangeStates(length, 0, length - 1, "found"),
-                            makeRangeArrows(length, 0, length - 2, { nextState: "found" })
-                        ),
-                        pointers: [{ index: 0, name: "head", position: "top", color: "#0f766e" }],
-                    },
-                ],
-            });
+        let length = 0;
+        for (let node = 0; node >= 0; node = links[node]) ++length;
+        emit(`Count ${length} nodes`, "The top row keeps each node at its original address. Arrows show current links.", "COUNT", -1, -1, 0);
+        k %= length;
+        if (!k) {
+            emit("Return the original head", "Whole turns leave every link unchanged.", "RETURN", -1, -1, 0);
             return steps;
         }
-
-        const reversed = [...nodes].reverse();
-        steps.push({
-            title: "Step 1 — Reverse Entire List (`reversedHead`)",
-            note: "Reversing all `" + length + "` nodes brings the last `" + kMod + "` nodes to the front (in reversed order).",
-            activeLine: 7,
-            vars: { length, k: kMod, reversedHead: reversed[0] },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Reverse all" },
-                        { label: "length", value: length },
-                        { label: "k", value: kMod },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "After reverseList(head)",
-                    nodes: buildLLNodes(
-                        reversed,
-                        makeRangeStates(length, 0, length - 1, "highlight"),
-                        makeRangeArrows(length, 0, length - 2, { nextState: "highlight" })
-                    ),
-                    pointers: [{ index: 0, name: "reversedHead", position: "top", color: "#2563eb" }],
-                },
-            ],
-        });
-
-        let splitIdx = 0;
-        let remK = kMod;
-        steps.push({
-            title: "Initialize `splitNode = reversedHead`",
-            note: "Need to advance `" + (kMod - 1) + "` step(s) so `splitNode` lands on the `" + kMod + "`-th node (index `" + (kMod - 1) + "`).",
-            activeLine: 8,
-            vars: { k: remK, splitIdx, "splitNode->val": reversed[splitIdx] },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Find split" },
-                        { label: "k", value: remK },
-                        { label: "splitIdx", value: splitIdx },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Reversed List",
-                    nodes: buildLLNodes(reversed, { [splitIdx]: "active" }),
-                    pointers: [
-                        { index: 0, name: "reversedHead", position: "top", color: "#2563eb" },
-                        { index: splitIdx, name: "splitNode", position: "bottom", color: "#0f766e" },
-                    ],
-                },
-            ],
-        });
-
-        while (--remK > 0) {
-            splitIdx += 1;
-            steps.push({
-                title: "Advance `splitNode` (`k = " + remK + "` remaining)",
-                note: "Moved `splitNode` to index `" + splitIdx + "` (value `" + reversed[splitIdx] + "`).",
-                activeLine: 10,
-                vars: { k: remK, splitIdx, "splitNode->val": reversed[splitIdx] },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Phase", value: "Find split" },
-                            { label: "k (after --k)", value: remK },
-                            { label: "splitIdx", value: splitIdx },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "Reversed List",
-                        nodes: buildLLNodes(
-                            reversed,
-                            {
-                                ...makeRangeStates(length, 0, splitIdx, "highlight"),
-                                [splitIdx]: "active",
-                            },
-                            makeRangeArrows(length, 0, splitIdx - 1, { nextState: "highlight" })
-                        ),
-                        pointers: [
-                            { index: 0, name: "reversedHead", position: "top", color: "#2563eb" },
-                            { index: splitIdx, name: "splitNode", position: "bottom", color: "#0f766e" },
-                        ],
-                    },
-                ],
-            });
+        emit(`Rotate by ${kInput} mod ${length} = ${k}`, "Reverse the list, then restore each part separately.", "REDUCE");
+        function reverse(curr, part) {
+            let prev = -1;
+            while (curr >= 0) {
+                const next = links[curr];
+                links[curr] = prev;
+                emit(`Reverse ${part} · node #${curr}`, `Point to ${prev < 0 ? "NULL" : "#" + prev}. Continue at ${next < 0 ? "NULL" : "#" + next}.`, "REWIRE", curr, prev);
+                prev = curr;
+                curr = next;
+            }
+            return prev;
         }
-
-        const leftSlice = reversed.slice(0, splitIdx + 1);
-        const rightSlice = reversed.slice(splitIdx + 1).reverse();
-
-        steps.push({
-            title: "Step 2 — Reverse Right Suffix (`rightPart`)",
-            note: "Reverses nodes after `splitNode` (`[" + reversed.slice(splitIdx + 1).join(", ") + "]` $\\to$ `[" + rightSlice.join(", ") + "]`).",
-            activeLine: 11,
-            vars: { splitIdx, rightPart: `[${rightSlice.join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Reverse right" },
-                        { label: "Prefix (to reverse)", value: `[${leftSlice.join(", ")}]` },
-                        { label: "rightPart", value: `[${rightSlice.join(", ")}]`, accent: true },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Split Lists",
-                    lists: [
-                        {
-                            label: "Left Prefix (pending)",
-                            showNull: false,
-                            nodes: buildLLNodes(
-                                leftSlice,
-                                makeRangeStates(leftSlice.length, 0, leftSlice.length - 1, "muted"),
-                                {
-                                    ...makeRangeArrows(leftSlice.length, 0, leftSlice.length - 2, { nextState: "muted" }),
-                                    [leftSlice.length - 1]: { nextArrow: "none" },
-                                }
-                            ),
-                            pointers: [
-                                { index: 0, name: "reversedHead", position: "top", color: "#2563eb" },
-                                { index: splitIdx, name: "splitNode", position: "bottom", color: "#0f766e" },
-                            ],
-                        },
-                        {
-                            label: "rightPart (reversed suffix)",
-                            nodes: buildLLNodes(
-                                rightSlice,
-                                makeRangeStates(rightSlice.length, 0, rightSlice.length - 1, "highlight"),
-                                makeRangeArrows(rightSlice.length, 0, rightSlice.length - 2, { nextState: "highlight" })
-                            ),
-                            pointers: [{ index: 0, name: "rightPart", position: "top", color: "#b45309" }],
-                        },
-                    ],
-                },
-            ],
-        });
-
-        steps.push({
-            title: "Detach Prefix (`splitNode->next = NULL`)",
-            note: "Terminates the prefix list at `splitNode` so reversing `reversedHead` stops after the first `" + leftSlice.length + "` node(s).",
-            activeLine: 12,
-            vars: { "splitNode->val": leftSlice[splitIdx], detached: rightSlice[0] },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Detach" },
-                        { label: "splitNode->next", value: "NULL" },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Detached Lists",
-                    lists: [
-                        {
-                            label: "Detached Left Prefix (splitNode->next = NULL)",
-                            nodes: buildLLNodes(
-                                leftSlice,
-                                { [splitIdx]: "active" },
-                                { [splitIdx]: { nextArrow: "broken" } }
-                            ),
-                            pointers: [
-                                { index: 0, name: "reversedHead", position: "top", color: "#2563eb" },
-                                { index: splitIdx, name: "splitNode", position: "bottom", color: "#0f766e" },
-                            ],
-                        },
-                        {
-                            label: "rightPart",
-                            nodes: buildLLNodes(
-                                rightSlice,
-                                makeRangeStates(rightSlice.length, 0, rightSlice.length - 1, "muted"),
-                                makeRangeArrows(rightSlice.length, 0, rightSlice.length - 2, { nextState: "muted" })
-                            ),
-                            pointers: [{ index: 0, name: "rightPart", position: "top", color: "#b45309" }],
-                        },
-                    ],
-                },
-            ],
-        });
-
-        const leftReversed = [...leftSlice].reverse();
-        steps.push({
-            title: "Step 3 — Reverse Left Prefix (`leftPart`)",
-            note: "Reverses `[" + leftSlice.join(", ") + "]` $\\to$ `[" + leftReversed.join(", ") + "]`. Note that `reversedHead` (value `" + leftReversed[leftReversed.length - 1] + "`) is now the tail of `leftPart`.",
-            activeLine: 13,
-            vars: { leftPart: `[${leftReversed.join(", ")}]`, "reversedHead->val": leftReversed[leftReversed.length - 1] },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Reverse left" },
-                        { label: "leftPart", value: `[${leftReversed.join(", ")}]`, accent: true },
-                        { label: "rightPart", value: `[${rightSlice.join(", ")}]` },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Reversed Halves",
-                    lists: [
-                        {
-                            label: "leftPart (reversed prefix)",
-                            nodes: buildLLNodes(
-                                leftReversed,
-                                makeRangeStates(leftReversed.length, 0, leftReversed.length - 1, "active"),
-                                makeRangeArrows(leftReversed.length, 0, leftReversed.length - 2, { nextState: "active" })
-                            ),
-                            pointers: [
-                                { index: 0, name: "leftPart", position: "top", color: "#2563eb" },
-                                { index: leftReversed.length - 1, name: "reversedHead", position: "bottom", color: "#dc2626" },
-                            ],
-                        },
-                        {
-                            label: "rightPart",
-                            nodes: buildLLNodes(
-                                rightSlice,
-                                makeRangeStates(rightSlice.length, 0, rightSlice.length - 1, "highlight"),
-                                makeRangeArrows(rightSlice.length, 0, rightSlice.length - 2, { nextState: "highlight" })
-                            ),
-                            pointers: [{ index: 0, name: "rightPart", position: "top", color: "#b45309" }],
-                        },
-                    ],
-                },
-            ],
-        });
-
-        const finalList = [...leftReversed, ...rightSlice];
-        steps.push({
-            title: "Reconnect Halves (`reversedHead->next = rightPart`)",
-            note: "Links tail of `leftPart` (`" + leftReversed[leftReversed.length - 1] + "`) to `rightPart` (`" + rightSlice[0] + "`). Rotation complete!",
-            activeLine: 14,
-            vars: { result: `[${finalList.join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Reconnect" },
-                        { label: "Link", value: `${leftReversed[leftReversed.length - 1]} -> ${rightSlice[0]}` },
-                        { label: "Result", value: `[${finalList.join(", ")}]`, accent: true },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Rotated Linked List",
-                    nodes: buildLLNodes(
-                        finalList,
-                        {
-                            ...makeRangeStates(finalList.length, 0, leftReversed.length - 1, "found"),
-                            ...makeRangeStates(finalList.length, leftReversed.length, finalList.length - 1, "highlight"),
-                        },
-                        {
-                            ...makeRangeArrows(finalList.length, 0, leftReversed.length - 2, { nextState: "found" }),
-                            [leftReversed.length - 1]: { nextState: "active" },
-                            ...makeRangeArrows(finalList.length, leftReversed.length, finalList.length - 2, { nextState: "highlight" }),
-                        }
-                    ),
-                    pointers: [
-                        { index: 0, name: "leftPart", position: "top", color: "#0f766e" },
-                        { index: leftReversed.length - 1, name: "reversedHead", position: "bottom", color: "#dc2626" },
-                        { index: leftReversed.length, name: "rightPart", position: "top", color: "#b45309" },
-                    ],
-                    arcs: [
-                        {
-                            from: leftReversed.length - 1,
-                            to: leftReversed.length,
-                            position: "top",
-                            label: "link",
-                            state: "active",
-                        },
-                    ],
-                },
-            ],
-        });
-
-        steps.push({
-            title: "Return `leftPart`",
-            note: "Rotated `[" + nodes.join(", ") + "]` right by `" + kInput + "` (effective `" + kMod + "`) $\\to$ `[" + finalList.join(", ") + "]`.",
-            activeLine: 15,
-            vars: { result: `[${finalList.join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Original", value: `[${nodes.join(", ")}]` },
-                        { label: "k (mod n)", value: `${kInput} (${kMod})` },
-                        { label: "Result", value: `[${finalList.join(", ")}]`, accent: true },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Final Rotated List",
-                    nodes: buildLLNodes(
-                        finalList,
-                        makeRangeStates(finalList.length, 0, finalList.length - 1, "found"),
-                        makeRangeArrows(finalList.length, 0, finalList.length - 2, { nextState: "found" })
-                    ),
-                    pointers: [{ index: 0, name: "head", position: "top", color: "#0f766e" }],
-                },
-            ],
-        });
-
+        const reversedHead = reverse(0, "the list");
+        split = reversedHead;
+        emit("Start at the reversed head", "The cut marker must reach the last node of the rotating prefix.", "SPLIT", -1, -1, reversedHead);
+        while (--k) {
+            split = links[split];
+            emit(`Advance to node #${split}`, "Follow the reversed links one at a time.", "SPLIT");
+        }
+        const right = reverse(links[split], "the suffix");
+        links[split] = -1;
+        emit("Detach the prefix", "Set the split node’s next pointer to NULL before reversing the prefix.", "DETACH");
+        const left = reverse(reversedHead, "the prefix");
+        links[reversedHead] = right;
+        emit(`Connect #${reversedHead} to #${right}`, "The old reversed head now ends the left part. Link it to the right part.", "JOIN", -1, -1, left);
+        emit(`Return node #${left}`, "Read the lower row from the new head. Node identities are preserved.", "RETURN", -1, -1, left);
         return steps;
     },
 };

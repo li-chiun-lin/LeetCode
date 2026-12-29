@@ -1,3 +1,101 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ values, links, left, right, pointers, changed, done }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(101, 818 / (values.length + 2));
+    const x = i => 460 + (i - (values.length + 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 202);
+    [-1, ...values, "NULL"].forEach((value, i) => {
+        const tone = i === changed ? "brass" : !i ? "indigo" : i >= left && i <= right ? "teal" : "neutral";
+        tile(x(i), 151, dx - 18, 44, value, tone);
+        if (!i) pill(x(i), 84, 63, "dummy", "indigo");
+        const j = links[i];
+        if (j != null) {
+            if (j === i + 1 && i !== changed) arc(x(i) + dx / 2 - 9, 151, x(j) - dx / 2 + 8, 151, 0, P.textSubtle);
+            else {
+                const lower = i === left && j > right;
+                const y = lower ? 175 : 127;
+                arc(x(i), y, x(j), y, lower ? 88 : -78, i === changed ? P.brassBright : P.teal);
+            }
+        }
+        const names = Object.keys(pointers).filter(k => pointers[k] === i);
+        if (names.length) pill(x(i), 236, dx - 2, names.length > 1 ? names.map(k => ({ prevLeft: "PL", leftNode: "L", rightNode: "R", prev: "P", next: "N", curr: "C" })[k]).join("/") : names[0], tone === "neutral" ? "brass" : tone);
+        else label(x(i), 236, "#" + i, dx, P.textMuted, 13);
+    });
+    metrics(302, Object.entries(pointers).map(([key, id]) => [key, id > values.length ? "NULL" : id ? "#" + id : "dummy"]));
+    if (done) {
+        drawCard(svg, 32, 345, 856, 62);
+        let id = links[0];
+        for (let j = 1; j <= values.length; j++, id = links[id])
+            tile(x(j), 376, dx - 8, 38, values[id - 1], "emerald");
+    }
+}
+
 function validateInput(input) {
     const values = input?.values;
     if (!Array.isArray(values) || values.length < 1 || values.length > 10) {
@@ -18,6 +116,7 @@ function validateInput(input) {
 }
 
 export default {
+    stageOnly: true,
     id: "92",
     title: "Reverse Linked List II",
     subtitle:
@@ -65,391 +164,42 @@ export default {
         const { values, left, right } = validateInput(input);
         const steps = [];
 
-        const nodes = [{ val: "dummy(-1)", next: 1 }];
-        for (let idx = 0; idx < values.length; idx += 1) {
-            nodes.push({ val: values[idx], next: idx + 2 <= values.length ? idx + 2 : null });
+        // Keep physical positions fixed. The extra slot is the null terminator.
+        const links = Array.from({ length: values.length + 1 }, (_, i) => i + 1);
+        let leftNode = 0, rightNode = 0, prevLeft = 0, i = 0;
+        function emit(line, title, note, badge, pointers, changed = -1, done = false) {
+            steps.push(frame(line, title, note, { left, right, i, ...pointers },
+                { values, left, right, pointers, links: [...links], changed, done, height: done ? 510 : 436 },
+                badge, done ? "emerald" : "brass"));
         }
-
-        function followList(startIdx) {
-            const order = [];
-            const seen = new Set();
-            let cur = startIdx;
-            while (cur !== null && !seen.has(cur)) {
-                seen.add(cur);
-                order.push(cur);
-                cur = nodes[cur].next;
-            }
-            return order;
-        }
-
-        function renderNodesView(label, order, ptrMap, stateFn, opts = {}) {
-            const { arrowFn = null, arcs = [], showNull = true } = opts;
-            const posByNode = new Map();
-            order.forEach((nodeId, pos) => posByNode.set(nodeId, pos));
-
-            const pointers = [];
-            for (const p of ptrMap) {
-                if (p.node !== null && posByNode.has(p.node)) {
-                    pointers.push({
-                        index: posByNode.get(p.node),
-                        name: p.name,
-                        position: p.position || "top",
-                        ...(p.color ? { color: p.color } : {}),
-                    });
-                }
-            }
-            return {
-                type: "linked-list",
-                label,
-                emptyText: "NULL",
-                showNull,
-                nodes: order.map((nodeId, pos) => ({
-                    value: nodes[nodeId].val,
-                    state: stateFn(nodeId, pos),
-                    ...(nodeId === 0 ? { sentinel: true } : {}),
-                    ...(arrowFn ? arrowFn(nodeId, pos) : {}),
-                })),
-                pointers,
-                arcs,
-            };
-        }
-
-        const baseOrder = followList(0);
-        let leftNode = 0;
-        let rightNode = 0;
-        let prevLeft = 0;
-        let afterRight = null;
-        let i = 0;
-
-        steps.push({
-            title: "Initialize `dummy(-1)` and anchor pointers",
-            note: "All pointers (`prevLeft`, `leftNode`, `rightNode`) start at `dummy` (`i = 0`).",
-            activeLine: 4,
-            vars: { i, left, right },
-            views: [
-                {
-                    type: "kv",
-                    label: "Pointer State",
-                    items: [
-                        { label: "Phase", value: "Init" },
-                        { label: "i", value: i },
-                        { label: "[left, right]", value: `[${left}, ${right}]`, accent: true },
-                    ],
-                },
-                renderNodesView(
-                    "dummy -> Linked List",
-                    baseOrder,
-                    [{ node: 0, name: "prevLeft/leftNode/rightNode", position: "top" }],
-                    (id) => (id === 0 ? "muted" : id >= left && id <= right ? "highlight" : "default")
-                ),
-            ],
-        });
-
+        const seek = () => ({ prevLeft, leftNode, rightNode });
+        emit(4, "Anchor the search at dummy", "Node numbers stay fixed while the arrows show each next pointer.", "ANCHOR", seek());
         while (i < left) {
             prevLeft = leftNode;
-            leftNode = nodes[leftNode].next;
-            rightNode = nodes[rightNode].next;
-            i += 1;
-            steps.push({
-                title: `Find \`left\`: advance to \`i = ${i}\``,
-                note: `\`prevLeft\` = \`${nodes[prevLeft].val}\`, \`leftNode\` = \`rightNode\` = \`${nodes[leftNode].val}\`.`,
-                activeLine: 9,
-                vars: {
-                    i,
-                    prevLeft: nodes[prevLeft].val,
-                    leftNode: nodes[leftNode].val,
-                    rightNode: nodes[rightNode].val,
-                },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Locate left",
-                        items: [
-                            { label: "i", value: `${i} / ${left}` },
-                            { label: "prevLeft", value: nodes[prevLeft].val },
-                            { label: "leftNode", value: nodes[leftNode].val, accent: true },
-                        ],
-                    },
-                    renderNodesView(
-                        "dummy -> Linked List",
-                        baseOrder,
-                        [
-                            { node: prevLeft, name: "prevLeft", position: "bottom", color: "#0f766e" },
-                            { node: leftNode, name: "leftNode", position: "top" },
-                        ],
-                        (id) =>
-                            id === 0
-                                ? "muted"
-                                : id === leftNode
-                                  ? "active"
-                                  : id >= left && id <= right
-                                    ? "highlight"
-                                    : "default"
-                    ),
-                ],
-            });
+            leftNode = links[leftNode];
+            rightNode = links[rightNode];
+            ++i;
+            emit(9, "Advance both boundaries to #" + i, "Keep prevLeft one node behind leftNode.", "SEEK LEFT", seek());
         }
-
         while (i < right) {
-            rightNode = nodes[rightNode].next;
-            i += 1;
-            steps.push({
-                title: `Find \`right\`: advance \`rightNode\` to \`i = ${i}\``,
-                note: `\`rightNode\` moves to \`${nodes[rightNode].val}\` while \`prevLeft\` and \`leftNode\` stay anchored.`,
-                activeLine: 13,
-                vars: { i, leftNode: nodes[leftNode].val, rightNode: nodes[rightNode].val },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Locate right",
-                        items: [
-                            { label: "i", value: `${i} / ${right}` },
-                            { label: "leftNode", value: nodes[leftNode].val },
-                            { label: "rightNode", value: nodes[rightNode].val, accent: true },
-                        ],
-                    },
-                    renderNodesView(
-                        "dummy -> Linked List",
-                        baseOrder,
-                        [
-                            { node: prevLeft, name: "prevLeft", position: "bottom", color: "#0f766e" },
-                            { node: leftNode, name: "leftNode", position: "top" },
-                            { node: rightNode, name: "rightNode", position: "top", color: "#b45309" },
-                        ],
-                        (id) =>
-                            id === 0
-                                ? "muted"
-                                : id === rightNode
-                                  ? "active"
-                                  : id >= left && id <= right
-                                    ? "highlight"
-                                    : "default"
-                    ),
-                ],
-            });
+            rightNode = links[rightNode];
+            ++i;
+            emit(13, "Extend rightNode to #" + i, "Hold the left boundary and its predecessor in place.", "SEEK RIGHT", seek());
         }
-
-        afterRight = nodes[rightNode].next;
-        const afterLabel = afterRight !== null ? String(nodes[afterRight].val) : "NULL";
-        let prev = afterRight;
-        let curr = leftNode;
-        let next = null;
-
-        steps.push({
-            title: `Save \`afterRight = ${afterLabel}\` and start reversal`,
-            note: `Set \`prev = afterRight\`, \`curr = leftNode\` (\`${nodes[curr].val}\`), so the new tail connects to \`${afterLabel}\`.`,
-            activeLine: 16,
-            vars: {
-                prevLeft: nodes[prevLeft].val,
-                leftNode: nodes[leftNode].val,
-                rightNode: nodes[rightNode].val,
-                afterRight: afterLabel,
-            },
-            views: [
-                {
-                    type: "kv",
-                    label: "Reversal Setup",
-                    items: [
-                        { label: "prevLeft", value: nodes[prevLeft].val },
-                        { label: "curr", value: nodes[curr].val, accent: true },
-                        { label: "prev", value: afterLabel },
-                        { label: "afterRight", value: afterLabel },
-                    ],
-                },
-                renderNodesView(
-                    "dummy -> Nodes (original index order)",
-                    baseOrder,
-                    [
-                        { node: prevLeft, name: "prevLeft", position: "bottom", color: "#0f766e" },
-                        { node: curr, name: "curr", position: "top" },
-                        ...(afterRight !== null
-                            ? [{ node: afterRight, name: "afterRight", position: "bottom", color: "#b45309" }]
-                            : []),
-                    ],
-                    (id) => (id === 0 ? "muted" : id >= left && id <= right ? "highlight" : "default")
-                ),
-            ],
-        });
-
-        const reversedIds = [];
+        const afterRight = links[rightNode];
+        let prev = afterRight, curr = leftNode;
+        emit(16, "Seed prev with afterRight", "The first reversed link will lead directly to the untouched suffix.", "STITCH TAIL", { prevLeft, curr, prev });
         while (curr !== afterRight) {
-            next = nodes[curr].next;
-            nodes[curr].next = prev;
-            reversedIds.unshift(curr);
-            const currVal = nodes[curr].val;
-            const prevVal = prev !== null ? String(nodes[prev].val) : "NULL";
+            const next = links[curr];
+            links[curr] = prev;
+            emit(19, "Redirect #" + curr + " to " + (prev > values.length ? "NULL" : "#" + prev),
+                "Save next before replacing curr.next. Then advance prev to curr and curr to next.", "REVERSE", { prev, curr, next }, curr);
             prev = curr;
             curr = next;
-            const nextVal = curr !== null ? String(nodes[curr].val) : "NULL";
-
-            const liveArcs = [];
-            if (reversedIds.includes(leftNode)) {
-                liveArcs.push({
-                    from: leftNode,
-                    to: afterRight !== null ? afterRight : "null",
-                    position: "bottom",
-                    label: `leftNode->${afterLabel}`,
-                    state: "active",
-                });
-            }
-
-            steps.push({
-                title: `Reverse pointer: \`${currVal}->next = ${prevVal}\``,
-                note: `Advance \`prev\` to \`${currVal}\` and \`curr\` to \`${nextVal}\`.`,
-                activeLine: 21,
-                vars: {
-                    flipped: currVal,
-                    "newNext": prevVal,
-                    prev: currVal,
-                    curr: nextVal,
-                },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Three-Pointer Step",
-                        items: [
-                            { label: "Flipped Node", value: currVal, accent: true },
-                            { label: "prev", value: currVal },
-                            { label: "curr", value: nextVal },
-                            { label: "afterRight", value: afterLabel },
-                        ],
-                    },
-                    renderNodesView(
-                        "Nodes (live reversed arrows in [left, right])",
-                        baseOrder,
-                        [
-                            { node: prevLeft, name: "prevLeft", position: "bottom", color: "#0f766e" },
-                            { node: leftNode, name: "leftNode", position: "top", color: "#17445b" },
-                            { node: rightNode, name: "rightNode", position: "top", color: "#b45309" },
-                            ...(afterRight !== null
-                                ? [{ node: afterRight, name: "afterRight", position: "bottom", color: "#b45309" }]
-                                : []),
-                            { node: prev, name: "prev", position: "bottom", color: "#0f766e" },
-                            ...(curr !== null ? [{ node: curr, name: "curr/next", position: "top", color: "#2563eb" }] : []),
-                        ],
-                        (id) =>
-                            id === 0
-                                ? "muted"
-                                : reversedIds.includes(id)
-                                  ? "found"
-                                  : id >= left && id <= right
-                                    ? "highlight"
-                                    : "default",
-                        {
-                            arrowFn: (id) => {
-                                if (id >= left && id < right && reversedIds.includes(id + 1)) {
-                                    return { nextArrow: "left", nextState: "found" };
-                                }
-                                if (id === right && reversedIds.includes(right)) {
-                                    return { nextArrow: "none" };
-                                }
-                                if (id === prevLeft) {
-                                    return { nextState: "muted" };
-                                }
-                                return {};
-                            },
-                            arcs: liveArcs,
-                        }
-                    ),
-                    {
-                        type: "linked-list",
-                        label: "Reversed Segment Built (head -> tail)",
-                        showNull: afterRight === null,
-                        nodes: [
-                            ...reversedIds.map((id, pos) => ({
-                                value: nodes[id].val,
-                                state: "found",
-                                ...(pos < reversedIds.length - 1 ? { nextState: "found" } : {}),
-                            })),
-                            ...(afterRight !== null
-                                ? [{ value: afterLabel, state: "muted", sentinel: false }]
-                                : []),
-                        ],
-                        pointers: [{ index: 0, name: "prev", position: "top", color: "#0f766e" }],
-                    },
-                ],
-            });
         }
-
-        nodes[prevLeft].next = rightNode;
-        const finalOrder = followList(1);
-        const stitchArcs = [];
-        if (leftNode !== rightNode) {
-            stitchArcs.push({
-                from: prevLeft,
-                to: rightNode,
-                position: "top",
-                label: "prevLeft->next",
-                state: "active",
-            });
-        }
-        stitchArcs.push({
-            from: leftNode,
-            to: afterRight !== null ? afterRight : "null",
-            position: "bottom",
-            label: `leftNode->${afterLabel}`,
-            state: "found",
-        });
-
-        steps.push({
-            title: `Reconnect \`${nodes[prevLeft].val}->next = ${nodes[rightNode].val}\` & return`,
-            note: `Final list after reversing positions \`[${left}, ${right}]\`: \`[${finalOrder.map((id) => nodes[id].val).join(", ")}]\`.`,
-            activeLine: 24,
-            vars: {
-                [`${nodes[prevLeft].val}->next`]: nodes[rightNode].val,
-                result: `[${finalOrder.map((id) => nodes[id].val).join(", ")}]`,
-            },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Stitched", value: `${nodes[prevLeft].val} -> ${nodes[rightNode].val}`, accent: true },
-                        { label: "Length", value: finalOrder.length },
-                    ],
-                },
-                renderNodesView(
-                    "Pointer Rewiring (base layout)",
-                    baseOrder,
-                    [
-                        { node: prevLeft, name: "prevLeft", position: "bottom", color: "#0f766e" },
-                        { node: rightNode, name: "rightNode", position: "top", color: "#b45309" },
-                        { node: leftNode, name: "leftNode", position: "top", color: "#17445b" },
-                        ...(afterRight !== null
-                            ? [{ node: afterRight, name: "afterRight", position: "bottom", color: "#b45309" }]
-                            : []),
-                    ],
-                    (id) => (id === 0 ? "muted" : id >= left && id <= right ? "found" : "default"),
-                    {
-                        arrowFn: (id) => {
-                            if (id === prevLeft) {
-                                return leftNode !== rightNode
-                                    ? { nextArrow: "broken", nextState: "removed" }
-                                    : { nextState: "active" };
-                            }
-                            if (id >= left && id < right) {
-                                return { nextArrow: "left", nextState: "found" };
-                            }
-                            if (id === right) {
-                                return { nextArrow: "none" };
-                            }
-                            return {};
-                        },
-                        arcs: stitchArcs,
-                    }
-                ),
-                renderNodesView(
-                    "Final Linked List (dummy->next)",
-                    finalOrder,
-                    [{ node: finalOrder[0], name: "head", position: "top", color: "#0f766e" }],
-                    (id) => (id >= left && id <= right ? "found" : "default"),
-                    {
-                        arrowFn: (id) => (id >= left && id <= right && id !== leftNode ? { nextState: "found" } : {}),
-                    }
-                ),
-            ],
-        });
-
+        links[prevLeft] = rightNode;
+        emit(23, "Connect prevLeft to rightNode", "Follow dummy.next to read the new list in the lower row.", "RECONNECTED",
+            { prevLeft, rightNode, afterRight }, prevLeft, true);
         return steps;
     },
 };

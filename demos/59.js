@@ -1,3 +1,89 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ grid, r, c, dirIdx, layer, filled, pitch, height }, { svg, label, tile, pill, arc }) {
+    const n = grid.length, h = height - 164;
+    const x = j => 311 + (j - (n - 1) / 2) * pitch;
+    const y = i => 58 + h / 2 + (i - (n - 1) / 2) * pitch;
+    drawCard(svg, 32, 58, 558, h);
+    drawCard(svg, 604, 58, 284, h);
+    const path = [];
+    grid.forEach((row, i) => row.forEach((v, j) => {
+        if (v) path[v - 1] = [x(j), y(i)];
+        tile(x(j), y(i), pitch - 13, pitch - 13, v || "·", filled === n * n ? "emerald" :
+            i === r && j === c ? "brass" : v ? "teal" : "neutral", 21);
+    }));
+    const d = pitch / 2 - 6;
+    for (let k = 1; k < path.length; ++k) {
+        const [a, b] = path[k - 1], [u, v] = path[k];
+        const dx = Math.sign(u - a) * d, dy = Math.sign(v - b) * d;
+        arc(a + dx, b + dy, u - dx, v - dy, 0, P.tealBright);
+    }
+    const mid = 58 + h / 2;
+    pill(746, mid - 101, 185, filled === n * n ? "Complete" : `Layer ${layer}`, "indigo");
+    DIRS.forEach(([dr, dc], k) => {
+        const ink = k === dirIdx && filled < n * n ? P.brassBright : P.borderStrong;
+        arc(746 + dc * 10, mid - 35 + dr * 10, 746 + dc * 40, mid - 35 + dr * 40, 0, ink);
+    });
+    label(746, mid + 37, filled === n * n ? "No next move" : DIR_NAMES[dirIdx], 242, P.brassBright);
+    label(746, mid + 92, `${filled} / ${n * n} filled`, 235, P.tealBright, 19);
+}
+
 const DIR_NAMES = ["Right (0, 1)", "Down (1, 0)", "Left (0, -1)", "Up (-1, 0)"];
 const DIRS = [
     [0, 1],
@@ -7,6 +93,7 @@ const DIRS = [
 ];
 
 export default {
+    stageOnly: true,
     id: 59,
     title: "59. Spiral Matrix II — Clockwise Fill",
     subtitle:
@@ -51,155 +138,32 @@ export default {
         }
 
         const total = n * n;
-        const hdrs = Array.from({ length: n }, (_, i) => String(i));
         const grid = Array.from({ length: n }, () => Array(n).fill(0));
         const steps = [];
-
-        const makeSnapshot = (curR, curC) => ({
-            rows: grid.map((row) => row.map((v) => (v === 0 ? "·" : v))),
-            states: grid.map((row, ri) =>
-                row.map((v, ci) => {
-                    if (ri === curR && ci === curC) return "active";
-                    if (v > 0) return "found";
-                    return "muted";
-                }),
-            ),
-        });
-
-        let dirIdx = 0;
-        let num = 1;
-        let r = 0;
-        let c = 0;
-        let layer = 0;
-
-        const initSnap = makeSnapshot(0, 0);
-        steps.push({
-            title: `Initialize ${n}×${n} zeroed grid (total = ${total})`,
-            note: "Start at `(0, 0)` moving right with `num = 1` and `layer = 0`.",
-            activeLine: 2,
-            vars: { n, total, dirIdx, num, r, c, layer },
-            views: [
-                {
-                    type: "kv",
-                    label: "Fill State",
-                    items: [
-                        { label: "Next num", value: 1, accent: true },
-                        { label: "Direction", value: DIR_NAMES[dirIdx] },
-                        { label: "layer", value: layer },
-                        { label: "Position", value: "(0, 0)" },
-                    ],
-                },
-                {
-                    type: "grid",
-                    label: "result",
-                    colHeaders: hdrs,
-                    rowHeaders: hdrs,
-                    rows: initSnap.rows,
-                    states: initSnap.states,
-                },
-            ],
-        });
-
+        let dirIdx = 0, num = 1, r = 0, c = 0, layer = 0;
+        const pitch = Math.min(88, Math.floor(470 / n));
+        function emit(title, note, badge) {
+            const vars = { r, c, dirIdx, layer, filled: num - 1 };
+            if (badge === "RETURN") vars.result = JSON.stringify(grid);
+            steps.push(frame(title, note, vars, { ...vars, pitch, height: 164 + Math.max(260, n * pitch + 24),
+                grid: grid.map(row => [...row]) }, badge, badge === "RETURN" ? "emerald" : "brass"));
+        }
+        emit("Allocate the zeroed matrix", "Start at the upper left. The compass shows the next direction.", "START");
         while (num <= total) {
-            grid[r][c] = num;
-            const placedR = r;
-            const placedC = c;
-            const placedVal = num;
-            num += 1;
-
-            const prevDir = dirIdx;
-            let activeLine = 4;
+            grid[r][c] = num++;
+            const prev = dirIdx;
             switch (dirIdx) {
-                case 0:
-                    if (c === n - 1 - layer) {
-                        dirIdx = 1;
-                        activeLine = 6;
-                    }
-                    break;
-                case 1:
-                    if (r === n - 1 - layer) {
-                        dirIdx = 2;
-                        activeLine = 7;
-                    }
-                    break;
-                case 2:
-                    if (c === layer) {
-                        layer += 1;
-                        dirIdx = 3;
-                        activeLine = 8;
-                    }
-                    break;
-                case 3:
-                    if (r === layer) {
-                        dirIdx = 0;
-                        activeLine = 9;
-                    }
-                    break;
-                default:
-                    break;
+                case 0: if (c === n - 1 - layer) dirIdx = 1; break;
+                case 1: if (r === n - 1 - layer) dirIdx = 2; break;
+                case 2: if (c === layer) { ++layer; dirIdx = 3; } break;
+                case 3: if (r === layer) dirIdx = 0; break;
             }
-
-            const turned = prevDir !== dirIdx;
-            const snap = makeSnapshot(placedR, placedC);
-            steps.push({
-                title: `Write result[${placedR}][${placedC}] = ${placedVal}${turned ? ` → turn ${DIR_NAMES[dirIdx].split(" ")[0]}` : ""}`,
-                note: turned
-                    ? `Placed \`${placedVal}\` at \`(${placedR}, ${placedC})\`, hit boundary, turned \`${DIR_NAMES[dirIdx]}\` (now \`layer = ${layer}\`).`
-                    : `Placed \`${placedVal}\` at \`(${placedR}, ${placedC})\` and keep moving \`${DIR_NAMES[dirIdx]}\`.`,
-                activeLine,
-                vars: { placed: `(${placedR}, ${placedC})`, num: placedVal, dirIdx, layer },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Fill State",
-                        items: [
-                            { label: "Wrote", value: placedVal, accent: true },
-                            { label: "Cell", value: `(${placedR}, ${placedC})` },
-                            { label: "Direction", value: DIR_NAMES[dirIdx] },
-                            { label: "layer", value: layer },
-                        ],
-                    },
-                    {
-                        type: "grid",
-                        label: "result",
-                        colHeaders: hdrs,
-                        rowHeaders: hdrs,
-                        rows: snap.rows,
-                        states: snap.states,
-                    },
-                ],
-            });
-
+            emit(`Write ${num - 1} at (${r}, ${c})`, num > total ? "Every slot has been filled." : prev === dirIdx ?
+                "Continue in the same direction." : `Turn ${DIR_NAMES[dirIdx].toLowerCase()}. The layer counter is now ${layer}.`, prev === dirIdx ? "WRITE" : "TURN");
             r += DIRS[dirIdx][0];
             c += DIRS[dirIdx][1];
         }
-
-        const finalSnap = makeSnapshot(-1, -1);
-        steps.push({
-            title: `Complete — filled 1 through ${total}`,
-            note: `Returned ${n}×${n} matrix in spiral order.`,
-            activeLine: 14,
-            vars: { n, total },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Size", value: `${n}×${n}` },
-                        { label: "Values Written", value: total, accent: true },
-                    ],
-                },
-                {
-                    type: "grid",
-                    label: "result",
-                    colHeaders: hdrs,
-                    rowHeaders: hdrs,
-                    rows: finalSnap.rows,
-                    states: finalSnap.states,
-                },
-            ],
-        });
-
+        emit("Return the spiral matrix", `The arrows follow all ${total} entries in insertion order.`, "RETURN");
         return steps;
     },
 };

@@ -1,3 +1,92 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ r1, r2, product, i1, i2, pos, carry, result }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(76, 710 / (r1.length + r2.length + 1));
+    const x = j => 525 + (j - (r1.length + r2.length) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 315);
+    pill(132, 84, 164, "Units first", "indigo");
+    label(680, 85, "Higher powers of ten →", 360, P.textMuted, 14);
+    [r1, r2, product].forEach((row, k) => {
+        const y = [141, 207, 301][k];
+        label(99, y, ["num1", "× num2", "product"][k], 111, P.textMuted, 15);
+        row.forEach((digit, j) => {
+            const active = j === [i1, i2, pos][k];
+            const tone = active ? "brass" : k !== 2 ? "indigo" : result ? "emerald" : "teal";
+            tile(x(j), y, dx - 6, 43, digit, tone);
+            if (k === 2) label(x(j), 344, j, dx, P.textMuted, 12);
+        });
+    });
+    drawCard(svg, 165, 253, 705, 2, P.borderStrong, 0, P.borderStrong, 1);
+    if (pos >= 0) arc(x(i2), 231, x(pos), 277, 0);
+    metrics(416, [["slot", pos < 0 ? "–" : pos, "brass"], ["carry", carry], ["decimal output", result || "…", "emerald"]]);
+}
+
 function validateDigits(raw, name) {
     const s = String(raw ?? "").trim();
     if (!s || s.length > 6 || /[^0-9]/.test(s)) {
@@ -7,6 +96,7 @@ function validateDigits(raw, name) {
 }
 
 export default {
+    stageOnly: true,
     id: 43,
     title: "43. Multiply Strings",
     subtitle:
@@ -56,104 +146,31 @@ export default {
         const len2 = r2.length;
         const product = new Array(len1 + len2 + 1).fill(0);
         const steps = [];
-
-        steps.push({
-            title: `Reversed operands: \`num1 = [${r1.join(",")}]\`, \`num2 = [${r2.join(",")}]\``,
-            note: `Index \`0\` is the ones place; allocated \`product\` of length \`${product.length}\`.`,
-            activeLine: 5,
-            vars: { len1, len2, productLen: product.length },
-            views: [
-                { type: "kv", label: "Setup", items: [{ label: "num1 (rev)", value: r1.join("") }, { label: "num2 (rev)", value: r2.join("") }] },
-                { type: "array", label: "Reversed num1", items: r1.map((d) => ({ value: d, state: "default" })) },
-                { type: "array", label: "Reversed num2", items: r2.map((d) => ({ value: d, state: "default" })) },
-                { type: "array", label: "product (LSB -> MSB)", items: product.map((d) => ({ value: d, state: "muted" })) },
-            ],
-        });
-
-        for (let i2 = 0; i2 < len2; i2 += 1) {
+        function emit(i1, i2, pos, carry, title, note, badge, result = "") {
+            steps.push(frame(title, note, { i1, i2, pos, carry, product: product.join(", "), result },
+                { height: 552, r1, r2, product: [...product], i1, i2, pos, carry, result }, badge, result ? "emerald" : "brass"));
+        }
+        emit(-1, -1, -1, 0, "Reverse the digits", "Use the longer operand in the inner loop. Slot zero holds units.", "START");
+        for (let i2 = 0; i2 < len2; ++i2) {
             const digit2 = r2[i2];
             let carry = 0;
-
-            for (let i1 = 0; i1 < len1; i1 += 1) {
+            for (let i1 = 0; i1 < len1; ++i1) {
                 const pos = i1 + i2;
-                const prevVal = product[pos];
-                const rawSum = prevVal + r1[i1] * digit2 + carry;
-                carry = Math.floor(rawSum / 10);
-                product[pos] = rawSum % 10;
-
-                steps.push({
-                    title: `\`${r1[i1]} × ${digit2}\` at \`product[${pos}]\`: sum \`${rawSum}\` $\\to$ digit \`${product[pos]}\`, \`carry = ${carry}\``,
-                    note: `Updated index \`${pos}\` (\`i1=${i1} + i2=${i2}\`).`,
-                    activeLine: 11,
-                    vars: { i2, digit2, i1, pos, carry, digit: product[pos] },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Partial Product",
-                            items: [
-                                { label: "i1, i2", value: `${i1}, ${i2}` },
-                                { label: "digit2", value: digit2 },
-                                { label: "carry", value: carry, accent: carry > 0 },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "Reversed num1",
-                            items: r1.map((d, idx) => ({ value: d, state: idx === i1 ? "active" : "default" })),
-                            pointers: [{ index: i1, name: "i1", position: "top" }],
-                        },
-                        {
-                            type: "array",
-                            label: "Reversed num2",
-                            items: r2.map((d, idx) => ({ value: d, state: idx === i2 ? "active" : "default" })),
-                            pointers: [{ index: i2, name: "i2", position: "top" }],
-                        },
-                        {
-                            type: "array",
-                            label: "product (LSB -> MSB)",
-                            items: product.map((d, idx) => ({ value: d, state: idx === pos ? "found" : d !== 0 ? "highlight" : "muted" })),
-                            pointers: [{ index: pos, name: "i1+i2", position: "top" }],
-                        },
-                    ],
-                });
+                const before = product[pos], incoming = carry;
+                const sum = before + r1[i1] * digit2 + incoming;
+                carry = Math.floor(sum / 10);
+                product[pos] = sum % 10;
+                emit(i1, i2, pos, carry, `${before} + ${r1[i1]} × ${digit2} + ${incoming} = ${sum}`,
+                    `Write ${product[pos]} to slot ${pos}. Carry ${carry} to the next power of ten.`, "MULTIPLY");
             }
-
-            if (carry > 0) {
+            if (carry) {
                 product[len1 + i2] = carry;
-                steps.push({
-                    title: `Store leftover \`carry = ${carry}\` at \`product[${len1 + i2}]\``,
-                    note: `Finished inner pass for \`i2 = ${i2}\`.`,
-                    activeLine: 13,
-                    vars: { i2, carry, pos: len1 + i2 },
-                    views: [
-                        { type: "kv", label: "Leftover Carry", items: [{ label: "carry", value: carry, accent: true }, { label: "slot", value: len1 + i2 }] },
-                        {
-                            type: "array",
-                            label: "product (LSB -> MSB)",
-                            items: product.map((d, idx) => ({ value: d, state: idx === len1 + i2 ? "active" : d !== 0 ? "highlight" : "muted" })),
-                            pointers: [{ index: len1 + i2, name: "len1+i2", position: "top" }],
-                        },
-                    ],
-                });
+                emit(-1, i2, len1 + i2, 0, `Store the final carry ${carry}`, "The next outer digit starts with a fresh carry.", "CARRY");
             }
         }
-
-        while (product.length > 1 && product[product.length - 1] === 0) {
-            product.pop();
-        }
-        const finalStr = [...product].reverse().join("");
-
-        steps.push({
-            title: `Trim zeros & reverse $\\to$ Return \`"${finalStr}"\``,
-            note: `Final result of \`"${num1}" × "${num2}"\`.`,
-            activeLine: 18,
-            vars: { result: finalStr },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Product", value: finalStr, accent: true }] },
-                { type: "array", label: "Final digits (MSB -> LSB)", items: [...finalStr].map((c) => ({ value: c, state: "found" })) },
-            ],
-        });
-
+        while (product.length > 1 && product.at(-1) === 0) product.pop();
+        const result = [...product].reverse().join("");
+        emit(-1, -1, -1, 0, `Return "${result}"`, "Trim high zeros, convert digits to characters and read the buffer from right to left.", "RETURN", result);
         return steps;
     },
 };

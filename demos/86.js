@@ -1,4 +1,101 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ values, x, less, greater, index, joined, closed }, { svg, tile, pill, label, arc }) {
+    const dx = Math.min(86, 728 / (values.length + 2));
+    const pos = i => 147 + dx * (i + 0.5);
+    function chain(y, name, ids, tone, tail, active, link) {
+        drawCard(svg, 32, y - 54, 856, 106);
+        pill(92, y, 92, name, tone);
+        ids.forEach((id, j) => {
+            const cx = pos(j);
+            const color = id === -1 ? "indigo" : id === index ? "brass"
+                : name === "input" ? (id < index ? "neutral" : "teal")
+                : joined && j > less.length ? "teal" : tone;
+            if (j && j !== link) {
+                const a = pos(j - 1) + (dx - 14) / 2;
+                arc(a, y, a + 13, y, 0, P.textSubtle);
+            }
+            if (j === link) arc(pos(j - 1), y - 18, cx, y - 18, -48);
+            tile(cx, y, dx - 14, 34, id === -1 ? "−1" : values[id], color);
+            if (name === "input" && j === active) pill(cx, y + 34, Math.min(dx, 58), "head");
+            else if (name === "input") label(cx, y + 34, "#" + j, dx, P.textMuted, 12);
+            if (id === -1) pill(cx, y + 34, Math.min(dx, 55), "dummy", "indigo");
+            if (j === active && name !== "input") pill(Math.min(838, cx), y + 34, Math.min(dx, 82), dx < 75 ? "tail" : tail, tone);
+        });
+        if (!ids.length || closed && name === "≥ x" || joined && name === "return")
+            label(pos(ids.length), y, "NULL", dx - 2, P.textMuted, 12);
+    }
+    chain(112, "input", values.map((_, i) => i), "brass", "head", index);
+    if (joined) {
+        chain(230, "return", [-1, ...less, ...greater], "emerald", "tail", -1, greater.length ? less.length + 1 : -1);
+    } else {
+        chain(230, "< x", [-1, ...less], "emerald", "lessTail", less.length || -1, less.includes(index) ? less.length : -1);
+        chain(348, "≥ x", [-1, ...greater], "teal", "greaterTail", greater.length || -1, greater.includes(index) ? greater.length : -1);
+    }
+    const y = joined ? 310 : 426;
+    pill(165, y, 228, 'x = ' + x);
+    pill(460, y, 262, 'lessTail → ' + (less.length ? '#' + less.at(-1) : 'dummy'), "emerald");
+    pill(755, y, 262, 'greaterTail → ' + (greater.length ? '#' + greater.at(-1) : 'dummy'), "teal");
+}
+
 export default {
+    stageOnly: true,
     id: 86,
     title: "86. Partition List",
     subtitle:
@@ -48,161 +145,22 @@ export default {
         const less = [];
         const greater = [];
 
-        const buildChainSpec = (items, label, sentinelName, tailName) => ({
-            label,
-            showNull: true,
-            nodes: [
-                {
-                    value: "dummy(-1)",
-                    state: "muted",
-                    sentinel: true,
-                    ...(items.length > 0 ? { nextState: "muted" } : {}),
-                },
-                ...items.map((v, idx) => ({
-                    value: v,
-                    state: idx === items.length - 1 ? "highlight" : "default",
-                    ...(idx === items.length - 2 ? { nextState: "highlight" } : {}),
-                })),
-            ],
-            pointers:
-                items.length === 0
-                    ? [{ index: 0, name: `${sentinelName}/${tailName}`, position: "top" }]
-                    : [
-                          { index: 0, name: sentinelName, position: "top" },
-                          { index: items.length, name: tailName, position: "bottom", color: "#0f766e" },
-                      ],
-        });
-
-        const buildInputSpec = (curIdx) => ({
-            label: "input",
-            emptyText: "NULL",
-            showNull: true,
-            nodes: values.map((v, idx) => ({
-                value: v,
-                state: idx < curIdx ? "muted" : idx === curIdx ? "active" : "default",
-                ...(idx < curIdx ? { nextState: "muted" } : {}),
-            })),
-            pointers: curIdx >= 0 && curIdx < values.length
-                ? [{ index: curIdx, name: "head", position: "top" }]
-                : [],
-        });
-
-        steps.push({
-            title: "Initialize `lessHead` and `greaterHead` sentinels",
-            note: `Partition threshold is \`x = ${x}\`. Nodes \`< ${x}\` go to \`lessTail\`; nodes \`>= ${x}\` go to \`greaterTail\`.`,
-            activeLine: 4,
-            vars: { x, lessLen: 0, greaterLen: 0 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Partition State",
-                    items: [
-                        { label: "x", value: x, accent: true },
-                        { label: "less count", value: 0 },
-                        { label: "greater count", value: 0 },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Partition Lists",
-                    lists: [
-                        buildInputSpec(values.length > 0 ? 0 : -1),
-                        buildChainSpec(less, "lessHead (< x)", "lessHead", "lessTail"),
-                        buildChainSpec(greater, "greaterHead (>= x)", "greaterHead", "greaterTail"),
-                    ],
-                },
-            ],
-        });
-
-        for (let i = 0; i < values.length; i += 1) {
-            const val = values[i];
-            const goesLess = val < x;
-            if (goesLess) less.push(val);
-            else greater.push(val);
-
-            steps.push({
-                title: `Route \`${val}\` to ${goesLess ? "`lessTail`" : "`greaterTail`"}`,
-                note: goesLess
-                    ? `\`${val} < ${x}\`, so append \`${val}\` to the \`lessHead\` chain and advance \`lessTail\`.`
-                    : `\`${val} >= ${x}\`, so append \`${val}\` to the \`greaterHead\` chain and advance \`greaterTail\`.`,
-                activeLine: goesLess ? 8 : 11,
-                vars: { idx: i, val, x, lessLen: less.length, greaterLen: greater.length },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Current Node",
-                        items: [
-                            { label: "head->val", value: val, accent: true },
-                            { label: "Comparison", value: goesLess ? `${val} < ${x}` : `${val} >= ${x}` },
-                            { label: "less count", value: less.length },
-                            { label: "greater count", value: greater.length },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "Partition Lists",
-                        lists: [
-                            buildInputSpec(i),
-                            buildChainSpec(less, "lessHead (< x)", "lessHead", "lessTail"),
-                            buildChainSpec(greater, "greaterHead (>= x)", "greaterHead", "greaterTail"),
-                        ],
-                    },
-                ],
-            });
+        function emit(line, index, title, note, badge, closed = false, joined = false) {
+            steps.push(frame(line, title, note, { x, index, lessLen: less.length, greaterLen: greater.length },
+                { values, x, index, less: [...less], greater: [...greater], joined, closed, height: joined ? 426 : 542 },
+                badge, joined ? "emerald" : "brass"));
         }
-
-        const merged = [...less, ...greater];
-        const mergedPointers = [];
-        if (merged.length > 0) {
-            mergedPointers.push({ index: 0, name: "head", position: "top", color: "#0f766e" });
-        }
-        if (less.length > 0 && greater.length > 0) {
-            mergedPointers.push({ index: less.length - 1, name: "lessTail", position: "bottom", color: "#0f766e" });
-            mergedPointers.push({ index: less.length, name: "greaterHead->next", position: "top", color: "#b45309" });
-        }
-        const mergedArcs =
-            less.length > 0 && greater.length > 0
-                ? [{ from: less.length - 1, to: less.length, position: "top", label: "splice", state: "active" }]
-                : [];
-
-        steps.push({
-            title: "Terminate `greaterTail->next = NULL` and splice lists",
-            note: `Connect \`lessTail->next = greaterHead->next\` and return \`lessHead->next\`: \`[${merged.join(", ")}]\`.`,
-            activeLine: 17,
-            vars: { x, resultLength: merged.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "x", value: x },
-                        { label: "less count", value: less.length },
-                        { label: "greater count", value: greater.length },
-                        { label: "Total", value: merged.length, accent: true },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "Joined List (lessHead->next)",
-                    emptyText: "nullptr",
-                    showNull: true,
-                    nodes: merged.map((v, idx) => ({
-                        value: v,
-                        state: idx < less.length ? "found" : "highlight",
-                        ...(idx === less.length - 1 && greater.length > 0
-                            ? { nextState: "active" }
-                            : idx < less.length - 1
-                              ? { nextState: "found" }
-                              : idx < merged.length - 1
-                                ? { nextState: "highlight" }
-                                : {}),
-                    })),
-                    pointers: mergedPointers,
-                    arcs: mergedArcs,
-                },
-            ],
+        emit(4, values.length ? 0 : -1, "Start both tails at their dummy nodes",
+            "Append in input order. Equal values belong on the greater chain.", "INITIALIZE");
+        values.forEach((v, i) => {
+            const small = v < x;
+            (small ? less : greater).push(i);
+            emit(small ? 8 : 11, i, v + (small ? " < " : " ≥ ") + x,
+                "Link node #" + i + " after " + (small ? "lessTail" : "greaterTail") + " and advance that tail.", "APPEND");
         });
-
+        emit(15, values.length, "Set greaterTail.next to NULL", "Cut the old outgoing link before joining the chains to prevent a cycle.", "TERMINATE", true);
+        emit(17, values.length, "Join lessTail to greaterHead.next",
+            "Return lessHead.next with " + values.length + " nodes in stable partition order.", "SPLICED", true, true);
         return steps;
     },
 };

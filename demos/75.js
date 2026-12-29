@@ -1,36 +1,89 @@
-function buildColorItems(nums, left, current, right, done = false) {
-    return nums.map((val, idx) => {
-        let state = "default";
-        if (done) {
-            state = "found";
-        } else if (idx < left) {
-            state = "found";
-        } else if (idx > right) {
-            state = "highlight";
-        } else if (idx === current) {
-            state = "active";
-        } else if (idx < current) {
-            state = "muted";
-        }
-        return { value: val, state };
-    });
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
 }
 
-function buildPointers(nums, left, current, right) {
-    const ptrs = [];
-    if (left >= 0 && left < nums.length) {
-        ptrs.push({ index: left, name: "left", position: "bottom", color: "#15803d" });
-    }
-    if (current >= 0 && current < nums.length) {
-        ptrs.push({ index: current, name: "current", position: "top", color: "#2563eb" });
-    }
-    if (right >= 0 && right < nums.length) {
-        ptrs.push({ index: right, name: "right", position: "bottom", color: "#b45309" });
-    }
-    return ptrs;
+function paint({ nums, left, current, right, a, b }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(86, 810 / nums.length);
+    const x = j => 460 + (j - (nums.length - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 233);
+    nums.forEach((v, j) => {
+        tile(x(j), 144, dx - 4, 44, v, ["crimson", "neutral", "indigo"][v]);
+        label(x(j), 185, j, dx, P.textMuted, 12);
+        const color = j < current || j > right ? P.emerald : P.brass;
+        drawCard(svg, x(j) - dx / 2 + 2, 200, dx - 4, 4, color, 0, color);
+        if (j === current) pill(x(j), 225, 50, "cur");
+        if (j === left || j === right) pill(x(j), 262, dx - 2, left === right ? "LR" : left === j ? "L" : "R", "teal");
+    });
+    if (a >= 0 && a !== b) arc(x(a), 119, x(b), 119, -90);
+    metrics(334, [["left", left], ["current", current, "brass"], ["right", right, "indigo"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 75,
     title: "75. Sort Colors — Three-Way Partitioning",
     subtitle:
@@ -81,144 +134,31 @@ export default {
         let right = nums.length - 1;
         let current = 0;
         const steps = [];
-
-        steps.push({
-            title: "Initialize `left = 0`, `current = 0`, `right = " + right + "`",
-            note: "Regions: `[0..left-1]` are `0`s (green), `[left..current-1]` are `1`s (muted), `[right+1..n-1]` are `2`s (amber).",
-            activeLine: 2,
-            vars: { left, current, right },
-            views: [
-                {
-                    type: "kv",
-                    label: "Pointers",
-                    items: [
-                        { label: "left", value: left },
-                        { label: "current", value: current },
-                        { label: "right", value: right },
-                        { label: "Action", value: "Init" },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: buildColorItems(nums, left, current, right),
-                    pointers: buildPointers(nums, left, current, right),
-                },
-            ],
-        });
-
+        function emit(title, note, badge, a = -1, b = -1) {
+            const vars = { left, current, right, nums: nums.join(", ") };
+            steps.push(frame(title, note, vars, { height: 470, nums: [...nums], left, current, right, a, b }, badge,
+                badge === "RETURN" ? "emerald" : "brass"));
+        }
+        emit("Partition the unknown region", "Gold marks unsorted slots. Move zeros left and twos right. Green marks settled slots.", "START");
         while (current <= right) {
-            const val = nums[current];
-            if (val === 0) {
-                const prevLeft = left;
-                const prevCurr = current;
-                [nums[current], nums[left]] = [nums[left], nums[current]];
-                current += 1;
-                left += 1;
-                steps.push({
-                    title: "`nums[" + prevCurr + "] == 0` — Swap with `left = " + prevLeft + "`",
-                    note: "Placed `0` into the front region and incremented both `left` and `current`.",
-                    activeLine: 6,
-                    vars: { left, current, right, swapped: `${prevCurr} <-> ${prevLeft}` },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointers",
-                            items: [
-                                { label: "left", value: left },
-                                { label: "current", value: current },
-                                { label: "right", value: right },
-                                { label: "Action", value: `swap(${prevCurr}, ${prevLeft})`, accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildColorItems(nums, left, current, right),
-                            pointers: buildPointers(nums, left, current, right),
-                        },
-                    ],
-                });
-            } else if (val === 2) {
-                const prevRight = right;
-                [nums[current], nums[right]] = [nums[right], nums[current]];
-                right -= 1;
-                steps.push({
-                    title: "`nums[" + current + "] == 2` — Swap with `right = " + prevRight + "`",
-                    note: "Placed `2` into the back region and decremented `right`. Keep `current = " + current + "` so the swapped-in value is inspected next.",
-                    activeLine: 8,
-                    vars: { left, current, right, swapped: `${current} <-> ${prevRight}` },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointers",
-                            items: [
-                                { label: "left", value: left },
-                                { label: "current", value: current },
-                                { label: "right", value: right },
-                                { label: "Action", value: `swap(${current}, ${prevRight})`, accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildColorItems(nums, left, current, right),
-                            pointers: buildPointers(nums, left, current, right),
-                        },
-                    ],
-                });
+            const i = current;
+            if (nums[current] === 0) {
+                const j = left;
+                [nums[i], nums[j]] = [nums[j], nums[i]];
+                ++current;
+                ++left;
+                emit(`Move zero to slot ${j}`, "Advance both left and current. Any displaced one belongs in the middle.", "ZERO", i, j);
+            } else if (nums[current] === 2) {
+                const j = right;
+                [nums[i], nums[j]] = [nums[j], nums[i]];
+                --right;
+                emit(`Move two to slot ${j}`, "Shrink the right boundary. Leave current in place to inspect the incoming value.", "TWO", i, j);
             } else {
-                const prevCurr = current;
-                current += 1;
-                steps.push({
-                    title: "`nums[" + prevCurr + "] == 1` — Keep in Middle",
-                    note: "`1` belongs in `[left..current-1]`, so simply advance `current` to `" + current + "`.",
-                    activeLine: 10,
-                    vars: { left, current, right },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointers",
-                            items: [
-                                { label: "left", value: left },
-                                { label: "current", value: current },
-                                { label: "right", value: right },
-                                { label: "Action", value: "++current" },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildColorItems(nums, left, current, right),
-                            pointers: buildPointers(nums, left, current, right),
-                        },
-                    ],
-                });
+                ++current;
+                emit("Keep one in the middle", "Only the current pointer advances.", "ONE");
             }
         }
-
-        steps.push({
-            title: "Sorted in Place — Loop Ended (`current > right`)",
-            note: "`nums` is now `[" + nums.join(", ") + "]` with all colors grouped in order `0`, `1`, `2`.",
-            activeLine: 4,
-            vars: { left, current, right, result: `[${nums.join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Result",
-                    items: [
-                        { label: "Phase", value: "Solved" },
-                        { label: "nums", value: `[${nums.join(", ")}]`, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: buildColorItems(nums, left, current, right, true),
-                },
-            ],
-        });
-
+        emit("Partition complete", "Current passed right. The three color regions are in order.", "RETURN");
         return steps;
     },
 };

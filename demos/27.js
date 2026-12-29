@@ -1,4 +1,92 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ nums, left, tail, from, kept, val, done }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(86, 820 / Math.max(1, nums.length));
+    const x = i => 460 + dx * (i - (nums.length - 1) / 2);
+    drawCard(svg, 32, 59, 856, 172);
+    if (!nums.length) label(460, 143, "∅   Empty array", 400, P.textMuted);
+    nums.forEach((v, i) => {
+        const tone = i < kept ? "emerald" : done || i > tail ? "neutral" : v === val ? "crimson" : "indigo";
+        tile(x(i), 136, dx - 6, 46, v, tone);
+        label(x(i), 174, i, 38, P.textMuted, 12);
+        if (!done && left === i) pill(x(i), 204, 48, "left");
+        if (!done && tail === i && from < 0) pill(x(i), 88, 48, "tail", "teal");
+    });
+    if (from >= 0) {
+        arc(x(from), 111, x(left), 111, -86);
+        pill(x(from), 204, 48, "src", "teal");
+    }
+    metrics(274, [["remove", val, "crimson"], ["kept prefix", `[0, ${kept})`, "emerald"], ["tail", tail, "indigo"]]);
+}
+
 export default {
+    stageOnly: true,
     id: 27,
     title: "27. Remove Element",
     subtitle:
@@ -40,193 +128,32 @@ export default {
 
         const nums = [...raw];
         const steps = [];
-        let left = 0;
-        let tail = nums.length - 1;
-
-        steps.push({
-            title: `Init \`left = 0\`, \`tail = ${tail}\`, target \`val = ${val}\``,
-            note: nums.length === 0 ? "Empty array: loop will terminate immediately." : "Scan `left` toward `tail`, pulling replacements from the right.",
-            activeLine: 2,
-            vars: { left, tail, val },
-            views: [
-                {
-                    type: "kv",
-                    label: "Pointer State",
-                    items: [
-                        { label: "left", value: left },
-                        { label: "tail", value: tail },
-                        { label: "val", value: val },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: nums.length === 0
-                        ? [{ value: "∅", state: "muted" }]
-                        : nums.map((v) => ({ value: v, state: v === val ? "removed" : "default" })),
-                    pointers: nums.length > 0
-                        ? [
-                            { index: left, name: "left", position: "top" },
-                            { index: tail, name: "tail", position: "bottom", color: "#0f766e" },
-                        ]
-                        : [],
-                },
-            ],
-        });
-
-        let earlyReturn = false;
-        for (left = 0; left <= tail; left += 1) {
+        let left = 0, tail = nums.length - 1;
+        function emit(title, note, badge, kept = left, from = -1) {
+            const done = badge === "RETURN";
+            const vars = { left, tail, val, kept: nums.slice(0, kept).join(", "), k: kept };
+            steps.push(frame(title, note, vars, { height: 410, nums: [...nums], left, tail, from, kept, val, done },
+                badge, done ? "emerald" : "brass"));
+        }
+        emit("Set the active interval", "Green marks the retained prefix. Red marks values to remove.", "SCAN");
+        for (; left <= tail; ++left) {
             if (nums[left] === val) {
                 while (left < tail && nums[tail] === val) {
-                    steps.push({
-                        title: `\`nums[${left}] == ${val}\` and \`nums[${tail}] == ${val}\` $\\to$ \`--tail\``,
-                        note: "Skip trailing element equal to `val` before swapping.",
-                        activeLine: 5,
-                        vars: { left, tail, val },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Pointer State",
-                                items: [
-                                    { label: "left", value: left },
-                                    { label: "tail", value: tail },
-                                    { label: "Phase", value: "Retreat tail" },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "nums",
-                                items: nums.map((v, idx) => ({
-                                    value: v,
-                                    state: idx > tail ? "muted" : idx === left || idx === tail ? "removed" : idx < left ? "found" : "default",
-                                })),
-                                pointers: [
-                                    { index: left, name: "left", position: "top" },
-                                    { index: tail, name: "tail", position: "bottom", color: "#0f766e" },
-                                ],
-                            },
-                        ],
-                    });
-                    tail -= 1;
+                    emit(`Discard index ${tail}`, "The tail also equals the removal value. Move it one slot left.", "SKIP");
+                    --tail;
                 }
-
                 if (tail <= left) {
-                    steps.push({
-                        title: `\`tail (${tail}) <= left (${left})\` — Early return \`${left}\``,
-                        note: `Every element from index \`${left}\` to the end equals \`${val}\`.`,
-                        activeLine: 7,
-                        vars: { left, tail, k: left },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Final Result",
-                                items: [
-                                    { label: "left", value: left },
-                                    { label: "tail", value: tail },
-                                    { label: "Kept Count", value: left, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: `nums (green = kept [0..${Math.max(-1, left - 1)}])`,
-                                items: nums.map((v, idx) => ({ value: v, state: idx < left ? "found" : "muted" })),
-                            },
-                        ],
-                    });
-                    earlyReturn = true;
-                    break;
+                    emit(`Return ${left}`, "No replacement remains. Ignore all slots outside the green prefix.", "RETURN");
+                    return steps;
                 }
-
-                const movedVal = nums[tail];
-                nums[left] = movedVal;
-                const oldTail = tail;
-                tail -= 1;
-
-                steps.push({
-                    title: `Replace \`nums[${left}] = ${val}\` with \`nums[${oldTail}] = ${movedVal}\`, \`tail\` $\\to$ \`${tail}\``,
-                    note: `Copied non-\`val\` element from \`tail\`; kept prefix now covers \`[0..${left}]\`.`,
-                    activeLine: 8,
-                    vars: { left, movedVal, tail },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointer State",
-                            items: [
-                                { label: "left", value: left },
-                                { label: "tail (after --)", value: tail },
-                                { label: "Moved Value", value: movedVal, accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: nums.map((v, idx) => ({
-                                value: v,
-                                state: idx > oldTail - 1 ? "muted" : idx === left ? "active" : idx < left ? "found" : v === val ? "removed" : "default",
-                            })),
-                            pointers: [
-                                { index: left, name: "left", position: "top" },
-                                ...(tail >= 0 ? [{ index: tail, name: "tail", position: "bottom", color: "#0f766e" }] : []),
-                            ],
-                        },
-                    ],
-                });
+                const from = tail;
+                nums[left] = nums[tail--];
+                emit(`Copy slot ${from} into ${left}`, "The old tail leaves the interval. The copied value extends the prefix.", "COPY", left + 1, from);
             } else {
-                steps.push({
-                    title: `\`nums[${left}] = ${nums[left]} != ${val}\` — Keep in place`,
-                    note: `Advance \`left\` to check the next position.`,
-                    activeLine: 3,
-                    vars: { left, tail, keptSoFar: left + 1 },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pointer State",
-                            items: [
-                                { label: "left", value: left },
-                                { label: "tail", value: tail },
-                                { label: "Kept Prefix", value: left + 1 },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: nums.map((v, idx) => ({
-                                value: v,
-                                state: idx > tail ? "muted" : idx <= left ? "found" : v === val ? "removed" : "default",
-                            })),
-                            pointers: [
-                                { index: left, name: "left", position: "top" },
-                                ...(tail !== left ? [{ index: tail, name: "tail", position: "bottom", color: "#0f766e" }] : []),
-                            ],
-                        },
-                    ],
-                });
+                emit(`Keep slot ${left}`, "This value differs from the removal value. Advance left.", "KEEP", left + 1);
             }
         }
-
-        if (!earlyReturn) {
-            steps.push({
-                title: `Loop ended (\`left = ${left} > tail = ${tail}\`) — Return \`${left}\``,
-                note: `First \`${left}\` element(s): \`[${nums.slice(0, left).join(", ")}]\`.`,
-                activeLine: 11,
-                vars: { k: left, kept: `[${nums.slice(0, left).join(", ")}]` },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Final Result",
-                        items: [{ label: "k (Kept Count)", value: left, accent: true }],
-                    },
-                    {
-                        type: "array",
-                        label: `nums (green = kept [0..${Math.max(-1, left - 1)}])`,
-                        items: nums.length === 0
-                            ? [{ value: "∅", state: "muted" }]
-                            : nums.map((v, idx) => ({ value: v, state: idx < left ? "found" : "muted" })),
-                    },
-                ],
-            });
-        }
-
+        emit(`Return ${left}`, "The pointers crossed. Only the first k entries count.", "RETURN");
         return steps;
     },
 };

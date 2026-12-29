@@ -1,4 +1,92 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ nums, i, dest, answer }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(96, 732 / nums.length);
+    const x = j => 506 + (j - (nums.length - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 250);
+    label(85, 141, "nums", 76, P.textMuted, 14);
+    label(85, 236, "home", 76, P.indigo, 14);
+    nums.forEach((v, j) => {
+        const good = j + 1 === v;
+        const tone = j === i && answer ? "crimson" : j === i ? "brass" : good ? "emerald" : "neutral";
+        tile(x(j), 141, dx - 6, 45, v, tone);
+        label(x(j), 184, j, dx, P.textMuted, 12);
+        tile(x(j), 236, dx - 6, 42, j + 1, answer === j + 1 ? "crimson" : good ? "emerald" : "indigo");
+        if (i === j) pill(x(j), 283, 48, "i");
+    });
+    if (dest >= 0) arc(x(i), 115, x(dest), 115, -83);
+    metrics(351, [["index", i < 0 ? "–" : i, "brass"], ["in place", nums.filter((v, j) => j + 1 === v).length, "emerald"],
+        ["first missing", answer ?? "?", "indigo"]]);
+}
+
 export default {
+    stageOnly: true,
     id: 41,
     title: "41. First Missing Positive",
     subtitle:
@@ -32,117 +120,29 @@ export default {
         const nums = [...raw];
         const n = nums.length;
         const steps = [];
-
-        steps.push({
-            title: `Start cyclic placement (\`n = ${n}\`)`,
-            note: "Target invariant: place every value `v` in `[1..n]` at slot `v - 1`.",
-            activeLine: 1,
-            vars: { n },
-            views: [
-                { type: "kv", label: "Phase", items: [{ label: "Phase", value: "Init" }, { label: "n", value: n }] },
-                { type: "array", label: "nums", items: nums.map((v) => ({ value: v, state: "default" })) },
-            ],
-        });
-
-        for (let i = 0; i < n; i += 1) {
-            let swapped = false;
-            while (nums[i] > 0 && nums[i] <= n && nums[i] !== nums[nums[i] - 1]) {
-                swapped = true;
-                const val = nums[i];
-                const targetIdx = val - 1;
-                const other = nums[targetIdx];
-                [nums[i], nums[targetIdx]] = [nums[targetIdx], nums[i]];
-
-                steps.push({
-                    title: `Swap \`nums[${i}] = ${val}\` into target index \`${targetIdx}\` (with \`${other}\`)`,
-                    note: `Placed \`${val}\` at its home slot \`${targetIdx}\` (\`val - 1\`).`,
-                    activeLine: 4,
-                    vars: { i, placed: val, targetIdx },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Cyclic Swap",
-                            items: [
-                                { label: "i", value: i },
-                                { label: "Placed Value", value: val, accent: true },
-                                { label: "Target Slot", value: targetIdx },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: nums.map((v, idx) => ({
-                                value: v,
-                                state: idx === targetIdx ? "found" : idx === i ? "active" : v === idx + 1 ? "highlight" : "default",
-                            })),
-                            pointers: [
-                                { index: i, name: "i", position: "top" },
-                                ...(targetIdx !== i ? [{ index: targetIdx, name: "home", position: "bottom", color: "#0f766e" }] : []),
-                            ],
-                        },
-                    ],
-                });
-            }
-
-            if (!swapped) {
-                steps.push({
-                    title: `\`i = ${i}\`: \`nums[${i}] = ${nums[i]}\` — No swap needed`,
-                    note: nums[i] <= 0 || nums[i] > n
-                        ? `\`${nums[i]}\` is outside \`[1..${n}]\`, so skip it.`
-                        : `\`${nums[i]}\` is already at its home slot.`,
-                    activeLine: 3,
-                    vars: { i, value: nums[i] },
-                    views: [
-                        { type: "kv", label: "Cyclic Pass", items: [{ label: "i", value: i }, { label: "nums[i]", value: nums[i] }] },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: nums.map((v, idx) => ({
-                                value: v,
-                                state: idx === i ? (v === idx + 1 ? "found" : "muted") : v === idx + 1 ? "found" : "default",
-                            })),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                    ],
-                });
-            }
+        function emit(i, dest, title, note, badge, answer = null) {
+            steps.push(frame(title, note, { i, dest, nums: nums.join(", "), answer: answer ?? "?" },
+                { height: 487, nums: [...nums], i, dest, answer }, badge, answer ? "emerald" : "brass"));
         }
-
-        for (let i = 0; i < n; i += 1) {
+        emit(-1, -1, "Assign each positive value a home", `Only values from 1 through ${n} have a slot. Green means a correct placement.`, "START");
+        for (let i = 0; i < n; ++i) {
+            while (nums[i] > 0 && nums[i] <= n && nums[i] !== nums[nums[i] - 1]) {
+                const dest = nums[i] - 1;
+                [nums[i], nums[dest]] = [nums[dest], nums[i]];
+                emit(i, dest, `Swap slots ${i} and ${dest}`, `Placed ${dest + 1} at its home. Recheck the replacement at ${i}.`, "SWAP");
+            }
+            emit(i, -1, `Finish slot ${i}`, nums[i] === i + 1 ? "This value is home." :
+                nums[i] > 0 && nums[i] <= n ? "The destination already holds this value. Avoid a duplicate swap." :
+                    "This value falls outside the range of possible homes.", "PLACE");
+        }
+        for (let i = 0; i < n; ++i) {
             if (nums[i] !== i + 1) {
-                steps.push({
-                    title: `Scan \`i = ${i}\`: \`nums[${i}] = ${nums[i]} != ${i + 1}\` — Return \`${i + 1}\``,
-                    note: `Index \`${i}\` does not contain \`${i + 1}\`, so \`${i + 1}\` is the smallest missing positive integer.`,
-                    activeLine: 6,
-                    vars: { i, answer: i + 1 },
-                    views: [
-                        { type: "kv", label: "Final Result", items: [{ label: "Missing Positive", value: i + 1, accent: true }] },
-                        {
-                            type: "array",
-                            label: "nums (scan result)",
-                            items: nums.map((v, idx) => ({
-                                value: v,
-                                state: idx < i ? "found" : idx === i ? "removed" : "default",
-                            })),
-                            pointers: [{ index: i, name: `want ${i + 1}`, position: "top" }],
-                        },
-                    ],
-                });
+                emit(i, -1, `Return ${i + 1}`, "The first mismatch identifies the smallest missing positive integer.", "RETURN", i + 1);
                 return steps;
             }
+            emit(i, -1, `Confirm ${i + 1}`, "This slot matches its expected value. Continue checking in order.", "SCAN");
         }
-
-        steps.push({
-            title: `All slots \`1..${n}\` present — Return \`${n + 1}\``,
-            note: `Every integer in \`[1..${n}]\` sits in its home slot, so \`${n + 1}\` is missing.`,
-            activeLine: 7,
-            vars: { answer: n + 1 },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Missing Positive", value: n + 1, accent: true }] },
-                { type: "array", label: "nums", items: nums.map((v) => ({ value: v, state: "found" })) },
-            ],
-        });
-
+        emit(-1, -1, `Return ${n + 1}`, "Every slot matches. The next positive integer is missing.", "RETURN", n + 1);
         return steps;
     },
 };

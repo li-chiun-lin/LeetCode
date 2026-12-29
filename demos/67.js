@@ -1,11 +1,98 @@
-function strItems(str, states = {}) {
-    return [...str].map((ch, idx) => ({
-        value: ch,
-        state: states[idx] || "default",
-    }));
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ a, b, pos, result, carry, done }, { svg, label, tile, pill, arc, metrics }) {
+    const n = Math.max(a.length, b.length) + 1, dx = Math.min(79, 735 / n);
+    const x = j => 506 + (j - (n - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 279);
+    label(85, 117, "a", 70, P.textMuted);
+    label(85, 177, "+ b", 70, P.textMuted);
+    label(85, 270, done ? "sum" : "buffer", 79, P.tealBright, 14);
+    [a, b].forEach((s, row) => {
+        for (let i = 0; i < s.length; ++i) {
+            const j = n - s.length + i;
+            tile(x(j), 117 + row * 60, dx - 4, 40, s[i], j === n - pos - 1 ? "brass" : "indigo");
+        }
+    });
+    if (pos >= 0) pill(x(n - pos - 1), 78, 52, `2^${pos}`);
+    drawCard(svg, 135, 212, 740, 2, P.borderStrong, 0, P.borderStrong, 1);
+    const start = done ? n - result.length : 0;
+    for (let j = 0; j < n; ++j) {
+        const v = result[j - start];
+        tile(x(j), 270, dx - 4, 40, v ?? "·", !v ? "neutral" : done ? "emerald" : j === pos ? "brass" : "teal");
+        if (!done) label(x(j), 313, j, dx, P.textMuted, 12);
+    }
+    if (!done && pos >= 0) arc(x(n - pos - 1), 217, x(pos), 247, 0);
+    metrics(380, [["carry", carry, "brass"], ["bits written", result.length], ["order", done ? "MSB first" : "LSB first", "indigo"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 67,
     title: "67. Add Binary — Two-Pointer Bitwise Addition",
     subtitle:
@@ -55,177 +142,31 @@ export default {
         if (!b || !/^[01]+$/.test(b) || b.length > 20) {
             throw new Error("b must be a non-empty binary string (only '0' and '1', max length 20).");
         }
-
         const steps = [];
-        let carry = 0;
-        let bitSum = 0;
-        let i = a.length - 1;
-        let j = b.length - 1;
-        let result = "";
-
-        steps.push({
-            title: "Initialize Pointers `i`, `j` at Ends of `a` and `b`",
-            note: `\`i = ${i}\`, \`j = ${j}\`, \`carry = 0\`. Bits will be pushed least-significant first and reversed at the end.`,
-            activeLine: 2,
-            vars: { i, j, carry, result: "\"\"" },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Init" },
-                        { label: "i", value: i },
-                        { label: "j", value: j },
-                        { label: "carry", value: carry },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "a",
-                    items: strItems(a, { [i]: "active" }),
-                    pointers: [{ index: i, name: "i", position: "top", color: "#2563eb" }],
-                },
-                {
-                    type: "array",
-                    label: "b",
-                    items: strItems(b, { [j]: "active" }),
-                    pointers: [{ index: j, name: "j", position: "top", color: "#0f766e" }],
-                },
-            ],
-        });
-
-        function recordBit(phase, activeLine, curI, curJ, expr, prevCarry, outBit) {
-            const resStates = {};
-            if (result.length > 0) resStates[result.length - 1] = "active";
-            steps.push({
-                title: `${phase}: \`${expr} = ${outBit + carry * 2}\` → push \`'${outBit}'\`, carry \`${carry}\``,
-                note: `Computed \`bitSum = ${outBit + carry * 2}\`, pushed \`'${outBit}'\` to \`result\`, updated \`carry = ${carry}\`.`,
-                activeLine,
-                vars: { i: curI - 1, j: curJ - 1, bitSum: outBit, carry, result },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Loop", value: phase },
-                            { label: "Sum", value: expr },
-                            { label: "Pushed bit", value: outBit, accent: true },
-                            { label: "carry", value: carry },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "a",
-                        items: strItems(a, curI >= 0 ? { [curI]: "active" } : {}),
-                        pointers: curI >= 0 ? [{ index: curI, name: "i", position: "top", color: "#2563eb" }] : [],
-                    },
-                    {
-                        type: "array",
-                        label: "b",
-                        items: strItems(b, curJ >= 0 ? { [curJ]: "active" } : {}),
-                        pointers: curJ >= 0 ? [{ index: curJ, name: "j", position: "top", color: "#0f766e" }] : [],
-                    },
-                    {
-                        type: "array",
-                        label: "result (reversed order while building)",
-                        items: strItems(result, resStates),
-                    },
-                ],
-            });
+        let carry = 0, i = a.length - 1, j = b.length - 1, result = "";
+        function emit(title, note, badge) {
+            const done = badge === "RETURN";
+            steps.push(frame(title, note, { i, j, carry, result },
+                { height: 516, a, b, result, carry, pos: done ? -1 : result.length - 1, done }, badge, done ? "emerald" : "brass"));
         }
-
-        while (i >= 0 && j >= 0) {
-            const curI = i;
-            const curJ = j;
-            const ba = Number(a[i]);
-            const bb = Number(b[j]);
-            const prevCarry = carry;
-            bitSum = ba + bb + carry;
-            carry = Math.trunc(bitSum / 2);
-            const outBit = bitSum % 2;
-            result += String(outBit);
-            i -= 1;
-            j -= 1;
-            recordBit("Both", 7, curI, curJ, `${ba} + ${bb} + ${prevCarry}`, prevCarry, outBit);
+        emit("Align the low bits", "Read from the right. Append each computed bit to the buffer from the left.", "START");
+        function append(u, v, badge) {
+            const prev = carry;
+            let bitSum = u + v + carry;
+            carry = Math.floor(bitSum / 2);
+            bitSum %= 2;
+            result += String(bitSum);
+            emit(`${u} + ${v} + ${prev} = ${u + v + prev}`, `Append ${bitSum} and carry ${carry}. Missing operand bits contribute zero.`, badge);
         }
-
-        while (i >= 0) {
-            const curI = i;
-            const ba = Number(a[i]);
-            const prevCarry = carry;
-            bitSum = ba + carry;
-            carry = Math.trunc(bitSum / 2);
-            const outBit = bitSum % 2;
-            result += String(outBit);
-            i -= 1;
-            recordBit("Drain a", 12, curI, -1, `${ba} + ${prevCarry}`, prevCarry, outBit);
-        }
-
-        while (j >= 0) {
-            const curJ = j;
-            const bb = Number(b[j]);
-            const prevCarry = carry;
-            bitSum = bb + carry;
-            carry = Math.trunc(bitSum / 2);
-            const outBit = bitSum % 2;
-            result += String(outBit);
-            j -= 1;
-            recordBit("Drain b", 17, -1, curJ, `${bb} + ${prevCarry}`, prevCarry, outBit);
-        }
-
+        while (i >= 0 && j >= 0) append(Number(a[i--]), Number(b[j--]), "BOTH");
+        while (i >= 0) append(Number(a[i--]), 0, "ONLY A");
+        while (j >= 0) append(0, Number(b[j--]), "ONLY B");
         if (carry) {
             result += String(carry);
-            steps.push({
-                title: `Push Final Carry \`'${carry}'\``,
-                note: `Both strings exhausted with \`carry = ${carry}\`, so append \`'${carry}'\` as the most significant bit.`,
-                activeLine: 19,
-                vars: { carry, result },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Phase", value: "Final carry" },
-                            { label: "carry", value: carry, accent: true },
-                            { label: "result (before reverse)", value: result },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "result (before reverse)",
-                        items: strItems(result, { [result.length - 1]: "highlight" }),
-                    },
-                ],
-            });
+            emit("Append the final carry", "The extra bit becomes the most significant bit after reversal.", "CARRY");
         }
-
-        const reversed = [...result].reverse().join("");
-        const doneStates = {};
-        for (let k = 0; k < reversed.length; k += 1) doneStates[k] = "found";
-
-        steps.push({
-            title: `Reverse and Return \`"${reversed}"\``,
-            note: `Reversing \`"${result}"\` produces \`"${reversed}"\`.`,
-            activeLine: 20,
-            vars: { beforeReverse: result, result: reversed },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "a + b", value: `${a} + ${b}` },
-                        { label: "Before reverse", value: result },
-                        { label: "Output", value: reversed, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "Final Binary Sum",
-                    items: strItems(reversed, doneStates),
-                },
-            ],
-        });
-
+        result = [...result].reverse().join("");
+        emit(`Return "${result}"`, "Reverse the buffer to put the most significant bit first.", "RETURN");
         return steps;
     },
 };

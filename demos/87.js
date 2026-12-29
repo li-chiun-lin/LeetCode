@@ -1,4 +1,89 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ s1, s2, a, b, len, cut, swap, log, depth, calls, hits, height }, { svg, tile, pill, arc, label }) {
+    drawCard(svg, 32, 58, 856, 233);
+    const dx = Math.min(88, 700 / s1.length);
+    const x = j => 504 + (j - (s1.length - 1) / 2) * dx;
+    function row(s, start, y, reverse, name) {
+        pill(94, y, 84, name, "indigo");
+        s.split("").forEach((ch, j) => {
+            const p = j - start;
+            const prefix = reverse ? p >= len - cut : p < cut;
+            tile(x(j), y, dx - 8, 44, ch, p < 0 || p >= len ? "neutral" : prefix ? "brass" : "teal", 23);
+        });
+    }
+    row(s1, a, 126, false, "s1");
+    row(s2, b, 245, swap, "s2");
+    for (let j = 0; j < s1.length; ++j) label(x(j), 82, j, dx, P.textMuted, 13);
+    const center = (start, size) => x(start + (size - 1) / 2);
+    if (cut) arc(center(a, cut), 150, center(b + (swap ? len - cut : 0), cut), 221, -15);
+    arc(center(a + cut, len - cut), 150, center(b + (swap ? 0 : cut), len - cut), 221, 15, P.teal);
+    drawCard(svg, 32, 303, 856, height - 406);
+    pill(209, 329, 303, "dp[" + [a,b,len].join("][") + "]   depth " + depth);
+    pill(681, 329, 338, calls + " calls   /   " + hits + " cache hits", "teal");
+    if (!log.length) label(460, 370, "No cached states", 320, P.textMuted);
+    log.forEach(([key, v], j) => tile(153 + j % 4 * 205, 370 + 37 * Math.floor(j / 4), 194, 31,
+        "[" + key + "]  " + Boolean(v), v ? "emerald" : "crimson", 15));
+}
+
 export default {
+    stageOnly: true,
     id: 87,
     title: "87. Scramble String",
     subtitle:
@@ -68,241 +153,44 @@ export default {
             return counts.every((c) => c === 0);
         };
 
-        const buildSubstringViews = (start1, start2, len, state = "active", splitAt = -1) => [
-            {
-                type: "array",
-                label: `s1 (slice [${start1}, ${start1 + len}))`,
-                items: s1.split("").map((ch, idx) => {
-                    if (idx < start1 || idx >= start1 + len) return { value: ch, state: "muted" };
-                    if (splitAt > 0 && idx < start1 + splitAt) return { value: ch, state: "highlight" };
-                    return { value: ch, state };
-                }),
-            },
-            {
-                type: "array",
-                label: `s2 (slice [${start2}, ${start2 + len}))`,
-                items: s2.split("").map((ch, idx) => {
-                    if (idx < start2 || idx >= start2 + len) return { value: ch, state: "muted" };
-                    return { value: ch, state };
-                }),
-            },
-        ];
-
-        const buildMemoView = () => ({
-            type: "map",
-            label: "Memoized dp states (recent)",
-            emptyText: "none yet",
-            entries: Array.from(memoLog.entries()).slice(-12).map(([key, val]) => ({
-                key,
-                value: val === 1 ? "true" : "false",
-                state: val === 1 ? "found" : "removed",
-            })),
-        });
-
-        const pushStep = (step) => {
-            if (steps.length < MAX_TRACE_STEPS) steps.push(step);
-        };
-
         function dfs(start1, start2, len, depth) {
-            totalCalls += 1;
-            const sub1 = s1.slice(start1, start1 + len);
-            const sub2 = s2.slice(start2, start2 + len);
-            const key = `"${sub1}" vs "${sub2}"`;
-
-            if (dp[start1][start2][len] !== -1) {
-                memoHits += 1;
-                const cached = dp[start1][start2][len];
-                pushStep({
-                    title: `Memo hit: ${key} -> \`${cached === 1}\``,
-                    note: `Reusing cached \`dp[${start1}][${start2}][${len}] = ${cached}\`.`,
-                    activeLine: 2,
-                    vars: { start1, start2, len, depth, cached },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Call State",
-                            items: [
-                                { label: "Substrings", value: `${sub1} / ${sub2}` },
-                                { label: "Depth", value: depth },
-                                { label: "Cached", value: cached === 1 ? "true" : "false", accent: true },
-                            ],
-                        },
-                        ...buildSubstringViews(start1, start2, len, cached === 1 ? "found" : "removed"),
-                        buildMemoView(),
-                    ],
-                });
-                return cached === 1;
+            ++totalCalls;
+            const a = start1, b = start2, key = [a, b, len].join(",");
+            const pair = s1.slice(a, a + len) + " / " + s2.slice(b, b + len);
+            function emit(line, badge, reason, cut = 0, swap = false, final = false) {
+                if (!final && steps.length >= MAX_TRACE_STEPS) return;
+                const log = [...memoLog].slice(-12);
+                const result = dp[a][b][len];
+                const height = 463 + Math.max(1, Math.ceil(log.length / 4)) * 37;
+                steps.push(frame(line, pair + (result < 0 ? "   •   split " + cut : "   →   " + Boolean(result)),
+                    reason, { start1, start2, len, depth, cut, swap, result },
+                    { s1, s2, a, b, len, cut, swap, log, depth, calls: totalCalls, hits: memoHits, height },
+                    badge, result < 0 ? "brass" : result ? "emerald" : "crimson"));
             }
-
-            if (areEqual(start1, start2, len)) {
-                dp[start1][start2][len] = 1;
-                memoLog.set(key, 1);
-                pushStep({
-                    title: `Equal substrings: \`"${sub1}" == "${sub2}"\``,
-                    note: `Cache \`dp[${start1}][${start2}][${len}] = 1\` and return \`true\`.`,
-                    activeLine: 4,
-                    vars: { start1, start2, len, depth, result: true },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Base Case (Equal)",
-                            items: [
-                                { label: "Substrings", value: `${sub1} / ${sub2}` },
-                                { label: "Depth", value: depth },
-                                { label: "dp", value: "1 (true)", accent: true },
-                            ],
-                        },
-                        ...buildSubstringViews(start1, start2, len, "found"),
-                        buildMemoView(),
-                    ],
-                });
-                return true;
+            function save(value, line, badge, reason, cut, swap) {
+                dp[a][b][len] = Number(value);
+                memoLog.set(key, Number(value));
+                emit(line, badge, reason, cut, swap, depth === 0);
+                return value;
             }
-
-            if (!hasSameFreq(start1, start2, len)) {
-                dp[start1][start2][len] = 0;
-                memoLog.set(key, 0);
-                pushStep({
-                    title: `Pruned by frequency: \`"${sub1}"\` vs \`"${sub2}"\``,
-                    note: `Character counts differ, so cache \`dp[${start1}][${start2}][${len}] = 0\`.`,
-                    activeLine: 6,
-                    vars: { start1, start2, len, depth, result: false },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Base Case (Frequency Prune)",
-                            items: [
-                                { label: "Substrings", value: `${sub1} / ${sub2}` },
-                                { label: "Depth", value: depth },
-                                { label: "dp", value: "0 (false)", accent: true },
-                            ],
-                        },
-                        ...buildSubstringViews(start1, start2, len, "removed"),
-                        buildMemoView(),
-                    ],
-                });
-                return false;
+            if (dp[a][b][len] !== -1) {
+                ++memoHits;
+                emit(2, "MEMO HIT", "Reuse the cached result for these two offsets and this length.");
+                return Boolean(dp[a][b][len]);
             }
-
-            for (let i = 1; i < len; i += 1) {
-                pushStep({
-                    title: `Try split \`i = ${i}\` on \`"${sub1}"\` vs \`"${sub2}"\``,
-                    note: `Left part \`"${s1.slice(start1, start1 + i)}"\` (len \`${i}\`), right part \`"${s1.slice(start1 + i, start1 + len)}"\` (len \`${len - i}\`).`,
-                    activeLine: 8,
-                    vars: { start1, start2, len, i, depth },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Split Attempt (No Swap)",
-                            items: [
-                                { label: "Split i", value: i, accent: true },
-                                { label: "s1 halves", value: `${s1.slice(start1, start1 + i)} | ${s1.slice(start1 + i, start1 + len)}` },
-                                { label: "s2 halves", value: `${s2.slice(start2, start2 + i)} | ${s2.slice(start2 + i, start2 + len)}` },
-                            ],
-                        },
-                        ...buildSubstringViews(start1, start2, len, "active", i),
-                        buildMemoView(),
-                    ],
-                });
-
-                if (dfs(start1, start2, i, depth + 1) && dfs(start1 + i, start2 + i, len - i, depth + 1)) {
-                    dp[start1][start2][len] = 1;
-                    memoLog.set(key, 1);
-                    pushStep({
-                        title: `No-swap match at \`i = ${i}\`: ${key} -> \`true\``,
-                        note: `Both halves scramble in order; cache \`dp[${start1}][${start2}][${len}] = 1\`.`,
-                        activeLine: 10,
-                        vars: { start1, start2, len, i, result: true },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Match (No Swap)",
-                                items: [
-                                    { label: "Split i", value: i },
-                                    { label: "dp", value: "1 (true)", accent: true },
-                                ],
-                            },
-                            ...buildSubstringViews(start1, start2, len, "found", i),
-                            buildMemoView(),
-                        ],
-                    });
-                    return true;
-                }
-
-                if (dfs(start1, start2 + len - i, i, depth + 1) && dfs(start1 + i, start2, len - i, depth + 1)) {
-                    dp[start1][start2][len] = 1;
-                    memoLog.set(key, 1);
-                    pushStep({
-                        title: `Swap match at \`i = ${i}\`: ${key} -> \`true\``,
-                        note: `Swapped halves scramble; cache \`dp[${start1}][${start2}][${len}] = 1\`.`,
-                        activeLine: 13,
-                        vars: { start1, start2, len, i, result: true },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Match (Swapped)",
-                                items: [
-                                    { label: "Split i", value: i },
-                                    { label: "dp", value: "1 (true)", accent: true },
-                                ],
-                            },
-                            ...buildSubstringViews(start1, start2, len, "found", i),
-                            buildMemoView(),
-                        ],
-                    });
-                    return true;
-                }
+            if (areEqual(a, b, len)) return save(true, 4, "EQUAL", "Every character matches. Cache true without splitting.");
+            if (!hasSameFreq(a, b, len)) return save(false, 6, "PRUNE", "Character frequencies differ. No split can repair this pair.");
+            for (let i = 1; i < len; ++i) {
+                emit(8, "IN ORDER", "Compare prefixes first. Only test the suffixes if the prefixes match.", i);
+                if (dfs(a,b,i,depth+1) && dfs(a+i,b+i,len-i,depth+1))
+                    return save(true, 10, "MATCH", "Both parts match in order at split " + i + ". Cache true.", i);
+                emit(11, "CROSS", "Compare the first prefix with the second suffix, then the remaining parts.", i, true);
+                if (dfs(a,b+len-i,i,depth+1) && dfs(a+i,b,len-i,depth+1))
+                    return save(true, 13, "MATCH", "Both parts match after swapping at split " + i + ". Cache true.", i, true);
             }
-
-            dp[start1][start2][len] = 0;
-            memoLog.set(key, 0);
-            pushStep({
-                title: `No valid split for ${key} -> \`false\``,
-                note: `Exhausted all \`i = 1..${len - 1}\`; cache \`dp[${start1}][${start2}][${len}] = 0\`.`,
-                activeLine: 15,
-                vars: { start1, start2, len, depth, result: false },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Split Failed",
-                        items: [
-                            { label: "Substrings", value: `${sub1} / ${sub2}` },
-                            { label: "dp", value: "0 (false)", accent: true },
-                        ],
-                    },
-                    ...buildSubstringViews(start1, start2, len, "removed"),
-                    buildMemoView(),
-                ],
-            });
-            return false;
+            return save(false, 15, "EXHAUSTED", "All splits failed in both orientations. Cache false.");
         }
-
-        const answer = dfs(0, 0, n, 0);
-        const cappedNote = steps.length >= MAX_TRACE_STEPS
-            ? ` (Trace capped at ${MAX_TRACE_STEPS} steps; full search completed.)`
-            : "";
-
-        steps.push({
-            title: `Return \`${answer}\``,
-            note: `\`"${s2}"\` ${answer ? "is" : "is not"} a scrambled string of \`"${s1}"\`. Total calls: \`${totalCalls}\`, memo hits: \`${memoHits}\`.${cappedNote}`,
-            activeLine: answer ? 10 : 15,
-            vars: { answer, totalCalls, memoHits },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Result", value: answer ? "true" : "false", accent: true },
-                        { label: "Total calls", value: totalCalls },
-                        { label: "Memo hits", value: memoHits },
-                        { label: "Cached states", value: memoLog.size },
-                    ],
-                },
-                ...buildSubstringViews(0, 0, n, answer ? "found" : "removed"),
-                buildMemoView(),
-            ],
-        });
-
+        dfs(0, 0, n, 0);
         return steps;
     },
 };

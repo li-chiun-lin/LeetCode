@@ -1,3 +1,81 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                paint(state, { svg, label, tile, pill });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ intervals, newInterval, result, axis, active, inserted, rows }, { svg, label, tile, pill }) {
+    const dx = Math.min(104, 682 / Math.max(1, axis.length - 1));
+    const x = v => 518 + (axis.indexOf(v) - (axis.length - 1) / 2) * dx;
+    const base = 110 + rows * 22;
+    drawCard(svg, 32, 58, 856, base + 164);
+    label(104, 88, "Endpoints", 120, P.textMuted, 13);
+    axis.forEach((v, j) => {
+        const y = 88 + j % rows * 22;
+        label(x(v), y, v, Math.min(55, dx * rows - 3), P.textMuted, 13);
+        svg.appendChild(svgEl("line", { x1: x(v), x2: x(v), y1: 84 + rows * 22,
+            y2: base + 191, stroke: P.borderStrong, "stroke-dasharray": "3 5" }));
+    });
+    function lane(name, pairs, y, tone, focus) {
+        pill(99, y, 110, name, tone);
+        if (!pairs.length) label(518, y, "∅", 50, P.textMuted);
+        pairs.forEach(([a, b], j) => {
+            const ink = TONES[j === focus ? "brass" : tone];
+            const l = x(a), r = x(b);
+            drawCard(svg, l - 4, y - 8, r - l + 8, 16, ink.border, 1.5, ink.glow, 6);
+            for (const cx of new Set([l, r])) svg.appendChild(svgEl("circle", { cx, cy: y, r: 5, fill: ink.fg }));
+        });
+    }
+    lane("input", intervals, base + 16, "indigo", active);
+    lane("insert", [newInterval], base + 87, inserted ? "neutral" : "brass", -1);
+    lane("result", result, base + 158, "emerald", -1);
+    tile(245, base + 268, 425, 62, active >= 0 ? `Read ${fmt(intervals[active])}` : `Insert ${fmt(newInterval)}`, "brass", 17);
+    tile(680, base + 268, 415, 62, result.length ? `Tail ${fmt(result.at(-1))}` : "No tail yet", "emerald", 17);
+}
+
 function parseIntervals(raw) {
     if (typeof raw !== "string") {
         throw new Error("intervals must be a string such as '1,3; 6,9' (or empty).");
@@ -36,6 +114,7 @@ function parseIntervals(raw) {
 const fmt = (p) => `[${p[0]},${p[1]}]`;
 
 export default {
+    stageOnly: true,
     id: 57,
     title: "57. Insert Interval — Single-Pass Placement",
     subtitle:
@@ -100,289 +179,46 @@ export default {
         const n = intervals.length;
         const result = [];
         const steps = [];
-        const makeInputItems = (activeIdx, insertedState = "default") =>
-            intervals.length > 0
-                ? intervals.map((p, idx) => ({
-                      value: fmt(p),
-                      state: idx === activeIdx ? "active" : idx < activeIdx ? "muted" : insertedState,
-                  }))
-                : [{ value: "(empty)", state: "muted" }];
-
-        steps.push({
-            title: `Start insert(${fmt(newInterval)}) into ${n} interval${n === 1 ? "" : "s"}`,
-            note: "First check the fast path: can `newInterval` be appended strictly after `intervals.back()`?",
-            activeLine: 1,
-            vars: { n, i: 0, newInterval: fmt(newInterval) },
-            views: [
-                {
-                    type: "kv",
-                    label: "Insert State",
-                    items: [
-                        { label: "Phase", value: "Init" },
-                        { label: "newInterval", value: fmt(newInterval), accent: true },
-                        { label: "i", value: 0 },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "intervals",
-                    items: makeInputItems(0),
-                },
-                {
-                    type: "queue",
-                    label: "result",
-                    frontLabel: "Start",
-                    backLabel: "Back",
-                    emptyText: "Empty",
-                    items: [],
-                },
-            ],
-        });
-
-        if (n > 0 && intervals[n - 1][1] < newInterval[0]) {
-            const out = [...intervals.map((p) => [p[0], p[1]]), [newInterval[0], newInterval[1]]];
-            steps.push({
-                title: `Fast path — append ${fmt(newInterval)} directly`,
-                note: `\`intervals.back()[1] = ${intervals[n - 1][1]} < ${newInterval[0]}\`, so push \`${fmt(newInterval)}\` and return immediately.`,
-                activeLine: 4,
-                vars: { backEnd: intervals[n - 1][1], newStart: newInterval[0] },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Final Result (Fast Path)",
-                        items: [
-                            { label: "Phase", value: "Fast Path" },
-                            { label: "newInterval", value: fmt(newInterval), accent: true },
-                            { label: "Output Count", value: out.length },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "intervals (with appended newInterval)",
-                        items: out.map((p, idx) => ({
-                            value: fmt(p),
-                            state: idx === out.length - 1 ? "active" : "found",
-                        })),
-                    },
-                ],
-            });
+        const axis = [...new Set([...intervals.flat(), ...newInterval])].sort((a, b) => a - b);
+        const rows = axis.length > 24 ? 3 : axis.length > 12 ? 2 : 1;
+        let i = 0, inserted = false;
+        function emit(active, title, note, badge) {
+            const vars = { i, inserted, newInterval: fmt(newInterval), result: result.map(fmt).join(", ") || "[]" };
+            steps.push(frame(title, note, vars, { height: 515 + rows * 22, intervals, newInterval,
+                result: result.map(pair => [...pair]), axis, active, inserted, rows }, badge, badge === "RETURN" ? "emerald" : "brass"));
+        }
+        emit(-1, "Align the interval endpoints", "Columns follow endpoint order. Touching endpoints count as overlap.", "START");
+        if (n && intervals[n - 1][1] < newInterval[0]) {
+            result.push(...intervals, [...newInterval]);
+            inserted = true;
+            emit(-1, "Append and return", "The last interval ends before the new one begins. No merging is needed.", "RETURN");
             return steps;
         }
-
-        let i = 0;
         while (i < n && intervals[i][0] < newInterval[0]) {
-            result.push([intervals[i][0], intervals[i][1]]);
-            steps.push({
-                title: `Copy left interval ${fmt(intervals[i])}`,
-                note: `\`intervals[${i}][0] = ${intervals[i][0]} < ${newInterval[0]}\`; append to \`result\` and advance \`i\`.`,
-                activeLine: 7,
-                vars: { i, copied: fmt(intervals[i]), newInterval: fmt(newInterval) },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Insert State",
-                        items: [
-                            { label: "Phase", value: "Copy Left" },
-                            { label: "newInterval", value: fmt(newInterval) },
-                            { label: "i", value: i + 1 },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "intervals",
-                        items: makeInputItems(i),
-                        pointers: [{ index: i, name: "i", position: "top" }],
-                    },
-                    {
-                        type: "queue",
-                        label: "result",
-                        frontLabel: "Start",
-                        backLabel: "Back",
-                        items: result.map((p, idx) => ({
-                            value: fmt(p),
-                            state: idx === result.length - 1 ? "highlight" : "found",
-                        })),
-                    },
-                ],
-            });
-            i += 1;
+            result.push([...intervals[i]]);
+            emit(i, "Copy an earlier interval", "Its start precedes the new start. Keep it in the ordered result.", "COPY");
+            ++i;
         }
-
-        if (result.length === 0 || result[result.length - 1][1] < newInterval[0]) {
-            result.push([newInterval[0], newInterval[1]]);
-            steps.push({
-                title: `Append ${fmt(newInterval)} without overlap`,
-                note: result.length === 1
-                    ? "`result` is empty, so push `newInterval` directly."
-                    : `\`result.back()[1] = ${result[result.length - 2][1]} < ${newInterval[0]}\`, so push \`newInterval\`.`,
-                activeLine: 9,
-                vars: { i, newInterval: fmt(newInterval), "result.back()": fmt(result[result.length - 1]) },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Insert State",
-                        items: [
-                            { label: "Phase", value: "Place newInterval" },
-                            { label: "newInterval", value: fmt(newInterval), accent: true },
-                            { label: "i", value: i },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "intervals",
-                        items: makeInputItems(i),
-                        pointers: i < n ? [{ index: i, name: "i", position: "top" }] : [],
-                    },
-                    {
-                        type: "queue",
-                        label: "result",
-                        frontLabel: "Start",
-                        backLabel: "Back",
-                        items: result.map((p, idx) => ({
-                            value: fmt(p),
-                            state: idx === result.length - 1 ? "active" : "found",
-                        })),
-                    },
-                ],
-            });
+        inserted = true;
+        if (!result.length || result.at(-1)[1] < newInterval[0]) {
+            result.push([...newInterval]);
+            emit(-1, "Append the new interval", "The result is empty or its tail ends strictly before the new start.", "INSERT");
         } else {
-            const oldEnd = result[result.length - 1][1];
-            result[result.length - 1][1] = Math.max(oldEnd, newInterval[1]);
-            steps.push({
-                title: `Merge ${fmt(newInterval)} into result.back() → ${fmt(result[result.length - 1])}`,
-                note: `\`result.back()[1] = ${oldEnd} >= ${newInterval[0]}\`, so extend end to \`max(${oldEnd}, ${newInterval[1]}) = ${result[result.length - 1][1]}\`.`,
-                activeLine: 11,
-                vars: { i, newInterval: fmt(newInterval), "result.back()": fmt(result[result.length - 1]) },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Insert State",
-                        items: [
-                            { label: "Phase", value: "Merge newInterval" },
-                            { label: "newInterval", value: fmt(newInterval), accent: true },
-                            { label: "i", value: i },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "intervals",
-                        items: makeInputItems(i),
-                        pointers: i < n ? [{ index: i, name: "i", position: "top" }] : [],
-                    },
-                    {
-                        type: "queue",
-                        label: "result",
-                        frontLabel: "Start",
-                        backLabel: "Back",
-                        items: result.map((p, idx) => ({
-                            value: fmt(p),
-                            state: idx === result.length - 1 ? "active" : "found",
-                        })),
-                    },
-                ],
-            });
+            result.at(-1)[1] = Math.max(result.at(-1)[1], newInterval[1]);
+            emit(-1, "Merge into the previous interval", "Keep the earlier start and take the larger end.", "MERGE");
         }
-
         while (i < n) {
-            const cur = intervals[i];
-            const back = result[result.length - 1];
-            if (back[1] < cur[0]) {
-                result.push([cur[0], cur[1]]);
-                steps.push({
-                    title: `Append disjoint right interval ${fmt(cur)}`,
-                    note: `\`result.back()[1] = ${back[1]} < ${cur[0]}\`, so append \`${fmt(cur)}\`.`,
-                    activeLine: 14,
-                    vars: { i, cur: fmt(cur), "result.size()": result.length },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Insert State",
-                            items: [
-                                { label: "Phase", value: "Right Pass (Append)" },
-                                { label: "i", value: i },
-                                { label: "result.size()", value: result.length },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "intervals",
-                            items: makeInputItems(i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                        {
-                            type: "queue",
-                            label: "result",
-                            frontLabel: "Start",
-                            backLabel: "Back",
-                            items: result.map((p, idx) => ({
-                                value: fmt(p),
-                                state: idx === result.length - 1 ? "highlight" : "found",
-                            })),
-                        },
-                    ],
-                });
+            const tail = result.at(-1), next = intervals[i];
+            if (tail[1] < next[0]) {
+                result.push([...next]);
+                emit(i, "Append a disjoint interval", "A gap separates this interval from the tail.", "APPEND");
             } else {
-                const oldEnd = back[1];
-                back[1] = Math.max(oldEnd, cur[1]);
-                steps.push({
-                    title: `Merge overlap ${fmt(cur)} → ${fmt(back)}`,
-                    note: `\`${oldEnd} >= ${cur[0]}\`, so update \`result.back()[1] = max(${oldEnd}, ${cur[1]}) = ${back[1]}\`.`,
-                    activeLine: 16,
-                    vars: { i, cur: fmt(cur), "result.back()": fmt(back) },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Insert State",
-                            items: [
-                                { label: "Phase", value: "Right Pass (Merge)" },
-                                { label: "i", value: i },
-                                { label: "result.back()", value: fmt(back), accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "intervals",
-                            items: makeInputItems(i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                        {
-                            type: "queue",
-                            label: "result",
-                            frontLabel: "Start",
-                            backLabel: "Back",
-                            items: result.map((p, idx) => ({
-                                value: fmt(p),
-                                state: idx === result.length - 1 ? "active" : "found",
-                            })),
-                        },
-                    ],
-                });
+                tail[1] = Math.max(tail[1], next[1]);
+                emit(i, "Merge an overlap", "The next start lies within the tail. Keep the larger right endpoint.", "MERGE");
             }
-            i += 1;
+            ++i;
         }
-
-        steps.push({
-            title: `Return ${result.length} interval${result.length === 1 ? "" : "s"}`,
-            note: `Final merged list: \`${result.map(fmt).join(" ")}\`.`,
-            activeLine: 19,
-            vars: { "result.size()": result.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Output Count", value: result.length, accent: true },
-                        { label: "Output", value: result.map(fmt).join(" ") },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "result",
-                    items: result.map((p) => ({ value: fmt(p), state: "found" })),
-                },
-            ],
-        });
-
+        emit(-1, `Return ${result.length} interval${result.length === 1 ? "" : "s"}`, "The green row is sorted and contains no overlapping intervals.", "RETURN");
         return steps;
     },
 };

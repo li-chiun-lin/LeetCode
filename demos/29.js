@@ -1,7 +1,94 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ dividend, divisor, remaining, quotient, ladder }, { svg, label, tile, pill, arc, metrics }) {
+    drawCard(svg, 32, 58, 856, 194);
+    pill(142, 85, 180, "Doubling ladder", "indigo");
+    label(655, 85, `${dividend} ÷ ${divisor}`, 410, P.text, 18);
+    const visible = ladder.slice(-7);
+    visible.forEach(([multiple, power], i) => {
+        const x = 460 + (i - (visible.length - 1) / 2) * 118;
+        tile(x, 143, 104, 42, multiple, i === visible.length - 1 ? "brass" : "indigo");
+        label(x, 185, `×${power}`, 110, P.tealBright, 14);
+        if (i) arc(x - 118, 120, x, 120, -32, P.indigo);
+    });
+    if (!visible.length) label(460, 150, "No active multiple", 410, P.textMuted);
+    const used = Math.abs(dividend) - remaining;
+    drawCard(svg, 62, 214, 796, 14, P.borderStrong, 1, P.cardInner, 5);
+    if (used) drawCard(svg, 62, 214, 796 * used / Math.abs(dividend), 14, P.teal, 0, P.teal, 5);
+    metrics(295, [["subtracted", used], ["remaining", remaining, "brass"], ["quotient", quotient, "indigo"]]);
+}
+
 const INT_MIN = -2147483648;
 const INT_MAX = 2147483647;
 
 export default {
+    stageOnly: true,
     id: 29,
     title: "29. Divide Two Integers",
     subtitle:
@@ -46,123 +133,37 @@ export default {
         if (!Number.isInteger(divisor) || divisor < INT_MIN || divisor > INT_MAX || divisor === 0) {
             throw new Error("divisor must be a non-zero 32-bit signed integer.");
         }
-
         const steps = [];
+        let remaining = Math.abs(dividend), quotient = 0;
+        const base = Math.abs(divisor);
+        function emit(title, note, ladder, badge) {
+            const [multiple, power] = ladder.at(-1) ?? [0, 0];
+            steps.push(frame(title, note, { dividend, divisor, remaining, quotient, multiple, power },
+                { height: 431, dividend, divisor, remaining, quotient, ladder: ladder.slice() },
+                badge, badge === "RETURN" ? "emerald" : "brass"));
+        }
         if (dividend === INT_MIN && divisor === -1) {
-            steps.push({
-                title: "`dividend == INT_MIN && divisor == -1` — Return `INT_MAX`",
-                note: "`2147483648` overflows 32-bit signed int, so return `2147483647`.",
-                activeLine: 2,
-                vars: { dividend, divisor, returnValue: INT_MAX },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Overflow Guard",
-                        items: [
-                            { label: "dividend", value: dividend },
-                            { label: "divisor", value: divisor },
-                            { label: "Return", value: INT_MAX, accent: true },
-                        ],
-                    },
-                ],
-            });
+            quotient = INT_MAX;
+            emit("Clamp to 2147483647", "The positive quotient would exceed the signed 32-bit limit.", [], "RETURN");
             return steps;
         }
-
-        let absDividend = BigInt(Math.abs(dividend));
-        const absDivisor = BigInt(Math.abs(divisor));
-        let quotient = 0n;
-        const chunks = [];
-
-        steps.push({
-            title: `Init \`absDividend = ${absDividend}\`, \`absDivisor = ${absDivisor}\``,
-            note: "Cast to `long long` before `llabs(...)` so `INT_MIN` is represented safely without overflow.",
-            activeLine: 5,
-            vars: { absDividend: absDividend.toString(), absDivisor: absDivisor.toString(), quotient: "0" },
-            views: [
-                {
-                    type: "kv",
-                    label: "Division State",
-                    items: [
-                        { label: "absDividend", value: absDividend.toString() },
-                        { label: "absDivisor", value: absDivisor.toString() },
-                        { label: "quotient", value: "0" },
-                    ],
-                },
-            ],
-        });
-
-        while (absDividend >= absDivisor) {
-            let multiple = absDivisor;
-            let power = 1n;
-            while ((multiple << 1n) <= absDividend) {
-                multiple <<= 1n;
-                power <<= 1n;
+        emit("Work with magnitudes", "The teal bar tracks how much of the dividend has been subtracted.", [], "START");
+        while (remaining >= base) {
+            let multiple = base, power = 1;
+            const ladder = [[multiple, power]];
+            // Addition doubles exactly without JS bitwise coercion to signed int32.
+            while (multiple + multiple <= remaining) {
+                multiple += multiple;
+                power += power;
+                ladder.push([multiple, power]);
+                if (steps.length < 90) emit("Double both values", `${multiple} still fits inside ${remaining}.`, ladder, "DOUBLE");
             }
+            remaining -= multiple;
             quotient += power;
-            absDividend -= multiple;
-            chunks.push(`${power}×${absDivisor}=${multiple}`);
-
-            steps.push({
-                title: `Doubled to \`multiple = ${multiple}\` (\`power = ${power}\`) $\\to$ subtract`,
-                note: `Next doubled value \`${multiple << 1n}\` exceeds dividend; add \`${power}\` to \`quotient\`, leaving \`absDividend = ${absDividend}\`.`,
-                activeLine: 14,
-                vars: {
-                    multiple: multiple.toString(),
-                    power: power.toString(),
-                    absDividend: absDividend.toString(),
-                    quotient: quotient.toString(),
-                },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Double & Subtract",
-                        items: [
-                            { label: "power", value: power.toString() },
-                            { label: "multiple", value: multiple.toString() },
-                            { label: "quotient", value: quotient.toString(), accent: true },
-                            { label: "Remaining absDividend", value: absDividend.toString() },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "Subtracted Chunks",
-                        items: chunks.map((c, idx) => ({ value: c, state: idx === chunks.length - 1 ? "active" : "found" })),
-                    },
-                ],
-            });
+            emit(`Subtract ${multiple}`, `Add ${power} to the quotient. Another doubling would exceed the available amount.`, ladder, "SUBTRACT");
         }
-
-        const sameSign = (dividend > 0) === (divisor > 0);
-        const signedResult = sameSign ? quotient : -quotient;
-
-        steps.push({
-            title: `Apply sign $\\to$ Return \`${signedResult}\``,
-            note: sameSign
-                ? "Dividend and divisor share the same sign, so return `+quotient`."
-                : "Dividend and divisor have opposite signs, so negate `quotient`.",
-            activeLine: 16,
-            vars: {
-                quotient: quotient.toString(),
-                remainder: absDividend.toString(),
-                result: signedResult.toString(),
-            },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Same Sign", value: String(sameSign) },
-                        { label: "Remainder", value: absDividend.toString() },
-                        { label: "Return", value: signedResult.toString(), accent: true },
-                    ],
-                },
-                ...(chunks.length > 0
-                    ? [{ type: "array", label: "Subtracted Chunks", items: chunks.map((c) => ({ value: c, state: "found" })) }]
-                    : []),
-            ],
-        });
-
+        if ((dividend > 0) !== (divisor > 0) && quotient) quotient = -quotient;
+        emit(`Return ${quotient}`, "The remainder is smaller than the divisor magnitude. Apply the sign.", [], "RETURN");
         return steps;
     },
 };

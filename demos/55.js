@@ -1,6 +1,97 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ nums, i, furthest, prevFurthest, round, reach, result }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(92, 806 / nums.length);
+    const x = j => 460 + (j - (nums.length - 1) / 2) * dx;
+    const last = nums.length - 1;
+    drawCard(svg, 32, 58, 856, 245);
+    nums.forEach((v, j) => {
+        const tone = j === last && result !== null ? result ? "emerald" : "crimson" :
+            j === i ? "brass" : j <= prevFurthest ? "indigo" : j <= furthest ? "teal" : "neutral";
+        tile(x(j), 149, dx - 4, 44, v, tone);
+        label(x(j), 188, j, dx, P.textMuted, 12);
+        if (j === i) pill(x(j), 217, 38, "i");
+    });
+    if (reach > i && i >= 0 && i < last) arc(x(i), 124, x(Math.min(reach, last)), 124, -100);
+    for (const [k, limit, color] of [[0, prevFurthest, P.indigo], [1, furthest, P.tealBright]]) {
+        const y = 245 + k * 24;
+        const end = x(Math.min(limit, last)) + dx / 2;
+        drawCard(svg, x(0) - dx / 2, y, end - x(0) + dx / 2, 6, color, 0, color, 3);
+        svg.appendChild(svgEl("circle", { cx: end, cy: y + 3, r: 6, fill: color }));
+    }
+    metrics(346, [["round", round, "brass"], ["scan through", prevFurthest, "indigo"], ["reach", reach ?? "–", "brass"], ["furthest", furthest]]);
+}
+
 const MAX_TRACE_STEPS = 120;
 
 export default {
+    stageOnly: true,
     id: 55,
     title: "55. Jump Game — Frontier Expansion",
     subtitle:
@@ -50,185 +141,38 @@ export default {
 
         const n = nums.length;
         const steps = [];
-        let truncated = false;
-
-        const pushStep = (step) => {
-            if (steps.length >= MAX_TRACE_STEPS) {
-                truncated = true;
-                return;
-            }
-            steps.push(step);
-        };
-
-        const buildItems = (furthest, activeIdx = -1, stalled = false) =>
-            nums.map((v, idx) => {
-                if (idx === activeIdx) return { value: v, state: stalled ? "removed" : "active" };
-                if (idx <= furthest) return { value: v, state: idx === n - 1 ? "found" : "highlight" };
-                return { value: v, state: "muted" };
-            });
-
+        const cur = 0;
+        let furthest = nums[cur], prevFurthest = furthest, round = 0, scans = 0;
+        function emit(i, reach, title, note, result = null) {
+            if (steps.length >= MAX_TRACE_STEPS && result === null) return;
+            const vars = { cur, i, round, scans, prevFurthest, furthest, reach: reach ?? "–", result: result ?? "pending" };
+            steps.push(frame(title, note, vars, { height: 482, nums, i, reach, prevFurthest, furthest, round, result },
+                result === null ? "EXPLORE" : "RETURN", result === null ? "brass" : result ? "emerald" : "crimson"));
+        }
         if (n === 1) {
-            steps.push({
-                title: "Single element — return true",
-                note: "`nums.size() == 1`, so index `0` is already the last index.",
-                activeLine: 1,
-                vars: { n: 1, result: true },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Result",
-                        items: [
-                            { label: "n", value: 1 },
-                            { label: "canJump", value: "true", accent: true },
-                        ],
-                    },
-                    { type: "array", label: "nums", items: [{ value: nums[0], state: "found" }] },
-                ],
-            });
+            emit(0, null, "Return true", "The starting slot is already the destination.", true);
             return steps;
         }
-
-        const cur = 0;
-        let furthest = nums[cur];
-        let scans = 0;
-
-        pushStep({
-            title: `Initialize cur = 0, furthest = ${furthest}`,
-            note: `From index \`0\`, we can initially jump up to index \`${Math.min(furthest, n - 1)}\`.`,
-            activeLine: 4,
-            vars: { cur, furthest, target: n - 1 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Jump State",
-                    items: [
-                        { label: "cur", value: cur },
-                        { label: "furthest", value: furthest },
-                        { label: "Target Index", value: n - 1 },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: buildItems(furthest, 0),
-                    pointers: [
-                        { index: 0, name: "cur", position: "top" },
-                        { index: Math.min(furthest, n - 1), name: "furthest", position: "bottom", color: "#0f766e" },
-                    ],
-                },
-            ],
-        });
-
-        let result = true;
-        let round = 0;
-
+        emit(0, furthest, "Set the initial reach", "Blue marks the current scan limit. Teal tracks the furthest reachable index.", null);
         while (cur + furthest < n - 1) {
-            round += 1;
-            const prevFurthest = furthest;
-
-            pushStep({
-                title: `Round ${round}: snapshot prevFurthest = ${prevFurthest}`,
-                note: `\`${cur + furthest} < ${n - 1}\`; scan \`i = 1..${Math.min(prevFurthest, n - 1)}\` to see if we can extend reach.`,
-                activeLine: 6,
-                vars: { round, prevFurthest, furthest, target: n - 1 },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Jump State",
-                        items: [
-                            { label: "Round", value: round },
-                            { label: "prevFurthest", value: prevFurthest },
-                            { label: "furthest", value: furthest },
-                            { label: "Target Index", value: n - 1 },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "nums",
-                        items: buildItems(furthest),
-                        pointers: [
-                            { index: Math.min(furthest, n - 1), name: "furthest", position: "bottom", color: "#0f766e" },
-                        ],
-                    },
-                ],
-            });
-
-            for (let i = 1; i <= prevFurthest && cur + i < n; i += 1) {
-                scans += 1;
+            prevFurthest = furthest;
+            ++round;
+            emit(-1, null, `Freeze round ${round} at ${prevFurthest}`, "Start scanning at index 1 each round. Newly reached slots wait for the next round.");
+            for (let i = 1; i <= prevFurthest && cur + i < n; ++i) {
+                ++scans;
                 const reach = cur + i + nums[cur + i];
                 const improved = reach > furthest;
-                if (improved) furthest = reach;
-
-                pushStep({
-                    title: `Check i = ${i}: reach = ${i} + ${nums[i]} = ${reach}${improved ? " (new furthest!)" : ""}`,
-                    note: improved
-                        ? `Updated \`furthest\` to \`${furthest}\`.`
-                        : `\`reach = ${reach}\` does not beat \`furthest = ${furthest}\`.`,
-                    activeLine: improved ? 9 : 8,
-                    vars: { round, i, "nums[i]": nums[i], reach, prevFurthest, furthest },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Jump State",
-                            items: [
-                                { label: "Round", value: round },
-                                { label: "i", value: i },
-                                { label: "reach", value: reach },
-                                { label: "furthest", value: furthest, accent: improved },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildItems(furthest, cur + i),
-                            pointers: [
-                                { index: cur + i, name: "i", position: "top" },
-                                { index: Math.min(furthest, n - 1), name: "furthest", position: "bottom", color: "#0f766e" },
-                            ],
-                        },
-                    ],
-                });
+                furthest = Math.max(furthest, reach);
+                emit(i, reach, `${i} + ${nums[i]} = ${reach}`, improved ? "Extend the teal frontier and keep the blue scan limit fixed." :
+                    "This jump stays within the known reach.");
             }
-
             if (furthest === prevFurthest) {
-                result = false;
-                break;
+                emit(-1, null, "Return false", `The scan stalled at ${furthest}. The destination at ${n - 1} remains unreachable.`, false);
+                return steps;
             }
         }
-
-        steps.push({
-            title: result
-                ? `Return true — reached last index ${n - 1}`
-                : `Return false — stalled at index ${furthest}`,
-            note: truncated
-                ? `Trace capped at ${MAX_TRACE_STEPS} steps; full scan completed in \`${scans}\` checks across \`${round}\` round(s) and returned \`${result}\`.`
-                : result
-                  ? `\`furthest = ${furthest} >= ${n - 1}\` after \`${scans}\` inner-loop checks in \`${round}\` round(s).`
-                  : `\`furthest == prevFurthest == ${furthest}\`; cannot escape the frontier.`,
-            activeLine: result ? 13 : 11,
-            vars: { furthest, target: n - 1, scans, result },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "canJump", value: String(result), accent: true },
-                        { label: "furthest", value: furthest },
-                        { label: "Rounds", value: round },
-                        { label: "Inner Checks", value: scans },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: buildItems(furthest, result ? -1 : Math.min(furthest, n - 1), !result),
-                    pointers: [
-                        { index: Math.min(furthest, n - 1), name: "furthest", position: "bottom", color: result ? "#0f766e" : "#dc2626" },
-                    ],
-                },
-            ],
-        });
-
+        emit(-1, null, "Return true", `Reach ${furthest} covers index ${n - 1} after ${scans} probes.` +
+            (steps.length >= MAX_TRACE_STEPS ? " Playback shows the first 120 moves." : ""), true);
         return steps;
     },
 };

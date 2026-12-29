@@ -1,4 +1,95 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ path, entries, key, badge, n, recent, count, remaining }, { svg, label, tile, pill, arc, metrics }) {
+    drawCard(svg, 32, 58, 856, 272);
+    pill(133, 85, 166, "Ordered counts", "indigo");
+    const x = (i, size) => 460 + (i - (size - 1) / 2) * 180;
+    entries.forEach(([value, freq], i) => {
+        const cx = x(i, entries.length);
+        tile(cx, 135, 146, 43, value, value === key ? "brass" : freq ? "indigo" : "neutral");
+        for (let j = 0; j < n; ++j) {
+            const fill = j < freq ? P.teal : P.borderStrong;
+            drawCard(svg, cx + (j - (n - 1) / 2) * 24 - 8, 169, 16, 8, fill, 0, fill, 4);
+        }
+    });
+    for (let j = 0; j < n; ++j) {
+        tile(x(j, n), 265, 146, 45, path[j] ?? "·", j >= path.length ? "neutral" : remaining ? "teal" : "emerald");
+        label(x(j, n), 305, `slot ${j}`, 120, P.textMuted, 13);
+    }
+    if (path.length && path.at(-1) === key && badge === "PICK") arc(x(entries.findIndex(([v]) => v === key), entries.length), 182,
+        x(path.length - 1, n), 239, 0);
+    metrics(373, [["depth", path.length], ["remaining", remaining, "brass"], ["permutations", count, "emerald"]]);
+    recent.forEach((v, i) => label(460, 428 + i * 24, v, 810, P.emerald, 15));
+}
+
 export default {
+    stageOnly: true,
     id: 47,
     title: "47. Permutations II",
     subtitle:
@@ -43,192 +134,34 @@ export default {
         const path = [];
         const result = [];
         const steps = [];
-
-        const MAX_TREE_NODES = 42;
-        let treeNodeCount = 1;
-        let treeCapped = false;
-        let nextNodeId = 1;
-
-        const rootNode = {
-            id: 0,
-            val: "[]",
-            sublabel: `rem=${raw.length}`,
-            edgeLabel: "",
-            state: "default",
-            edgeState: "default",
-            children: [],
-        };
-
-        function addTreeChild(parent, spec) {
-            if (!parent) return null;
-            if (treeNodeCount >= MAX_TREE_NODES) {
-                treeCapped = true;
-                return null;
-            }
-            const node = {
-                id: nextNodeId++,
-                val: spec.val,
-                sublabel: spec.sublabel || "",
-                edgeLabel: spec.edgeLabel || "",
-                state: spec.state || "default",
-                edgeState: spec.edgeState || "default",
-                children: [],
-            };
-            parent.children.push(node);
-            treeNodeCount += 1;
-            return node;
+        function emit(key, remaining, title, note, badge) {
+            const recent = result.slice(-3).map(row => `[${row.join(", ")}]`);
+            const entries = [...freq];
+            const vars = { remaining, path: path.join(", "), freq: JSON.stringify(entries), count: result.length };
+            if (badge === "RETURN") vars.result = JSON.stringify(result);
+            steps.push(frame(title, note, vars, { height: 509 + recent.length * 24, path: [...path], entries, key, badge,
+                n: raw.length, recent, count: result.length, remaining }, badge, !remaining || badge === "RETURN" ? "emerald" : "brass"));
         }
-
-        function snapshotTree(activePathIds = new Set(), currentId = null, currentState = null) {
-            function clone(node, isRoot) {
-                const onPath = activePathIds.has(node.id);
-                const isCurrent = node.id === currentId;
-                let state = node.state;
-                if (isCurrent) {
-                    state = currentState || "active";
-                } else if (onPath && node.state === "default") {
-                    state = "highlight";
-                }
-                const edgeState = isRoot
-                    ? "default"
-                    : node.edgeState === "removed"
-                        ? "removed"
-                        : onPath
-                            ? "active"
-                            : node.edgeState;
-                const out = {
-                    val: node.val,
-                    state,
-                    children: node.children.map((ch) => clone(ch, false)),
-                };
-                if (node.sublabel) out.sublabel = node.sublabel;
-                if (!isRoot && node.edgeLabel) out.edgeLabel = node.edgeLabel;
-                if (!isRoot && edgeState !== "default") out.edgeState = edgeState;
-                if (isCurrent) out.pointers = [{ name: "cur" }];
-                return out;
-            }
-            const label = treeCapped
-                ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)`
-                : "Decision Tree";
-            return {
-                type: "tree",
-                mode: "nary",
-                label,
-                root: clone(rootNode, true),
-            };
-        }
-
-        function freqView(activeKey = null) {
-            return Array.from(freq.entries()).map(([k, v]) => ({
-                key: k,
-                value: v,
-                state: k === activeKey ? "active" : v === 0 ? "muted" : "default",
-            }));
-        }
-
-        function resultQueue() {
-            return result.map((a, idx) => ({
-                value: `[${a.join(",")}]`,
-                state: idx === result.length - 1 ? "found" : "default",
-            }));
-        }
-
-        const activePathIds = new Set([rootNode.id]);
-
-        steps.push({
-            title: `Built \`freq\` map for \`[${raw.join(", ")}]\``,
-            note: "Ordered distinct keys ensure every duplicate value branches once per level.",
-            activeLine: 6,
-            vars: { remaining: raw.length },
-            views: [
-                { type: "kv", label: "Setup", items: [{ label: "remaining", value: raw.length }, { label: "Unique Keys", value: freq.size, accent: true }] },
-                snapshotTree(activePathIds, rootNode.id, "active"),
-                { type: "map", label: "freq", entries: freqView() },
-                { type: "array", label: "path", items: [{ value: "∅", state: "muted" }] },
-            ],
-        });
-
-        function dfs(remaining, parentNode) {
-            if (remaining === 0) {
+        function dfs(remaining) {
+            if (!remaining) {
                 result.push([...path]);
-                if (parentNode) {
-                    parentNode.state = "found";
-                    parentNode.sublabel = `#${result.length}`;
-                }
-                steps.push({
-                    title: `\`remaining == 0\` — Record unique permutation \`[${path.join(", ")}]\``,
-                    note: `Found unique permutation #${result.length}.`,
-                    activeLine: 3,
-                    vars: { remaining: 0, found: result.length },
-                    views: [
-                        { type: "kv", label: "DFS State", items: [{ label: "remaining", value: 0 }, { label: "Found", value: result.length, accent: true }] },
-                        snapshotTree(activePathIds, parentNode ? parentNode.id : null, "found"),
-                        { type: "map", label: "freq", entries: freqView() },
-                        { type: "array", label: "path", items: path.map((v) => ({ value: v, state: "found" })) },
-                        { type: "queue", label: "result", items: resultQueue() },
-                    ],
-                });
+                emit(null, 0, `Record permutation ${result.length}`, "All counts reached zero. Save a copy of the filled slots.", "SAVE");
                 return;
             }
-
             for (const key of freq.keys()) {
-                if (freq.get(key) === 0) {
-                    addTreeChild(parentNode, {
-                        val: "×",
-                        sublabel: `freq[${key}]=0`,
-                        edgeLabel: `skip ${key}`,
-                        state: "removed",
-                        edgeState: "removed",
-                    });
-                    continue;
-                }
+                if (!freq.get(key)) continue;
                 path.push(key);
                 freq.set(key, freq.get(key) - 1);
-
-                const childNode = addTreeChild(parentNode, {
-                    val: `[${path.join(",")}]`,
-                    sublabel: `rem=${remaining - 1}`,
-                    edgeLabel: `${key}`,
-                    state: "default",
-                    edgeState: "default",
-                });
-                if (childNode) activePathIds.add(childNode.id);
-
-                steps.push({
-                    title: `Pick \`${key}\` (\`freq[${key}]\` $\\to$ \`${freq.get(key)}\`), \`remaining = ${remaining - 1}\``,
-                    note: `Append \`${key}\` to \`path\` and recurse.`,
-                    activeLine: 10,
-                    vars: { picked: key, remaining: remaining - 1, path: `[${path.join(", ")}]` },
-                    views: [
-                        { type: "kv", label: "DFS State", items: [{ label: "Picked", value: key, accent: true }, { label: "remaining", value: remaining - 1 }, { label: "Found", value: result.length }] },
-                        snapshotTree(activePathIds, childNode ? childNode.id : null, "active"),
-                        { type: "map", label: "freq", entries: freqView(key) },
-                        { type: "array", label: "path", items: path.map((v, idx) => ({ value: v, state: idx === path.length - 1 ? "active" : "highlight" })) },
-                        { type: "queue", label: "result", emptyText: "None yet", items: resultQueue() },
-                    ],
-                });
-
-                dfs(remaining - 1, childNode);
-                if (childNode) activePathIds.delete(childNode.id);
+                emit(key, remaining - 1, `Place ${key}`, "Spend one copy and recurse. Teal marks below each key count available copies.", "PICK");
+                dfs(remaining - 1);
                 path.pop();
                 freq.set(key, freq.get(key) + 1);
+                emit(key, remaining, `Restore ${key}`, "Release the last slot and try the next available key in ascending order.", "RESTORE");
             }
         }
-
-        dfs(raw.length, rootNode);
-
-        steps.push({
-            title: `Done — Generated \`${result.length}\` unique permutation(s)`,
-            note: "All distinct arrangements enumerated with no duplicates.",
-            activeLine: 14,
-            vars: { total: result.length },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Unique Perms", value: result.length, accent: true }] },
-                snapshotTree(new Set(), null, null),
-                { type: "queue", label: "result (unique permutations)", items: result.map((a) => ({ value: `[${a.join(",")}]`, state: "found" })) },
-            ],
-        });
-
+        emit(null, raw.length, "Count copies by value", "Each distinct key creates one branch per depth, even when it has several copies.", "START");
+        dfs(raw.length);
+        emit(null, raw.length, `Return ${result.length} unique permutation${result.length === 1 ? "" : "s"}`, "The original counts are restored. The last few permutations appear above.", "RETURN");
         return steps;
     },
 };

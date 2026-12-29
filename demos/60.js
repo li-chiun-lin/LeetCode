@@ -1,3 +1,89 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ seq, before, pivot, swapIdx, rank, kInit, k, done }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = 96, x = i => 506 + (i - (seq.length - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 253);
+    label(101, 142, "before", 108, P.textMuted, 14);
+    label(101, 228, "seq", 108, P.tealBright);
+    seq.forEach((v, i) => {
+        const active = i === pivot || i === swapIdx;
+        tile(x(i), 142, 76, 44, before[i], active ? "brass" : "neutral");
+        tile(x(i), 228, 76, 44, v, done ? "emerald" : i === pivot ? "brass" : pivot >= 0 && i > pivot ? "indigo" : "teal");
+        if (i === pivot) pill(x(i), 185, 68, "pivot");
+        if (i === swapIdx) pill(x(i), 185, 76, "swap");
+    });
+    if (pivot >= 0) arc(x(swapIdx), 117, x(pivot), 117, -84);
+    drawCard(svg, 64, 277, 792, 9, P.borderStrong, 0, P.cardInner, 4);
+    drawCard(svg, 64, 277, Math.max(2, 792 * rank / kInit), 9, P.teal, 0, P.teal, 4);
+    metrics(354, [["rank", rank], ["target rank", kInit, "brass"], ["k", k, "indigo"]]);
+}
+
 const MAX_TRACE_STEPS = 120;
 
 function factorial(n) {
@@ -26,6 +112,7 @@ function nextPermutation(arr) {
 }
 
 export default {
+    stageOnly: true,
     id: 60,
     title: "60. Permutation Sequence — next_permutation Loop",
     subtitle:
@@ -76,106 +163,24 @@ export default {
 
         const seq = Array.from({ length: n }, (_, i) => String(i + 1));
         const steps = [];
-        let truncated = false;
-
-        const pushStep = (step) => {
-            if (steps.length >= MAX_TRACE_STEPS) {
-                truncated = true;
-                return;
-            }
-            steps.push(step);
-        };
-
-        pushStep({
-            title: `Build initial seq = "${seq.join("")}" (rank 1 of ${totalPerms})`,
-            note: `Start with digits \`1..${n}\` in ascending order. Loop \`next_permutation\` exactly \`${kInit - 1}\` time${kInit - 1 === 1 ? "" : "s"}.`,
-            activeLine: 3,
-            vars: { n, k: kInit, rank: 1, seq: seq.join("") },
-            views: [
-                {
-                    type: "kv",
-                    label: "Permutation State",
-                    items: [
-                        { label: "Rank", value: `1 / ${kInit}` },
-                        { label: "Remaining k", value: kInit },
-                        { label: "seq", value: `"${seq.join("")}"`, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "seq",
-                    items: seq.map((ch) => ({ value: ch, state: "default" })),
-                },
-            ],
-        });
-
-        let k = kInit;
-        let rank = 1;
-        while (k - 1 > 0) {
-            k -= 1;
-            const info = nextPermutation(seq);
-            rank += 1;
-
-            pushStep({
-                title: `Step ${rank - 1}: seq = "${seq.join("")}" (rank ${rank})`,
-                note: `\`next_permutation\` pivoted at index \`${info.pivot}\`, swapped with \`${info.swapIdx}\`, and reversed the suffix \`[${info.pivot + 1}..${n - 1}]\`.`,
-                activeLine: 5,
-                vars: { k, rank, pivot: info.pivot, seq: seq.join("") },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Permutation State",
-                        items: [
-                            { label: "Rank", value: `${rank} / ${kInit}` },
-                            { label: "Remaining k", value: k },
-                            { label: "pivot", value: info.pivot },
-                            { label: "seq", value: `"${seq.join("")}"`, accent: true },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "seq (active = pivot, highlight = reversed suffix)",
-                        items: seq.map((ch, idx) => {
-                            if (idx === info.pivot) return { value: ch, state: "active" };
-                            if (idx > info.pivot) return { value: ch, state: "highlight" };
-                            return { value: ch, state: "default" };
-                        }),
-                        pointers:
-                            info.pivot >= 0
-                                ? [{ index: info.pivot, name: "pivot", position: "top" }]
-                                : [],
-                    },
-                ],
-            });
+        let rank = 1, k = kInit;
+        function emit(before, pivot, swapIdx, title, note, badge) {
+            const done = badge === "RETURN";
+            const vars = { rank, k, pivot, swapIdx, seq: seq.join("") };
+            steps.push(frame(title, note, vars, { height: 490, seq: [...seq], before, pivot, swapIdx, rank, kInit, k, done },
+                badge, done ? "emerald" : "brass"));
         }
-
-        const resultStr = seq.join("");
-        steps.push({
-            title: `Return "${resultStr}"`,
-            note: truncated
-                ? `Trace capped at ${MAX_TRACE_STEPS} steps; completed all \`${kInit - 1}\` calls to \`next_permutation\` and returned \`"${resultStr}"\`.`
-                : `Reached rank \`${kInit}\` after \`${kInit - 1}\` call${kInit - 1 === 1 ? "" : "s"} to \`next_permutation\`.`,
-            activeLine: 6,
-            vars: { n, k: kInit, result: resultStr },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "n", value: n },
-                        { label: "k", value: kInit },
-                        { label: "Result", value: `"${resultStr}"`, accent: true },
-                        { label: "Trace Capped", value: truncated ? "Yes" : "No" },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "seq",
-                    items: seq.map((ch) => ({ value: ch, state: "found" })),
-                },
-            ],
-        });
-
+        emit([...seq], -1, -1, "Start at rank one", `The ascending string is first among ${totalPerms} permutations.`, "START");
+        while (--k) {
+            const record = steps.length < MAX_TRACE_STEPS - 1 || k === 1;
+            const before = record ? [...seq] : null;
+            const { pivot, swapIdx } = nextPermutation(seq);
+            ++rank;
+            if (record) emit(before, pivot, swapIdx, `Advance to rank ${rank}`,
+                rank > MAX_TRACE_STEPS ? `Skipped intermediate frames. This is the last of ${rank - 1} next_permutation calls.` :
+                    "Swap the pivot with its rightmost larger successor, then reverse the blue suffix.", "NEXT");
+        }
+        emit([...seq], -1, -1, `Return "${seq.join("")}"`, "The pre-decrement reached zero. The sequence now has the requested rank.", "RETURN");
         return steps;
     },
 };

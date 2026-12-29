@@ -1,4 +1,84 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ s, token, last, cuts, rows, done }, { svg, label, tile, pill, metrics }) {
+    const stride = Math.min(62, 806 / Math.max(1, Math.min(20, s.length)));
+    drawCard(svg, 32, 58, 856, 20 + 119 * rows);
+    if (!s.length) label(460, 127, "∅   Empty string", 400, P.textMuted);
+    for (let i = 0; i < s.length; ++i) {
+        const row = Math.floor(i / 20), size = Math.min(20, s.length - row * 20);
+        const x = 460 + (i % 20 - (size - 1) / 2) * stride, y = 127 + row * 119;
+        const current = token && i >= token.start && i < token.end;
+        const retained = last && i >= last.start && i < last.end;
+        const cut = cuts.includes(i);
+        tile(x, y, stride - 4, 42, cut ? "␀" : s[i] === " " ? "␣" : s[i],
+            current ? "brass" : retained ? "emerald" : cut ? "indigo" : "neutral");
+        label(x, y + 36, i, stride, P.textMuted, 12);
+        if (i === token?.start) pill(x, y - 40, 51, "token");
+        if (i === last?.start) pill(x, y - 40, 48, "last", "emerald");
+    }
+    metrics(121 + 119 * rows, [["token", token?.word ?? "NULL", "brass"], ["last", last?.word ?? "NULL", "emerald"],
+        [done ? "return" : "last length", last?.word.length ?? 0]]);
+}
+
 export default {
+    stageOnly: true,
     id: 58,
     title: "58. Length of Last Word — strtok Token Scan",
     subtitle:
@@ -36,129 +116,31 @@ export default {
         if (s.length > 40) {
             throw new Error("Please keep s at most 40 characters for clear visualization.");
         }
-
-        const tokens = [];
-        let i = 0;
-        while (i < s.length) {
-            while (i < s.length && s[i] === " ") i += 1;
-            const start = i;
-            while (i < s.length && s[i] !== " ") i += 1;
-            if (i > start) {
-                tokens.push({ word: s.slice(start, i), start, end: i - 1 });
-            }
+        const steps = [], cuts = [];
+        const rows = Math.max(1, Math.ceil(s.length / 20));
+        let cursor = 0, last = null;
+        function nextToken() {
+            while (cursor < s.length && s[cursor] === " ") ++cursor;
+            if (cursor === s.length) return null;
+            const start = cursor;
+            while (cursor < s.length && s[cursor] !== " ") ++cursor;
+            const end = cursor;
+            if (cursor < s.length) cuts.push(cursor++);
+            return { start, end, word: s.slice(start, end) };
         }
-
-        const charItems = (activeTok, lastTok) =>
-            [...s].map((ch, idx) => {
-                if (activeTok && idx >= activeTok.start && idx <= activeTok.end) {
-                    return { value: ch, state: "active" };
-                }
-                if (lastTok && idx >= lastTok.start && idx <= lastTok.end) {
-                    return { value: ch, state: "found" };
-                }
-                if (ch === " ") return { value: "␣", state: "muted" };
-                return { value: ch, state: "default" };
-            });
-
-        const steps = [];
-        const firstTok = tokens.length > 0 ? tokens[0] : null;
-        let lastTok = firstTok;
-
-        steps.push({
-            title: firstTok
-                ? `First token: "${firstTok.word}"`
-                : "No tokens found (token = NULL)",
-            note: firstTok
-                ? `\`strtok(s, " ")\` skips leading spaces and returns \`"${firstTok.word}"\`. Set \`last = token\`.`
-                : "`strtok(s, \" \")` finds only spaces and returns `NULL`.",
-            activeLine: 2,
-            vars: { token: firstTok ? firstTok.word : "NULL", last: lastTok ? lastTok.word : "NULL" },
-            views: [
-                {
-                    type: "kv",
-                    label: "Tokenizer State",
-                    items: [
-                        { label: "token", value: firstTok ? `"${firstTok.word}"` : "NULL" },
-                        { label: "last", value: lastTok ? `"${lastTok.word}"` : "NULL", accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "s (␣ = space delimiter)",
-                    items: s.length > 0 ? charItems(firstTok, lastTok) : [{ value: "(empty)", state: "muted" }],
-                    pointers: firstTok
-                        ? [{ index: firstTok.start, name: "token", position: "top" }]
-                        : [],
-                },
-            ],
-        });
-
-        for (let t = 0; t < tokens.length; t += 1) {
-            const curTok = tokens[t];
-            lastTok = curTok;
-            const nextTok = t + 1 < tokens.length ? tokens[t + 1] : null;
-
-            steps.push({
-                title: nextTok
-                    ? `Update last = "${lastTok.word}", next token = "${nextTok.word}"`
-                    : `Update last = "${lastTok.word}", next token = NULL`,
-                note: nextTok
-                    ? `\`strtok(NULL, " ")\` advances past spaces to \`"${nextTok.word}"\`.`
-                    : "No more non-space tokens remain, so `strtok(NULL, \" \")` returns `NULL` and the loop ends.",
-                activeLine: 5,
-                vars: {
-                    last: lastTok.word,
-                    nextToken: nextTok ? nextTok.word : "NULL",
-                    "tokens seen": t + 1,
-                },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Tokenizer State",
-                        items: [
-                            { label: "last", value: `"${lastTok.word}"`, accent: true },
-                            { label: "next token", value: nextTok ? `"${nextTok.word}"` : "NULL" },
-                            { label: "len(last)", value: lastTok.word.length },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "s (␣ = space delimiter)",
-                        items: charItems(nextTok, lastTok),
-                        pointers: [
-                            { index: lastTok.start, name: "last", position: "bottom", color: "#0f766e" },
-                            ...(nextTok ? [{ index: nextTok.start, name: "next", position: "top" }] : []),
-                        ],
-                    },
-                ],
-            });
+        function emit(token, title, note, done = false) {
+            const vars = { cursor, token: token?.word ?? "NULL", last: last?.word ?? "NULL", length: last?.word.length ?? 0 };
+            steps.push(frame(title, note, vars, { height: 257 + 119 * rows, rows, s, token, last, cuts: [...cuts], done },
+                done ? "RETURN" : "TOKENIZE", done ? "emerald" : "brass"));
         }
-
-        const ans = lastTok ? lastTok.word.length : 0;
-        steps.push({
-            title: `Return ${ans}`,
-            note: lastTok
-                ? `\`last\` is \`"${lastTok.word}"\`, so \`strlen(last) = ${ans}\`.`
-                : "`last` is `NULL`, so return `0`.",
-            activeLine: 7,
-            vars: { last: lastTok ? lastTok.word : "NULL", result: ans },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "last word", value: lastTok ? `"${lastTok.word}"` : "(none)" },
-                        { label: "length", value: ans, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "s",
-                    items: s.length > 0 ? charItems(null, lastTok) : [{ value: "(empty)", state: "muted" }],
-                },
-            ],
-        });
-
+        let token = nextToken();
+        emit(token, "Find the first token", "Skip spaces (␣). A null byte (␀) replaces the delimiter after each word.");
+        while (token) {
+            last = token;
+            token = nextToken();
+            emit(token, token ? "Advance to the next word" : "No more tokens", "Keep the previous token in green while strtok scans for another word.");
+        }
+        emit(null, `Return ${last?.word.length ?? 0}`, last ? "Measure the saved word up to its terminator." : "No token was found. Return zero.", true);
         return steps;
     },
 };

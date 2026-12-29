@@ -1,3 +1,76 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                paint(state, { svg, label, tile, pill });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ s, lens, parts, errors, results, tried, height }, { svg, label, tile, pill }) {
+    drawCard(svg, 32, 58, 856, 211);
+    const dx = Math.min(56, 812 / Math.max(1, s.length));
+    if (!s.length) label(460, 95, "Empty input", 300);
+    s.split("").forEach((ch, i) => {
+        const group = lens.findIndex((_, j) => i < lens.slice(0, j + 1).reduce((a, b) => a + b));
+        tile(460 + (i - (s.length - 1) / 2) * dx, 96, dx - 4, 42, ch, ["indigo", "teal", "brass", "emerald"][group] ?? "neutral");
+    });
+    for (let j = 0; j < 4; ++j) {
+        const x = 154 + j * 204;
+        const tone = errors[j] ? "crimson" : parts.length ? "teal" : "neutral";
+        pill(x, 148, 130, "abcd"[j] + " = " + (lens[j] ?? "1…3"), tone);
+        tile(x, 195, 174, 45, parts[j] ?? "·", tone, 22);
+        label(x, 241, errors[j] || (parts.length ? "valid" : "–"), 174, TONES[tone].fg, 14);
+        if (j < 3) label(x + 102, 199, ".", 20, P.brass, 23);
+    }
+    drawCard(svg, 32, 280, 856, height - 383);
+    pill(235, 306, 288, tried + " / 81 length tuples");
+    pill(685, 306, 288, results.length + " accepted", "emerald");
+    if (!results.length) label(460, 348, "No addresses collected", 480, P.textMuted);
+    results.forEach((ip, i) => tile(151 + i % 4 * 206, 348 + Math.floor(i / 4) * 37,
+        198, 31, ip, ip === parts.join(".") ? "emerald" : "neutral", 15));
+}
+
 function validateInput(input) {
     const s = String(input?.s ?? "").trim();
     if (!/^[0-9]*$/.test(s)) {
@@ -10,6 +83,7 @@ function validateInput(input) {
 }
 
 export default {
+    stageOnly: true,
     id: "93",
     title: "Restore IP Addresses",
     subtitle:
@@ -49,245 +123,35 @@ export default {
         const n = s.length;
         const result = [];
         const steps = [];
-        const MAX_TRACE_STEPS = 120;
-        let matchingLengths = 0;
-
-        const MAX_TREE_NODES = 42;
-        let treeNodeCount = 1;
-        let treeCapped = false;
-        let nextNodeId = 1;
-
-        const rootNode = {
-            id: 0,
-            val: "IP",
-            sublabel: `len=${n}`,
-            edgeLabel: "",
-            state: "default",
-            edgeState: "default",
-            branchMap: new Map(),
-            children: [],
-        };
-
-        function segReason(raw, num) {
-            if (num > 255) return ">255";
-            if (String(num).length !== raw.length) return "lead 0";
-            return "";
+        let tried = 0, matchingLengths = 0;
+        function emit(line, title, note, badge, lens = [], parts = [], errors = []) {
+            const height = 440 + 37 * Math.max(1, Math.ceil(result.length / 4));
+            steps.push(frame(line, title, note, { tried, matchingLengths, lengths: lens.join(","), accepted: result.length },
+                { s, lens, parts, errors, tried, results: [...result], height }, badge,
+                errors.some(Boolean) ? "crimson" : result.length ? "emerald" : "brass"));
         }
-
-        function insertTuplePath(lens, parts, nums, noLeadingZeros, candidate) {
-            const labels = ["a", "b", "c", "d"];
-            let cur = rootNode;
-            const pathIds = new Set([rootNode.id]);
-            for (let level = 0; level < 4; level += 1) {
-                const segLen = lens[level];
-                const raw = parts[level];
-                const num = nums[level];
-                const reason = segReason(raw, num);
-                const invalid = reason !== "";
-                const isLeaf = level === 3;
-                let child = cur.branchMap.get(segLen);
-                if (!child) {
-                    if (treeNodeCount >= MAX_TREE_NODES) {
-                        treeCapped = true;
-                        return { pathIds, leafId: null };
-                    }
-                    child = {
-                        id: nextNodeId++,
-                        val: isLeaf && noLeadingZeros ? candidate : raw,
-                        sublabel: invalid
-                            ? reason
-                            : isLeaf
-                                ? (noLeadingZeros ? "valid" : "invalid")
-                                : "",
-                        edgeLabel: `${labels[level]}=${segLen}`,
-                        state: invalid ? "removed" : (isLeaf ? (noLeadingZeros ? "found" : "removed") : "default"),
-                        edgeState: invalid ? "removed" : (isLeaf && !noLeadingZeros ? "removed" : "default"),
-                        branchMap: new Map(),
-                        children: [],
-                    };
-                    cur.branchMap.set(segLen, child);
-                    cur.children.push(child);
-                    treeNodeCount += 1;
-                }
-                pathIds.add(child.id);
-                cur = child;
-            }
-            return { pathIds, leafId: cur.id };
+        emit(3, "Choose four lengths from 1 to 3", "Only tuples covering all " + n + " digits reach the octet checks.", "ENUMERATE");
+        for (let a = 1; a <= 3; ++a)
+        for (let b = 1; b <= 3; ++b)
+        for (let c = 1; c <= 3; ++c)
+        for (let d = 1; d <= 3; ++d) {
+            ++tried;
+            if (a + b + c + d !== n) continue;
+            ++matchingLengths;
+            const lens = [a, b, c, d];
+            const parts = [s.slice(0, a), s.slice(a, a+b), s.slice(a+b, a+b+c), s.slice(a+b+c)];
+            const nums = parts.map(Number);
+            const range = nums.every(v => v <= 255);
+            const candidate = range ? nums.join(".") : "";
+            const valid = range && candidate.length === n + 3;
+            const errors = nums.map((v, j) => v > 255 ? "> 255" : String(v) !== parts[j] ? "leading zero" : "");
+            if (valid) result.push(candidate);
+            emit(valid ? 16 : range ? 15 : 12, (valid ? "Collect " : "Reject ") + parts.join("."),
+                !range ? "An octet exceeds 255." : valid ? "Formatting preserves every digit and adds three dots." :
+                    "Formatting gives " + candidate + ", which loses a leading zero.",
+                valid ? "ACCEPT" : "REJECT", lens, parts, errors);
         }
-
-        function snapshotTree(activePathIds = new Set(), currentId = null, currentState = null) {
-            function clone(node, isRoot) {
-                const onPath = activePathIds.has(node.id);
-                const isCurrent = node.id === currentId;
-                let state = node.state;
-                if (isCurrent) {
-                    state = currentState || state;
-                } else if (onPath && node.state === "default") {
-                    state = "highlight";
-                }
-                const edgeState = isRoot
-                    ? "default"
-                    : node.edgeState === "removed"
-                        ? "removed"
-                        : onPath
-                            ? "active"
-                            : node.edgeState;
-                const out = {
-                    val: node.val,
-                    state,
-                    children: node.children.map((ch) => clone(ch, false)),
-                };
-                if (node.sublabel) out.sublabel = node.sublabel;
-                if (!isRoot && node.edgeLabel) out.edgeLabel = node.edgeLabel;
-                if (!isRoot && edgeState !== "default") out.edgeState = edgeState;
-                if (isCurrent) out.pointers = [{ name: "cur" }];
-                return out;
-            }
-            const label = treeCapped
-                ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)`
-                : "Decision Tree";
-            return {
-                type: "tree",
-                mode: "nary",
-                label,
-                root: clone(rootNode, true),
-            };
-        }
-
-        function resultQueue() {
-            return result.map((ip, idx) => ({
-                value: ip,
-                state: idx === result.length - 1 ? "found" : "default",
-            }));
-        }
-
-        function segArray(parts, states) {
-            return {
-                type: "array",
-                label: "Segments (raw slices)",
-                items: parts.map((p, idx) => ({ value: p, state: states[idx] })),
-            };
-        }
-
-        steps.push({
-            title: `Start scanning $3^4 = 81$ length tuples for \`s\` (length \`${n}\`)`,
-            note: `Only tuples \`(a, b, c, d)\` with \`a + b + c + d == ${n}\` are parsed into integers.`,
-            activeLine: 1,
-            vars: { n, checkedTuples: 0, found: 0 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Scan State",
-                    items: [
-                        { label: "s", value: `"${s}"` },
-                        { label: "length", value: n },
-                        { label: "Valid IPs", value: 0, accent: true },
-                    ],
-                },
-                snapshotTree(new Set([rootNode.id]), rootNode.id, "active"),
-                {
-                    type: "array",
-                    label: "s (digits)",
-                    items: s ? s.split("").map((ch) => ({ value: ch, state: "default" })) : [{ value: "(empty)", state: "muted" }],
-                },
-                { type: "queue", label: "result", emptyText: "None yet", items: [] },
-            ],
-        });
-
-        for (let a = 1; a <= 3; a += 1) {
-            for (let b = 1; b <= 3; b += 1) {
-                for (let c = 1; c <= 3; c += 1) {
-                    for (let d = 1; d <= 3; d += 1) {
-                        if (a + b + c + d !== n) continue;
-                        matchingLengths += 1;
-
-                        const raw1 = s.slice(0, a);
-                        const raw2 = s.slice(a, a + b);
-                        const raw3 = s.slice(a + b, a + b + c);
-                        const raw4 = s.slice(a + b + c, n);
-
-                        const seg1 = Number.parseInt(raw1, 10);
-                        const seg2 = Number.parseInt(raw2, 10);
-                        const seg3 = Number.parseInt(raw3, 10);
-                        const seg4 = Number.parseInt(raw4, 10);
-
-                        const inRange = seg1 <= 255 && seg2 <= 255 && seg3 <= 255 && seg4 <= 255;
-                        const candidate = `${seg1}.${seg2}.${seg3}.${seg4}`;
-                        const noLeadingZeros = inRange && candidate.length === n + 3;
-
-                        if (noLeadingZeros) {
-                            result.push(candidate);
-                        }
-
-                        const parts = [raw1, raw2, raw3, raw4];
-                        const nums = [seg1, seg2, seg3, seg4];
-                        const { pathIds, leafId } = insertTuplePath([a, b, c, d], parts, nums, noLeadingZeros, candidate);
-
-                        if (steps.length < MAX_TRACE_STEPS) {
-                            const states = parts.map((raw, idx) => {
-                                if (nums[idx] > 255) return "removed";
-                                if (String(nums[idx]).length !== raw.length) return "removed";
-                                return noLeadingZeros ? "found" : "highlight";
-                            });
-
-                            let status = "VALID";
-                            let activeLine = 16;
-                            let note = `All segments $\\le 255$ and \`"${candidate}".length() == ${n + 3}\` — append to \`result\`.`;
-                            if (!inRange) {
-                                status = "OUT OF RANGE";
-                                activeLine = 12;
-                                note = `At least one segment exceeds \`255\` (\`${nums.join(", ")}\`).`;
-                            } else if (!noLeadingZeros) {
-                                status = "LEADING ZERO";
-                                activeLine = 15;
-                                note = `Rebuilt \`"${candidate}"\` has length \`${candidate.length}\` $\\neq ${n + 3}$ (leading zero stripped).`;
-                            }
-
-                            steps.push({
-                                title: `Tuple \`(${a},${b},${c},${d})\`: \`"${parts.join(".")}"\` — ${status}`,
-                                note,
-                                activeLine,
-                                vars: { a, b, c, d, seg1, seg2, seg3, seg4, status },
-                                views: [
-                                    {
-                                        type: "kv",
-                                        label: "Tuple Evaluation",
-                                        items: [
-                                            { label: "(a,b,c,d)", value: `(${a}, ${b}, ${c}, ${d})` },
-                                            { label: "candidate", value: inRange ? candidate : "—" },
-                                            { label: "Status", value: status, accent: true },
-                                        ],
-                                    },
-                                    snapshotTree(pathIds, leafId, noLeadingZeros ? "found" : "removed"),
-                                    segArray(parts, states),
-                                    { type: "queue", label: "result", emptyText: "None yet", items: resultQueue() },
-                                ],
-                            });
-                        }
-                    }
-                }
-            }
-        }
-
-        steps.push({
-            title: `Done — Found \`${result.length}\` valid IP address(es)`,
-            note: `Checked \`${matchingLengths}\` length tuple(s) summing to \`${n}\` out of $81$ total.`,
-            activeLine: 19,
-            vars: { matchingLengths, found: result.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Matching Tuples", value: matchingLengths },
-                        { label: "Valid IPs", value: result.length, accent: true },
-                    ],
-                },
-                snapshotTree(new Set(), null, null),
-                { type: "queue", label: "result", emptyText: "[] (none valid)", items: resultQueue() },
-            ],
-        });
-
+        emit(19, "Return " + result.length + " addresses", matchingLengths + " tuples covered the input. Skip the other " + (81 - matchingLengths) + " before parsing.", "FINISHED");
         return steps;
     },
 };

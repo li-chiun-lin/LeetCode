@@ -1,4 +1,100 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ values, links, status, head, next, order, depth, height }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(101, 808 / Math.max(1, values.length)), w = dx - 17;
+    const x = (j, n = values.length) => 460 + (j - (n - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 206);
+    if (!values.length) label(460, 158, "head → NULL", 300);
+    values.forEach((v, i) => {
+        const tone = status[i] || (i === head ? "brass" : i === next ? "indigo" : "neutral");
+        tile(x(i), 142, w, 46, v, tone);
+        label(x(i), 185, `#${i}`, dx, P.textMuted, 12);
+        if (i === head || i === next) pill(x(i), 226, 52, i === head ? "head" : "next", i === head ? "brass" : "indigo");
+        const j = links[i];
+        if (status[i] === "crimson") return;
+        if (j < 0) label(x(i), 93, "NULL", dx, P.textMuted, 12);
+        else if (j === i + 1) arc(x(i) + w / 2 + 1, 142, x(j) - w / 2 - 1, 142, 0, P.indigo);
+        else arc(x(i), 116, x(j), 116, -87, P.tealBright);
+    });
+    pill(460, 294, 225, "Returned chain", "teal");
+    if (!order.length) label(460, 339, "NULL", 200, P.textMuted);
+    order.forEach((id, j) => {
+        const cx = x(j, order.length);
+        tile(cx, 343, w, 39, values[id], "emerald");
+        label(cx, 380, `#${id}`, dx, P.textMuted, 12);
+        if (j) arc(cx - dx + w / 2 + 1, 343, cx - w / 2 - 1, 343, 0, P.tealBright);
+    });
+    metrics(height - 136, [["depth", depth], ["original nodes", values.length, "indigo"], ["returned", order.length, "emerald"]]);
+}
+
 export default {
+    stageOnly: true,
     id: 82,
     title: "82. Remove Duplicates from Sorted List II",
     subtitle:
@@ -38,211 +134,37 @@ export default {
         }
 
         const steps = [];
-        const status = values.map(() => "default");
-
-        const renderList = (headIdx = -1, nextIdx = -1, opts = {}) => {
-            const { mode = "default", skipFrom = -1, skipTo = null, hasDup = false } = opts;
-            const pointers = [];
-            if (headIdx >= 0 && headIdx < values.length) {
-                pointers.push({ index: headIdx, name: "head", position: "top" });
-            }
-            if (nextIdx >= 0 && nextIdx < values.length) {
-                pointers.push({ index: nextIdx, name: "nextNode", position: "bottom", color: "#b45309" });
-            }
-            const arcs = [];
-            if (mode === "scan" && hasDup && skipFrom >= 0 && skipFrom < values.length) {
-                arcs.push({
-                    from: skipFrom,
-                    to: skipTo !== null && skipTo < values.length ? skipTo : "null",
-                    position: "top",
-                    label: "skip run",
-                    state: "highlight",
-                    dashed: true,
-                });
-            } else if (mode === "drop" && skipFrom >= 0 && skipFrom < values.length) {
-                arcs.push({
-                    from: skipFrom,
-                    to: skipTo !== null && skipTo < values.length ? skipTo : "null",
-                    position: "top",
-                    label: "skip dup",
-                    state: "removed",
-                    dashed: true,
-                });
-            }
-            return {
-                type: "linked-list",
-                label: "Linked list nodes",
-                emptyText: "nullptr",
-                nodes: values.map((v, idx) => {
-                    const node = { value: v, state: status[idx] };
-                    if (status[idx] === "removed") {
-                        node.nextState = "removed";
-                        if (idx === values.length - 1 || status[idx + 1] !== "removed") {
-                            node.nextArrow = "broken";
-                        }
-                    } else if (status[idx] === "found" && idx < values.length - 1 && status[idx + 1] === "found") {
-                        node.nextState = "found";
-                    }
-                    return node;
-                }),
-                pointers,
-                arcs,
-            };
-        };
-
-        const renderResult = (resIndices, label = "Kept nodes so far") => ({
-            type: "linked-list",
-            label,
-            emptyText: "nullptr",
-            showNull: true,
-            nodes: resIndices.map((idx, pos) => ({
-                value: values[idx],
-                state: "found",
-                ...(pos < resIndices.length - 1 ? { nextState: "found" } : {}),
-            })),
-            pointers: resIndices.length > 0 ? [{ index: 0, name: "head", position: "top", color: "#0f766e" }] : [],
-        });
-
-        function solve(headIdx, depth) {
-            if (headIdx >= values.length || headIdx + 1 >= values.length) {
-                const kept = headIdx < values.length ? [headIdx] : [];
-                if (headIdx < values.length) status[headIdx] = "found";
-                steps.push({
-                    title: headIdx < values.length ? `Base case at \`${values[headIdx]}\`` : "Base case: `nullptr`",
-                    note: headIdx < values.length
-                        ? `Single remaining node \`${values[headIdx]}\` cannot have duplicates, so return it.`
-                        : "Reached end of list (`nullptr`), return `nullptr`.",
-                    activeLine: 2,
-                    vars: { depth, head: headIdx < values.length ? values[headIdx] : "null" },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Call Frame",
-                            items: [
-                                { label: "Depth", value: depth },
-                                { label: "head", value: headIdx < values.length ? values[headIdx] : "null" },
-                                { label: "Action", value: "Base return", accent: true },
-                            ],
-                        },
-                        renderList(headIdx, -1),
-                        renderResult(kept, "Returned dedupedTail"),
-                    ],
-                });
-                return kept;
-            }
-
-            let nextIdx = headIdx + 1;
-            while (nextIdx < values.length && values[headIdx] === values[nextIdx]) {
-                nextIdx += 1;
-            }
-            const hasDup = nextIdx !== headIdx + 1;
-            for (let i = headIdx; i < nextIdx; i += 1) {
-                status[i] = hasDup ? "highlight" : "active";
-            }
-
-            steps.push({
-                title: `Scan run starting at index \`${headIdx}\` (\`val = ${values[headIdx]}\`)`,
-                note: hasDup
-                    ? `Duplicate run spans indices \`[${headIdx}, ${nextIdx - 1}]\`; recurse on \`nextNode = ${nextIdx < values.length ? nextIdx : "null"}\`.`
-                    : `No duplicate for \`${values[headIdx]}\`; recurse on \`nextNode = ${nextIdx}\`.`,
-                activeLine: 6,
-                vars: { depth, head: values[headIdx], nextNode: nextIdx < values.length ? nextIdx : "null" },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Call Frame",
-                        items: [
-                            { label: "Depth", value: depth },
-                            { label: "head->val", value: values[headIdx] },
-                            { label: "nextNode idx", value: nextIdx < values.length ? nextIdx : "null" },
-                            { label: "Duplicates?", value: hasDup ? "Yes" : "No", accent: true },
-                        ],
-                    },
-                    renderList(headIdx, nextIdx, {
-                        mode: "scan",
-                        skipFrom: headIdx,
-                        skipTo: nextIdx < values.length ? nextIdx : null,
-                        hasDup,
-                    }),
-                ],
-            });
-
-            const dedupedTail = solve(nextIdx, depth + 1);
-
-            if (hasDup) {
-                for (let i = headIdx; i < nextIdx; i += 1) {
-                    status[i] = "removed";
-                }
-                steps.push({
-                    title: `Drop duplicate run of \`${values[headIdx]}\``,
-                    note: `\`nextNode != head->next\`, so discard indices \`[${headIdx}, ${nextIdx - 1}]\` and return \`dedupedTail\`.`,
-                    activeLine: 8,
-                    vars: { depth, dropped: values[headIdx] },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Unwind Frame",
-                            items: [
-                                { label: "Depth", value: depth },
-                                { label: "Dropped value", value: values[headIdx] },
-                                { label: "Action", value: "Return dedupedTail", accent: true },
-                            ],
-                        },
-                        renderList(headIdx, nextIdx, {
-                            mode: "drop",
-                            skipFrom: headIdx > 0 ? headIdx - 1 : headIdx,
-                            skipTo: nextIdx < values.length ? nextIdx : null,
-                        }),
-                        renderResult(dedupedTail, "Returned dedupedTail"),
-                    ],
-                });
-                return dedupedTail;
-            }
-
-            status[headIdx] = "found";
-            const kept = [headIdx, ...dedupedTail];
-            steps.push({
-                title: `Keep unique node \`${values[headIdx]}\``,
-                note: `\`nextNode == head->next\`, so attach \`head->next = dedupedTail\` and return \`head\`.`,
-                activeLine: 10,
-                vars: { depth, kept: values[headIdx] },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Unwind Frame",
-                        items: [
-                            { label: "Depth", value: depth },
-                            { label: "Kept value", value: values[headIdx] },
-                            { label: "Action", value: "Link & return head", accent: true },
-                        ],
-                    },
-                    renderList(headIdx, -1),
-                    renderResult(kept, "Returned dedupedTail"),
-                ],
-            });
-            return kept;
+        const links = values.map((_, i) => i + 1 < values.length ? i + 1 : -1);
+        const status = values.map(() => "");
+        function emit(head, next, tail, depth, title, note, badge) {
+            const order = [];
+            for (let i = tail; i >= 0; i = links[i]) order.push(i);
+            const vars = { head, next, depth, tail, indices: order.join(", "), result: order.map(i => values[i]).join(", ") };
+            steps.push(frame(title, note, vars, { height: 558, values, links: [...links], status: [...status], head, next, order, depth },
+                badge, badge === "DROP" ? "crimson" : badge === "KEEP" || badge === "RETURN" ? "emerald" : "brass"));
         }
-
-        const resultIndices = solve(0, 0);
-        steps.push({
-            title: `Done: [${resultIndices.map((i) => values[i]).join(", ")}]`,
-            note: `Kept \`${resultIndices.length}\` distinct node(s) out of \`${values.length}\`.`,
-            activeLine: 10,
-            vars: { resultLength: resultIndices.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Input length", value: values.length },
-                        { label: "Output length", value: resultIndices.length, accent: true },
-                    ],
-                },
-                renderList(-1, -1),
-                renderResult(resultIndices, "Final linked list"),
-            ],
-        });
-
+        function solve(head, depth) {
+            if (head < 0 || links[head] < 0) {
+                if (head >= 0) status[head] = "emerald";
+                emit(head, -1, head, depth, "Return the base case", "An empty or single-node chain has no duplicates.", "BASE");
+                return head;
+            }
+            let next = links[head];
+            while (next >= 0 && values[head] === values[next]) next = links[next];
+            emit(head, next, -1, depth, `Scan the run at #${head}`, "Advance past all equal values. Recurse from the next distinct node.", "DESCEND");
+            const tail = solve(next, depth + 1);
+            if (next !== links[head]) {
+                for (let i = head; i !== next; i = links[i]) status[i] = "crimson";
+                emit(head, next, tail, depth, "Discard the entire duplicate run", "The scan passed more than one node. Return only the deduplicated tail.", "DROP");
+                return tail;
+            }
+            links[head] = tail;
+            status[head] = "emerald";
+            emit(head, -1, head, depth, `Keep node #${head}`, "Point this node at the returned tail and pass its address to the caller.", "KEEP");
+            return head;
+        }
+        const result = solve(values.length ? 0 : -1, 0);
+        emit(-1, -1, result, 0, result < 0 ? "Return NULL" : `Return node #${result}`, "Read the green chain in link order. The labels preserve original node identities.", "RETURN");
         return steps;
     },
 };

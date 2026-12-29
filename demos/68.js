@@ -1,3 +1,88 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ maxWidth, line, result, count, gaps, padding, done }, { svg, label, tile, pill, metrics }) {
+    const dx = Math.min(54, 803 / maxWidth);
+    const x = j => 460 + (j - (maxWidth - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 152);
+    pill(143, 83, 181, `Width ${maxWidth}`, "indigo");
+    label(644, 83, "Gold · gap      Blue · padding", 416, P.textMuted, 14);
+    for (let j = 0; j < maxWidth; ++j) {
+        const ch = line[j];
+        const tone = !ch ? "neutral" : ch !== " " ? "teal" : j >= maxWidth - padding ? "indigo" : "brass";
+        tile(x(j), 133, dx - 3, 41, ch === " " ? "·" : ch ?? "", tone, 17);
+        label(x(j), 177, j + 1, dx, P.textMuted, 12);
+    }
+    metrics(254, [["words on line", count], ["gap widths", gaps.join(" ") || "–", "brass"], ["padding", padding, "indigo"]]);
+    const recent = result.slice(-5);
+    recent.forEach((text, k) => {
+        const y = 319 + k * 35;
+        label(84, y, `#${result.length - recent.length + k + 1}`, 78, P.textMuted, 13);
+        drawCard(svg, 135, y - 15, 748, 30, P.border, 1, P.cardInner, 5);
+        const stride = Math.min(23, 720 / maxWidth);
+        for (let j = 0; j < maxWidth; ++j) {
+            label(509 + (j - (maxWidth - 1) / 2) * stride, y, text[j] === " " ? "·" : text[j], stride - 1,
+                text[j] === " " ? P.textSubtle : done ? P.emerald : P.text, 16);
+        }
+    });
+}
+
 function parseWords(raw) {
     const text = String(raw ?? "").trim();
     if (!text) {
@@ -10,26 +95,8 @@ function parseWords(raw) {
     return words;
 }
 
-function visualizeSpaces(str) {
-    return str.replace(/ /g, "·");
-}
-
-function buildLineCharItems(line, spaceState = "highlight") {
-    return [...line].map((ch) => ({
-        value: ch === " " ? "·" : ch,
-        state: ch === " " ? spaceState : "default",
-    }));
-}
-
-function buildResultMap(lines) {
-    return lines.map((line, idx) => ({
-        key: `Line ${idx}`,
-        value: `"${visualizeSpaces(line)}" (${line.length})`,
-        state: idx === lines.length - 1 ? "active" : "found",
-    }));
-}
-
 export default {
+    stageOnly: true,
     id: 68,
     title: "68. Text Justification — Greedy Line Packing",
     subtitle:
@@ -106,154 +173,41 @@ export default {
         const n = words.length;
         const result = [];
         const steps = [];
-
-        function wordArray(start, end) {
-            return words.map((w, idx) => ({
-                value: w,
-                state: idx >= start && idx < end ? "active" : idx < start ? "muted" : "default",
-            }));
+        function emit(i, count, line, gaps, padding, title, note, badge) {
+            const done = badge === "RETURN";
+            const vars = { i, wordCount: count, line, gaps: gaps.join(", "), padding, result: JSON.stringify(result) };
+            steps.push(frame(title, note, vars, { height: 394 + Math.min(5, result.length) * 35, maxWidth, count,
+                line, gaps: [...gaps], padding, result: [...result], done }, badge, done ? "emerald" : "brass"));
         }
-
-        for (let i = 0; i < n; ) {
+        let wordCount = 0, gaps = [], padding = 0;
+        for (let i = 0; i < n; i += wordCount) {
             let charsLen = 0;
-            let wordCount = 0;
-            while (i + wordCount < n && charsLen + words[i + wordCount].length <= maxWidth - wordCount) {
+            for (wordCount = 0; i + wordCount < n && charsLen + words[i + wordCount].length <= maxWidth - wordCount; ++wordCount) {
                 charsLen += words[i + wordCount].length;
-                wordCount += 1;
             }
-            const isLastLine = i + wordCount >= n;
-            const totalSpaces = maxWidth - charsLen;
-
-            steps.push({
-                title: `Pack Line ${result.length}: words \`[${i}..${i + wordCount - 1}]\` (\`wordCount = ${wordCount}\`)`,
-                note: `Combined word length \`charsLen = ${charsLen}\`, leaving \`${totalSpaces}\` space character(s) to place in width \`${maxWidth}\`.`,
-                activeLine: 6,
-                vars: { i, wordCount, charsLen, totalSpaces, isLastLine },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Line Packing",
-                        items: [
-                            { label: "Line #", value: result.length },
-                            { label: "wordCount", value: wordCount },
-                            { label: "charsLen", value: charsLen },
-                            { label: "Spaces needed", value: totalSpaces, accent: true },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "words (blue = packed into current line)",
-                        items: wordArray(i, i + wordCount),
-                        pointers: [
-                            { index: i, name: "i", position: "top", color: "#2563eb" },
-                            ...(wordCount > 1
-                                ? [{ index: i + wordCount - 1, name: "end", position: "bottom", color: "#0f766e" }]
-                                : []),
-                        ],
-                    },
-                    {
-                        type: "map",
-                        label: "Output Lines (· = space)",
-                        entries: buildResultMap(result),
-                        emptyText: "No lines finalized yet",
-                    },
-                ],
-            });
-
+            const last = i + wordCount === n;
+            const packed = words.slice(i, i + wordCount).join(" ");
+            emit(i, wordCount, packed, Array(wordCount - 1).fill(1), 0, `Pack line ${result.length + 1}`,
+                `Fit ${charsLen} letters with one space per gap. ${maxWidth - packed.length} columns remain.`, "PACK");
             let line = words[i];
-            let baseSpaces = 0;
-            let extraSpaces = 0;
-            const gapInfo = [];
-
+            gaps = [];
             if (wordCount > 1) {
-                baseSpaces = Math.trunc(totalSpaces / (wordCount - 1));
-                extraSpaces = totalSpaces % (wordCount - 1);
-
-                for (let j = 0; j < wordCount - 1; j += 1) {
-                    const count = isLastLine ? 1 : baseSpaces + (j < extraSpaces ? 1 : 0);
-                    gapInfo.push(count);
-                    line += " ".repeat(count);
-                    line += words[i + j + 1];
+                const base = Math.floor((maxWidth - charsLen) / (wordCount - 1));
+                const extra = (maxWidth - charsLen) % (wordCount - 1);
+                for (let j = 0; j < wordCount - 1; ++j) {
+                    const width = last ? 1 : base + Number(j < extra);
+                    gaps.push(width);
+                    line += " ".repeat(width) + words[i + j + 1];
                 }
             }
-
-            const trailingSpaces = maxWidth - line.length;
-            line += " ".repeat(trailingSpaces);
+            padding = maxWidth - line.length;
+            line += " ".repeat(padding);
             result.push(line);
-
-            const modeLabel = isLastLine
-                ? "Last line (left-justified)"
-                : wordCount === 1
-                    ? "Single word (left-justified)"
-                    : `Full justify: gaps [${gapInfo.join(", ")}]`;
-
-            steps.push({
-                title: `Emit Line ${result.length - 1} (${modeLabel})`,
-                note:
-                    wordCount > 1 && !isLastLine
-                        ? `\`baseSpaces = ${baseSpaces}\`, \`extraSpaces = ${extraSpaces}\` distributed to the leftmost gap(s).`
-                        : `Padded with \`${trailingSpaces}\` trailing space(s) to reach width \`${maxWidth}\`.`,
-                activeLine: 17,
-                vars: {
-                    lineIdx: result.length - 1,
-                    baseSpaces,
-                    extraSpaces,
-                    trailingSpaces,
-                    lineLen: line.length,
-                },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Justification Details",
-                        items: [
-                            { label: "Mode", value: isLastLine ? "Last line" : wordCount === 1 ? "Single word" : "Full" },
-                            { label: "baseSpaces", value: baseSpaces },
-                            { label: "extraSpaces", value: extraSpaces },
-                            { label: "Trailing", value: trailingSpaces },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: `Current line (· = space, len = ${line.length})`,
-                        items: buildLineCharItems(line, isLastLine || wordCount === 1 ? "muted" : "highlight"),
-                    },
-                    {
-                        type: "map",
-                        label: "Output Lines (· = space)",
-                        entries: buildResultMap(result),
-                    },
-                ],
-            });
-
-            i += wordCount;
+            emit(i, wordCount, line, gaps, padding, `Write line ${result.length}`, last || wordCount === 1 ?
+                "Left-align this line and pad the right edge." : "Distribute spaces evenly. Give any extra spaces to the leftmost gaps.", "WRITE");
         }
-
-        steps.push({
-            title: `Return \`${result.length}\` Justified Line(s)`,
-            note: `Every line has exact width \`${maxWidth}\`.`,
-            activeLine: 19,
-            vars: { lineCount: result.length, maxWidth },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "maxWidth", value: maxWidth },
-                        { label: "Lines", value: result.length, accent: true },
-                    ],
-                },
-                {
-                    type: "map",
-                    label: "Final Justified Output (· = space)",
-                    entries: result.map((line, idx) => ({
-                        key: `Line ${idx}`,
-                        value: `"${visualizeSpaces(line)}" (${line.length})`,
-                        state: "found",
-                    })),
-                },
-            ],
-        });
-
+        emit(n, wordCount, result.at(-1), gaps, padding, `Return ${result.length} justified line${result.length === 1 ? "" : "s"}`,
+            `Each line spans ${maxWidth} columns. The preview shows up to five recent lines.`, "RETURN");
         return steps;
     },
 };

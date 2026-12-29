@@ -1,3 +1,87 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ s1, s2, s3, i, j, k, matrix, di, dj, height }, { svg, tile, pill, label, arc }) {
+    drawCard(svg, 32, 58, 856, 168);
+    function tape(s, idx, name, y, tone) {
+        pill(102, y, 98, name + "[" + idx + "]", tone);
+        const dx = Math.min(62, 690 / (s.length + 1));
+        for (let p = 0; p <= s.length; ++p)
+            tile(519 + (p - s.length / 2) * dx, y, dx - 5, 38, s[p] ?? "ε",
+                p === idx ? tone : p < idx ? "emerald" : "neutral", 18);
+    }
+    tape(s1, i, "s1", 90, "teal");
+    tape(s2, j, "s2", 142, "indigo");
+    tape(s3, k, "s3", 194, "brass");
+    drawCard(svg, 32, 238, 856, height - 341);
+    const x = c => 517 + (c - s2.length / 2) * 76;
+    const y = r => 309 + 46 * r;
+    pill(112, 263, 119, "i ↓   j →");
+    matrix[0].forEach((_, c) => label(x(c), 263, c, 54, c === j ? P.indigo : P.textMuted));
+    matrix.forEach((row, r) => {
+        label(112, y(r), r, 56, r === i ? P.teal : P.textMuted);
+        row.forEach((v, c) => tile(x(c), y(r), 53, 30, v < 0 ? "·" : v ? "T" : "F",
+            i === r && j === c ? "brass" : v < 0 ? "neutral" : v ? "emerald" : "crimson", 15));
+    });
+    if (di) arc(x(j), y(i) + 16, x(j), y(i + 1) - 16, 0, P.teal);
+    if (dj) arc(x(j) + 28, y(i), x(j + 1) - 28, y(i), 0, P.indigo);
+}
+
 function validateInput(input) {
     const s1 = String(input?.s1 ?? "");
     const s2 = String(input?.s2 ?? "");
@@ -9,6 +93,7 @@ function validateInput(input) {
 }
 
 export default {
+    stageOnly: true,
     id: "97",
     title: "Interleaving String",
     subtitle:
@@ -51,180 +136,48 @@ export default {
         const steps = [];
         const MAX_TRACE_STEPS = 120;
 
-        function strView(label, str, idx, ptrName, color) {
-            return {
-                type: "array",
-                label,
-                items:
-                    str.length > 0
-                        ? str.split("").map((ch, pos) => ({
-                              value: ch,
-                              state: pos < idx ? "found" : pos === idx ? "active" : "default",
-                          }))
-                        : [{ value: '""', state: "muted" }],
-                pointers:
-                    idx >= 0 && idx < str.length
-                        ? [{ index: idx, name: ptrName, position: "top", ...(color ? { color } : {}) }]
-                        : [],
-            };
+        function record(line, i, j, k, title, note, badge, di = 0, dj = 0, final = false) {
+            if (!final && steps.length >= MAX_TRACE_STEPS) return;
+            const result = dp[i][j];
+            steps.push(frame(line, title, note, { i, j, k, result, target: s3[k] ?? "end" },
+                { s1, s2, s3, i, j, k, matrix: dp.map(row => [...row]), di, dj, height: 446 + 46 * m },
+                badge, badge === "FALSE" ? "crimson" : badge === "TRUE" ? "emerald" : "brass"));
         }
-
-        function dpGridView(activeI = -1, activeJ = -1) {
-            const colHeaders = Array.from({ length: n + 1 }, (_, j) => (j < n ? `j=${j}(${s2[j]})` : `j=${j}`));
-            const rowHeaders = Array.from({ length: m + 1 }, (_, i) => (i < m ? `i=${i}(${s1[i]})` : `i=${i}`));
-            const rows = dp.map((row) => row.map((v) => (v === -1 ? "·" : v === 1 ? "T" : "F")));
-            const states = dp.map((row, i) =>
-                row.map((v, j) => {
-                    if (i === activeI && j === activeJ) return "active";
-                    if (v === 1) return "found";
-                    if (v === 0) return "removed";
-                    return "muted";
-                })
-            );
-            return { type: "grid", label: "dp[i][j] memo table (· = -1, T = 1, F = 0)", colHeaders, rowHeaders, rows, states };
-        }
-
-        function record(title, note, activeLine, i, j, k, vars) {
-            if (steps.length >= MAX_TRACE_STEPS) return;
-            steps.push({
-                title,
-                note,
-                activeLine,
-                vars,
-                views: [
-                    {
-                        type: "kv",
-                        label: "DFS State",
-                        items: [
-                            { label: "i", value: i },
-                            { label: "j", value: j },
-                            { label: "k", value: k },
-                            { label: "s3[k]", value: k < s3.length ? `'${s3[k]}'` : "END", accent: true },
-                        ],
-                    },
-                    strView("s1", s1, i, "i"),
-                    strView("s2", s2, j, "j", "#0f766e"),
-                    strView("s3", s3, k, "k", "#b45309"),
-                    dpGridView(i, j),
-                ],
-            });
-        }
-
         function dfs(i, j, k) {
+            const state = "dfs(" + [i,j,k].join(", ") + ")";
             if (k === s3.length) {
-                const ok = i === m && j === n;
-                record(
-                    `Base case \`k == ${s3.length}\` $\\to$ \`${ok}\``,
-                    ok
-                        ? "Both `s1` and `s2` are completely consumed!"
-                        : `Unmatched suffix remains (\`i=${i}/${m}\`, \`j=${j}/${n}\`).`,
-                    2,
-                    i,
-                    j,
-                    k,
-                    { i, j, k, result: ok }
-                );
-                return ok;
+                const match = i === m && j === n;
+                record(2, i,j,k, state + " → " + match, match ? "All three strings end together." :
+                    "The target is exhausted while input characters remain.", match ? "TRUE" : "FALSE");
+                return match;
             }
             if (dp[i][j] !== -1) {
-                record(
-                    `Memo hit \`dp[${i}][${j}] = ${dp[i][j]}\``,
-                    `Return cached result \`${dp[i][j] === 1}\` without re-exploring.`,
-                    4,
-                    i,
-                    j,
-                    k,
-                    { i, j, k, cached: dp[i][j] }
-                );
-                return dp[i][j] === 1;
+                record(4, i,j,k, state + " → " + Boolean(dp[i][j]), "Reuse the memo entry. The target offset is always i + j.", "MEMO HIT");
+                return Boolean(dp[i][j]);
             }
-
             if (i < m && s1[i] === s3[k]) {
-                record(
-                    `Match \`s1[${i}] == s3[${k}] == '${s3[k]}'\``,
-                    `Try advancing \`i\` to \`${i + 1}\` and \`k\` to \`${k + 1}\`.`,
-                    6,
-                    i,
-                    j,
-                    k,
-                    { i, j, k, match: "s1" }
-                );
-                if (dfs(i + 1, j, k + 1)) {
+                record(6, i,j,k, "Try s1 at offset " + i, "The next character matches. Move down one row and advance k.", "TAKE S1", 1);
+                if (dfs(i+1,j,k+1)) {
                     dp[i][j] = 1;
-                    record(
-                        `Cache \`dp[${i}][${j}] = 1\``,
-                        "Taking `s1[i]` succeeded — unwind with `true`.",
-                        7,
-                        i,
-                        j,
-                        k,
-                        { i, j, k, [`dp[${i}][${j}]`]: 1 }
-                    );
+                    record(7, i,j,k, state + " → true", "The row below succeeds. Cache true and skip the second branch.", "TRUE", 1);
                     return true;
                 }
             }
-
             if (j < n && s2[j] === s3[k]) {
-                record(
-                    `Match \`s2[${j}] == s3[${k}] == '${s3[k]}'\``,
-                    `Try advancing \`j\` to \`${j + 1}\` and \`k\` to \`${k + 1}\`.`,
-                    9,
-                    i,
-                    j,
-                    k,
-                    { i, j, k, match: "s2" }
-                );
-                if (dfs(i, j + 1, k + 1)) {
+                record(9, i,j,k, "Try s2 at offset " + j, "The next character matches. Move right one column and advance k.", "TAKE S2", 0, 1);
+                if (dfs(i,j+1,k+1)) {
                     dp[i][j] = 1;
-                    record(
-                        `Cache \`dp[${i}][${j}] = 1\``,
-                        "Taking `s2[j]` succeeded — unwind with `true`.",
-                        10,
-                        i,
-                        j,
-                        k,
-                        { i, j, k, [`dp[${i}][${j}]`]: 1 }
-                    );
+                    record(10, i,j,k, state + " → true", "The next column succeeds. Cache true for this state.", "TRUE", 0, 1);
                     return true;
                 }
             }
-
             dp[i][j] = 0;
-            record(
-                `Dead end at \`(${i}, ${j})\` — cache \`dp[${i}][${j}] = 0\``,
-                `Neither \`s1[${i}]\` nor \`s2[${j}]\` leads to a valid interleaving for \`s3[${k}..]\`.`,
-                11,
-                i,
-                j,
-                k,
-                { i, j, k, [`dp[${i}][${j}]`]: 0 }
-            );
+            record(11, i,j,k, state + " → false", "Neither input can complete the target from here. Cache false and backtrack.", "FALSE");
             return false;
         }
-
-        const answer = dfs(0, 0, 0);
-
-        steps.push({
-            title: `Done — \`isInterleave\` returns \`${answer}\``,
-            note: answer
-                ? `\`"${s3}"\` is a valid interleaving of \`"${s1}"\` and \`"${s2}"\`.`
-                : `\`"${s3}"\` cannot be formed by interleaving \`"${s1}"\` and \`"${s2}"\`.`,
-            activeLine: 15,
-            vars: { answer },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "|s1| + |s2|", value: `${m} + ${n} = ${m + n}` },
-                        { label: "|s3|", value: s3.length },
-                        { label: "Result", value: String(answer), accent: true },
-                    ],
-                },
-                dpGridView(-1, -1),
-            ],
-        });
-
+        const answer = dfs(0,0,0);
+        record(15, 0,0,0, "Return " + answer, answer ? "A path consumes all three strings in order." :
+            "No path consumes both inputs and the entire target together.", answer ? "TRUE" : "FALSE", 0, 0, true);
         return steps;
     },
 };

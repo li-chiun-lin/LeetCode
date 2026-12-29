@@ -1,3 +1,90 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ stack, x, half, value, rule, depth, y }, { svg, label, tile, pill, arc, metrics }) {
+    drawCard(svg, 32, 58, 398, y - 101);
+    pill(231, 85, 242, depth > 6 ? `Latest 6 of ${depth} calls` : "Recursive calls", "indigo");
+    stack.forEach((exp, j) => {
+        const cy = 134 + j * 60;
+        const cx = 195 + j * 14;
+        const active = j === stack.length - 1;
+        tile(cx, cy, 258, 40, `n = ${exp}`, active ? "brass" : "indigo", 17);
+        if (j) arc(cx - 14, cy - 39, cx, cy - 21, 0, P.indigo);
+    });
+    drawCard(svg, 444, 58, 444, y - 101);
+    const mid = (y + 15) / 2;
+    pill(666, mid - 67, 183, "Current expression", "teal");
+    label(666, mid - 22, rule, 400, P.brassBright, 23);
+    arc(666, mid + 1, 666, mid + 32, 0, P.tealBright);
+    label(666, mid + 59, value === null ? "Awaiting recursive call" : fmt(value), 400, P.tealBright, 20);
+    metrics(y, [["base", fmt(x)], ["depth", depth, "brass"], ["half", half === null ? "–" : fmt(half), "indigo"]]);
+}
+
 function fmt(num) {
     if (!Number.isFinite(num)) return String(num);
     if (num === 0) return "0";
@@ -5,6 +92,7 @@ function fmt(num) {
 }
 
 export default {
+    stageOnly: true,
     id: 50,
     title: "50. Pow(x, n)",
     subtitle:
@@ -45,146 +133,37 @@ export default {
         if (!Number.isInteger(n) || n < -2147483648 || n > 2147483647) {
             throw new Error("n must be a 32-bit signed integer.");
         }
-
-        const steps = [];
-        const callStack = [];
-
-        function stackQueue() {
-            return callStack.map((f, idx) => ({
-                value: f,
-                tag: idx === callStack.length - 1 ? "top" : undefined,
-                state: idx === callStack.length - 1 ? "active" : "default",
-            }));
+        const steps = [], stack = [];
+        function emit(exp, title, note, rule, half = null, value = null) {
+            const depth = stack.length;
+            const y = 306 + Math.max(0, Math.min(depth, 6) - 2) * 60;
+            const badge = value === null ? "DESCEND" : depth === 1 ? "RETURN" : "UNWIND";
+            const vars = { x, n: exp, depth, rule, half: half === null ? "–" : fmt(half), returnVal: value === null ? "pending" : fmt(value) };
+            steps.push(frame(title, note, vars, { height: y + 136, stack: stack.slice(-6), x, half, value, rule, depth, y },
+                badge, badge === "RETURN" ? "emerald" : "brass"));
         }
-
         function myPow(exp) {
-            callStack.push(`pow(n=${exp})`);
-            if (exp === 0) {
-                steps.push({
-                    title: "Base case `n == 0` — Return `1.0`",
-                    note: "Any base to the 0-th power returns `1.0`.",
-                    activeLine: 1,
-                    vars: { n: 0, returnVal: "1" },
-                    views: [
-                        { type: "kv", label: "Call Frame", items: [{ label: "n", value: 0 }, { label: "Return", value: "1", accent: true }, { label: "Depth", value: callStack.length }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                callStack.pop();
-                return 1.0;
+            stack.push(exp);
+            let value;
+            if (exp === 0 || exp === -1) {
+                value = exp === 0 ? 1 : 1 / x;
+                emit(exp, `Base case at ${exp}`, exp === 0 ? "An exponent of zero returns one." :
+                    "Stop at −1 and return the reciprocal.", exp === 0 ? "1" : "1 / x", null, value);
+            } else {
+                const even = exp % 2 === 0;
+                const next = even ? exp / 2 : exp < 0 ? (exp + 1) / 2 : (exp - 1) / 2;
+                const rule = even ? "half × half" : exp < 0 ? "half × half / x" : "x × half × half";
+                emit(exp, `Recurse with n = ${next}`, "Halve the exponent toward zero and save the operation for the return.", rule);
+                const half = myPow(next);
+                value = even ? half * half : exp < 0 ? half * half / x : x * half * half;
+                emit(exp, `Return ${fmt(value)}`, even ? "Square the result of the smaller call." :
+                    exp < 0 ? "Square the result and divide by x for the remaining negative power." :
+                        "Multiply x by the smaller result twice for the remaining positive power.", rule, half, value);
             }
-
-            if (exp === -1) {
-                const res = 1 / x;
-                steps.push({
-                    title: `Base case \`n == -1\` — Return \`1 / ${fmt(x)} = ${fmt(res)}\``,
-                    note: "Stop recursing at `-1` to avoid shifting further below zero.",
-                    activeLine: 2,
-                    vars: { n: -1, returnVal: fmt(res) },
-                    views: [
-                        { type: "kv", label: "Call Frame", items: [{ label: "n", value: -1 }, { label: "Return", value: fmt(res), accent: true }, { label: "Depth", value: callStack.length }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                callStack.pop();
-                return res;
-            }
-
-            if (exp % 2 === 0) {
-                const sub = Math.trunc(exp / 2);
-                steps.push({
-                    title: `\`n = ${exp}\` (even) $\\to$ call \`myPow(x, ${sub})\``,
-                    note: "Will return `half * half` on unwind.",
-                    activeLine: 4,
-                    vars: { n: exp, sub },
-                    views: [
-                        { type: "kv", label: "Descend (Even)", items: [{ label: "n", value: exp }, { label: "Next n", value: sub, accent: true }, { label: "Depth", value: callStack.length }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                const half = myPow(sub);
-                const res = half * half;
-                steps.push({
-                    title: `Unwind \`n = ${exp}\`: \`half * half = ${fmt(half)}² = ${fmt(res)}\``,
-                    note: `Returned \`${fmt(res)}\`.`,
-                    activeLine: 5,
-                    vars: { n: exp, half: fmt(half), returnVal: fmt(res) },
-                    views: [
-                        { type: "kv", label: "Unwind (Even)", items: [{ label: "n", value: exp }, { label: "half", value: fmt(half) }, { label: "Return", value: fmt(res), accent: true }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                callStack.pop();
-                return res;
-            }
-
-            if (exp < 0) {
-                const sub = Math.trunc((exp + 1) / 2);
-                steps.push({
-                    title: `\`n = ${exp}\` (odd negative) $\\to$ call \`myPow(x, ${sub})\``,
-                    note: "Steps toward `0` via `(n + 1) / 2`; will return `half * half / x`.",
-                    activeLine: 7,
-                    vars: { n: exp, sub },
-                    views: [
-                        { type: "kv", label: "Descend (Odd Neg)", items: [{ label: "n", value: exp }, { label: "Next n", value: sub, accent: true }, { label: "Depth", value: callStack.length }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                const half = myPow(sub);
-                const res = (half * half) / x;
-                steps.push({
-                    title: `Unwind \`n = ${exp}\`: \`half² / x = ${fmt(res)}\``,
-                    note: `Returned \`${fmt(res)}\`.`,
-                    activeLine: 8,
-                    vars: { n: exp, half: fmt(half), returnVal: fmt(res) },
-                    views: [
-                        { type: "kv", label: "Unwind (Odd Neg)", items: [{ label: "n", value: exp }, { label: "half", value: fmt(half) }, { label: "Return", value: fmt(res), accent: true }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                callStack.pop();
-                return res;
-            }
-
-            const sub = Math.trunc((exp - 1) / 2);
-            steps.push({
-                title: `\`n = ${exp}\` (odd positive) $\\to$ call \`myPow(x, ${sub})\``,
-                note: "Will return `x * half * half` on unwind.",
-                activeLine: 10,
-                vars: { n: exp, sub },
-                views: [
-                    { type: "kv", label: "Descend (Odd Pos)", items: [{ label: "n", value: exp }, { label: "Next n", value: sub, accent: true }, { label: "Depth", value: callStack.length }] },
-                    { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                ],
-            });
-            const half = myPow(sub);
-            const res = x * half * half;
-            steps.push({
-                title: `Unwind \`n = ${exp}\`: \`x * half² = ${fmt(res)}\``,
-                note: `Returned \`${fmt(res)}\`.`,
-                activeLine: 11,
-                vars: { n: exp, half: fmt(half), returnVal: fmt(res) },
-                views: [
-                    { type: "kv", label: "Unwind (Odd Pos)", items: [{ label: "n", value: exp }, { label: "half", value: fmt(half) }, { label: "Return", value: fmt(res), accent: true }] },
-                    { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                ],
-            });
-            callStack.pop();
-            return res;
+            stack.pop();
+            return value;
         }
-
-        const ans = myPow(n);
-
-        steps.push({
-            title: `Done — \`pow(${fmt(x)}, ${n}) = ${fmt(ans)}\``,
-            note: "Completed binary exponentiation in $O(\\log |n|)$ steps.",
-            activeLine: n === 0 ? 1 : n === -1 ? 2 : n % 2 === 0 ? 5 : n < 0 ? 8 : 11,
-            vars: { x: fmt(x), n, result: fmt(ans) },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Base x", value: fmt(x) }, { label: "Exponent n", value: n }, { label: "Result", value: fmt(ans), accent: true }] },
-            ],
-        });
-
+        myPow(n);
         return steps;
     },
 };

@@ -1,3 +1,95 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ matrix, r, c, height, details, badge, ...state }, { svg, label, tile, pill, arc }) {
+    const m = matrix.length, n = matrix[0].length, h = height - 164;
+    const dx = Math.min(94, 542 / n), dy = Math.min(80, 432 / m);
+    const x = j => 329 + (j - (n - 1) / 2) * dx;
+    const y = i => 68 + h / 2 + (i - (m - 1) / 2) * dy;
+    drawCard(svg, 32, 58, 591, h);
+    for (let j = 0; j < n; ++j) label(x(j), y(0) - dy / 2 - 9, j, 35, P.textMuted, 13);
+    matrix.forEach((row, i) => {
+        label(x(0) - dx / 2 - 11, y(i), i, 25, P.textMuted, 13);
+        row.forEach((v, j) => {
+            const tone = color(i, j, v);
+            tile(x(j), y(i), dx - 14, dy - 14, v, tone);
+        });
+    });
+    const stride = (h + 8) / details.length;
+    details.forEach(([name, value, tone], i) => {
+        const top = 58 + i * stride, mid = top + stride / 2;
+        drawCard(svg, 638, top, 250, stride - 8);
+        pill(763, mid - 20, 188, name, tone);
+        label(763, mid + 13, value, 223, TONES[tone].fg, 19);
+    });
+
+    function color(i, j, v) {
+        if (r === i && c === j) return "brass";
+        if (badge === "ROW" && i === r || badge === "COLUMN" && j === c) return "teal";
+        if (!v) return badge === "RETURN" ? "emerald" : "crimson";
+        return !i || !j ? "indigo" : "neutral";
+    }
+    if (badge === "MARK") {
+        for (let j = c; j > 0; --j) arc(x(j) - dx / 2 + 6, y(r), x(j) - dx / 2 - 6, y(r), 0);
+        for (let i = r; i > 0; --i) arc(x(c), y(i) - dy / 2 + 6, x(c), y(i) - dy / 2 - 6, 0);
+    }
+}
+
 function parseMatrix(text) {
     if (typeof text !== "string" || text.trim().length === 0) {
         throw new Error("matrix must be provided as semicolon-separated rows of integers.");
@@ -29,26 +121,8 @@ function parseMatrix(text) {
     return matrix;
 }
 
-function cloneMatrix(m) {
-    return m.map((r) => [...r]);
-}
-
-function makeMatrixView(matrix, states, label = "matrix") {
-    return {
-        type: "grid",
-        label,
-        colHeaders: matrix[0].map((_, c) => `c${c}`),
-        rowHeaders: matrix.map((_, r) => `r${r}`),
-        rows: matrix.map((r) => r.map((v) => String(v))),
-        states,
-    };
-}
-
-function makeStates(m, n, fill = "default") {
-    return Array.from({ length: m }, () => Array(n).fill(fill));
-}
-
 export default {
+    stageOnly: true,
     id: 73,
     title: "73. Set Matrix Zeroes — In-Place Markers & Bitmask",
     subtitle:
@@ -93,199 +167,43 @@ export default {
         const n = matrix[0].length;
         let flag = 0;
         const steps = [];
-
-        const flagLabel = () => `${flag} (col0: ${flag & 1 ? "yes" : "no"}, row0: ${flag & 2 ? "yes" : "no"})`;
-
-        steps.push({
-            title: "Initial Matrix & `flag = 0`",
-            note: "Bit `1` of `flag` records if column `0` originally has a `0`; bit `2` records if row `0` originally has a `0`.",
-            activeLine: 1,
-            vars: { m, n, flag },
-            views: [
-                {
-                    type: "kv",
-                    label: "Marker State",
-                    items: [
-                        { label: "Phase", value: "Init" },
-                        { label: "Size", value: `${m} × ${n}` },
-                        { label: "flag", value: flagLabel() },
-                    ],
-                },
-                makeMatrixView(cloneMatrix(matrix), makeStates(m, n)),
-            ],
-        });
-
-        if (matrix[0][0] === 0) flag = 3;
-        for (let r = 0; r < m; r += 1) {
-            if (matrix[r][0] === 0) {
-                flag |= 1;
-                break;
-            }
+        function emit(r, c, title, note, badge) {
+            const details = [["flag", flag.toString(2).padStart(2, "0"), "brass"],
+                ["clear column 0", flag & 1 ? "yes" : "no", "indigo"], ["clear row 0", flag & 2 ? "yes" : "no", "teal"]];
+            const vars = { r, c, flag, matrix: JSON.stringify(matrix) };
+            steps.push(frame(title, note, vars, { height: 164 + Math.max(282, Math.min(432, m * 80) + 46),
+                matrix: matrix.map(row => [...row]), r, c, details, badge }, badge, badge === "RETURN" ? "emerald" : "brass"));
         }
-        for (let c = 0; c < n; c += 1) {
-            if (matrix[0][c] === 0) {
-                flag |= 2;
-                break;
-            }
+        emit(-1, -1, "Reserve the first row and column", "Red cells contain zeros. Save the original border conditions before writing markers.", "START");
+        if (!matrix[0][0]) flag = 3;
+        for (let r = 0; r < m; ++r) {
+            if (!matrix[r][0]) { flag |= 1; break; }
         }
-
-        const borderStates = makeStates(m, n);
-        for (let r = 0; r < m; r += 1) borderStates[r][0] = flag & 1 ? "highlight" : "active";
-        for (let c = 0; c < n; c += 1) borderStates[0][c] = flag & 2 ? "highlight" : "active";
-        if (matrix[0][0] === 0) borderStates[0][0] = "removed";
-
-        steps.push({
-            title: "Scan First Column & First Row into `flag`",
-            note: "Finished checking border lines. `flag` is now `" + flag + "` (binary `" + flag.toString(2).padStart(2, "0") + "`).",
-            activeLine: 6,
-            vars: { flag, zeroCol0: Boolean(flag & 1), zeroRow0: Boolean(flag & 2) },
-            views: [
-                {
-                    type: "kv",
-                    label: "Marker State",
-                    items: [
-                        { label: "Phase", value: "Check Borders" },
-                        { label: "flag", value: flagLabel(), accent: true },
-                    ],
-                },
-                makeMatrixView(cloneMatrix(matrix), borderStates),
-            ],
-        });
-
-        const markedCells = [];
-        for (let r = 1; r < m; r += 1) {
-            for (let c = 1; c < n; c += 1) {
-                if (matrix[r][c] === 0) {
-                    matrix[r][0] = 0;
-                    matrix[0][c] = 0;
-                    markedCells.push([r, c]);
+        for (let c = 0; c < n; ++c) {
+            if (!matrix[0][c]) { flag |= 2; break; }
+        }
+        emit(-1, -1, "Save border flags", "The low bit controls the first column. The high bit controls the first row.", "FLAGS");
+        for (let r = 1; r < m; ++r) {
+            for (let c = 1; c < n; ++c) {
+                if (!matrix[r][c]) {
+                    matrix[r][0] = matrix[0][c] = 0;
+                    emit(r, c, `Mark row ${r} and column ${c}`, "Write a zero at each end of the highlighted dependencies.", "MARK");
                 }
             }
         }
-
-        const markStates = makeStates(m, n);
-        for (const [r, c] of markedCells) {
-            markStates[r][c] = "active";
-            markStates[r][0] = "highlight";
-            markStates[0][c] = "highlight";
+        function clearRow(r, from) {
+            for (let c = from; c < n; ++c) matrix[r][c] = 0;
+            emit(r, -1, `Clear row ${r}`, r ? "Its first cell is a zero marker." : "The saved high bit requires this row to be zero.", "ROW");
         }
-
-        steps.push({
-            title: "Mark Inner Zeroes in Row `0` & Column `0`",
-            note: markedCells.length
-                ? "Found $" + markedCells.length + "$ inner zero(es); set `matrix[r][0] = 0` and `matrix[0][c] = 0` as markers."
-                : "No inner zeroes found in rows `1..m-1`, columns `1..n-1`.",
-            activeLine: 9,
-            vars: { innerZeroes: markedCells.length, flag },
-            views: [
-                {
-                    type: "kv",
-                    label: "Marker State",
-                    items: [
-                        { label: "Phase", value: "Mark" },
-                        { label: "Inner zeroes", value: markedCells.length },
-                        { label: "flag", value: flagLabel() },
-                    ],
-                },
-                makeMatrixView(cloneMatrix(matrix), markStates),
-            ],
-        });
-
-        const rowZeroStates = makeStates(m, n);
-        for (let r = 1; r < m; r += 1) {
-            if (matrix[r][0] === 0) {
-                rowZeroStates[r][0] = "highlight";
-                for (let c = 1; c < n; c += 1) {
-                    matrix[r][c] = 0;
-                    rowZeroStates[r][c] = "removed";
-                }
-            }
+        function clearColumn(c, from) {
+            for (let r = from; r < m; ++r) matrix[r][c] = 0;
+            emit(-1, c, `Clear column ${c}`, c ? "Its top cell is a zero marker." : "The saved low bit requires this column to be zero.", "COLUMN");
         }
-
-        steps.push({
-            title: "Zero Out Marked Inner Rows",
-            note: "For each row `r >= 1` with `matrix[r][0] == 0`, set all inner cells `matrix[r][1..n-1] = 0`.",
-            activeLine: 12,
-            vars: { flag },
-            views: [
-                {
-                    type: "kv",
-                    label: "Marker State",
-                    items: [
-                        { label: "Phase", value: "Zero Marked Rows" },
-                        { label: "flag", value: flagLabel() },
-                    ],
-                },
-                makeMatrixView(cloneMatrix(matrix), rowZeroStates),
-            ],
-        });
-
-        const colZeroStates = makeStates(m, n);
-        for (let c = 1; c < n; c += 1) {
-            if (matrix[0][c] === 0) {
-                colZeroStates[0][c] = "highlight";
-                for (let r = 1; r < m; r += 1) {
-                    matrix[r][c] = 0;
-                    colZeroStates[r][c] = "removed";
-                }
-            }
-        }
-
-        steps.push({
-            title: "Zero Out Marked Inner Columns",
-            note: "For each column `c >= 1` with `matrix[0][c] == 0`, set all inner cells `matrix[1..m-1][c] = 0`.",
-            activeLine: 15,
-            vars: { flag },
-            views: [
-                {
-                    type: "kv",
-                    label: "Marker State",
-                    items: [
-                        { label: "Phase", value: "Zero Marked Columns" },
-                        { label: "flag", value: flagLabel() },
-                    ],
-                },
-                makeMatrixView(cloneMatrix(matrix), colZeroStates),
-            ],
-        });
-
-        const finalStates = makeStates(m, n);
-        if (flag & 1) {
-            for (let r = 0; r < m; r += 1) {
-                matrix[r][0] = 0;
-                finalStates[r][0] = "removed";
-            }
-        }
-        if (flag & 2) {
-            for (let c = 0; c < n; c += 1) {
-                matrix[0][c] = 0;
-                finalStates[0][c] = "removed";
-            }
-        }
-        for (let r = 0; r < m; r += 1) {
-            for (let c = 0; c < n; c += 1) {
-                if (matrix[r][c] === 0 && finalStates[r][c] === "default") finalStates[r][c] = "found";
-            }
-        }
-
-        steps.push({
-            title: "Apply `flag` to First Column & First Row — Done",
-            note: "Cleared first column (`flag & 1` = `" + (flag & 1) + "`) and first row (`flag & 2` = `" + (flag & 2 ? 1 : 0) + "`). Matrix updated in place.",
-            activeLine: flag & 2 ? 17 : 16,
-            vars: { flag, done: true },
-            views: [
-                {
-                    type: "kv",
-                    label: "Marker State",
-                    items: [
-                        { label: "Phase", value: "Solved" },
-                        { label: "flag", value: flagLabel(), accent: true },
-                    ],
-                },
-                makeMatrixView(cloneMatrix(matrix), finalStates),
-            ],
-        });
-
+        for (let r = 1; r < m; ++r) if (!matrix[r][0]) clearRow(r, 1);
+        for (let c = 1; c < n; ++c) if (!matrix[0][c]) clearColumn(c, 1);
+        if (flag & 1) clearColumn(0, 0);
+        if (flag & 2) clearRow(0, 0);
+        emit(-1, -1, "Matrix updated in place", "Green cells show the final zeros after applying both saved flags.", "RETURN");
         return steps;
     },
 };

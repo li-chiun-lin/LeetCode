@@ -1,24 +1,95 @@
-function buildQueueItems(dirs, highlightEnd = null, highlightState = "active") {
-    return dirs.map((name, idx) => {
-        let state = "default";
-        if (highlightEnd === "back" && idx === dirs.length - 1) state = highlightState;
-        if (highlightEnd === "front" && idx === 0) state = highlightState;
-        return {
-            value: name,
-            tag: idx === 0 ? "front" : idx === dirs.length - 1 ? "back" : undefined,
-            state,
-        };
-    });
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
 }
 
-function buildTokenItems(tokens, currentIdx, statesByIdx = {}) {
-    return tokens.map((tok, idx) => ({
-        value: tok,
-        state: statesByIdx[idx] ?? (idx < currentIdx ? "muted" : idx === currentIdx ? "active" : "default"),
-    }));
+function paint({ tokens, dirs, i, result }, { svg, label, tile, pill, arc, metrics }) {
+    drawCard(svg, 32, 58, 856, 250);
+    function strip(items, y, start, active) {
+        const shown = items.slice(start, start + 7);
+        if (!shown.length) label(460, y, "∅", 120, P.textMuted);
+        const dx = 798 / Math.max(1, shown.length);
+        shown.forEach((word, j) => {
+            const index = start + j;
+            const tone = index === active ? "brass" : y === 124 ? "indigo" : "teal";
+            tile(61 + (j + 0.5) * dx, y, dx - 9, 42, word, tone);
+        });
+        if (start) label(46, y, "…", 22);
+        if (start + shown.length < items.length) label(874, y, "…", 22);
+    }
+    pill(460, 82, 158, `Tokens · ${tokens.length}`, "indigo");
+    strip(tokens, 124, Math.max(0, i - 3), i);
+    arc(460, 150, 460, 192, 0);
+    strip(dirs, 220, i < tokens.length ? Math.max(0, dirs.length - 7) : 0, -1);
+    label(460, 274, `front  ←  deque · ${dirs.length}  →  back`, 640, P.tealBright);
+    metrics(351, [["canonical path", result || "…", "emerald"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 71,
     title: "71. Simplify Path — Deque Normalization",
     subtitle:
@@ -77,239 +148,30 @@ export default {
         const tokens = replaced.split(/\s+/).filter((t) => t.length > 0);
         const dirs = [];
         const steps = [];
-
-        steps.push({
-            title: "Replace `'/'` with `' '` and Tokenize",
-            note: "Turning slashes into spaces yields $" + tokens.length + "$ non-empty tokens: " + (tokens.length ? tokens.map((t) => "`" + t + "`").join(", ") : "none") + ".",
-            activeLine: 1,
-            vars: { path, tokenCount: tokens.length, "dirs.size()": 0 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Tokenize" },
-                        { label: "path", value: path },
-                        { label: "Tokens", value: tokens.length },
-                        { label: "result", value: '""' },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "Extracted Tokens (ss >> token)",
-                    items: tokens.length ? buildTokenItems(tokens, -1) : [{ value: "(none)", state: "muted" }],
-                },
-                {
-                    type: "queue",
-                    label: "dirs (deque)",
-                    frontLabel: "front",
-                    backLabel: "back",
-                    emptyText: "Empty deque",
-                    items: [],
-                },
-            ],
-        });
-
-        for (let i = 0; i < tokens.length; i += 1) {
+        let result = "";
+        function emit(i, title, note, badge) {
+            const vars = { i, token: tokens[i] ?? "–", dirs: dirs.join("/"), result };
+            steps.push(frame(title, note, vars, { height: 487, tokens, dirs: [...dirs], i, result }, badge, badge === "RETURN" ? "emerald" : "brass"));
+        }
+        emit(-1, "Split the path", "Replace slashes with spaces and read nonempty tokens from the stream.", "START");
+        for (let i = 0; i < tokens.length; ++i) {
             const token = tokens[i];
             if (token === "..") {
-                const popped = dirs.length > 0 ? dirs.pop() : null;
-                steps.push({
-                    title: "Token `\"..\"` — " + (popped ? "Pop `\"" + popped + "\"` from Back" : "Already at Root"),
-                    note: popped
-                        ? "Moved up one level by removing `\"" + popped + "\"` from the back of `dirs`."
-                        : "`dirs` is empty, so `\"..\"` cannot go above `/`.",
-                    activeLine: 7,
-                    vars: { token, popped: popped ?? "none", "dirs.size()": dirs.length },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Execution State",
-                            items: [
-                                { label: "Phase", value: "Process Token" },
-                                { label: "token", value: `"${token}"` },
-                                { label: "Action", value: popped ? `pop_back("${popped}")` : "no-op (empty)", accent: Boolean(popped) },
-                                { label: "dirs.size()", value: dirs.length },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "Extracted Tokens (ss >> token)",
-                            items: buildTokenItems(tokens, i, { [i]: "removed" }),
-                            pointers: [{ index: i, name: "token", position: "top" }],
-                        },
-                        {
-                            type: "queue",
-                            label: "dirs (deque)",
-                            frontLabel: "front",
-                            backLabel: "back",
-                            emptyText: "Empty deque",
-                            items: buildQueueItems(dirs),
-                        },
-                    ],
-                });
+                const popped = dirs.pop();
+                emit(i, "Move up one directory", popped ? `Remove ${popped} from the back.` : "Already at the root. Stay here.", "PARENT");
             } else if (token === ".") {
-                steps.push({
-                    title: "Token `\".\"` — Ignore Current Directory",
-                    note: "A single period refers to the current directory, so `dirs` stays unchanged.",
-                    activeLine: 8,
-                    vars: { token, "dirs.size()": dirs.length },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Execution State",
-                            items: [
-                                { label: "Phase", value: "Process Token" },
-                                { label: "token", value: `"${token}"` },
-                                { label: "Action", value: "ignore" },
-                                { label: "dirs.size()", value: dirs.length },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "Extracted Tokens (ss >> token)",
-                            items: buildTokenItems(tokens, i, { [i]: "muted" }),
-                            pointers: [{ index: i, name: "token", position: "top" }],
-                        },
-                        {
-                            type: "queue",
-                            label: "dirs (deque)",
-                            frontLabel: "front",
-                            backLabel: "back",
-                            emptyText: "Empty deque",
-                            items: buildQueueItems(dirs),
-                        },
-                    ],
-                });
+                emit(i, "Stay in this directory", "A single dot leaves the deque unchanged.", "SKIP");
             } else {
                 dirs.push(token);
-                steps.push({
-                    title: "Token `\"" + token + "\"` — Push to Back of `dirs`",
-                    note: "`\"" + token + "\"` is a valid directory or file name, so append it to the back of `dirs`.",
-                    activeLine: 10,
-                    vars: { token, "dirs.size()": dirs.length },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Execution State",
-                            items: [
-                                { label: "Phase", value: "Process Token" },
-                                { label: "token", value: `"${token}"` },
-                                { label: "Action", value: `push_back("${token}")`, accent: true },
-                                { label: "dirs.size()", value: dirs.length },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "Extracted Tokens (ss >> token)",
-                            items: buildTokenItems(tokens, i, { [i]: "found" }),
-                            pointers: [{ index: i, name: "token", position: "top" }],
-                        },
-                        {
-                            type: "queue",
-                            label: "dirs (deque)",
-                            frontLabel: "front",
-                            backLabel: "back",
-                            emptyText: "Empty deque",
-                            items: buildQueueItems(dirs, "back", "active"),
-                        },
-                    ],
-                });
+                emit(i, "Append a directory", "Push the selected token onto the back of the deque.", "PUSH");
             }
         }
-
-        if (dirs.length === 0) {
-            steps.push({
-                title: "Empty `dirs` — Return `\"/\"`",
-                note: "No directories remain after processing all tokens, so the canonical path is the root `\"/\"`.",
-                activeLine: 14,
-                vars: { "dirs.size()": 0, result: "/" },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Phase", value: "Finished" },
-                            { label: "dirs.size()", value: 0 },
-                            { label: "result", value: "/", accent: true },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "Extracted Tokens (ss >> token)",
-                        items: tokens.length ? buildTokenItems(tokens, tokens.length) : [{ value: "(none)", state: "muted" }],
-                    },
-                    {
-                        type: "queue",
-                        label: "dirs (deque)",
-                        frontLabel: "front",
-                        backLabel: "back",
-                        emptyText: "Empty deque",
-                        items: [],
-                    },
-                ],
-            });
-            return steps;
+        if (!dirs.length) result = "/";
+        while (dirs.length) {
+            result += "/" + dirs.shift();
+            emit(tokens.length, "Consume the front", "Append a slash and the first remaining directory to the output.", "BUILD");
         }
-
-        let result = "";
-        while (dirs.length > 0) {
-            const front = dirs.shift();
-            result += "/" + front;
-            steps.push({
-                title: "Pop Front `\"" + front + "\"` — Append to `result`",
-                note: "Draining from the front preserves root-to-target order: `result` is now `\"" + result + "\"`.",
-                activeLine: 18,
-                vars: { front, result, "dirs.size()": dirs.length },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "Phase", value: "Assemble" },
-                            { label: "Popped front", value: `"${front}"` },
-                            { label: "dirs.size()", value: dirs.length },
-                            { label: "result", value: `"${result}"`, accent: true },
-                        ],
-                    },
-                    {
-                        type: "queue",
-                        label: "dirs (deque)",
-                        frontLabel: "front",
-                        backLabel: "back",
-                        emptyText: "Empty deque",
-                        items: buildQueueItems(dirs, "front", "highlight"),
-                    },
-                ],
-            });
-        }
-
-        steps.push({
-            title: "Return Canonical Path `\"" + result + "\"`",
-            note: "All directory segments have been joined with single leading slashes and no trailing slash.",
-            activeLine: 21,
-            vars: { result },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Solved" },
-                        { label: "Original", value: path },
-                        { label: "result", value: `"${result}"`, accent: true },
-                    ],
-                },
-                {
-                    type: "queue",
-                    label: "dirs (deque)",
-                    frontLabel: "front",
-                    backLabel: "back",
-                    emptyText: "Drained",
-                    items: [],
-                },
-            ],
-        });
-
+        emit(tokens.length, "Return the canonical path", "The deque is empty. The root alone retains a trailing slash.", "RETURN");
         return steps;
     },
 };

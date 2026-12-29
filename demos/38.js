@@ -1,3 +1,143 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ n, term, source, output, runs, recursive, depth }, { svg, label, tile, pill, arc, metrics }) {
+    drawCard(svg, 32, 58, 856, 77);
+    pill(122, 96, 145, recursive ? "Call stack" : "Terms", "indigo");
+    for (let i = 0; i < n; ++i) {
+        const k = recursive ? n - i : i + 1;
+        const active = recursive ? i < depth : k <= term;
+        tile(242 + i * 84, 96, 62, 41, k, k === term ? "brass" : active ? "teal" : "neutral");
+    }
+    if (source) {
+        drawCard(svg, 32, 148, 856, 190);
+        label(94, 191, "read", 90, P.textMuted, 14);
+        label(94, 294, "say", 90, P.textMuted, 14);
+        const stride = Math.min(151, 722 / runs.length);
+        runs.forEach(([count, digit], i) => {
+            const x = 510 + stride * (i - (runs.length - 1) / 2);
+            tile(x, 191, stride - 10, 45, digit.repeat(count), "indigo");
+            arc(x, 216, x, 269, 0, P.tealBright);
+            tile(x - stride * 0.22, 294, stride * 0.41, 42, count, "brass");
+            tile(x + stride * 0.22, 294, stride * 0.41, 42, digit, "teal");
+        });
+    }
+    metrics(source ? 381 : 178, [["term", term, "indigo"], [recursive ? "depth" : "remaining passes", recursive ? depth : n - term, "brass"],
+        ["output", output || "pending", "emerald"]]);
+}
+
+function sequence(input, recursive) {
+    const n = validateN(input), steps = [];
+    function emit(term, source, output, runs, title, note, badge) {
+        const depth = n - term + 1;
+        const vars = { n, term, source, result: output, ...(recursive ? { depth, allocBytes: source ? source.length * 2 + 1 : output ? 2 : 0 } : {}) };
+        steps.push(frame(title, note, vars, { height: source ? 517 : 314, n, term, source, output, runs: runs.slice(), recursive, depth },
+            badge, badge === "RETURN" ? "emerald" : "brass"));
+    }
+    function encode(source, term) {
+        const runs = [];
+        let digit = source[0], count = recursive ? 0 : 1, output = "";
+        function flush(final) {
+            runs.push([count, digit]);
+            output += String(count) + digit;
+            emit(term, source, output, runs, final && term === n ? `Return ${output}` : `Append ${count} followed by ${digit}`,
+                !final ? "A digit change ends this run. Gold gives the count and teal gives the digit." :
+                    recursive ? "Finish the last run, terminate the buffer and free the previous term." :
+                        "Finish the last run and replace the current string.", final && term === n ? "RETURN" : "ENCODE");
+        }
+        for (let i = recursive ? 0 : 1; i < source.length; ++i) {
+            if (source[i] === digit) ++count;
+            else {
+                flush(false);
+                digit = source[i];
+                count = 1;
+            }
+        }
+        flush(true);
+        return output;
+    }
+    function solve(k) {
+        if (k === 1) {
+            emit(1, "", "1", [], "Base case", "Allocate two bytes for 1 and its terminator.", n === 1 ? "RETURN" : "BASE");
+            return "1";
+        }
+        emit(k, "", "", [], `Request term ${k - 1}`, "Wait for the previous string before allocating the output buffer.", "DESCEND");
+        return encode(solve(k - 1), k);
+    }
+    if (recursive) solve(n);
+    else {
+        let s = "1";
+        emit(1, "", s, [], "Start with 1", `Apply nextTerm ${n - 1} times.`, n === 1 ? "RETURN" : "START");
+        for (let term = 2; term <= n; ++term) s = encode(s, term);
+    }
+    return steps;
+}
+
 function validateN(input) {
     const n = input?.n;
     if (!Number.isInteger(n) || n < 1 || n > 8) {
@@ -6,19 +146,8 @@ function validateN(input) {
     return n;
 }
 
-function rleEncode(term) {
-    const runs = [];
-    let i = 0;
-    while (i < term.length) {
-        let j = i;
-        while (j < term.length && term[j] === term[i]) j += 1;
-        runs.push(`${j - i}${term[i]}`);
-        i = j;
-    }
-    return { next: runs.join(""), runs };
-}
-
 const approach1 = {
+    stageOnly: true,
     name: "Approach 1: Recursive Run-Length Encoding (C)",
     subtitle:
         "Recurses down to `n == 1` (`\"1\"`), allocates `strlen(prevStart) * 2 + 1`, encodes runs into `result`, and calls `free(prevStart)` with zero memory leaks.",
@@ -48,82 +177,12 @@ const approach1 = {
         "}",
     ],
     trace(input) {
-        const n = validateN(input);
-        const steps = [];
-        const callStack = [];
-
-        function stackQueue() {
-            return callStack.map((f, idx) => ({
-                value: f,
-                tag: idx === callStack.length - 1 ? "top" : undefined,
-                state: idx === callStack.length - 1 ? "active" : "default",
-            }));
-        }
-
-        function solve(cur) {
-            callStack.push(`countAndSay(${cur})`);
-            if (cur === 1) {
-                steps.push({
-                    title: "Base case `n == 1` — Return `\"1\"` (`malloc(2)`)",
-                    note: "Reached bottom of recursion; begin unwinding, encoding, and freeing intermediate buffers.",
-                    activeLine: 4,
-                    vars: { n: 1, result: "1" },
-                    views: [
-                        { type: "kv", label: "Recursion State", items: [{ label: "n", value: 1 }, { label: "Return", value: "1", accent: true }] },
-                        { type: "array", label: "result", items: [{ value: "1", state: "found" }] },
-                        { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                    ],
-                });
-                callStack.pop();
-                return "1";
-            }
-
-            steps.push({
-                title: `Descend: \`countAndSay(${cur})\` calls \`countAndSay(${cur - 1})\``,
-                note: `Wait for \`prevStart = countAndSay(${cur - 1})\` before allocating \`2 * len + 1\`.`,
-                activeLine: 6,
-                vars: { n: cur, depth: callStack.length },
-                views: [
-                    { type: "kv", label: "Recursion State", items: [{ label: "Current n", value: cur }, { label: "Calling", value: `n = ${cur - 1}` }] },
-                    { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                ],
-            });
-
-            const prev = solve(cur - 1);
-            const { next, runs } = rleEncode(prev);
-
-            steps.push({
-                title: `Unwind \`n = ${cur}\`: encode \`"${prev}"\` $\\to$ \`"${next}"\`, \`free(prevStart)\``,
-                note: `Grouped into \`${runs.length}\` run(s): \`[${runs.join(", ")}]\`; freed \`prevStart\`.`,
-                activeLine: 20,
-                vars: { n: cur, prev, result: next, allocBytes: prev.length * 2 + 1 },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Run-Length Encode",
-                        items: [
-                            { label: "n", value: cur },
-                            { label: "prev", value: prev },
-                            { label: "Alloc Bytes", value: prev.length * 2 + 1 },
-                            { label: "result", value: next, accent: true },
-                        ],
-                    },
-                    { type: "array", label: `prev (freed after encode)`, items: [...prev].map((c) => ({ value: c, state: "highlight" })) },
-                    { type: "array", label: `result (length ${next.length})`, items: [...next].map((c) => ({ value: c, state: "found" })) },
-                    { type: "queue", label: "Call Stack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue() },
-                ],
-            });
-
-            callStack.pop();
-            return next;
-        }
-
-        solve(n);
-        return steps;
+        return sequence(input, true);
     },
 };
 
 const approach2 = {
+    stageOnly: true,
     name: "Approach 2: Iterative Run-Length Encoding (C++)",
     subtitle:
         "Starts with `s = \"1\"` and iteratively applies `nextTerm(s)` `n - 1` times without recursion.",
@@ -147,61 +206,12 @@ const approach2 = {
         "}",
     ],
     trace(input) {
-        const n = validateN(input);
-        const steps = [];
-        let s = "1";
-
-        steps.push({
-            title: "Init `s = \"1\"` (term 1)",
-            note: n === 1 ? "`--n` becomes `0`; return `\"1\"`." : `Apply \`nextTerm\` \`${n - 1}\` time(s).`,
-            activeLine: 13,
-            vars: { step: 1, s },
-            views: [
-                { type: "kv", label: "Term Progress", items: [{ label: "Term", value: `1 / ${n}` }, { label: "s", value: s, accent: true }] },
-                { type: "array", label: "s", items: [{ value: "1", state: "found" }] },
-            ],
-        });
-
-        for (let term = 2; term <= n; term += 1) {
-            const { next, runs } = rleEncode(s);
-            steps.push({
-                title: `Term ${term}: \`nextTerm("${s}")\` $\\to$ \`"${next}"\``,
-                note: `Runs emitted: \`[${runs.join(", ")}]\`.`,
-                activeLine: 14,
-                vars: { term, prev: s, next },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Term Progress",
-                        items: [
-                            { label: "Term", value: `${term} / ${n}` },
-                            { label: "prev", value: s },
-                            { label: "s (updated)", value: next, accent: true },
-                        ],
-                    },
-                    { type: "array", label: "prev s", items: [...s].map((c) => ({ value: c, state: "highlight" })) },
-                    { type: "array", label: "new s", items: [...next].map((c) => ({ value: c, state: "found" })) },
-                ],
-            });
-            s = next;
-        }
-
-        steps.push({
-            title: `Return \`"${s}"\``,
-            note: `Completed ${n}-th term of the Count and Say sequence iteratively.`,
-            activeLine: 15,
-            vars: { n, result: s },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Term", value: n }, { label: "Result", value: s, accent: true }] },
-                { type: "array", label: "s", items: [...s].map((c) => ({ value: c, state: "found" })) },
-            ],
-        });
-
-        return steps;
+        return sequence(input, false);
     },
 };
 
 export default {
+    stageOnly: true,
     id: 38,
     title: "38. Count and Say",
     presets: [

@@ -1,3 +1,105 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                paint(state, { svg, label, tile, pill });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ board, fixed, r, c, box, masks, digit, badge, count }, { svg, label, tile, pill }) {
+    const error = badge === "CONFLICT";
+    const solved = badge === "SOLVED" || badge === "VALID";
+    drawCard(svg, 32, 58, 434, 433);
+    for (let i = 0; i < 9; ++i) {
+        label(83 + 43 * i, 77, i, 30, i === c ? P.brassBright : P.textMuted, 12);
+        label(48, 112 + 43 * i, i, 25, i === r ? P.brassBright : P.textMuted, 12);
+    }
+    board.forEach((row, a) => row.forEach((v, b) => {
+        const sameBox = Math.floor(a / 3) * 3 + Math.floor(b / 3) === box;
+        const peer = a === r || b === c || sameBox;
+        const active = a === r && b === c;
+        const collision = error && peer && v === String(digit) && a * 9 + b <= r * 9 + c;
+        const tone = collision ? "crimson" : active ? "brass" : peer ? "indigo" : "neutral";
+        const x = 83 + 43 * b, y = 112 + 43 * a;
+        const ink = TONES[tone];
+        drawCard(svg, x - 20, y - 20, 40, 40, active || collision ? ink.border : P.border, 1, ink.fill, 4);
+        const placed = fixed ? !fixed[a][b] : solved || a * 9 + b < r * 9 + c;
+        label(x, y, v === "." ? "·" : v, 34, v === "." ? P.textSubtle :
+            active || collision ? ink.fg : placed ? P.emerald : P.text, 21);
+    }));
+    for (const i of [3, 6]) {
+        drawCard(svg, 61 + 43 * i, 91, 2, 386, P.brass, 0, P.brass, 1);
+        drawCard(svg, 62, 90 + 43 * i, 386, 2, P.brass, 0, P.brass, 1);
+    }
+    const names = [`Row ${r}`, `Column ${c}`, `Box ${box}`];
+    masks.forEach((mask, i) => {
+        const y = 58 + i * 110;
+        drawCard(svg, 482, y, 406, 98);
+        pill(560, y + 24, 122, names[i], "indigo");
+        label(784, y + 24, mask.toString(2).padStart(9, "0"), 170, P.textMuted, 14);
+        for (let d = 1; d <= 9; ++d) {
+            const used = mask & (1 << (d - 1));
+            tile(521 + 41 * (d - 1), y + 65, 35, 37, d,
+                d === digit && error && used ? "crimson" : d === digit ? "brass" : used ? "teal" : "neutral", 16);
+        }
+    });
+    drawCard(svg, 482, 388, 406, 103);
+    label(685, 414, fixed ? "Placements and reversals" : "Filled cells checked", 370, P.textMuted, 14);
+    label(685, 448, count, 366, P.tealBright, 24);
+    label(685, 475, "Teal digits are set in the mask", 368, P.textMuted, 12);
+}
+
+function recorder(board, fixed, rowMask, colMask, boxMask, steps) {
+    return function emit(r, c, digit, count, title, note, badge, tone, extra = {}) {
+        const box = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        const masks = [rowMask[r], colMask[c], boxMask[box]];
+        const vars = { r, c, box, digit, count, rowMask: masks[0], colMask: masks[1], boxMask: masks[2], ...extra };
+        steps.push(frame(title, note, vars,
+            { height: 597, board: board.map(row => [...row]), fixed, r, c, box, masks, digit, badge, count }, badge, tone));
+    };
+}
+
 function parseSudoku(raw) {
     const rows = String(raw ?? "").trim().split("/");
     if (rows.length !== 9 || rows.some((r) => r.length !== 9 || /[^1-9.]/.test(r))) {
@@ -6,15 +108,8 @@ function parseSudoku(raw) {
     return rows.map((r) => [...r]);
 }
 
-function maskDigits(mask) {
-    const digits = [];
-    for (let d = 0; d < 9; d += 1) {
-        if (mask & (1 << d)) digits.push(d + 1);
-    }
-    return digits.length ? `{${digits.join(",")}}` : "∅";
-}
-
 export default {
+    stageOnly: true,
     id: 36,
     title: "36. Valid Sudoku",
     subtitle:
@@ -58,102 +153,33 @@ export default {
     ],
     trace(input) {
         const board = parseSudoku(input?.board);
-        const headers = ["0", "1", "2", "3", "4", "5", "6", "7", "8"];
         const rowMask = new Array(9).fill(0);
         const colMask = new Array(9).fill(0);
         const boxMask = new Array(9).fill(0);
         const steps = [];
-
-        for (let r = 0; r < 9; r += 1) {
-            for (let c = 0; c < 9; c += 1) {
-                const ch = board[r][c];
-                if (ch === ".") continue;
-                const bit = 1 << (Number(ch) - 1);
-                const boxIdx = Math.floor(r / 3) * 3 + Math.floor(c / 3);
-                const conflicts = [];
-                if (rowMask[r] & bit) conflicts.push(`rowMask[${r}]`);
-                if (colMask[c] & bit) conflicts.push(`colMask[${c}]`);
-                if (boxMask[boxIdx] & bit) conflicts.push(`boxMask[${boxIdx}]`);
-
-                if (conflicts.length > 0) {
-                    const states = Array.from({ length: 9 }, (_, ri) =>
-                        Array.from({ length: 9 }, (_, ci) => {
-                            if (ri === r && ci === c) return "removed";
-                            const bi = Math.floor(ri / 3) * 3 + Math.floor(ci / 3);
-                            if (ri === r || ci === c || bi === boxIdx) return "highlight";
-                            return ri < r ? "found" : "default";
-                        })
-                    );
-                    steps.push({
-                        title: `Conflict at \`(${r}, ${c})\` digit \`'${ch}'\` (${conflicts.join(" & ")}) — Return \`false\``,
-                        note: `Bit \`1 << ${Number(ch) - 1}\` already set in \`${conflicts.join(" and ")}\`.`,
-                        activeLine: 8,
-                        vars: { r, c, boxIdx, digit: ch, conflict: conflicts.join(", ") },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Bitmask Collision",
-                                items: [
-                                    { label: "Cell", value: `(${r}, ${c})` },
-                                    { label: "boxIdx", value: boxIdx },
-                                    { label: "Digit", value: ch },
-                                    { label: "Collision", value: conflicts.join(", "), accent: true },
-                                ],
-                            },
-                            { type: "grid", label: `Board (conflict at (${r}, ${c}))`, colHeaders: headers, rowHeaders: headers, rows: board, states },
-                        ],
-                    });
+        const emit = recorder(board, null, rowMask, colMask, boxMask, steps);
+        let count = 0;
+        for (let r = 0; r < 9; ++r) {
+            for (let c = 0; c < 9; ++c) {
+                if (board[r][c] === ".") continue;
+                const digit = Number(board[r][c]);
+                const bit = 1 << (digit - 1);
+                const box = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+                ++count;
+                if ((rowMask[r] | colMask[c] | boxMask[box]) & bit) {
+                    const conflicts = ["row", "column", "box"].filter((_, i) => [rowMask[r], colMask[c], boxMask[box]][i] & bit);
+                    emit(r, c, digit, count, `Duplicate ${digit} at (${r}, ${c})`,
+                        `The ${conflicts.join(" and ")} already contain this digit. Return false immediately.`, "CONFLICT", "crimson", { valid: false });
                     return steps;
                 }
-
                 rowMask[r] |= bit;
                 colMask[c] |= bit;
-                boxMask[boxIdx] |= bit;
+                boxMask[box] |= bit;
+                emit(r, c, digit, count, `Register ${digit} at (${r}, ${c})`,
+                    `Bit ${digit - 1} was clear in all three masks. Set it and continue in row order.`, "CHECK");
             }
-
-            const states = Array.from({ length: 9 }, (_, ri) =>
-                Array.from({ length: 9 }, (_, ci) => {
-                    if (ri === r) return board[ri][ci] !== "." ? "active" : "highlight";
-                    return ri < r && board[ri][ci] !== "." ? "found" : "default";
-                })
-            );
-            steps.push({
-                title: `Row \`${r}\` scanned cleanly (\`rowMask[${r}] = ${maskDigits(rowMask[r])}\`)`,
-                note: `Updated \`rowMask[${r}]\`, \`colMask[0..8]\`, and overlapping \`boxMask\` entries in one pass.`,
-                activeLine: 9,
-                vars: { r, rowDigits: maskDigits(rowMask[r]) },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Single-Pass Bitmask State",
-                        items: [
-                            { label: "Row Completed", value: r, accent: true },
-                            { label: `rowMask[${r}]`, value: maskDigits(rowMask[r]) },
-                        ],
-                    },
-                    { type: "grid", label: `Board (row ${r} complete)`, colHeaders: headers, rowHeaders: headers, rows: board, states },
-                ],
-            });
         }
-
-        steps.push({
-            title: "All 81 cells valid in single pass — Return `true`",
-            note: "No bit collisions across rows, columns, or $3 \\times 3$ sub-boxes.",
-            activeLine: 12,
-            vars: { valid: true },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Return", value: "true", accent: true }] },
-                {
-                    type: "grid",
-                    label: "Valid Sudoku Board",
-                    colHeaders: headers,
-                    rowHeaders: headers,
-                    rows: board,
-                    states: board.map((row) => row.map((v) => (v !== "." ? "found" : "default"))),
-                },
-            ],
-        });
-
+        emit(8, 8, 0, count, "Return true", "All filled cells passed the row, column and box checks.", "VALID", "emerald", { valid: true });
         return steps;
     },
 };

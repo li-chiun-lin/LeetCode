@@ -1,4 +1,94 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ n, i, left, right, total, dp, stack }, { svg, tile, label, pill, metrics }) {
+    drawCard(svg, 32, 58, 856, 224);
+    pill(460, 84, 440, "countTrees   " + stack.join(" → "), "indigo");
+    const split = i >= 0;
+    if (split) {
+        for (const side of [-1, 1]) {
+            const x = 460 + side * 216;
+            const ink = side < 0 ? TONES.indigo : TONES.teal;
+            svg.appendChild(svgEl("line", { x1: 460, y1: 137, x2: x, y2: 201, stroke: ink.border, "stroke-width": 2 }));
+            tile(x, 201, 224, 43, (side < 0 ? "L  •  " + i : "R  •  " + (n - i - 1)) + " keys", side < 0 ? "indigo" : "teal");
+            label(x, 251, (side < 0 ? left : right) + " shapes", 230, ink.fg);
+        }
+        label(460, 213, "×", 60, P.brassBright, 28);
+    }
+    const cy = split ? 137 : 163;
+    svg.appendChild(svgEl("circle", { cx: 460, cy, r: 28, fill: P.brassBg, stroke: P.brass, "stroke-width": 2 }));
+    label(460, cy, split ? i + 1 : n === 0 ? "∅" : n === 1 ? 1 : "C" + n, 45, P.brassBright, 20);
+    if (!split) label(460, 238, "C(" + n + ") = " + total, 420, P.tealBright, 21);
+    metrics(325, [["keys", n], ["root rank", split ? i + 1 : "–", "brass"],
+        ["contribution", split ? left * right : "–"], ["count so far", total, "emerald"]]);
+    drawCard(svg, 32, 369, 856, 99);
+    const dx = Math.min(98, 826 / dp.length);
+    dp.forEach((value, j) => {
+        const x = 460 + (j - (dp.length - 1) / 2) * dx;
+        label(x, 393, j < 2 ? "base " + j : "dp[" + j + "]", dx - 3, P.textMuted, 12);
+        tile(x, 433, dx - 5, 42, j < 2 ? 1 : value || "·", j === n ? "brass" :
+            split && j === i ? "indigo" : split && j === n - i - 1 ? "teal" : value ? "emerald" : "neutral", 17);
+    });
+}
+
 export default {
+    stageOnly: true,
     id: "96",
     title: "Unique Binary Search Trees",
     subtitle:
@@ -34,170 +124,33 @@ export default {
         const dp = new Array(target + 1).fill(0);
         const stack = [];
         const steps = [];
-        const MAX_TRACE_STEPS = 120;
-
-        function dpView(activeIdx = -1, deps = [], done = false) {
-            const pointers = [];
-            if (activeIdx >= 0 && activeIdx < dp.length) {
-                pointers.push({ index: activeIdx, name: "n", position: "top" });
-            }
-            return {
-                type: "array",
-                label: "dp[0..target] (cached Catalan counts)",
-                items: dp.map((val, idx) => ({
-                    value: idx < 2 ? `${val || 1}*` : val === 0 ? "—" : val,
-                    state:
-                        done && idx === target
-                            ? "found"
-                            : idx === activeIdx
-                              ? "active"
-                              : deps.includes(idx)
-                                ? "highlight"
-                                : val > 0
-                                  ? "found"
-                                  : "default",
-                })),
-                pointers,
-            };
+        function record(n, line, badge, title, note, i = -1, left = 0, right = 0) {
+            const total = n < 2 ? 1 : dp[n];
+            steps.push(frame(line, title, note, { n, i, left, right, total },
+                { n, i, left, right, total, dp: [...dp], stack: stack.length ? [...stack] : [n], height: 571 },
+                badge, line === 11 ? "emerald" : "brass"));
         }
-
-        function record(title, note, activeLine, activeIdx, deps, vars, treeView = null) {
-            if (steps.length >= MAX_TRACE_STEPS) return;
-            const views = [
-                {
-                    type: "kv",
-                    label: "Recurrence State",
-                    items: [
-                        { label: "n", value: activeIdx },
-                        { label: "dp[n]", value: activeIdx < 2 ? 1 : dp[activeIdx], accent: true },
-                        { label: "Stack Depth", value: stack.length },
-                    ],
-                },
-                dpView(activeIdx, deps),
-            ];
-            if (treeView) views.push(treeView);
-            views.push({
-                type: "queue",
-                label: "Call Stack",
-                frontLabel: "bottom",
-                backLabel: "top",
-                emptyText: "(empty)",
-                items: stack.map((f, idx) => ({
-                    value: f,
-                    state: idx === stack.length - 1 ? "active" : "highlight",
-                })),
-            });
-            steps.push({ title, note, activeLine, vars, views });
-        }
-
         function countTrees(n) {
-            stack.push(`count(${n})`);
+            stack.push(n);
             if (n < 2) {
-                const baseTree = {
-                    type: "tree",
-                    mode: "binary",
-                    label: `Base Case (n = ${n})`,
-                    emptyText: "∅ (1 empty shape)",
-                    root: n === 1 ? { val: "1", state: "found", sublabel: "1 shape" } : null,
-                };
-                record(`Base case \`countTrees(${n}) = 1\``, "An empty or 1-node tree has exactly $1$ shape.", 2, n, [], {
-                    n,
-                    returned: 1,
-                }, baseTree);
-                stack.pop();
-                return 1;
+                record(n, 2, "BASE CASE", "Return one shape", n ? "One key forms a single leaf." : "An empty subtree supplies one choice.");
+            } else if (dp[n]) {
+                record(n, 4, "MEMO HIT", "Reuse C(" + n + ") = " + dp[n], "This size was fully counted in an earlier call.");
+            } else {
+                for (let i = 0; i < n; ++i) {
+                    const left = countTrees(i), right = countTrees(n - 1 - i);
+                    const before = dp[n];
+                    dp[n] += left * right;
+                    record(n, 6, "ACCUMULATE", "dp[" + n + "] = " + before + " + " + left + " × " + right + " = " + dp[n],
+                        "Pair every left shape with every right shape for root rank " + (i + 1) + ".", i, left, right);
+                }
             }
-            if (dp[n]) {
-                const memoTree = {
-                    type: "tree",
-                    mode: "binary",
-                    label: `Cached Subproblem (n = ${n})`,
-                    root: { val: `n=${n}`, state: "found", sublabel: `${dp[n]} shapes` },
-                };
-                record(
-                    `Memo hit: \`dp[${n}] = ${dp[n]}\``,
-                    `Already computed count for \`n = ${n}\`, return cached value immediately.`,
-                    4,
-                    n,
-                    [n],
-                    { n, cached: dp[n] },
-                    memoTree
-                );
-                stack.pop();
-                return dp[n];
-            }
-
-            for (let i = 0; i < n; i += 1) {
-                const leftCount = countTrees(i);
-                const rightCount = countTrees(n - 1 - i);
-                dp[n] += leftCount * rightCount;
-                const splitTree = {
-                    type: "tree",
-                    mode: "binary",
-                    label: `Root Split: ${i} left, ${n - 1 - i} right`,
-                    root: {
-                        val: `r=${i + 1}`,
-                        state: "active",
-                        sublabel: `+${leftCount * rightCount} shapes`,
-                        leftEdgeState: "highlight",
-                        rightEdgeState: "highlight",
-                        left: {
-                            val: `L (${i})`,
-                            state: i < 2 ? "found" : "highlight",
-                            sublabel: `${leftCount} ${leftCount === 1 ? "shape" : "shapes"}`,
-                        },
-                        right: {
-                            val: `R (${n - 1 - i})`,
-                            state: n - 1 - i < 2 ? "found" : "highlight",
-                            sublabel: `${rightCount} ${rightCount === 1 ? "shape" : "shapes"}`,
-                        },
-                    },
-                };
-                record(
-                    `\`n = ${n}\`, split \`i = ${i}\`: \`+${leftCount} * ${rightCount}\` $\\to$ \`dp[${n}] = ${dp[n]}\``,
-                    `Left size \`${i}\` (${leftCount} shapes) $\\times$ right size \`${n - 1 - i}\` (${rightCount} shapes).`,
-                    6,
-                    n,
-                    [i, n - 1 - i],
-                    { n, i, leftSize: i, rightSize: n - 1 - i, leftCount, rightCount, [`dp[${n}]`]: dp[n] },
-                    splitTree
-                );
-            }
-
             stack.pop();
-            return dp[n];
+            return n < 2 ? 1 : dp[n];
         }
-
         const answer = countTrees(target);
-
-        steps.push({
-            title: `Done — \`numTrees(${target}) = ${answer}\``,
-            note: `Catalan number $C_{${target}} = ${answer}$ unique binary search tree(s). (* Base cases \`n < 2\` return \`1\` directly without storing in \`dp\`.)`,
-            activeLine: 11,
-            vars: { n: target, answer },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "n", value: target },
-                        { label: "Unique BSTs", value: answer, accent: true },
-                    ],
-                },
-                dpView(target, [], true),
-                {
-                    type: "tree",
-                    mode: "binary",
-                    label: `Total Unique BSTs for n = ${target}`,
-                    root: {
-                        val: `n=${target}`,
-                        state: "found",
-                        sublabel: `${answer} ${answer === 1 ? "shape" : "shapes"}`,
-                    },
-                },
-            ],
-        });
-
+        record(target, 11, "COMPLETE", "Return " + answer + " unique tree shapes",
+            target === 1 ? "One key gives the base case." : "The sum includes every possible root rank exactly once.");
         return steps;
     },
 };

@@ -1,19 +1,98 @@
-const MAX_TRACE_STEPS = 130;
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
 
-function formatBin(i, n) {
-    return "0b" + i.toString(2).padStart(n, "0");
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
 }
 
-function buildNumsView(nums, bitmask, activeIdx = null) {
-    return nums.map((val, idx) => {
-        const picked = ((bitmask >> idx) & 1) === 1;
-        let state = picked ? "found" : "muted";
-        if (idx === activeIdx) state = picked ? "highlight" : "active";
-        return { value: `${val}`, state };
+function paint({ values, mask, active, details, recent, height }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(123, 716 / values.length);
+    const x = i => 500 + (i - (values.length - 1) / 2) * dx;
+    drawCard(svg, 32, 58, 856, 198);
+    label(86, 103, "bit", 74, P.textMuted);
+    label(86, 206, "value", 74, P.textMuted);
+    values.forEach((v, i) => {
+        const bit = mask >> i & 1;
+        const tone = i === active ? "brass" : bit ? "teal" : "neutral";
+        tile(x(i), 103, dx - 14, 38, bit, tone);
+        if (bit) arc(x(i), 126, x(i), 181, 0, TONES[tone].fg);
+        else if (i === active) pill(x(i), 154, 65, "skip");
+        tile(x(i), 206, dx - 14, 42, v, tone);
+    });
+    metrics(299, details);
+    recent.forEach((row, j) => {
+        const y = 367 + Math.floor(j / 3) * 39;
+        const x = 176 + j % 3 * 284;
+        label(x - 115, y, `#${row.number}`, 47, P.textMuted, 14);
+        tile(x + 22, y, 220, 33, `[${row.items.join(", ")}]`, "emerald", 15);
     });
 }
 
+const MAX_TRACE_STEPS = 130;
+
 export default {
+    stageOnly: true,
     id: 78,
     title: "78. Subsets — Bitmask Enumeration",
     subtitle:
@@ -69,187 +148,31 @@ export default {
         const bound = 1 << n;
         const result = [];
         const steps = [];
-        let truncated = false;
-
-        const MAX_TREE_NODES = 42;
-        let treeNodeCount = 1;
-        let treeCapped = false;
-        let nextNodeId = 1;
-
-        const rootNode = {
-            id: 0,
-            val: "[]",
-            sublabel: "bit 0",
-            edgeLabel: "",
-            state: "default",
-            edgeState: "default",
-            branchMap: new Map(),
-            children: [],
-        };
-
-        function insertMaskPath(maskInt) {
-            let cur = rootNode;
-            const pathIds = new Set([rootNode.id]);
-            const prefix = [];
-            for (let bit = 0; bit < n; bit += 1) {
-                const take = (maskInt >> bit) & 1;
-                if (take) prefix.push(nums[bit]);
-                let child = cur.branchMap.get(take);
-                if (!child) {
-                    if (treeNodeCount >= MAX_TREE_NODES) {
-                        treeCapped = true;
-                        return { pathIds, leafId: null };
-                    }
-                    child = {
-                        id: nextNodeId++,
-                        val: `[${prefix.join(",")}]`,
-                        sublabel: bit + 1 < n ? `bit ${bit + 1}` : formatBin(maskInt, n),
-                        edgeLabel: take ? `+${nums[bit]}` : `-${nums[bit]}`,
-                        state: "default",
-                        edgeState: "default",
-                        branchMap: new Map(),
-                        children: [],
-                    };
-                    cur.branchMap.set(take, child);
-                    cur.children.push(child);
-                    treeNodeCount += 1;
-                }
-                pathIds.add(child.id);
-                cur = child;
-            }
-            cur.state = "found";
-            return { pathIds, leafId: cur.id };
+        function emit(mask, active, subset, title, note, badge) {
+            const done = badge === "RETURN";
+            if (!done && steps.length >= MAX_TRACE_STEPS) return;
+            const recent = (done ? result : result.slice(-3)).map((items, j, rows) => ({ items, number: result.length - rows.length + j + 1 }));
+            const details = [["mask", mask, "indigo"], ["current subset", `[${subset.join(", ")}]`, "brass"], ["saved", `${result.length} / ${bound}`, "emerald"]];
+            const vars = { mask, active, subset: subset.join(", "), count: result.length };
+            if (done) vars.result = JSON.stringify(result);
+            steps.push(frame(title, note, vars, { height: 436 + Math.ceil(recent.length / 3) * 39, values: nums, mask, active, details, recent },
+                badge, done || badge === "SAVE" ? "emerald" : "brass"));
         }
-
-        function snapshotTree(activePathIds = new Set(), currentId = null, currentState = null) {
-            function clone(node, isRoot) {
-                const onPath = activePathIds.has(node.id);
-                const isCurrent = node.id === currentId;
-                let state = node.state;
-                if (isCurrent) {
-                    state = currentState || "active";
-                } else if (onPath && node.state === "default") {
-                    state = "highlight";
-                }
-                const edgeState = isRoot
-                    ? "default"
-                    : onPath
-                        ? "active"
-                        : node.edgeState;
-                const out = {
-                    val: node.val,
-                    state,
-                    children: node.children.map((ch) => clone(ch, false)),
-                };
-                if (node.sublabel) out.sublabel = node.sublabel;
-                if (!isRoot && node.edgeLabel) out.edgeLabel = node.edgeLabel;
-                if (!isRoot && edgeState !== "default") out.edgeState = edgeState;
-                if (isCurrent) out.pointers = [{ name: "cur" }];
-                return out;
-            }
-            const label = treeCapped
-                ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)`
-                : "Decision Tree";
-            return {
-                type: "tree",
-                mode: "nary",
-                label,
-                root: clone(rootNode, true),
-            };
-        }
-
-        const pushStep = (step) => {
-            if (steps.length < MAX_TRACE_STEPS - 1) steps.push(step);
-            else truncated = true;
-        };
-
-        const resultEntries = () =>
-            result.map((s, idx) => ({
-                key: formatBin(idx, n),
-                value: `[${s.join(", ")}]`,
-                state: idx === result.length - 1 ? "found" : "default",
-            }));
-
-        pushStep({
-            title: `Compute \`bound = 1 << ${n} = ${bound}\``,
-            note: "Enumerate every integer `i` from `0` to `" + (bound - 1) + "`; each bit position selects an element of `nums`.",
-            activeLine: 2,
-            vars: { n, bound },
-            views: [
-                {
-                    type: "kv",
-                    label: "Enumeration State",
-                    items: [
-                        { label: "n", value: n },
-                        { label: "bound (2^n)", value: bound },
-                        { label: "Collected", value: 0 },
-                    ],
-                },
-                snapshotTree(new Set([rootNode.id]), rootNode.id, "active"),
-                { type: "array", label: "nums (bit index = array index)", items: buildNumsView(nums, 0) },
-                { type: "map", label: "result", entries: [], emptyText: "Empty" },
-            ],
-        });
-
-        for (let i = 0; i < bound; i += 1) {
+        for (let i = 0; i < bound; ++i) {
             const subset = [];
-            let idx = 0;
-            let mask = i;
-
+            let idx = 0, mask = i;
             while (mask) {
-                if (mask & 1) {
-                    subset.push(nums[idx]);
-                }
-                idx += 1;
+                if (mask & 1) subset.push(nums[idx]);
+                if (n <= 4 || !(mask >> 1)) emit(i, idx, subset, `Inspect bit ${idx}`,
+                    `Bit zero is on the left. ${mask & 1 ? "Append the corresponding value." : "Leave this value out."} Shift the working mask right.`, "BIT");
+                ++idx;
                 mask >>= 1;
             }
-
             result.push(subset);
-            const { pathIds, leafId } = insertMaskPath(i);
-            pushStep({
-                title: `\`i = ${i}\` (\`${formatBin(i, n)}\`) -> \`[${subset.join(", ")}]\``,
-                note: subset.length
-                    ? "Selected indices where bit is `1` to form `subset = [" + subset.join(", ") + "]`."
-                    : "`mask == 0`, so no bits are set; append the empty subset `[]`.",
-                activeLine: 13,
-                vars: { i, binary: formatBin(i, n), subset: `[${subset.join(", ")}]`, count: result.length },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Enumeration State",
-                        items: [
-                            { label: "i (mask)", value: `${i} (${formatBin(i, n)})` },
-                            { label: "subset", value: `[${subset.join(", ")}]`, accent: true },
-                            { label: "Collected", value: `${result.length} / ${bound}` },
-                        ],
-                    },
-                    snapshotTree(pathIds, leafId, "found"),
-                    { type: "array", label: "nums (green = bit 1, muted = bit 0)", items: buildNumsView(nums, i) },
-                    { type: "map", label: "result", entries: resultEntries() },
-                ],
-            });
+            emit(i, -1, subset, `Save subset ${i + 1}`, i ? "The scan has consumed all set bits. Advance to the next mask." :
+                "Mask zero selects no values. Save the empty subset first.", "SAVE");
         }
-
-        const noteSuffix = truncated ? " (Intermediate steps capped for playback; all subsets generated.)" : "";
-        steps.push({
-            title: `Return All ${result.length} Subsets`,
-            note: "Finished enumerating bitmasks `0.." + (bound - 1) + "`." + noteSuffix,
-            activeLine: 15,
-            vars: { totalSubsets: result.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Result Summary",
-                    items: [
-                        { label: "Phase", value: "Solved" },
-                        { label: "Total Subsets", value: result.length, accent: true },
-                    ],
-                },
-                snapshotTree(new Set(), null, null),
-                { type: "map", label: "result", entries: resultEntries() },
-            ],
-        });
-
+        emit(bound - 1, -1, result.at(-1), `Return ${bound} subsets`, "Every mask has been visited once. The table shows all subsets in mask order.", "RETURN");
         return steps;
     },
 };

@@ -1,3 +1,96 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ matrix, r, c, height, details, badge, ...state }, { svg, label, tile, pill, arc }) {
+    const m = matrix.length, n = matrix[0].length, h = height - 164;
+    const dx = Math.min(94, 542 / n), dy = Math.min(80, 432 / m);
+    const x = j => 329 + (j - (n - 1) / 2) * dx;
+    const y = i => 68 + h / 2 + (i - (m - 1) / 2) * dy;
+    drawCard(svg, 32, 58, 591, h);
+    for (let j = 0; j < n; ++j) label(x(j), y(0) - dy / 2 - 9, j, 35, P.textMuted, 13);
+    matrix.forEach((row, i) => {
+        label(x(0) - dx / 2 - 11, y(i), i, 25, P.textMuted, 13);
+        row.forEach((v, j) => {
+            const tone = color(i, j, v);
+            tile(x(j), y(i), dx - 14, dy - 14, v, tone);
+        });
+    });
+    const stride = (h + 8) / details.length;
+    details.forEach(([name, value, tone], i) => {
+        const top = 58 + i * stride, mid = top + stride / 2;
+        drawCard(svg, 638, top, 250, stride - 8);
+        pill(763, mid - 20, 188, name, tone);
+        label(763, mid + 13, value, 223, TONES[tone].fg, 19);
+    });
+
+    function color(i, j) {
+        if (i === r && j === c) return badge === "FOUND" ? "emerald" : "brass";
+        if (badge === "MISS") return "neutral";
+        if (c >= 0) return i === r && j >= state.left && j <= state.right ? "teal" : "neutral";
+        if (i === r) return j === 0 || j === n - 1 ? "brass" : "teal";
+        return i >= state.top && i <= state.bottom ? "indigo" : "neutral";
+    }
+    if (r > 0 && badge !== "MISS") {
+        const j = Math.max(0, c);
+        arc(x(j), y(r) - dy / 2 - 6, x(j), y(r) - dy / 2 + 6, 0);
+    }
+}
+
 function parseMatrix(text) {
     if (typeof text !== "string" || text.trim().length === 0) {
         throw new Error("matrix must be provided as semicolon-separated rows of integers.");
@@ -16,6 +109,7 @@ function parseMatrix(text) {
         }
         return vals;
     });
+    if (!matrix.length) throw new Error("matrix must contain at least one row.");
     const cols = matrix[0].length;
     if (matrix.some((r) => r.length !== cols)) {
         throw new Error("All rows in matrix must have the same length.");
@@ -35,18 +129,8 @@ function parseMatrix(text) {
     return matrix;
 }
 
-function makeGrid(matrix, states) {
-    return {
-        type: "grid",
-        label: "matrix",
-        colHeaders: matrix[0].map((_, c) => `c${c}`),
-        rowHeaders: matrix.map((_, r) => `r${r}`),
-        rows: matrix.map((r) => r.map((v) => String(v))),
-        states,
-    };
-}
-
 export default {
+    stageOnly: true,
     id: 74,
     title: "74. Search a 2D Matrix — Two-Phase Binary Search",
     subtitle:
@@ -111,225 +195,43 @@ export default {
         let bottom = m - 1;
         let midRow = 0;
         const steps = [];
-
-        steps.push({
-            title: "Start Phase 1: Row Binary Search",
-            note: "Search rows `[0, " + bottom + "]` for a row whose range `[matrix[midRow][0], matrix[midRow][" + lastCol + "]]` contains $" + target + "$.",
-            activeLine: 2,
-            vars: { target, top, bottom, lastCol },
-            views: [
-                {
-                    type: "kv",
-                    label: "Search State",
-                    items: [
-                        { label: "Phase", value: "Row Search" },
-                        { label: "target", value: target },
-                        { label: "top .. bottom", value: `${top} .. ${bottom}` },
-                    ],
-                },
-                makeGrid(matrix, Array.from({ length: m }, () => Array(n).fill("default"))),
-            ],
-        });
-
+        let left = 0, right = lastCol;
+        function emit(r, c, title, note, badge) {
+            const details = [["target", target, "brass"], ["rows", `[${top}, ${bottom}]`, "indigo"],
+                ["columns", `[${left}, ${right}]`, "teal"]];
+            const vars = { top, bottom, left, right, r, c, target, result: badge === "FOUND" ? true : badge === "MISS" ? false : "pending" };
+            steps.push(frame(title, note, vars, { ...vars, height: 164 + Math.max(282, Math.min(432, m * 80) + 46),
+                matrix, details, badge }, badge, badge === "FOUND" ? "emerald" : badge === "MISS" ? "crimson" : "brass"));
+        }
         while (top <= bottom) {
-            midRow = Math.trunc((bottom - top) / 2) + top;
-            const lo = matrix[midRow][0];
-            const hi = matrix[midRow][lastCol];
-            const states = matrix.map((_, r) =>
-                Array.from({ length: n }, () => {
-                    if (r < top || r > bottom) return "muted";
-                    if (r === midRow) return lo <= target && target <= hi ? "highlight" : "active";
-                    return "default";
-                })
-            );
-
-            if (lo > target) {
-                steps.push({
-                    title: `Row \`midRow = ${midRow}\` Too High (\`${lo} > ${target}\`)`,
-                    note: "First element `" + lo + "` exceeds `" + target + "`, so move `bottom = " + (midRow - 1) + "`.",
-                    activeLine: 6,
-                    vars: { top, bottom, midRow, lo, hi, target },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Search State",
-                            items: [
-                                { label: "Phase", value: "Row Search" },
-                                { label: "midRow", value: midRow },
-                                { label: "Row Range", value: `[${lo}, ${hi}]` },
-                                { label: "Next", value: `bottom = ${midRow - 1}`, accent: true },
-                            ],
-                        },
-                        makeGrid(matrix, states),
-                    ],
-                });
+            midRow = top + Math.floor((bottom - top) / 2);
+            const row = matrix[midRow];
+            if (row[0] > target) {
+                emit(midRow, -1, `Row ${midRow} starts above the target`, "Discard this row and the rows below it.", "ROWS");
                 bottom = midRow - 1;
-            } else if (hi < target) {
-                steps.push({
-                    title: `Row \`midRow = ${midRow}\` Too Low (\`${hi} < ${target}\`)`,
-                    note: "Last element `" + hi + "` is below `" + target + "`, so move `top = " + (midRow + 1) + "`.",
-                    activeLine: 8,
-                    vars: { top, bottom, midRow, lo, hi, target },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Search State",
-                            items: [
-                                { label: "Phase", value: "Row Search" },
-                                { label: "midRow", value: midRow },
-                                { label: "Row Range", value: `[${lo}, ${hi}]` },
-                                { label: "Next", value: `top = ${midRow + 1}`, accent: true },
-                            ],
-                        },
-                        makeGrid(matrix, states),
-                    ],
-                });
+            } else if (row[lastCol] < target) {
+                emit(midRow, -1, `Row ${midRow} ends below the target`, "Discard this row and the rows above it.", "ROWS");
                 top = midRow + 1;
             } else {
-                steps.push({
-                    title: `Candidate Row Found: \`midRow = ${midRow}\``,
-                    note: "`" + target + "` lies inside `[" + lo + ", " + hi + "]`. Break out of Phase 1 and search inside row `" + midRow + "`.",
-                    activeLine: 10,
-                    vars: { top, bottom, midRow, lo, hi, target },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Search State",
-                            items: [
-                                { label: "Phase", value: "Row Found" },
-                                { label: "midRow", value: midRow, accent: true },
-                                { label: "Row Range", value: `[${lo}, ${hi}]` },
-                            ],
-                        },
-                        makeGrid(matrix, states),
-                    ],
-                });
+                emit(midRow, -1, `Search row ${midRow}`, "The target lies within this row’s endpoint range. Bisect the columns.", "ROWS");
                 break;
             }
         }
-
         if (top > bottom) {
-            steps.push({
-                title: "Return `false` — No Candidate Row",
-                note: "`top` ($" + top + "$) exceeded `bottom` ($" + bottom + "$), so $" + target + "$ cannot exist in `matrix`.",
-                activeLine: 12,
-                vars: { top, bottom, target, result: false },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Result",
-                        items: [
-                            { label: "Phase", value: "Finished" },
-                            { label: "target", value: target },
-                            { label: "Result", value: "false", accent: true },
-                        ],
-                    },
-                    makeGrid(matrix, Array.from({ length: m }, () => Array(n).fill("muted"))),
-                ],
-            });
+            emit(-1, -1, "Return false", "No row spans the target.", "MISS");
             return steps;
         }
-
-        let left = 0;
-        let right = lastCol;
-        let midCol = 0;
-
         while (left <= right) {
-            midCol = Math.trunc((right - left) / 2) + left;
-            const val = matrix[midRow][midCol];
-            const states = matrix.map((_, r) =>
-                Array.from({ length: n }, (__, c) => {
-                    if (r !== midRow) return "muted";
-                    if (c < left || c > right) return "muted";
-                    if (c === midCol) return val === target ? "found" : "active";
-                    return "highlight";
-                })
-            );
-
-            if (val < target) {
-                steps.push({
-                    title: `Check \`matrix[${midRow}][${midCol}] = ${val}\` (< ${target})`,
-                    note: "Move right half: `left = " + (midCol + 1) + "`.",
-                    activeLine: 17,
-                    vars: { midRow, left, right, midCol, val, target },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Search State",
-                            items: [
-                                { label: "Phase", value: "Column Search" },
-                                { label: "left .. right", value: `${left} .. ${right}` },
-                                { label: "midCol", value: midCol },
-                                { label: "val vs target", value: `${val} < ${target}`, accent: true },
-                            ],
-                        },
-                        makeGrid(matrix, states),
-                    ],
-                });
-                left = midCol + 1;
-            } else if (val > target) {
-                steps.push({
-                    title: `Check \`matrix[${midRow}][${midCol}] = ${val}\` (> ${target})`,
-                    note: "Move left half: `right = " + (midCol - 1) + "`.",
-                    activeLine: 19,
-                    vars: { midRow, left, right, midCol, val, target },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Search State",
-                            items: [
-                                { label: "Phase", value: "Column Search" },
-                                { label: "left .. right", value: `${left} .. ${right}` },
-                                { label: "midCol", value: midCol },
-                                { label: "val vs target", value: `${val} > ${target}`, accent: true },
-                            ],
-                        },
-                        makeGrid(matrix, states),
-                    ],
-                });
-                right = midCol - 1;
-            } else {
-                steps.push({
-                    title: `Found \`${target}\` at \`(${midRow}, ${midCol})\` — Return \`true\``,
-                    note: "`matrix[" + midRow + "][" + midCol + "] == " + target + "` matches.",
-                    activeLine: 21,
-                    vars: { midRow, midCol, target, result: true },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Result",
-                            items: [
-                                { label: "Phase", value: "Solved" },
-                                { label: "Position", value: `(${midRow}, ${midCol})` },
-                                { label: "Result", value: "true", accent: true },
-                            ],
-                        },
-                        makeGrid(matrix, states),
-                    ],
-                });
+            const c = left + Math.floor((right - left) / 2), v = matrix[midRow][c];
+            if (v === target) {
+                emit(midRow, c, `Return true at (${midRow}, ${c})`, "The selected entry equals the target.", "FOUND");
                 return steps;
             }
+            emit(midRow, c, `Probe column ${c}`, v < target ? "The value is too small. Search to the right." : "The value is too large. Search to the left.", "COLUMNS");
+            if (v < target) left = c + 1;
+            else right = c - 1;
         }
-
-        steps.push({
-            title: "Return `false` — Not in Candidate Row",
-            note: "`left` ($" + left + "$) exceeded `right` ($" + right + "$) inside row `" + midRow + "`, so `" + target + "` is absent.",
-            activeLine: 23,
-            vars: { midRow, left, right, target, result: false },
-            views: [
-                {
-                    type: "kv",
-                    label: "Result",
-                    items: [
-                        { label: "Phase", value: "Finished" },
-                        { label: "Searched Row", value: midRow },
-                        { label: "Result", value: "false", accent: true },
-                    ],
-                },
-                makeGrid(matrix, Array.from({ length: m }, () => Array(n).fill("muted"))),
-            ],
-        });
-
+        emit(midRow, -1, "Return false", "The column interval is empty.", "MISS");
         return steps;
     },
 };

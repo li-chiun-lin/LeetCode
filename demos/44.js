@@ -1,4 +1,97 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ s, p, trail, sIdx, pIdx, starNext, matchStart, pitch, result }, { svg, label, tile, pill, arc }) {
+    const h = Math.max(302, 105 + pitch * p.length);
+    const x = i => 356 + (i - s.length / 2) * pitch;
+    const y = j => 130 + (h - 105 - pitch * p.length) / 2 + j * pitch;
+    drawCard(svg, 32, 58, 648, h);
+    drawCard(svg, 692, 58, 196, h);
+    for (let i = 0; i <= s.length; ++i) {
+        label(x(i), y(0) - 40, i === s.length ? "∅" : s[i] === " " ? "␣" : s[i], pitch - 3,
+            i === sIdx ? P.brassBright : P.textMuted, 17);
+    }
+    for (let j = 0; j <= p.length; ++j) {
+        label(x(0) - 42, y(j), j === p.length ? "∅" : p[j] === " " ? "␣" : p[j], 26,
+            j === pIdx ? P.brassBright : P.textMuted, 17);
+        for (let i = 0; i <= s.length; ++i) {
+            const bookmark = starNext && j === starNext && i === matchStart;
+            drawCard(svg, x(i) - 4, y(j) - 4, 8, 8, bookmark ? P.teal : P.borderStrong, 1, bookmark ? P.teal : P.cardInner, 4);
+        }
+    }
+    trail.slice(1).forEach(([i, j, retry], k) => {
+        const [a, b] = trail[k];
+        arc(x(a), y(b), x(i), y(j), retry ? -13 : 0, retry ? P.crimsonBright : P.indigo);
+    });
+    const tone = result === null ? "brass" : result ? "emerald" : "crimson";
+    tile(x(sIdx), y(pIdx), 24, 24, result === null ? "•" : result ? "✓" : "×", tone, 15);
+    pill(790, 85, 154, "Cursor path", "indigo");
+    const entries = [["text →", sIdx], ["pattern ↓", pIdx], ["starNext", starNext || "–"], ["matchStart", starNext ? matchStart : "–"]];
+    entries.forEach(([name, v], k) => {
+        const cy = 112 + (k + 0.5) * (h - 117) / 4;
+        label(790, cy - 12, name, 168, P.textMuted, 13);
+        label(790, cy + 10, v, 168, k < 2 ? P.brassBright : P.tealBright, 18);
+    });
+    label(790, 58 + h - 29, "Red = retry", 164, P.crimsonBright, 13);
+}
+
 export default {
+    stageOnly: true,
     id: 44,
     title: "44. Wildcard Matching",
     subtitle:
@@ -47,160 +140,42 @@ export default {
 
         const sLen = s.length;
         const pLen = p.length;
-        const sChars = [...s];
-        const pChars = [...p];
-        const steps = [];
-        let starNext = 0;
-        let matchStart = 0;
-        let sIdx = 0;
-        let pIdx = 0;
-
-        function viewStrings(sState = "active", pState = "active") {
-            return [
-                {
-                    type: "array",
-                    label: "s",
-                    items: sChars.length
-                        ? sChars.map((c, idx) => ({ value: c, state: idx < sIdx ? "found" : idx === sIdx ? sState : "default" }))
-                        : [{ value: "∅", state: "muted" }],
-                    pointers: sIdx < sLen ? [{ index: sIdx, name: "sIdx", position: "top" }] : [],
-                },
-                {
-                    type: "array",
-                    label: "p",
-                    items: pChars.length
-                        ? pChars.map((c, idx) => ({
-                            value: c,
-                            state: idx < pIdx ? "found" : idx === pIdx ? pState : starNext > 0 && idx === starNext - 1 ? "highlight" : "default",
-                        }))
-                        : [{ value: "∅", state: "muted" }],
-                    pointers: [
-                        ...(pIdx < pLen ? [{ index: pIdx, name: "pIdx", position: "top" }] : []),
-                        ...(starNext > 0 ? [{ index: starNext - 1, name: "last '*'", position: "bottom", color: "#b45309" }] : []),
-                    ],
-                },
-            ];
+        const steps = [], trail = [];
+        let sIdx = 0, pIdx = 0, starNext = 0, matchStart = 0;
+        const pitch = Math.min(45, Math.floor(548 / Math.max(1, sLen)), Math.floor(424 / Math.max(1, pLen)));
+        function emit(title, note, badge, result = null) {
+            const prev = trail.at(-1);
+            if (!prev || prev[0] !== sIdx || prev[1] !== pIdx) trail.push([sIdx, pIdx, badge === "RETRY"]);
+            const height = 164 + Math.max(302, 105 + pitch * pLen);
+            steps.push(frame(title, note, { sIdx, pIdx, starNext, matchStart, result: result ?? "pending" },
+                { height, s, p, trail: trail.slice(), sIdx, pIdx, starNext, matchStart, pitch, result }, badge,
+                result === true ? "emerald" : result === false || badge === "RETRY" ? "crimson" : "brass"));
         }
-
+        emit("Start at the first pair", "Columns track text and rows track the pattern. ∅ marks the end of either string.", "START");
         while (sIdx < sLen) {
-            const pc = pIdx < pLen ? pChars[pIdx] : undefined;
-            if (pc === "?" || pc === sChars[sIdx]) {
-                steps.push({
-                    title: `Match \`s[${sIdx}] = '${sChars[sIdx]}'\` with \`p[${pIdx}] = '${pc}'\``,
-                    note: "Advance both `sIdx` and `pIdx`.",
-                    activeLine: 5,
-                    vars: { sIdx, pIdx, starNext, matchStart },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Matcher State",
-                            items: [
-                                { label: "Case", value: "Direct Match", accent: true },
-                                { label: "starNext", value: starNext },
-                                { label: "matchStart", value: matchStart },
-                            ],
-                        },
-                        ...viewStrings("found", "found"),
-                    ],
-                });
-                sIdx += 1;
-                pIdx += 1;
-                continue;
-            }
-
-            if (pc === "*") {
-                starNext = pIdx + 1;
+            if (p[pIdx] === "?" || p[pIdx] === s[sIdx]) {
+                ++sIdx;
+                ++pIdx;
+                emit("Advance both cursors", "A literal match or a question mark consumes one text character.", "MATCH");
+            } else if (p[pIdx] === "*") {
+                starNext = ++pIdx;
                 matchStart = sIdx;
-                steps.push({
-                    title: `Saw \`'*'\` at \`p[${pIdx}]\` — Bookmark \`starNext = ${starNext}\`, \`matchStart = ${matchStart}\``,
-                    note: "Initially let `'*'` match empty string and advance `pIdx`.",
-                    activeLine: 9,
-                    vars: { sIdx, pIdx: starNext, starNext, matchStart },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Matcher State",
-                            items: [
-                                { label: "Case", value: "Record '*'", accent: true },
-                                { label: "starNext", value: starNext },
-                                { label: "matchStart", value: matchStart },
-                            ],
-                        },
-                        ...viewStrings("highlight", "active"),
-                    ],
-                });
+                emit("Bookmark the star", "First try matching zero characters. Save where to resume in the pattern.", "STAR");
+            } else if (starNext) {
                 pIdx = starNext;
-                continue;
+                sIdx = ++matchStart;
+                emit("Give the star one more character", `Retry pattern index ${starNext} at text index ${matchStart}.`, "RETRY");
+            } else {
+                emit("Return false", "The characters differ and no earlier star can absorb the mismatch.", "RETURN", false);
+                return steps;
             }
-
-            if (starNext) {
-                matchStart += 1;
-                steps.push({
-                    title: `Mismatch — Backtrack to \`starNext = ${starNext}\`, expand \`'*'\` to \`sIdx = ${matchStart}\``,
-                    note: "Consume one extra character from `s` with the most recent `'*'`.",
-                    activeLine: 15,
-                    vars: { sIdx: matchStart, pIdx: starNext, starNext, matchStart },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Matcher State",
-                            items: [
-                                { label: "Case", value: "Backtrack to '*'", accent: true },
-                                { label: "starNext", value: starNext },
-                                { label: "matchStart", value: matchStart },
-                            ],
-                        },
-                        ...viewStrings("removed", "removed"),
-                    ],
-                });
-                pIdx = starNext;
-                sIdx = matchStart;
-                continue;
-            }
-
-            steps.push({
-                title: "Mismatch with no prior `'*'` — Return `false`",
-                note: `Cannot match \`s[${sIdx}] = '${sChars[sIdx]}'\` against pattern.`,
-                activeLine: 18,
-                vars: { sIdx, pIdx, result: false },
-                views: [
-                    { type: "kv", label: "Final Result", items: [{ label: "Return", value: "false", accent: true }] },
-                    ...viewStrings("removed", "removed"),
-                ],
-            });
-            return steps;
         }
-
-        const startSkip = pIdx;
-        while (pIdx < pLen && pChars[pIdx] === "*") {
-            pIdx += 1;
+        while (pIdx < pLen && p[pIdx] === "*") {
+            ++pIdx;
+            emit("Skip a trailing star", "This star can match the empty suffix.", "SKIP");
         }
         const matched = pIdx === pLen;
-
-        if (pIdx > startSkip) {
-            steps.push({
-                title: `Skip trailing \`'*'\` in pattern (\`pIdx\`: \`${startSkip}\` $\\to$ \`${pIdx}\`)`,
-                note: "Trailing wildcards match the empty suffix.",
-                activeLine: 20,
-                vars: { pIdx, pLen },
-                views: [
-                    { type: "kv", label: "Trailing Wildcards", items: [{ label: "pIdx", value: `${pIdx} / ${pLen}` }] },
-                    ...viewStrings("found", "highlight"),
-                ],
-            });
-        }
-
-        steps.push({
-            title: `End of \`s\` — Return \`${matched}\` (\`pIdx = ${pIdx}, pLen = ${pLen}\`)`,
-            note: matched ? "Pattern covers the entire string." : "Unmatched characters remain in pattern `p`.",
-            activeLine: 21,
-            vars: { pIdx, pLen, result: matched },
-            views: [
-                { type: "kv", label: "Final Result", items: [{ label: "Return", value: String(matched), accent: true }] },
-                ...viewStrings(matched ? "found" : "removed", matched ? "found" : "removed"),
-            ],
-        });
-
+        emit(`Return ${matched}`, matched ? "Both cursors reached the end." : "The pattern still requires a character.", "RETURN", matched);
         return steps;
     },
 };

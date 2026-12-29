@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
     <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css" disabled>
-    <link rel="stylesheet" href="site/styles.css?v=36">
+    <link rel="stylesheet" href="site/styles.css?v=39">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
@@ -22,7 +22,7 @@
         }
     }
     </script>
-    <script type="module" src="site/app.js?v=41"></script>
+    <script type="module" src="site/app.js?v=44"></script>
 </head>
 <body>
     <header class="topbar">
@@ -87,9 +87,17 @@
             <div id="problem-list" class="problem-list"></div>
         </aside>
 
-        <main id="main-content" class="main-content">
-            <div class="loading-box">Loading LeetCode index…</div>
-        </main>
+        <div id="main-pane" class="main-pane">
+            <main id="main-content" class="main-content">
+                <div class="loading-box">Loading LeetCode index…</div>
+            </main>
+            <footer id="site-footer" class="site-footer" aria-label="Disclaimer and attribution">
+                <div class="site-footer-inner">
+                    <p><strong>Disclaimer &amp; Attribution:</strong> Free, non-commercial personal study site for educational use—not affiliated with, endorsed by, or sponsored by LeetCode.</p>
+                    <p>Problem titles, numbers, and statement copyrights belong to LeetCode; LeetCode Premium content is excluded. Solutions, notes, and visualizations are original material—removal requests via&nbsp;<a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+                </div>
+            </footer>
+        </div>
     </div>
 </body>
 </html>

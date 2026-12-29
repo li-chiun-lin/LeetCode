@@ -1,3 +1,61 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
 function parseLevelOrderTree(raw) {
     const str = String(raw ?? "").trim();
     if (!str) throw new Error("Tree cannot be empty; provide at least 2 nodes with two swapped.");
@@ -48,22 +106,61 @@ function parseLevelOrderTree(raw) {
     return { root, tokens: vals.map((v) => (v === null ? "null" : v)), allNodes };
 }
 
-function buildVisualTree(node, nodeMeta) {
-    if (!node) return null;
-    const meta = nodeMeta(node) || {};
-    const out = {
-        val: node.val,
-        state: meta.state || "default",
-        left: buildVisualTree(node.left, nodeMeta),
-        right: buildVisualTree(node.right, nodeMeta),
+// Layout metadata is independent of the traversal. Snapshot values before repair.
+function recorder(root, steps, arrayScan) {
+    const order = [];
+    let deepest = 0;
+    function layout(node, depth) {
+        if (!node) return;
+        layout(node.left, depth + 1);
+        order.push({ node, depth });
+        deepest = Math.max(deepest, depth);
+        layout(node.right, depth + 1);
+    }
+    layout(root, 0);
+    const gap = deepest > 7 ? 37 : 62;
+    const height = 409 + deepest * gap;
+    return (line, title, note, badge, active, neighbor, first, second, repaired = false) => {
+        const values = order.map(({ node }) => node.val);
+        const vars = { active: active?.val ?? "–", neighbor: neighbor?.val ?? "–",
+            first: first?.val ?? "–", second: second?.val ?? "–" };
+        steps.push(frame(line, title, note, vars,
+            { order, values, gap, height, arrayScan, active, neighbor, first, second, repaired },
+            badge, repaired ? "emerald" : second || (first && first === neighbor) ? "crimson" : "brass"));
     };
-    if (meta.pointers && meta.pointers.length > 0) out.pointers = meta.pointers;
-    if (meta.leftEdgeState && out.left) out.leftEdgeState = meta.leftEdgeState;
-    if (meta.rightEdgeState && out.right) out.rightEdgeState = meta.rightEdgeState;
-    return out;
+}
+
+function paint({ order, values, gap, height, arrayScan, active, neighbor, first, second, repaired },
+    { svg, tile, label, pill, arc }) {
+    const dx = Math.min(108, 814 / order.length);
+    const x = j => 460 + (j - (order.length - 1) / 2) * dx;
+    const y = height - 253;
+    const pos = new Map(order.map(({ node, depth }, j) => [node, [x(j), 107 + depth * gap]]));
+    const radius = Math.min(23, gap / 2 - 3, dx - 4);
+    drawCard(svg, 32, 58, 856, y - 69);
+    for (const [node, [x1, y1]] of pos) {
+        for (const child of [node.left, node.right]) if (child) {
+            const [x2, y2] = pos.get(child);
+            svg.appendChild(svgEl("line", { x1, y1, x2, y2, stroke: P.borderStrong, "stroke-width": 2.5 }));
+        }
+    }
+    drawCard(svg, 32, y + 18, 856, 132);
+    pill(460, y + 42, 380, arrayScan ? "nodes[]   /   inorder" : "Inorder positions   /   traversal guide", "indigo");
+    order.forEach(({ node }, j) => {
+        const tone = node === first || node === second ? repaired ? "emerald" : "crimson" :
+            node === active ? "brass" : node === neighbor ? "teal" : "neutral";
+        const [cx, cy] = pos.get(node), ink = TONES[tone];
+        svg.appendChild(svgEl("circle", { cx, cy, r: radius, fill: ink.fill, stroke: ink.border, "stroke-width": 2 }));
+        label(cx, cy, values[j], radius * 1.7, ink.fg, 18);
+        tile(cx, y + 83, dx - 4, 37, values[j], tone, 17);
+        if (!second) label(cx, y + 125, j, dx, P.textMuted, 12);
+    });
+    if (first && second) arc(pos.get(first)[0], y + 104, pos.get(second)[0], y + 104, 73,
+        repaired ? P.emerald : P.crimsonBright);
 }
 
 const approach1 = {
+    stageOnly: true,
     name: "Approach 1: Inorder Array Scan",
     subtitle:
         "Stores all node pointers in inorder into `nodes`, scans `leftIdx` forward and `rightIdx` backward for inversions, then swaps `nodes[leftIdx - 1]` and `nodes[rightIdx]`.",
@@ -98,182 +195,30 @@ const approach1 = {
         }
         inorder(root);
 
-        function nodesView(leftIdx, rightIdx, swapped = false) {
-            const pointers = [];
-            if (leftIdx !== null && leftIdx >= 0 && leftIdx < nodes.length) {
-                pointers.push({ index: leftIdx, name: swapped ? "swapped" : "leftIdx", position: "top" });
-            }
-            if (rightIdx !== null && rightIdx >= 0 && rightIdx < nodes.length && rightIdx !== leftIdx) {
-                pointers.push({
-                    index: rightIdx,
-                    name: swapped ? "swapped" : "rightIdx",
-                    position: "bottom",
-                    color: "#0f766e",
-                });
-            }
-            return {
-                type: "array",
-                label: "nodes (inorder sequence)",
-                items: nodes.map((nd, idx) => ({
-                    value: nd.val,
-                    state:
-                        swapped && (idx === leftIdx || idx === rightIdx)
-                            ? "found"
-                            : idx === leftIdx || idx === rightIdx
-                              ? "active"
-                              : "default",
-                })),
-                pointers,
-            };
-        }
-
-        function treeView(label, opts = {}) {
-            const { firstId = -1, secondId = -1, activeId = -1, activePtr = "", swapped = false } = opts;
-            return {
-                type: "tree",
-                mode: "binary",
-                label,
-                emptyText: "NULL",
-                root: buildVisualTree(root, (nd) => {
-                    const pointers = [];
-                    let state = "default";
-                    if (nd.id === firstId) {
-                        state = swapped ? "found" : "removed";
-                        pointers.push({
-                            name: swapped ? "swapped" : "first",
-                            color: swapped ? "#15803d" : "#dc2626",
-                        });
-                    }
-                    if (nd.id === secondId) {
-                        state = swapped ? "found" : "removed";
-                        pointers.push({
-                            name: swapped ? "swapped" : "second",
-                            color: swapped ? "#15803d" : "#0f766e",
-                        });
-                    }
-                    if (nd.id === activeId && nd.id !== firstId && nd.id !== secondId) {
-                        state = "active";
-                    }
-                    if (nd.id === activeId && activePtr) {
-                        pointers.push({ name: activePtr });
-                    }
-                    return { state, pointers };
-                }),
-            };
-        }
-
-        steps.push({
-            title: `Collect \`${nodes.length}\` nodes via inorder traversal`,
-            note: `Inorder sequence: \`[${nodes.map((nd) => nd.val).join(", ")}]\`. A valid BST would be strictly increasing.`,
-            activeLine: 8,
-            vars: { n: nodes.length },
-            views: [
-                { type: "kv", label: "Phase", items: [{ label: "Step", value: "Inorder collected", accent: true }] },
-                nodesView(null, null),
-                treeView("Input Tree"),
-            ],
-        });
-
+        const emit = recorder(root, steps, true);
+        emit(8, "Collect " + nodes.length + " node pointers", "Read left subtree, root, then right subtree. Look for breaks in increasing order.", "INORDER", null, null, null);
         const n = nodes.length;
-        let leftIdx = 1;
-        let rightIdx = n - 1;
-
+        let leftIdx = 1, rightIdx = n - 1;
         while (leftIdx < n && nodes[leftIdx - 1].val < nodes[leftIdx].val) {
-            steps.push({
-                title: `Scan left: \`${nodes[leftIdx - 1].val} < ${nodes[leftIdx].val}\` (OK)`,
-                note: `Advance \`leftIdx\` to \`${leftIdx + 1}\`.`,
-                activeLine: 11,
-                vars: { leftIdx, prev: nodes[leftIdx - 1].val, curr: nodes[leftIdx].val },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Left Scan",
-                        items: [
-                            { label: "leftIdx", value: leftIdx },
-                            { label: "Comparison", value: `${nodes[leftIdx - 1].val} < ${nodes[leftIdx].val}`, accent: true },
-                        ],
-                    },
-                    nodesView(leftIdx, null),
-                    treeView("Binary Tree", { activeId: nodes[leftIdx].id, activePtr: "leftIdx" }),
-                ],
-            });
-            leftIdx += 1;
+            emit(11, "Advance leftIdx from " + leftIdx, "The teal predecessor is smaller than the gold node.", "SCAN RIGHT",
+                nodes[leftIdx], nodes[leftIdx - 1], null);
+            ++leftIdx;
         }
-
-        if (leftIdx >= n) {
-            throw new Error("This tree is already a valid BST — swap exactly two nodes to run Recover BST.");
-        }
-
-        steps.push({
-            title: `First misplaced node found: \`nodes[${leftIdx - 1}] = ${nodes[leftIdx - 1].val}\``,
-            note: `Inversion detected: \`${nodes[leftIdx - 1].val} >= ${nodes[leftIdx].val}\`. Stop left scan at \`leftIdx = ${leftIdx}\`.`,
-            activeLine: 10,
-            vars: { leftIdx, firstNode: nodes[leftIdx - 1].val },
-            views: [
-                {
-                    type: "kv",
-                    label: "Left Inversion",
-                    items: [
-                        { label: "leftIdx", value: leftIdx },
-                        { label: "nodes[leftIdx-1]", value: nodes[leftIdx - 1].val, accent: true },
-                    ],
-                },
-                nodesView(leftIdx - 1, null),
-                treeView("Binary Tree", { firstId: nodes[leftIdx - 1].id }),
-            ],
-        });
-
-        while (rightIdx >= 1 && nodes[rightIdx - 1].val < nodes[rightIdx].val) {
-            steps.push({
-                title: `Scan right: \`${nodes[rightIdx - 1].val} < ${nodes[rightIdx].val}\` (OK)`,
-                note: `Decrement \`rightIdx\` to \`${rightIdx - 1}\`.`,
-                activeLine: 13,
-                vars: { rightIdx, prev: nodes[rightIdx - 1].val, curr: nodes[rightIdx].val },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Right Scan",
-                        items: [
-                            { label: "rightIdx", value: rightIdx },
-                            { label: "Comparison", value: `${nodes[rightIdx - 1].val} < ${nodes[rightIdx].val}`, accent: true },
-                        ],
-                    },
-                    nodesView(leftIdx - 1, rightIdx),
-                    treeView("Binary Tree", {
-                        firstId: nodes[leftIdx - 1].id,
-                        activeId: nodes[rightIdx].id,
-                        activePtr: "rightIdx",
-                    }),
-                ],
-            });
-            rightIdx -= 1;
-        }
-
+        if (leftIdx === n) throw new Error("This tree is already a valid BST. Swap exactly two nodes first.");
         const first = nodes[leftIdx - 1];
+        emit(10, "First inversion at index " + leftIdx, first.val + " ≥ " + nodes[leftIdx].val + ". Keep the predecessor for repair.",
+            "FIRST", nodes[leftIdx], first, first);
+        while (rightIdx >= 1 && nodes[rightIdx - 1].val < nodes[rightIdx].val) {
+            emit(13, "Decrease rightIdx from " + rightIdx, "This pair is increasing. Continue toward the first inversion from the right.",
+                "SCAN LEFT", nodes[rightIdx], nodes[rightIdx - 1], first);
+            --rightIdx;
+        }
         const second = nodes[rightIdx];
-        const tmp = first.val;
-        first.val = second.val;
-        second.val = tmp;
-
-        steps.push({
-            title: `Swap \`${second.val}\` and \`${first.val}\` — BST recovered!`,
-            note: `Recovered inorder sequence: \`[${nodes.map((nd) => nd.val).join(", ")}]\`.`,
-            activeLine: 14,
-            vars: { swappedA: second.val, swappedB: first.val },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Swapped", value: `${second.val} ↔ ${first.val}`, accent: true },
-                        { label: "Inorder", value: `[${nodes.map((nd) => nd.val).join(", ")}]` },
-                    ],
-                },
-                nodesView(leftIdx - 1, rightIdx, true),
-                treeView("Recovered Tree", { firstId: first.id, secondId: second.id, swapped: true }),
-            ],
-        });
-
+        emit(12, "Right scan stops at " + rightIdx, nodes[rightIdx - 1].val + " ≥ " + second.val + ". Swap the two red values.",
+            "SECOND", second, nodes[rightIdx - 1], first, second);
+        [first.val, second.val] = [second.val, first.val];
+        emit(14, "Exchange " + second.val + " and " + first.val, "Only the values change. The node pointers stay in inorder position.",
+            "SWAPPED", null, null, first, second, true);
         return steps;
     },
 };
@@ -282,6 +227,7 @@ const INT_MIN = -2147483648;
 const INT_MAX = 2147483647;
 
 const approach2 = {
+    stageOnly: true,
     name: "Approach 2: Dual-Direction Traversal",
     subtitle:
         "Finds `first` via left-to-right inorder (`prev` sentinel) and `second` via right-to-left reverse inorder (`next` sentinel) in $O(h)$ stack space.",
@@ -313,199 +259,49 @@ const approach2 = {
     trace(input) {
         const { root } = parseLevelOrderTree(input?.tree);
         const steps = [];
-        const pathIds = new Set();
-        const MAX_TRACE_STEPS = 120;
-
-        function treeView(label, opts = {}) {
-            const { activeId = -1, prevId = -1, nextId = -1, firstId = -1, secondId = -1, swapped = false } = opts;
-            return {
-                type: "tree",
-                mode: "binary",
-                label,
-                emptyText: "NULL",
-                root: buildVisualTree(root, (nd) => {
-                    const pointers = [];
-                    let state = "default";
-                    if (swapped && (nd.id === firstId || nd.id === secondId)) {
-                        state = "found";
-                        pointers.push({ name: "swapped", color: "#15803d" });
-                    } else {
-                        if (nd.id === firstId) {
-                            state = "removed";
-                            pointers.push({ name: "first", color: "#dc2626" });
-                        }
-                        if (nd.id === secondId) {
-                            state = "removed";
-                            pointers.push({ name: "second", color: "#0f766e" });
-                        }
-                        if (nd.id === prevId && nd.id !== firstId) {
-                            state = "highlight";
-                            pointers.push({ name: "prev", color: "#d97706" });
-                        }
-                        if (nd.id === nextId && nd.id !== secondId) {
-                            state = "highlight";
-                            pointers.push({ name: "next", color: "#0f766e" });
-                        }
-                        if (nd.id === activeId) {
-                            if (state === "default") state = "active";
-                            pointers.push({ name: "root" });
-                        }
-                    }
-                    const edgeStateFor = (child) =>
-                        child && pathIds.has(nd.id) && pathIds.has(child.id) ? "active" : "default";
-                    return {
-                        state,
-                        pointers,
-                        leftEdgeState: edgeStateFor(nd.left),
-                        rightEdgeState: edgeStateFor(nd.right),
-                    };
-                }),
-            };
-        }
-
-        function fmtSentinel(node) {
-            if (node.id === -1) return "INT_MIN";
-            if (node.id === -2) return "INT_MAX";
-            return String(node.val);
-        }
-
-        let prev = { id: -1, val: INT_MIN };
-        let next = { id: -2, val: INT_MAX };
-
+        const emit = recorder(root, steps, false);
+        let prev = { val: INT_MIN }, next = { val: INT_MAX };
         function findFirstMisplaced(node) {
             if (!node) return null;
-            pathIds.add(node.id);
             const found = findFirstMisplaced(node.left);
-            if (found) {
-                pathIds.delete(node.id);
-                return found;
-            }
-
-            const mismatch = node.val < prev.val;
-            if (steps.length < MAX_TRACE_STEPS) {
-                steps.push({
-                    title: mismatch
-                        ? `L$\\to$R inversion: \`${node.val} < ${fmtSentinel(prev)}\` — \`first = ${prev.val}\``
-                        : `L$\\to$R visit \`${node.val}\` (prev = \`${fmtSentinel(prev)}\`)`,
-                    note: mismatch
-                        ? `\`prev\` (\`${prev.val}\`) is the first misplaced node.`
-                        : `Order valid; update \`prev\` to \`${node.val}\` and continue right.`,
-                    activeLine: mismatch ? 4 : 5,
-                    vars: { direction: "L->R", root: node.val, prev: fmtSentinel(prev) },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pass 1: findFirstMisplaced",
-                            items: [
-                                { label: "root", value: node.val },
-                                { label: "prev", value: fmtSentinel(prev), accent: true },
-                            ],
-                        },
-                        treeView("Binary Tree (L→R Inorder)", {
-                            activeId: node.id,
-                            prevId: mismatch ? -1 : prev.id,
-                            firstId: mismatch ? prev.id : -1,
-                        }),
-                    ],
-                });
-            }
-            if (mismatch) {
-                pathIds.delete(node.id);
+            if (found) return found;
+            if (node.val < prev.val) {
+                emit(4, node.val + " < " + prev.val, "Keep prev as the larger misplaced node. Restart at the root in reverse order.",
+                    "FIRST", node, prev, prev);
                 return prev;
             }
+            emit(5, "Inorder visit   •   " + node.val, "Update prev from " + (prev.id == null ? "INT_MIN" : prev.val) + " to " + node.val + " and continue right.",
+                "LEFT → RIGHT", node, prev, null);
             prev = node;
-            const res = findFirstMisplaced(node.right);
-            pathIds.delete(node.id);
-            return res;
+            return findFirstMisplaced(node.right);
         }
-
         const first = findFirstMisplaced(root);
-        if (!first || first.id < 0) {
-            throw new Error("This tree is already a valid BST — swap exactly two nodes to run Recover BST.");
-        }
-
+        if (first?.id == null) throw new Error("This tree is already a valid BST. Swap exactly two nodes first.");
         function findSecondMisplaced(node) {
             if (!node) return null;
-            pathIds.add(node.id);
             const found = findSecondMisplaced(node.right);
-            if (found) {
-                pathIds.delete(node.id);
-                return found;
-            }
-
-            const mismatch = node.val > next.val;
-            if (steps.length < MAX_TRACE_STEPS) {
-                steps.push({
-                    title: mismatch
-                        ? `R$\\to$L inversion: \`${node.val} > ${fmtSentinel(next)}\` — \`second = ${next.val}\``
-                        : `R$\\to$L visit \`${node.val}\` (next = \`${fmtSentinel(next)}\`)`,
-                    note: mismatch
-                        ? `\`next\` (\`${next.val}\`) is the second misplaced node.`
-                        : `Order valid; update \`next\` to \`${node.val}\` and continue left.`,
-                    activeLine: mismatch ? 12 : 13,
-                    vars: { direction: "R->L", root: node.val, next: fmtSentinel(next) },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pass 2: findSecondMisplaced",
-                            items: [
-                                { label: "root", value: node.val },
-                                { label: "next", value: fmtSentinel(next), accent: true },
-                                { label: "first", value: first.val },
-                            ],
-                        },
-                        treeView("Binary Tree (R→L Reverse Inorder)", {
-                            activeId: node.id,
-                            firstId: first.id,
-                            nextId: mismatch ? -1 : next.id,
-                            secondId: mismatch ? next.id : -1,
-                        }),
-                    ],
-                });
-            }
-            if (mismatch) {
-                pathIds.delete(node.id);
+            if (found) return found;
+            if (node.val > next.val) {
+                emit(12, node.val + " > " + next.val, "Keep next as the smaller misplaced node. The red arc connects both values.",
+                    "SECOND", node, next, first, next);
                 return next;
             }
+            emit(13, "Reverse inorder visit   •   " + node.val, "Update next from " + (next.id == null ? "INT_MAX" : next.val) + " to " + node.val + " and continue left.",
+                "RIGHT → LEFT", node, next, first);
             next = node;
-            const res = findSecondMisplaced(node.left);
-            pathIds.delete(node.id);
-            return res;
+            return findSecondMisplaced(node.left);
         }
-
         const second = findSecondMisplaced(root);
-        if (!second || second.id < 0) {
-            throw new Error("Could not locate second misplaced node — ensure exactly two nodes are swapped.");
-        }
-
-        const tmp = first.val;
-        first.val = second.val;
-        second.val = tmp;
-
-        steps.push({
-            title: `Swap \`first\` (\`${second.val}\`) and \`second\` (\`${first.val}\`) — recovered!`,
-            note: "Both misplaced nodes located in $O(h)$ stack space without materializing an inorder array.",
-            activeLine: 21,
-            vars: { swappedA: second.val, swappedB: first.val },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [{ label: "Swapped", value: `${second.val} ↔ ${first.val}`, accent: true }],
-                },
-                treeView("Recovered Tree", {
-                    firstId: first.id,
-                    secondId: second.id,
-                    swapped: true,
-                }),
-            ],
-        });
-
+        if (second?.id == null) throw new Error("Could not locate second misplaced node. Ensure exactly two nodes are swapped.");
+        [first.val, second.val] = [second.val, first.val];
+        emit(21, "Exchange " + second.val + " and " + first.val, "Both passes stop at their first inversion. The traversal uses only the recursion stack and pointers.",
+            "SWAPPED", null, null, first, second, true);
         return steps;
     },
 };
 
 export default {
+    stageOnly: true,
     id: "99",
     title: "Recover Binary Search Tree",
     presets: [

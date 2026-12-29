@@ -1,4 +1,75 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                paint(state, { svg, label, tile, pill });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ nums, mask, entries, key, duplicate, height }, { svg, label, tile, pill }) {
+    drawCard(svg, 32, 58, 856, 171);
+    const dx = Math.min(119, 700 / nums.length);
+    ["bit", "sorted", "subset"].forEach((v, i) => label(93, 90 + 52 * i, v, 90, P.textMuted, 14));
+    nums.forEach((v, i) => {
+        const x = 509 + (i - (nums.length - 1) / 2) * dx;
+        const take = mask != null && (mask >> i) & 1;
+        pill(x, 90, 91, "b" + i + " = " + (mask == null ? "·" : Number(take)), take ? "brass" : "neutral");
+        tile(x, 142, dx - 10, 39, v, take ? "brass" : "neutral");
+        tile(x, 194, dx - 10, 39, take ? v : "·", take ? "teal" : "neutral");
+    });
+    drawCard(svg, 32, 241, 856, height - 344);
+    pill(460, 267, 260, "uniqueSubsets  /  " + entries.length, "teal");
+    if (!entries.length) label(460, 306, "∅", 80);
+    const cols = entries.length > 24 ? 6 : 4;
+    const stride = 824 / cols;
+    entries.forEach((entry, j) => tile(48 + (j % cols + .5) * stride,
+        308 + 33 * Math.floor(j / cols), stride - 7, 28, "[" + entry + "]",
+        entry === key ? duplicate ? "crimson" : "emerald" : "neutral", 14));
+}
+
 export default {
+    stageOnly: true,
     id: 90,
     title: "90. Subsets II",
     subtitle:
@@ -41,219 +112,37 @@ export default {
         const steps = [];
         let duplicatesSkipped = 0;
 
-        const MAX_TREE_NODES = 42;
-        let treeNodeCount = 1;
-        let treeCapped = false;
-        let nextNodeId = 1;
-
-        const rootNode = {
-            id: 0,
-            val: "[]",
-            sublabel: "bit 0",
-            edgeLabel: "",
-            state: "default",
-            edgeState: "default",
-            branchMap: new Map(),
-            children: [],
-        };
-
-        function insertMaskPath(maskInt, maskBin, wasDup) {
-            let cur = rootNode;
-            const pathIds = new Set([rootNode.id]);
-            const prefix = [];
-            for (let bit = 0; bit < nums.length; bit += 1) {
-                const take = (maskInt >> bit) & 1;
-                if (take) prefix.push(nums[bit]);
-                let child = cur.branchMap.get(take);
-                if (!child) {
-                    if (treeNodeCount >= MAX_TREE_NODES) {
-                        treeCapped = true;
-                        return { pathIds, leafId: null };
-                    }
-                    child = {
-                        id: nextNodeId++,
-                        val: `[${prefix.join(",")}]`,
-                        sublabel: bit + 1 < nums.length ? `bit ${bit + 1}` : (wasDup ? `dup ${maskBin}` : maskBin),
-                        edgeLabel: take ? `+${nums[bit]}` : `-${nums[bit]}`,
-                        state: "default",
-                        edgeState: "default",
-                        branchMap: new Map(),
-                        children: [],
-                    };
-                    cur.branchMap.set(take, child);
-                    cur.children.push(child);
-                    treeNodeCount += 1;
-                }
-                pathIds.add(child.id);
-                cur = child;
-            }
-            cur.state = wasDup ? "removed" : "found";
-            if (wasDup) {
-                cur.edgeState = "removed";
-                cur.sublabel = `dup ${maskBin}`;
-            } else {
-                cur.sublabel = maskBin;
-            }
-            return { pathIds, leafId: cur.id };
+        // Compare numeric vectors, including the shorter-prefix rule of std::set.
+        function compare(a, b) {
+            for (let i = 0; i < Math.min(a.length, b.length); ++i)
+                if (a[i] !== b[i]) return a[i] - b[i];
+            return a.length - b.length;
         }
-
-        function snapshotTree(activePathIds = new Set(), currentId = null, currentState = null) {
-            function clone(node, isRoot) {
-                const onPath = activePathIds.has(node.id);
-                const isCurrent = node.id === currentId;
-                let state = node.state;
-                if (isCurrent) {
-                    state = currentState || "active";
-                } else if (onPath && node.state === "default") {
-                    state = "highlight";
-                }
-                const edgeState = isRoot
-                    ? "default"
-                    : node.edgeState === "removed"
-                        ? "removed"
-                        : onPath
-                            ? "active"
-                            : node.edgeState;
-                const out = {
-                    val: node.val,
-                    state,
-                    children: node.children.map((ch) => clone(ch, false)),
-                };
-                if (node.sublabel) out.sublabel = node.sublabel;
-                if (!isRoot && node.edgeLabel) out.edgeLabel = node.edgeLabel;
-                if (!isRoot && edgeState !== "default") out.edgeState = edgeState;
-                if (isCurrent) out.pointers = [{ name: "cur" }];
-                return out;
-            }
-            const label = treeCapped
-                ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)`
-                : "Decision Tree";
-            return {
-                type: "tree",
-                mode: "nary",
-                label,
-                root: clone(rootNode, true),
-            };
+        function emit(line, title, note, badge, mask = null, key = null, duplicate = false) {
+            const entries = [...uniqueSubsets.values()].sort(compare).map(v => v.join(","));
+            const rows = Math.ceil(entries.length / (entries.length > 24 ? 6 : 4));
+            steps.push(frame(line, title, note, { mask, bound, unique: entries.length, duplicatesSkipped },
+                { nums, mask, entries, key, duplicate, height: 399 + 33 * Math.max(1, rows) },
+                badge, duplicate ? "crimson" : mask === null && !entries.length ? "brass" : "emerald"));
         }
-
-        const buildSetView = (latestKey = null, wasDup = false) => {
-            const sortedEntries = Array.from(uniqueSubsets.entries()).sort((a, b) => {
-                const arrA = a[1];
-                const arrB = b[1];
-                const minLen = Math.min(arrA.length, arrB.length);
-                for (let i = 0; i < minLen; i += 1) {
-                    if (arrA[i] !== arrB[i]) return arrA[i] - arrB[i];
-                }
-                return arrA.length - arrB.length;
-            });
-            return {
-                type: "map",
-                label: "uniqueSubsets (set, sorted lexicographically)",
-                emptyText: "empty",
-                entries: sortedEntries.slice(0, 32).map(([key, arr]) => ({
-                    key: `[${arr.join(",")}]`,
-                    value: key === latestKey ? (wasDup ? "duplicate" : "inserted") : "unique",
-                    state: key === latestKey ? (wasDup ? "highlight" : "found") : "default",
-                })),
-            };
-        };
-
-        steps.push({
-            title: `Sort \`nums\` -> \`[${nums.join(", ")}]\` (\`bound = ${bound}\`)`,
-            note: "Sorting ensures equal subsets always produce identical vectors before inserting into `uniqueSubsets`.",
-            activeLine: 3,
-            vars: { bound, uniqueCount: 0 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Setup",
-                    items: [
-                        { label: "Sorted nums", value: `[${nums.join(", ")}]` },
-                        { label: "Total masks", value: bound, accent: true },
-                    ],
-                },
-                snapshotTree(new Set([rootNode.id]), rootNode.id, "active"),
-                {
-                    type: "array",
-                    label: "nums (sorted)",
-                    items: nums.map((v) => ({ value: v, state: "highlight" })),
-                },
-                buildSetView(),
-            ],
-        });
-
-        for (let mask = 0; mask < bound; mask += 1) {
+        emit(3, "Sort before enumerating " + bound + " masks", "Read from bit 0 on the left. Equal subsets now have identical value order.", "SORT");
+        for (let mask = 0; mask < bound; ++mask) {
             const subset = [];
-            const chosen = [];
-            let idx = 0;
-            let bits = mask;
-            while (bits > 0) {
-                if (bits & 1) {
-                    subset.push(nums[idx]);
-                    chosen.push(idx);
-                }
-                idx += 1;
+            let bits = mask, idx = 0;
+            while (bits) {
+                if (bits & 1) subset.push(nums[idx]);
+                ++idx;
                 bits >>= 1;
             }
             const key = subset.join(",");
-            const wasDup = uniqueSubsets.has(key);
-            if (wasDup) duplicatesSkipped += 1;
+            const duplicate = uniqueSubsets.has(key);
+            if (duplicate) ++duplicatesSkipped;
             else uniqueSubsets.set(key, subset);
-
-            const maskBin = mask.toString(2).padStart(nums.length, "0");
-            const { pathIds, leafId } = insertMaskPath(mask, maskBin, wasDup);
-            steps.push({
-                title: `\`mask = ${mask}\` (\`${maskBin}\`): \`[${subset.join(", ")}]\` (${wasDup ? "duplicate" : "new"})`,
-                note: wasDup
-                    ? `Subset \`[${subset.join(", ")}]\` is already in \`uniqueSubsets\`, so the set ignores it.`
-                    : `Inserted new subset \`[${subset.join(", ")}]\` into \`uniqueSubsets\` (size \`${uniqueSubsets.size}\`).`,
-                activeLine: 11,
-                vars: { mask, maskBin, uniqueCount: uniqueSubsets.size, duplicatesSkipped },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Mask Enumeration",
-                        items: [
-                            { label: "mask", value: `${mask} (${maskBin})`, accent: true },
-                            { label: "subset", value: `[${subset.join(", ")}]` },
-                            { label: "Unique count", value: uniqueSubsets.size },
-                            { label: "Duplicates", value: duplicatesSkipped },
-                        ],
-                    },
-                    snapshotTree(pathIds, leafId, wasDup ? "removed" : "found"),
-                    {
-                        type: "array",
-                        label: "Selected elements from sorted nums",
-                        items: nums.map((v, i) => ({
-                            value: v,
-                            state: chosen.includes(i) ? (wasDup ? "highlight" : "found") : "muted",
-                        })),
-                    },
-                    buildSetView(key, wasDup),
-                ],
-            });
+            emit(11, "Mask " + mask + " selects [" + key + "]",
+                duplicate ? "This vector is already present. Leave the set unchanged." : "Insert the new vector in lexicographic order.",
+                duplicate ? "DUPLICATE" : "INSERT", mask, key, duplicate);
         }
-
-        steps.push({
-            title: `Return \`${uniqueSubsets.size}\` unique subset(s)`,
-            note: `Scanned all \`${bound}\` masks and discarded \`${duplicatesSkipped}\` duplicate(s).`,
-            activeLine: 13,
-            vars: { uniqueCount: uniqueSubsets.size, duplicatesSkipped },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Masks checked", value: bound },
-                        { label: "Unique subsets", value: uniqueSubsets.size, accent: true },
-                        { label: "Duplicates ignored", value: duplicatesSkipped },
-                    ],
-                },
-                snapshotTree(new Set(), null, null),
-                buildSetView(),
-            ],
-        });
-
+        emit(13, "Return " + uniqueSubsets.size + " distinct subsets", duplicatesSkipped + " duplicate insertions were skipped.", "COMPLETE");
         return steps;
     },
 };

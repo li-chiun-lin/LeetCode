@@ -1,11 +1,87 @@
-function buildDpItems(dp, states = {}) {
-    return dp.map((val, idx) => ({
-        value: val === null ? "·" : val,
-        state: states[idx] || (val === null ? "muted" : "default"),
-    }));
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ dp, i, height }, { svg, label, tile, arc, metrics }) {
+    const start = Math.max(0, i - 7), end = Math.min(dp.length, i + 2);
+    const x = j => 460 + (j - (start + end - 1) / 2) * 90;
+    const y = j => height - 234 - (j - start) * 18;
+    drawCard(svg, 32, 58, 856, height - 237);
+    for (let j = start; j < end; ++j) {
+        const tone = j === i ? "brass" : j === i - 1 ? "teal" : j === i - 2 ? "indigo" : "neutral";
+        drawCard(svg, x(j) - 40, y(j), 80, height - 190 - y(j), P.border, 1, P.cardInner, 6);
+        tile(x(j), y(j), 80, 42, dp[j] ?? "·", tone);
+        label(x(j), y(j) + 33, j, 60, P.textMuted, 13);
+    }
+    if (i >= 2) {
+        arc(x(i - 2), y(i - 2) - 23, x(i) - 13, y(i) - 23, -115, P.indigo);
+        arc(x(i - 1), y(i - 1) - 23, x(i) + 10, y(i) - 23, -54, P.tealBright);
+    }
+    metrics(height - 136, [["two steps", dp[i - 2] ?? "–", "indigo"], ["one step", dp[i - 1]], [`dp[${i}]`, dp[i], "brass"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 70,
     title: "70. Climbing Stairs — Bottom-Up Fibonacci DP",
     subtitle:
@@ -46,93 +122,17 @@ export default {
         dp[0] = 1;
         dp[1] = 1;
         const steps = [];
-
-        steps.push({
-            title: "Seed Base Cases `dp[0] = 1`, `dp[1] = 1`",
-            note: "There is `1` way to stand at step `0` (take 0 steps) and `1` way to reach step `1` (one 1-step).",
-            activeLine: 3,
-            vars: { n, "dp[0]": 1, "dp[1]": 1 },
-            views: [
-                {
-                    type: "kv",
-                    label: "Execution State",
-                    items: [
-                        { label: "Phase", value: "Base cases" },
-                        { label: "n", value: n },
-                        { label: "dp[0]", value: 1 },
-                        { label: "dp[1]", value: 1 },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "dp",
-                    items: buildDpItems(dp, { 0: "highlight", 1: "highlight" }),
-                },
-            ],
-        });
-
-        for (let i = 2; i <= n; i += 1) {
-            const prev1 = dp[i - 1];
-            const prev2 = dp[i - 2];
-            dp[i] = prev1 + prev2;
-
-            steps.push({
-                title: `Compute \`dp[${i}] = dp[${i - 1}] + dp[${i - 2}] = ${prev1} + ${prev2} = ${dp[i]}\``,
-                note: `Reach step \`${i}\` by taking 1 step from \`${i - 1}\` (\`${prev1}\` ways) or 2 steps from \`${i - 2}\` (\`${prev2}\` ways).`,
-                activeLine: 5,
-                vars: { i, "dp[i-2]": prev2, "dp[i-1]": prev1, "dp[i]": dp[i] },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Execution State",
-                        items: [
-                            { label: "i", value: i },
-                            { label: "dp[i - 2]", value: prev2 },
-                            { label: "dp[i - 1]", value: prev1 },
-                            { label: "dp[i]", value: dp[i], accent: true },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "dp",
-                        items: buildDpItems(dp, {
-                            [i - 2]: "highlight",
-                            [i - 1]: "highlight",
-                            [i]: "active",
-                        }),
-                        pointers: [
-                            { index: i - 2, name: "i-2", position: "bottom", color: "#b45309" },
-                            { index: i - 1, name: "i-1", position: "bottom", color: "#0f766e" },
-                            { index: i, name: "i", position: "top", color: "#2563eb" },
-                        ],
-                    },
-                ],
-            });
+        function emit(i, title, note, badge) {
+            const height = 473 + Math.min(i, 7) * 18;
+            steps.push(frame(title, note, { i, ways: dp[i], n }, { height, i, dp: [...dp] }, badge, badge === "RETURN" ? "emerald" : "brass"));
         }
-
-        steps.push({
-            title: `Return \`dp[${n}] = ${dp[n]}\``,
-            note: `There are \`${dp[n]}\` distinct ways to climb a staircase of \`${n}\` steps.`,
-            activeLine: 6,
-            vars: { n, result: dp[n] },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Steps (n)", value: n },
-                        { label: "Distinct Ways", value: dp[n], accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "Final dp Array",
-                    items: buildDpItems(dp, { [n]: "found" }),
-                    pointers: [{ index: n, name: "answer", position: "top", color: "#0f766e" }],
-                },
-            ],
-        });
-
+        dp[0] = dp[1] = 1;
+        emit(1, "Seed steps zero and one", "There is one way to stay at the bottom and one way to climb a single step.", "BASE");
+        for (let i = 2; i <= n; ++i) {
+            dp[i] = dp[i - 1] + dp[i - 2];
+            emit(i, `${dp[i - 1]} + ${dp[i - 2]} = ${dp[i]}`, `Reach step ${i} from step ${i - 1} or ${i - 2}. Add both counts.`, "ADD");
+        }
+        emit(n, `Return ${dp[n]}`, "The last stair holds the number of distinct climbs.", "RETURN");
         return steps;
     },
 };

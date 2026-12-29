@@ -1,3 +1,101 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                paint(state, { svg, label, tile, pill });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ n, left, right, tree, gallery, height }, { svg, label, tile, pill }) {
+    // Inorder rank fixes horizontal spacing even when every node has one child.
+    function diagram(root, cx, cy, small) {
+        if (!root) return label(cx, cy, "NULL", 100, P.textMuted);
+        const nodes = [];
+        function layout(node, depth) {
+            if (!node) return;
+            layout(node.left, depth + 1);
+            nodes.push({ node, depth });
+            layout(node.right, depth + 1);
+        }
+        layout(root, 0);
+        const levels = Math.max(...nodes.map(v => v.depth));
+        const pos = new Map(nodes.map(({ node, depth }, i) => [node, [
+            cx + (i - (nodes.length - 1) / 2) * (small ? 25 : 95),
+            cy + (depth - levels / 2) * (small ? 23 : 54),
+        ]]));
+        for (const [node, [x1, y1]] of pos) {
+            for (const child of [node.left, node.right]) if (child) {
+                const [x2, y2] = pos.get(child);
+                svg.appendChild(svgEl("line", { x1, y1, x2, y2, stroke: P.textSubtle, "stroke-width": 2 }));
+            }
+        }
+        for (const [node, [x, y]] of pos) {
+            const ink = node === root ? TONES.brass : node.val < root.val ? TONES.indigo : TONES.teal;
+            svg.appendChild(svgEl("circle", { cx: x, cy: y, r: small ? 10 : 21, fill: ink.fill, stroke: ink.border, "stroke-width": 1.6 }));
+            label(x, y, node.val, small ? 15 : 32, ink.fg, small ? 12 : 20);
+        }
+    }
+    drawCard(svg, 32, 58, 330, 238);
+    pill(197, 94, 248, "buildTrees(" + left + ", " + right + ")");
+    for (let j = 1; j <= n; ++j)
+        tile(197 + (j - (n + 1) / 2) * 70, 154, 59, 50, j,
+            j < left || j > right ? "neutral" : j === tree?.val ? "brass" : j < tree?.val ? "indigo" : "teal");
+    label(197, 213, tree ? "left  ×  right" : "empty range", 290, P.textMuted);
+    label(197, 257, serializeTree(tree), 302, P.tealBright);
+    drawCard(svg, 374, 58, 514, 238);
+    diagram(tree, 631, 177, false);
+    if (!gallery.length) return;
+    drawCard(svg, 32, 308, 856, height - 411);
+    pill(460, 333, 275, "Full trees built  /  " + gallery.length, "teal");
+    gallery.forEach((t, i) => {
+        const count = Math.min(7, gallery.length - Math.floor(i / 7) * 7);
+        const x = 460 + (i % 7 - (count - 1) / 2) * 117, y = 407 + Math.floor(i / 7) * 108;
+        tile(x, y, 111, 100, "", t === tree ? "emerald" : "neutral");
+        diagram(t, x, y, true);
+    });
+}
+
 function serializeTree(root) {
     if (!root) return "null";
     const out = [];
@@ -17,6 +115,7 @@ function serializeTree(root) {
 }
 
 export default {
+    stageOnly: true,
     id: "95",
     title: "Unique Binary Search Trees II",
     subtitle:
@@ -54,211 +153,34 @@ export default {
         }
 
         const steps = [];
-        const MAX_TRACE_STEPS = 120;
-        const callStack = [];
-
-        function rangeView(left, right, rootVal = -1) {
-            const items = [];
-            for (let v = 1; v <= n; v += 1) {
-                let state = "muted";
-                if (v >= left && v <= right) {
-                    if (v === rootVal) state = "active";
-                    else if (rootVal !== -1 && v < rootVal) state = "highlight";
-                    else if (rootVal !== -1 && v > rootVal) state = "found";
-                    else state = "default";
-                }
-                items.push({ value: v, state });
-            }
-            const pointers = [];
-            if (rootVal >= 1 && rootVal <= n) {
-                pointers.push({ index: rootVal - 1, name: "root i", position: "top" });
-            }
-            return { type: "array", label: "Values 1..n (active interval [left, right])", items, pointers };
+        const gallery = [];
+        function record(left, right, tree, line, title, note, done = false) {
+            const height = gallery.length ? 461 + 108 * Math.ceil(gallery.length / 7) : 399;
+            steps.push(frame(line, title, note, { left, right, root: tree?.val ?? "NULL", built: gallery.length },
+                { n, left, right, tree, gallery: [...gallery], height }, done ? "COMPLETE" : tree ? "BUILD" : "EMPTY CHILD",
+                done ? "emerald" : "brass"));
         }
-
-        function toVisualTree(node, childState = "default", rootState = childState, isRoot = true) {
-            if (!node) return null;
-            const out = {
-                val: node.val,
-                state: isRoot ? rootState : childState,
-                left: toVisualTree(node.left, childState, rootState, false),
-                right: toVisualTree(node.right, childState, rootState, false),
-            };
-            if (out.left) out.leftEdgeState = childState;
-            if (out.right) out.rightEdgeState = childState;
-            return out;
-        }
-
-        function builtTreeView(left, right, built) {
-            if (built.length === 1 && built[0] === null) {
-                return {
-                    type: "tree",
-                    mode: "binary",
-                    label: `Built BST for [${left}, ${right}]`,
-                    emptyText: "NULL",
-                    root: null,
-                };
-            }
-            const nonNull = built.filter(Boolean);
-            const latest = nonNull.slice(-4);
-            if (latest.length === 1) {
-                return {
-                    type: "tree",
-                    mode: "binary",
-                    label: `Built BST for [${left}, ${right}]${nonNull.length > 1 ? ` (latest of ${nonNull.length})` : ""}`,
-                    root: toVisualTree(latest[0], "default", "active"),
-                };
-            }
-            return {
-                type: "tree",
-                mode: "binary",
-                label: `Latest BST(s) for [${left}, ${right}] (showing ${latest.length} of ${nonNull.length})`,
-                ...(latest.length === 2 ? { columns: 2 } : {}),
-                trees: latest.map((t, idx) => ({
-                    title: serializeTree(t),
-                    compact: latest.length >= 3,
-                    root: toVisualTree(
-                        t,
-                        idx === latest.length - 1 ? "found" : "default",
-                        idx === latest.length - 1 ? "active" : "highlight"
-                    ),
-                })),
-            };
-        }
-
-        function record(title, note, activeLine, left, right, rootVal, built, vars) {
-            if (steps.length >= MAX_TRACE_STEPS) return;
-            const preview = built.slice(0, 8).map((t, idx) => ({
-                value: serializeTree(t),
-                state: idx === built.length - 1 ? "found" : "default",
-            }));
-            steps.push({
-                title,
-                note,
-                activeLine,
-                vars,
-                views: [
-                    {
-                        type: "kv",
-                        label: "Subproblem State",
-                        items: [
-                            { label: "[left, right]", value: `[${left}, ${right}]` },
-                            { label: "Root i", value: rootVal === -1 ? "—" : rootVal },
-                            { label: "Subtrees", value: built.length, accent: true },
-                        ],
-                    },
-                    rangeView(left, right, rootVal),
-                    builtTreeView(left, right, built),
-                    {
-                        type: "queue",
-                        label: "Call Stack",
-                        frontLabel: "bottom",
-                        backLabel: "top",
-                        items: callStack.map((f, idx) => ({
-                            value: f,
-                            state: idx === callStack.length - 1 ? "active" : "highlight",
-                        })),
-                    },
-                    {
-                        type: "queue",
-                        label: `result for [${left}, ${right}]${built.length > 8 ? " (first 8)" : ""}`,
-                        emptyText: "Building...",
-                        items: preview,
-                    },
-                ],
-            });
-        }
-
         function buildTrees(left, right) {
             const result = [];
-            callStack.push(`[${left},${right}]`);
-
-            if (left > right) {
-                result.push(null);
-                record(
-                    `Empty range \`[${left}, ${right}]\` $\\to$ \`[NULL]\``,
-                    "Base case `left > right`: return a single null child pointer.",
-                    3,
-                    left,
-                    right,
-                    -1,
-                    result,
-                    { left, right, count: 1 }
-                );
-            } else if (left === right) {
-                result.push({ val: left, left: null, right: null });
-                record(
-                    `Leaf range \`[${left}, ${right}]\` $\\to$ \`[${left}]\``,
-                    `Base case \`left == right\`: return single node \`${left}\`.`,
-                    5,
-                    left,
-                    right,
-                    left,
-                    result,
-                    { left, right, count: 1 }
-                );
-            } else {
-                for (let i = left; i <= right; i += 1) {
-                    const leftTrees = buildTrees(left, i - 1);
-                    const rightTrees = buildTrees(i + 1, right);
-                    for (const leftSubtree of leftTrees) {
-                        for (const rightSubtree of rightTrees) {
-                            result.push({ val: i, left: leftSubtree, right: rightSubtree });
-                        }
-                    }
-                    record(
-                        `\`[${left}, ${right}]\`, root \`i = ${i}\`: +\`${leftTrees.length * rightTrees.length}\` tree(s)`,
-                        `Combine \`${leftTrees.length}\` left subtree(s) from \`[${left}, ${i - 1}]\` with \`${rightTrees.length}\` right subtree(s) from \`[${i + 1}, ${right}]\`.`,
-                        10,
-                        left,
-                        right,
-                        i,
-                        result,
-                        { left, right, i, leftCount: leftTrees.length, rightCount: rightTrees.length, totalSoFar: result.length }
-                    );
-                }
+            function add(tree, line, title, note) {
+                result.push(tree);
+                if (left === 1 && right === n) gallery.push(tree);
+                record(left, right, tree, line, title, note);
             }
-
-            callStack.pop();
+            if (left > right) add(null, 3, "Return one null child", "An empty interval still supplies one choice for its parent.");
+            else if (left === right) add({ val: left, left: null, right: null }, 5, "Create leaf " + left, "A single key has exactly one tree shape.");
+            else {
+                for (let i = left; i <= right; ++i)
+                    for (const l of buildTrees(left, i - 1))
+                        for (const r of buildTrees(i + 1, right))
+                            add({ val: i, left: l, right: r }, 10, "Attach both children to root " + i,
+                                "Combine " + serializeTree(l) + " with " + serializeTree(r) + ". This is shape " + (result.length + 1) + " for this interval.");
+            }
             return result;
         }
-
         const trees = buildTrees(1, n);
-
-        const galleryTrees = trees.slice(0, 14);
-        steps.push({
-            title: `Done — Generated \`${trees.length}\` unique BST(s) for \`n = ${n}\``,
-            note: `Catalan number $C_${n} = ${trees.length}$. All trees are shown below and serialized in level-order.`,
-            activeLine: 15,
-            vars: { n, count: trees.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "n", value: n },
-                        { label: "Unique BSTs", value: trees.length, accent: true },
-                    ],
-                },
-                {
-                    type: "tree",
-                    mode: "binary",
-                    label: `All ${trees.length} Generated BST(s)`,
-                    ...(galleryTrees.length === 1 ? { columns: 1 } : galleryTrees.length === 2 ? { columns: 2 } : {}),
-                    trees: galleryTrees.map((t, idx) => ({
-                        title: `#${idx + 1}  ${serializeTree(t)}`,
-                        compact: galleryTrees.length >= 3,
-                        root: toVisualTree(t, "found"),
-                    })),
-                },
-                {
-                    type: "queue",
-                    label: `All ${trees.length} Generated BSTs (level-order)`,
-                    items: trees.map((t) => ({ value: serializeTree(t), state: "found" })),
-                },
-            ],
-        });
-
+        record(1, n, trees.at(-1), 15, "Return " + trees.length + " unique trees",
+            "The gallery follows root order, then left and right subtree choices.", true);
         return steps;
     },
 };

@@ -1,4 +1,94 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        activeLine, title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    svg.appendChild(svgEl("path", {
+                        d: `M ${x} ${y} Q ${mid.join(" ")} ${end} ${bottom}`,
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, [end, bottom], color, 7, 4);
+                }
+
+                paint(state, { svg, label, tile, pill, arc });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ seq, bits, i, j, height }, { svg, tile, label, pill, arc }) {
+    const binary = v => v.toString(2).padStart(bits, "0");
+    drawCard(svg, 32, 58, 856, 130);
+    const high = 1 << (bits - 1);
+    const src = i ?? 0;
+    const dest = j ?? seq.length - 1;
+    function word(cx, v, name, tone) {
+        label(cx, 86, name, 264, TONES[tone].fg, 14);
+        binary(v).split("").forEach((b, k) =>
+            tile(cx + (k - (bits - 1) / 2) * 46, 137, 40, 50, b, k ? tone : "brass", 23));
+    }
+    word(211, seq[src], "prev[" + src + "]", "indigo");
+    word(709, seq[src] | high, "prev[" + dest + "]", "teal");
+    pill(460, 103, 168, "OR  " + binary(high));
+    arc(351, 136, 569, 136, 22);
+    drawCard(svg, 32, 201, 856, height - 304);
+    label(460, 224, bits + " bits   /   " + seq.length + " slots   •   gold marks the changed bit from the preceding word", 806, P.textMuted, 14);
+    const cols = Math.min(8, seq.length);
+    const dx = Math.min(144, 822 / cols);
+    seq.forEach((v, k) => {
+        const x = 460 + (k % cols - (cols - 1) / 2) * dx, y = 273 + 70 * Math.floor(k / cols);
+        const tone = k === i ? "indigo" : k === j ? "brass" : k >= high && v != null ? "teal" : "neutral";
+        tile(x, y, dx - 8, 60, "", tone);
+        label(x, y - 14, "#" + k + "  " + (v ?? "–"), dx - 16, TONES[tone].fg, 12);
+        if (v == null) return;
+        const diff = k && seq[k - 1] != null ? v ^ seq[k - 1] : 0;
+        binary(v).split("").forEach((b, p) =>
+            label(x + (p - (bits - 1) / 2) * 15, y + 10, b, 15, diff & (high >> p) ? P.brassBright : P.text, 19));
+    });
+}
+
 export default {
+    stageOnly: true,
     id: 89,
     title: "89. Gray Code",
     subtitle:
@@ -32,172 +122,31 @@ export default {
         }
 
         const steps = [];
-        const fmtBin = (val, bits) => val.toString(2).padStart(bits, "0");
-
-        function build(curN) {
-            if (curN === 1) {
-                const base = [0, 1];
-                steps.push({
-                    title: "Base case `n = 1`: return `{0, 1}`",
-                    note: "Binary codes `0` and `1` differ by exactly 1 bit.",
-                    activeLine: 2,
-                    vars: { n: curN, size: 2 },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Recursion Level",
-                            items: [
-                                { label: "Current n", value: curN, accent: true },
-                                { label: "Sequence length", value: 2 },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "Gray code (decimal)",
-                            items: base.map((v) => ({ value: v, state: "found" })),
-                        },
-                        {
-                            type: "array",
-                            label: "Gray code (binary)",
-                            items: base.map((v) => ({ value: fmtBin(v, curN), state: "found" })),
-                        },
-                    ],
-                });
-                return base;
-            }
-
-            const prev = build(curN - 1);
-            const size = prev.length;
-            const highBit = 1 << (curN - 1);
-            const seq = [...prev, ...new Array(size).fill(0)];
-
-            steps.push({
-                title: `Level \`n = ${curN}\`: resize to \`${size * 2}\`, \`highBit = ${highBit}\` (\`${fmtBin(highBit, curN)}\`)`,
-                note: `Keep the first \`${size}\` entries unchanged and mirror them into indices \`${size}..${size * 2 - 1}\` with bit \`${curN - 1}\` set.`,
-                activeLine: 6,
-                vars: { n: curN, size, highBit },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Prepare Reflection",
-                        items: [
-                            { label: "Current n", value: curN, accent: true },
-                            { label: "prev size", value: size },
-                            { label: "highBit", value: `${highBit} (${fmtBin(highBit, curN)})` },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "seq (decimal)",
-                        items: seq.map((v, idx) => ({ value: idx < size ? v : "?", state: idx < size ? "highlight" : "muted" })),
-                    },
-                    {
-                        type: "array",
-                        label: "seq (binary)",
-                        items: seq.map((v, idx) => ({ value: idx < size ? fmtBin(v, curN) : "—", state: idx < size ? "highlight" : "muted" })),
-                    },
-                ],
-            });
-
-            for (let i = 0, j = seq.length - 1; i < j; i += 1, j -= 1) {
-                seq[j] = seq[i] | highBit;
-                if (curN <= 4) {
-                    steps.push({
-                        title: `Mirror \`seq[${j}] = seq[${i}] | ${highBit} = ${seq[j]}\` (\`${fmtBin(seq[j], curN)}\`)`,
-                        note: `Pairs index \`${i}\` (\`${fmtBin(seq[i], curN)}\`) with index \`${j}\` (\`${fmtBin(seq[j], curN)}\`).`,
-                        activeLine: 8,
-                        vars: { n: curN, i, j, val: seq[j] },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Mirror Step",
-                                items: [
-                                    { label: "i -> j", value: `${i} -> ${j}` },
-                                    { label: "seq[i]", value: `${seq[i]} (${fmtBin(seq[i], curN)})` },
-                                    { label: "seq[j]", value: `${seq[j]} (${fmtBin(seq[j], curN)})`, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "seq (decimal)",
-                                items: seq.map((v, idx) => ({
-                                    value: idx < size || idx >= j ? v : "?",
-                                    state: idx === i ? "active" : idx === j ? "found" : idx < size || idx > j ? "default" : "muted",
-                                })),
-                                pointers: [
-                                    { index: i, name: "i", position: "top" },
-                                    { index: j, name: "j", position: "bottom", color: "highlight" },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "seq (binary)",
-                                items: seq.map((v, idx) => ({
-                                    value: idx < size || idx >= j ? fmtBin(v, curN) : "—",
-                                    state: idx === i ? "active" : idx === j ? "found" : idx < size || idx > j ? "default" : "muted",
-                                })),
-                            },
-                        ],
-                    });
-                }
-            }
-
-            if (curN > 4) {
-                steps.push({
-                    title: `Completed reflection for \`n = ${curN}\` (\`${seq.length}\` codes)`,
-                    note: `All \`${size}\` mirrored values generated with \`highBit = ${highBit}\` set.`,
-                    activeLine: 9,
-                    vars: { n: curN, size: seq.length },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Level Complete",
-                            items: [
-                                { label: "Current n", value: curN, accent: true },
-                                { label: "Length", value: seq.length },
-                                { label: "highBit", value: `${highBit} (${fmtBin(highBit, curN)})` },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "seq (decimal)",
-                            items: seq.map((v, idx) => ({ value: v, state: idx >= size ? "found" : "highlight" })),
-                        },
-                    ],
-                });
-            }
-
-            return seq;
+        function emit(seq, bits, line, title, note, i, j, done = false) {
+            const height = 344 + 70 * Math.ceil(seq.length / 8);
+            steps.push(frame(line, title, note, { bits, size: seq.length, highBit: 1 << (bits - 1), i, j },
+                { seq: [...seq], bits, i, j, height }, done ? "COMPLETE" : "REFLECT", done ? "emerald" : "brass"));
         }
-
+        function build(bits) {
+            if (bits === 1) {
+                emit([0, 1], 1, 2, "Start with 0 and 1", "The two one-bit words differ in exactly one position.", 0, 1);
+                return [0, 1];
+            }
+            const prev = build(bits - 1);
+            const size = prev.length, highBit = 1 << (bits - 1);
+            prev.push(...Array(size).fill(null));
+            emit(prev, bits, 6, "Double the sequence to " + prev.length + " slots",
+                "Reserve the second half for the reflected words. The first transfer is shown above.", null, null);
+            for (let i = 0, j = prev.length - 1; i < j; ++i, --j) {
+                prev[j] = prev[i] | highBit;
+                emit(prev, bits, 8, "Mirror slot " + i + " into slot " + j,
+                    "Set the new high bit. The lower bits stay unchanged as the two indices move inward.", i, j);
+            }
+            return prev;
+        }
         const result = build(n);
-        steps.push({
-            title: `Return ${n}-bit Gray code (\`${result.length}\` values)`,
-            note: `Every adjacent pair (including wrap-around \`${result[result.length - 1]}\` and \`${result[0]}\`) differs by exactly 1 bit.`,
-            activeLine: 9,
-            vars: { n, count: result.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "n", value: n },
-                        { label: "Count", value: result.length, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "Gray code (decimal)",
-                    items: result.map((v) => ({ value: v, state: "found" })),
-                },
-                {
-                    type: "array",
-                    label: "Gray code (binary)",
-                    items: result.map((v) => ({ value: fmtBin(v, n), state: "found" })),
-                },
-            ],
-        });
-
+        emit(result, n, n === 1 ? 2 : 9, "Return " + result.length + " Gray words",
+            "Even the last and first words differ by one bit, so the sequence closes into a cycle.", 0, result.length - 1, true);
         return steps;
     },
 };

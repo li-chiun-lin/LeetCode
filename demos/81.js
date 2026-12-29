@@ -1,4 +1,81 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = state.height;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => `${k} = ${v}`)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const font = fitFontSize(str, width, size, 10);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(str.length * font * 0.64 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, str));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 19) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.3, ink.fill, 6);
+                    label(x, y, value, w - 6, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 31, stride - 8, 62);
+                        label(x, y - 13, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 24, TONES[tone].fg, 19);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
+function paint({ nums, left, right, mid, target, found }, { svg, label, tile, pill, metrics }) {
+    const dx = Math.min(90, 805 / nums.length);
+    const x = j => 460 + (j - (nums.length - 1) / 2) * dx;
+    const ranks = [...new Set(nums)].sort((a, b) => a - b);
+    drawCard(svg, 32, 58, 856, 256);
+    nums.forEach((v, j) => {
+        const tone = j === mid ? found ? "emerald" : "brass" : j >= left && j <= right ? "indigo" : "neutral";
+        const h = 12 + 75 * ranks.indexOf(v) / Math.max(1, ranks.length - 1);
+        drawCard(svg, x(j) - dx * 0.32, 169 - h, dx * 0.64, h, TONES[tone].border, 1, TONES[tone].glow, 4);
+        tile(x(j), 198, dx - 6, 41, v, tone);
+        label(x(j), 236, j, dx, P.textMuted, 12);
+        if (j === mid) pill(x(j), 264, 46, "mid");
+        if (left <= right && (j === left || j === right)) pill(x(j), 294, 45, left === right ? "L=R" : j === left ? "L" : "R", "teal");
+    });
+    metrics(357, [["target", target, "brass"], ["left", left], ["mid", mid < 0 ? "–" : mid, "indigo"], ["right", right]]);
+}
+
 export default {
+    stageOnly: true,
     id: 81,
     title: "81. Search in Rotated Sorted Array II",
     subtitle:
@@ -45,177 +122,40 @@ export default {
         }
 
         const steps = [];
-        let left = 0;
-        let right = nums.length - 1;
-        let mid = 0;
-
-        const buildPointers = (l, m, r, showMid = false) => {
-            const ptrs = [];
-            if (l >= 0 && l < nums.length) ptrs.push({ index: l, name: "left", position: "top" });
-            if (r >= 0 && r < nums.length) ptrs.push({ index: r, name: "right", position: "bottom" });
-            if (showMid && m >= 0 && m < nums.length) ptrs.push({ index: m, name: "mid", position: "top", color: "highlight" });
-            return ptrs;
-        };
-
-        const buildArrayItems = (l, m, r, foundIdx = -1) =>
-            nums.map((v, idx) => {
-                if (idx === foundIdx) return { value: v, state: "found" };
-                if (idx < l || idx > r) return { value: v, state: "muted" };
-                if (idx === m) return { value: v, state: "active" };
-                return { value: v, state: "default" };
-            });
-
-        steps.push({
-            title: "Initialize `left`, `right`, and `mid`",
-            note: `Searching for \`target = ${target}\` inside \`nums\` of length \`${nums.length}\`.`,
-            activeLine: 1,
-            vars: { left, right, mid, target },
-            views: [
-                {
-                    type: "kv",
-                    label: "Search State",
-                    items: [
-                        { label: "left", value: left },
-                        { label: "right", value: right },
-                        { label: "target", value: target, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: buildArrayItems(left, -1, right),
-                    pointers: buildPointers(left, mid, right, false),
-                },
-            ],
-        });
-
+        let left = 0, right = nums.length - 1;
+        function emit(mid, title, note, result = null) {
+            const vars = { left, right, mid, target, result: result ?? "pending" };
+            steps.push(frame(title, note, vars, { height: 493, ...vars, nums, found: result === true },
+                result === null ? "BISECT" : "RETURN", result === null ? "brass" : result ? "emerald" : "crimson"));
+        }
         while (left <= right) {
-            mid = Math.trunc((left + right) / 2);
-            const prevLeft = left;
-            const prevRight = right;
-
+            const mid = Math.floor((left + right) / 2);
             if (nums[mid] === target) {
-                steps.push({
-                    title: `Found \`target = ${target}\` at \`mid = ${mid}\``,
-                    note: `\`nums[${mid}] == ${target}\`, so return \`true\`.`,
-                    activeLine: 4,
-                    vars: { left, right, mid, target, result: true },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Match Found",
-                            items: [
-                                { label: "left", value: left },
-                                { label: "mid", value: mid, accent: true },
-                                { label: "right", value: right },
-                                { label: "Result", value: "true", accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums",
-                            items: buildArrayItems(left, mid, right, mid),
-                            pointers: buildPointers(left, mid, right, true),
-                        },
-                    ],
-                });
+                emit(mid, `Return true at index ${mid}`, "The midpoint matches the target.", true);
                 return steps;
             }
-
-            let activeLine = 6;
-            let branchLabel = "";
-            let note = "";
-
             if (nums[left] === nums[mid] && nums[mid] === nums[right]) {
-                activeLine = 6;
-                branchLabel = "Ambiguous duplicates";
-                note = `\`nums[${left}] = nums[${mid}] = nums[${right}] = ${nums[mid]}\`; shrink both endpoints to \`left = ${left + 1}\`, \`right = ${right - 1}\`.`;
-                left += 1;
-                right -= 1;
-            } else if (nums[mid] > nums[right]) {
-                branchLabel = "Left half sorted";
-                if (nums[left] <= target && target < nums[mid]) {
-                    activeLine = 8;
-                    note = `\`nums[${mid}] > nums[${right}]\` and \`target\` lies in \`[${nums[left]}, ${nums[mid]})\`, so set \`right = ${mid - 1}\`.`;
-                    right = mid - 1;
-                } else {
-                    activeLine = 9;
-                    note = `\`nums[${mid}] > nums[${right}]\` and \`target\` is outside the left half, so set \`left = ${mid + 1}\`.`;
-                    left = mid + 1;
-                }
-            } else if (nums[mid] < nums[left]) {
-                branchLabel = "Right half sorted";
-                if (nums[mid] < target && target <= nums[right]) {
-                    activeLine = 11;
-                    note = `\`nums[${mid}] < nums[${left}]\` and \`target\` lies in \`(${nums[mid]}, ${nums[right]}]\`, so set \`left = ${mid + 1}\`.`;
-                    left = mid + 1;
-                } else {
-                    activeLine = 12;
-                    note = `\`nums[${mid}] < nums[${left}]\` and \`target\` is outside the right half, so set \`right = ${mid - 1}\`.`;
-                    right = mid - 1;
-                }
-            } else {
-                branchLabel = "Sorted range";
-                if (target < nums[mid]) {
-                    activeLine = 14;
-                    note = `Range \`[${prevLeft}, ${prevRight}]\` is non-decreasing and \`${target} < ${nums[mid]}\`, so set \`right = ${mid - 1}\`.`;
-                    right = mid - 1;
-                } else {
-                    activeLine = 15;
-                    note = `Range \`[${prevLeft}, ${prevRight}]\` is non-decreasing and \`${target} > ${nums[mid]}\`, so set \`left = ${mid + 1}\`.`;
-                    left = mid + 1;
-                }
+                emit(mid, "Trim both endpoints", "Both endpoints equal the rejected midpoint. Neither can be the target.");
+                ++left;
+                --right;
+                continue;
             }
-
-            steps.push({
-                title: `\`mid = ${mid}\` (\`nums[mid] = ${nums[mid]}\`): ${branchLabel}`,
-                note,
-                activeLine,
-                vars: { left, right, mid, target },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Step Decision",
-                        items: [
-                            { label: "Branch", value: branchLabel, accent: true },
-                            { label: "prev [l, r]", value: `[${prevLeft}, ${prevRight}]` },
-                            { label: "mid", value: mid },
-                            { label: "next [l, r]", value: left <= right ? `[${left}, ${right}]` : "empty" },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "nums",
-                        items: buildArrayItems(prevLeft, mid, prevRight),
-                        pointers: buildPointers(prevLeft, mid, prevRight, true),
-                    },
-                ],
-            });
+            let goLeft, title;
+            if (nums[mid] > nums[right]) {
+                goLeft = nums[left] <= target && target < nums[mid];
+                title = "The left half is sorted";
+            } else if (nums[mid] < nums[left]) {
+                goLeft = !(nums[mid] < target && target <= nums[right]);
+                title = "The right half is sorted";
+            } else {
+                goLeft = target < nums[mid];
+                title = "Compare against the midpoint";
+            }
+            emit(mid, title, goLeft ? `Move right to ${mid - 1}.` : `Move left to ${mid + 1}.`);
+            if (goLeft) right = mid - 1;
+            else left = mid + 1;
         }
-
-        steps.push({
-            title: `\`target = ${target}\` not found — return \`false\``,
-            note: `Search interval became empty (\`left = ${left} > right = ${right}\`).`,
-            activeLine: 18,
-            vars: { left, right, target, result: false },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "left", value: left },
-                        { label: "right", value: right },
-                        { label: "Result", value: "false", accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "nums",
-                    items: nums.map((v) => ({ value: v, state: "muted" })),
-                },
-            ],
-        });
-
+        emit(-1, "Return false", "The search interval is empty.", false);
         return steps;
     },
 };

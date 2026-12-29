@@ -1,9 +1,38 @@
-import { loadDemo } from "../demos/registry.js?v=40";
+import { loadDemo } from "../demos/registry.js?v=44";
 import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=34";
 import { mountPlayer } from "./player.js?v=35";
 
 const PAGE_SIZE = 150;
 const OVERVIEW_PAGE_SIZE = 120;
+
+const HERO_MOTTOS = [
+    "In an age of effortless code, the craft lies in knowing why it holds.",
+    "AI can generate the answer; algorithms teach you which answer deserves to exist.",
+    "Code is abundant. Clear reasoning is not.",
+    "Prompts fade; complexity never negotiates.",
+    "AI writes code. Algorithms teach you what is worth writing.",
+    "In the era of AI, learning algorithms is no longer about memorizing solutions—it is about sharpening the judgment to frame, question, and verify them.",
+    "AI compresses the distance from idea to implementation; algorithms decide whether the idea itself stands.",
+    "The faster code is generated, the more costly a flawed mental model becomes.",
+    "Automation can build the bridge; algorithms still govern whether it bears the load.",
+    "Generated code is a draft; proof and complexity are the signature.",
+    "When every answer is a second away, the rarest skill is spotting the wrong one.",
+    "An algorithm is a thought distilled tightly enough to survive changing tools.",
+    "AI widens what you can build; algorithms deepen what you can trust.",
+    "Learn the syntax to finish today; learn the invariant to stay sharp for decades.",
+    "Scale exposes what convenience hides.",
+    "Models answer what you ask; algorithms teach you what to ask.",
+    "Tools age in months; good mental models compound for life.",
+    "The machine finishes the line; you decide the direction.",
+];
+
+function getDailyHeroMotto(now = new Date()) {
+    const dayNumber = Math.floor(
+        Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000
+    );
+    const index = ((dayNumber % HERO_MOTTOS.length) + HERO_MOTTOS.length) % HERO_MOTTOS.length;
+    return HERO_MOTTOS[index];
+}
 
 const state = {
     manifest: null,
@@ -73,8 +102,18 @@ const dom = {
     resultCount: document.getElementById("result-count"),
     filterLiveRegion: document.getElementById("filter-live-region"),
     problemList: document.getElementById("problem-list"),
+    mainPane: document.getElementById("main-pane"),
     mainContent: document.getElementById("main-content"),
+    siteFooter: document.getElementById("site-footer"),
 };
+
+function setFooterVisible(visible) {
+    if (dom.siteFooter) {
+        dom.siteFooter.hidden = !visible;
+        dom.siteFooter.classList.toggle("hidden", !visible);
+    }
+    dom.mainPane?.classList.toggle("has-footer", visible);
+}
 
 function encodePath(relPath) {
     return relPath.split("/").map((seg) => encodeURIComponent(seg)).join("/");
@@ -129,7 +168,7 @@ function setSidebarOpen(open, { restoreFocus = false } = {}) {
         dom.sidebar.classList.toggle("is-open", open);
         dom.sidebarBackdrop.classList.toggle("hidden", !open);
         setSidebarInert(!open);
-        dom.mainContent.inert = open;
+        (dom.mainPane || dom.mainContent).inert = open;
         dom.menuToggle.setAttribute("aria-expanded", String(open));
         if (open) {
             dom.searchInput?.focus();
@@ -141,7 +180,7 @@ function setSidebarOpen(open, { restoreFocus = false } = {}) {
         dom.sidebarBackdrop.classList.add("hidden");
         dom.sidebar.classList.toggle("is-collapsed", !open);
         setSidebarInert(!open);
-        dom.mainContent.inert = false;
+        (dom.mainPane || dom.mainContent).inert = false;
         localStorage.setItem("lc-sidebar-collapsed", open ? "0" : "1");
         dom.menuToggle.setAttribute("aria-expanded", String(open));
         if (!open && restoreFocus) {
@@ -157,7 +196,7 @@ function initSidebarDrawer() {
             dom.sidebar.classList.remove("is-open");
             dom.sidebarBackdrop.classList.add("hidden");
             setSidebarInert(true);
-            dom.mainContent.inert = false;
+            (dom.mainPane || dom.mainContent).inert = false;
             dom.menuToggle.setAttribute("aria-expanded", "false");
         } else {
             const collapsed = localStorage.getItem("lc-sidebar-collapsed") !== "0";
@@ -165,7 +204,7 @@ function initSidebarDrawer() {
             dom.sidebarBackdrop.classList.add("hidden");
             dom.sidebar.classList.toggle("is-collapsed", collapsed);
             setSidebarInert(collapsed);
-            dom.mainContent.inert = false;
+            (dom.mainPane || dom.mainContent).inert = false;
             dom.menuToggle.setAttribute("aria-expanded", String(!collapsed));
         }
     };
@@ -1281,6 +1320,7 @@ function renderOverview() {
     state.renderToken += 1;
     state.activeId = null;
     updateActiveSidebarItem(null);
+    setFooterVisible(true);
     document.title = "LeetCode Practice";
 
     const { counts } = state.manifest;
@@ -1294,9 +1334,11 @@ function renderOverview() {
         ${buildHeroAtelierLayer()}
         <div class="hero-content">
             <h1>LeetCode Practice</h1>
-            <p class="hero-motto">In an age of effortless code, the craft lies in knowing why it holds.</p>
+            <p class="hero-motto"></p>
         </div>
     `;
+    const mottoEl = hero.querySelector(".hero-motto");
+    if (mottoEl) mottoEl.textContent = getDailyHeroMotto();
     wrap.appendChild(hero);
 
     const demoSection = document.createElement("section");
@@ -1449,6 +1491,7 @@ function findRelatedVisualizations(problem, limit = 6) {
 
 async function renderProblem(probId, initialPlayerState = null) {
     const token = ++state.renderToken;
+    setFooterVisible(false);
     const problem = state.problemsById.get(probId);
 
     if (!problem) {
@@ -1549,7 +1592,7 @@ async function renderProblem(probId, initialPlayerState = null) {
 
         dom.mainContent.innerHTML = "";
         dom.mainContent.appendChild(wrap);
-        dom.mainContent.scrollTop = 0;
+        (dom.mainPane || dom.mainContent).scrollTop = 0;
 
         await enhanceCodeAndDiagrams(descCard);
         await enhanceCodeAndDiagrams(explanationCard);
@@ -1677,6 +1720,7 @@ async function boot() {
     initTheme();
     initSidebarDrawer();
     initFilters();
+    setFooterVisible(!/^#\/\d+(?:\?.*)?$/.test(window.location.hash || ""));
 
     try {
         const resp = await fetch("site/problems.json");
