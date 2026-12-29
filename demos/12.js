@@ -138,6 +138,7 @@ export default {
             }
         }
         emit(-1, "Return " + result, "All value has been encoded. The zero byte terminates the output.", true);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -146,6 +146,7 @@ function range(input, useBounds) {
         }
     }
     emit(`Return [${first}, ${last}]`, first < 0 ? "The target is absent." : "Green marks the inclusive range of equal values.", 0, nums.length - 1, -1, "RETURN");
+    Object.assign(steps.at(-1), { result: [first, last], computationComplete: true, playbackTruncated: false });
     return steps;
 }
 

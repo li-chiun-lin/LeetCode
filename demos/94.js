@@ -937,10 +937,14 @@ export default {
         const pathIds = new Set();
         const stack = [];
         const steps = [];
+        let playbackTruncated = false;
         const MAX_TRACE_STEPS = 160;
 
         function record(title, note, activeLine, vars, payload) {
-            if (steps.length >= MAX_TRACE_STEPS) return;
+            if (steps.length >= MAX_TRACE_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, vars, {
                     root,
@@ -1096,6 +1100,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

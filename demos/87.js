@@ -133,6 +133,7 @@ export default {
         );
         const memoLog = new Map();
         const steps = [];
+        let playbackTruncated = false;
         const MAX_TRACE_STEPS = 140;
         let totalCalls = 0;
         let memoHits = 0;
@@ -158,7 +159,10 @@ export default {
             const a = start1, b = start2, key = [a, b, len].join(",");
             const pair = s1.slice(a, a + len) + " / " + s2.slice(b, b + len);
             function emit(line, badge, reason, cut = 0, swap = false, final = false) {
-                if (!final && steps.length >= MAX_TRACE_STEPS) return;
+                if (!final && steps.length >= MAX_TRACE_STEPS) {
+                    playbackTruncated = true;
+                    return;
+                }
                 const log = [...memoLog].slice(-12);
                 const result = dp[a][b][len];
                 const height = 463 + Math.max(1, Math.ceil(log.length / 4)) * 37;
@@ -190,7 +194,8 @@ export default {
             }
             return save(false, 15, "EXHAUSTED", "All splits failed in both orientations. Cache false.");
         }
-        dfs(0, 0, n, 0);
+        const result = dfs(0, 0, n, 0);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

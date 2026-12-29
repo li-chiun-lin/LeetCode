@@ -208,6 +208,7 @@ export default {
         }
         emit(n, wordCount, result.at(-1), gaps, padding, `Return ${result.length} justified line${result.length === 1 ? "" : "s"}`,
             `Each line spans ${maxWidth} columns. The preview shows up to five recent lines.`, "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

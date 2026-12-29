@@ -172,6 +172,7 @@ export default {
             emit(tokens.length, "Consume the front", "Append a slash and the first remaining directory to the output.", "BUILD");
         }
         emit(tokens.length, "Return the canonical path", "The deque is empty. The root alone retains a trailing slash.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

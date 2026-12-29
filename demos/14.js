@@ -140,6 +140,7 @@ export default {
                 const mismatch = rows[i][col] !== ch;
                 if (mismatch) {
                     emit(col, i, "Return “" + prefix + "”", "Row " + i + (rows[i][col] == null ? " ended" : " differs") + " at column " + col + ". Stop before copying this column.", true, true);
+                    Object.assign(steps.at(-1), { result: prefix, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 emit(col, i, "Compare row " + i, "This character matches row 0. Only a complete column extends the prefix.");
@@ -147,6 +148,7 @@ export default {
             prefix += ch;
             emit(col, rows.length - 1, "Commit column " + col, "Every row matched. Append one character and advance.");
         }
+        Object.assign(steps.at(-1), { result: prefix, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -140,6 +140,7 @@ export default {
         if (nums.length <= 2) {
             write = nums.length;
             emit(-1, -1, `Return ${write}`, "At most two values are present. Keep the entire input.", true);
+            Object.assign(steps.at(-1), { result: { k: write, nums: nums.slice(0, write) }, computationComplete: true, playbackTruncated: false });
             return steps;
         }
         for (let read = 2; read < nums.length; ++read) {
@@ -152,6 +153,7 @@ export default {
             }
         }
         emit(-1, -1, `Return ${write}`, "The green prefix contains at most two copies of every value.", true);
+        Object.assign(steps.at(-1), { result: { k: write, nums: nums.slice(0, write) }, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

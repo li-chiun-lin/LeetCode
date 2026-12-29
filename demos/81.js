@@ -132,6 +132,7 @@ export default {
             const mid = Math.floor((left + right) / 2);
             if (nums[mid] === target) {
                 emit(mid, `Return true at index ${mid}`, "The midpoint matches the target.", true);
+                Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
             if (nums[left] === nums[mid] && nums[mid] === nums[right]) {
@@ -156,6 +157,7 @@ export default {
             else left = mid + 1;
         }
         emit(-1, "Return false", "The search interval is empty.", false);
+        Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

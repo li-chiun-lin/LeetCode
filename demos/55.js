@@ -141,16 +141,21 @@ export default {
 
         const n = nums.length;
         const steps = [];
+        let playbackTruncated = false;
         const cur = 0;
         let furthest = nums[cur], prevFurthest = furthest, round = 0, scans = 0;
         function emit(i, reach, title, note, result = null) {
-            if (steps.length >= MAX_TRACE_STEPS && result === null) return;
+            if (steps.length >= MAX_TRACE_STEPS && result === null) {
+                playbackTruncated = true;
+                return;
+            }
             const vars = { cur, i, round, scans, prevFurthest, furthest, reach: reach ?? "–", result: result ?? "pending" };
             steps.push(frame(title, note, vars, { height: 482, nums, i, reach, prevFurthest, furthest, round, result },
                 result === null ? "EXPLORE" : "RETURN", result === null ? "brass" : result ? "emerald" : "crimson"));
         }
         if (n === 1) {
             emit(0, null, "Return true", "The starting slot is already the destination.", true);
+            Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated });
             return steps;
         }
         emit(0, furthest, "Set the initial reach", "Blue marks the current scan limit. Teal tracks the furthest reachable index.", null);
@@ -168,11 +173,13 @@ export default {
             }
             if (furthest === prevFurthest) {
                 emit(-1, null, "Return false", `The scan stalled at ${furthest}. The destination at ${n - 1} remains unreachable.`, false);
+                Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated });
                 return steps;
             }
         }
         emit(-1, null, "Return true", `Reach ${furthest} covers index ${n - 1} after ${scans} probes.` +
             (steps.length >= MAX_TRACE_STEPS ? " Playback shows the first 120 moves." : ""), true);
+        Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

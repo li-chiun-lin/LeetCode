@@ -58,7 +58,7 @@ function frame(activeLine, title, note, vars, state, badgeText, badgeTone = "bra
 
 function parseLevelOrderTree(raw) {
     const str = String(raw ?? "").trim();
-    if (!str) throw new Error("Tree cannot be empty; provide at least 2 nodes with two swapped.");
+    if (!str || str.toLowerCase() === "null" || str === "[]") return { root: null, tokens: [], allNodes: [] };
     const tokens = str.split(",").map((t) => t.trim());
     if (tokens.length > 31) {
         throw new Error("Please enter at most 31 level-order tokens.");
@@ -127,6 +127,15 @@ function recorder(root, steps, arrayScan) {
         steps.push(frame(line, title, note, vars,
             { order, values, gap, height, arrayScan, active, neighbor, first, second, repaired },
             badge, repaired ? "emerald" : second || (first && first === neighbor) ? "crimson" : "brass"));
+        if (repaired) {
+            // Repair swaps values only, so the original level-order positions remain valid.
+            const result = [];
+            for (const { node } of order) {
+                while (result.length < node.tokenIdx) result.push(null);
+                result[node.tokenIdx] = node.val;
+            }
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
+        }
     };
 }
 
@@ -196,6 +205,10 @@ const approach1 = {
         inorder(root);
 
         const emit = recorder(root, steps, true);
+        if (!root) {
+            emit(1, "Empty tree", "There are no values to exchange.", "EMPTY", null, null, null, null, true);
+            return steps;
+        }
         emit(8, "Collect " + nodes.length + " node pointers", "Read left subtree, root, then right subtree. Look for breaks in increasing order.", "INORDER", null, null, null);
         const n = nodes.length;
         let leftIdx = 1, rightIdx = n - 1;
@@ -260,6 +273,10 @@ const approach2 = {
         const { root } = parseLevelOrderTree(input?.tree);
         const steps = [];
         const emit = recorder(root, steps, false);
+        if (!root) {
+            emit(1, "Empty tree", "There are no values to exchange.", "EMPTY", null, null, null, null, true);
+            return steps;
+        }
         let prev = { val: INT_MIN }, next = { val: INT_MAX };
         function findFirstMisplaced(node) {
             if (!node) return null;

@@ -96,22 +96,20 @@ function paint({ n, left, right, tree, gallery, height }, { svg, label, tile, pi
     });
 }
 
-function serializeTree(root) {
-    if (!root) return "null";
+function levelOrder(root) {
     const out = [];
-    const q = [root];
-    while (q.length > 0) {
-        const node = q.shift();
-        if (!node) {
-            out.push("null");
-            continue;
-        }
-        out.push(String(node.val));
-        q.push(node.left);
-        q.push(node.right);
+    const queue = [root];
+    for (let i = 0; i < queue.length; ++i) {
+        const node = queue[i];
+        out.push(node?.val ?? null);
+        if (node) queue.push(node.left, node.right);
     }
-    while (out.length > 1 && out[out.length - 1] === "null") out.pop();
-    return `[${out.join(",")}]`;
+    while (out.at(-1) === null) out.pop();
+    return out;
+}
+
+function serializeTree(root) {
+    return root ? JSON.stringify(levelOrder(root)) : "null";
 }
 
 export default {
@@ -181,6 +179,7 @@ export default {
         const trees = buildTrees(1, n);
         record(1, n, trees.at(-1), 15, "Return " + trees.length + " unique trees",
             "The gallery follows root order, then left and right subtree choices.", true);
+        Object.assign(steps.at(-1), { result: trees.map(levelOrder), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

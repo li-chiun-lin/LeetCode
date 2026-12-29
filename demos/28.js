@@ -112,6 +112,7 @@ function search(input, kmp) {
     if (!n.length || n.length > h.length) {
         const result = n.length ? -1 : 0;
         emit(`Return ${result}`, n.length ? "The pattern is longer than the text." : "An empty pattern matches at zero.", 0, -1, "RETURN", result);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     }
     if (kmp) {
@@ -133,6 +134,7 @@ function search(input, kmp) {
                 ++i;
                 if (++j === n.length) {
                     emit(`Return ${start}`, "The whole pattern matched. Release the prefix table.", start, j, "RETURN", start);
+                    Object.assign(steps.at(-1), { result: start, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 emit(`Matched ${j} characters`, "Advance both indices. The arrow marks the next comparison.", start, j, "MATCH");
@@ -161,11 +163,13 @@ function search(input, kmp) {
             }
             if (offset === n.length) {
                 emit(`Return ${start}`, "Every character in this window matches.", start, offset, "RETURN", start);
+                Object.assign(steps.at(-1), { result: start, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
         }
     }
     emit("Return −1", "No complete match remains.", h.length - n.length, -1, "RETURN", -1);
+    Object.assign(steps.at(-1), { result: -1, computationComplete: true, playbackTruncated: false });
     return steps;
 }
 

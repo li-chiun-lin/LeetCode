@@ -1026,6 +1026,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: bestArea, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

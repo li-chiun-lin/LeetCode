@@ -178,6 +178,7 @@ export default {
             else --j;
         }
         emit(m, n, `Return ${dp[m][n]}`, "Green shows one minimum-cost path. Ties favor the upper predecessor.", "RETURN");
+        Object.assign(steps.at(-1), { result: dp[m][n], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

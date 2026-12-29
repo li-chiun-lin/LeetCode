@@ -162,6 +162,7 @@ export default {
                 const title = nums[i] + " + " + nums[left] + " + " + nums[right] + " = " + sum;
                 if (exact) {
                     emit(title, "Exact match. Return the sum immediately.", i, left, right, sum, true);
+                    Object.assign(steps.at(-1), { result: closest, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 emit(title, (better ? "Replace the best sum. " : "Keep the previous best. ") +
@@ -171,6 +172,7 @@ export default {
             }
         }
         emit("Return " + closest, "All anchors are exhausted. Green marks the retained triple.", null, null, null, null, true);
+        Object.assign(steps.at(-1), { result: closest, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

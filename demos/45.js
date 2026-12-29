@@ -148,6 +148,7 @@ export default {
         }
         if (dp[0] === 0) throw new Error("Last index is not reachable from index 0 with the given nums.");
         emit(0, -1, null, `Return ${dp[0]} − 1 = ${dp[0] - 1}`, "Subtract the base offset to obtain the minimum number of jumps.", "RETURN");
+        Object.assign(steps.at(-1), { result: dp[0] - 1, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

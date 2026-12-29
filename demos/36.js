@@ -170,6 +170,7 @@ export default {
                     const conflicts = ["row", "column", "box"].filter((_, i) => [rowMask[r], colMask[c], boxMask[box]][i] & bit);
                     emit(r, c, digit, count, `Duplicate ${digit} at (${r}, ${c})`,
                         `The ${conflicts.join(" and ")} already contain this digit. Return false immediately.`, "CONFLICT", "crimson", { valid: false });
+                    Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 rowMask[r] |= bit;
@@ -180,6 +181,7 @@ export default {
             }
         }
         emit(8, 8, 0, count, "Return true", "All filled cells passed the row, column and box checks.", "VALID", "emerald", { valid: true });
+        Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

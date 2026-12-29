@@ -140,6 +140,7 @@ export default {
         emit(`${i}² exceeds ${x}`, i > MAX_TRACE_STEPS - 1 ? `Tested every side through ${i}. Intermediate frames were skipped.` :
             "Stop at the first square strictly larger than the input.", "STOP");
         emit(`Return ${i - 1}`, `${(i - 1) ** 2} ≤ ${x} < ${i * i}. The preceding side is the integer square root.`, "RETURN");
+        Object.assign(steps.at(-1), { result: i - 1, computationComplete: true, playbackTruncated: i > MAX_TRACE_STEPS - 1 });
         return steps;
     },
 };

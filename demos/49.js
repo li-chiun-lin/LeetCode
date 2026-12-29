@@ -126,6 +126,11 @@ export default {
                 done ? "Read the map from top to bottom. Each bucket retains the original word order." :
                     "Sort a copy for the key. Append the original word to the matching vector.", vars,
                 { height, rows, word, key, index, total: raw.length, done }, done ? "RETURN" : "GROUP", done ? "emerald" : "brass"));
+            if (done) {
+                // An empty input uses a blank display row, but has no groups.
+                const result = input?.strs?.length === 0 ? [] : rows.map(([, words]) => words);
+                Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
+            }
         }
         for (let i = 0; i < raw.length; ++i) {
             const word = raw[i], key = [...word].sort().join("");

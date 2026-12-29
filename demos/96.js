@@ -151,6 +151,7 @@ export default {
         const answer = countTrees(target);
         record(target, 11, "COMPLETE", "Return " + answer + " unique tree shapes",
             target === 1 ? "One key gives the base case." : "The sum includes every possible root rank exactly once.");
+        Object.assign(steps.at(-1), { result: answer, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

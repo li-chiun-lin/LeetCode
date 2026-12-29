@@ -138,11 +138,13 @@ export default {
         for (let i = 0; i < n; ++i) {
             if (nums[i] !== i + 1) {
                 emit(i, -1, `Return ${i + 1}`, "The first mismatch identifies the smallest missing positive integer.", "RETURN", i + 1);
+                Object.assign(steps.at(-1), { result: i + 1, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
             emit(i, -1, `Confirm ${i + 1}`, "This slot matches its expected value. Continue checking in order.", "SCAN");
         }
         emit(-1, -1, `Return ${n + 1}`, "Every slot matches. The next positive integer is missing.", "RETURN", n + 1);
+        Object.assign(steps.at(-1), { result: n + 1, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

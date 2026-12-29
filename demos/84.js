@@ -1215,6 +1215,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: maxArea, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

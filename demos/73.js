@@ -204,6 +204,7 @@ export default {
         if (flag & 1) clearColumn(0, 0);
         if (flag & 2) clearRow(0, 0);
         emit(-1, -1, "Matrix updated in place", "Green cells show the final zeros after applying both saved flags.", "RETURN");
+        Object.assign(steps.at(-1), { result: matrix, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

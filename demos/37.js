@@ -217,6 +217,7 @@ export default {
                 `Showing the final board after ${totalOps} operations. Playback includes the first ${MAX_TRACE_STEPS}.` :
                 solved ? "All recursive calls returned successfully. Green digits are new placements." : "All branches failed. The original clues remain.",
             solved === null ? "LIMIT" : solved ? "SOLVED" : "EXHAUSTED", solved ? "emerald" : "crimson", { solved, totalOps });
+        Object.assign(steps.at(-1), { result: board, computationComplete: solved !== null, playbackTruncated: totalOps > MAX_TRACE_STEPS });
         return steps;
     },
 };

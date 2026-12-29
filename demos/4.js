@@ -2217,8 +2217,10 @@ export default {
         }
 
         const totalIterations = iterIdx + 1;
-        return pendingSteps.map((s) =>
+        const steps = pendingSteps.map((s) =>
             makeStep(s.title, s.note, s.activeLine, s.vars, { ...s.snap, totalSteps: totalIterations })
         );
+        Object.assign(steps.at(-1), { result: pendingSteps.at(-1).snap.median, computationComplete: true, playbackTruncated: false });
+        return steps;
     },
 };

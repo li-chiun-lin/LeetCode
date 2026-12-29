@@ -161,6 +161,7 @@ export default {
         emit(15, values.length, "Set greaterTail.next to NULL", "Cut the old outgoing link before joining the chains to prevent a cycle.", "TERMINATE", true);
         emit(17, values.length, "Join lessTail to greaterHead.next",
             "Return lessHead.next with " + values.length + " nodes in stable partition order.", "SPLICED", true, true);
+        Object.assign(steps.at(-1), { result: [...less, ...greater].map(i => values[i]), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

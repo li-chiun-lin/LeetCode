@@ -163,6 +163,7 @@ export default {
 
         const seq = Array.from({ length: n }, (_, i) => String(i + 1));
         const steps = [];
+        let playbackTruncated = false;
         let rank = 1, k = kInit;
         function emit(before, pivot, swapIdx, title, note, badge) {
             const done = badge === "RETURN";
@@ -173,6 +174,7 @@ export default {
         emit([...seq], -1, -1, "Start at rank one", `The ascending string is first among ${totalPerms} permutations.`, "START");
         while (--k) {
             const record = steps.length < MAX_TRACE_STEPS - 1 || k === 1;
+            if (!record) playbackTruncated = true;
             const before = record ? [...seq] : null;
             const { pivot, swapIdx } = nextPermutation(seq);
             ++rank;
@@ -181,6 +183,7 @@ export default {
                     "Swap the pivot with its rightmost larger successor, then reverse the blue suffix.", "NEXT");
         }
         emit([...seq], -1, -1, `Return "${seq.join("")}"`, "The pre-decrement reached zero. The sequence now has the requested rank.", "RETURN");
+        Object.assign(steps.at(-1), { result: seq.join(""), computationComplete: true, playbackTruncated });
         return steps;
     },
 };

@@ -164,6 +164,7 @@ export default {
             c += DIRS[dirIdx][1];
         }
         emit("Return the spiral matrix", `The arrows follow all ${total} entries in insertion order.`, "RETURN");
+        Object.assign(steps.at(-1), { result: grid, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

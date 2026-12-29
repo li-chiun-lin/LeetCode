@@ -126,10 +126,14 @@ export default {
             throw new Error("digits may only contain characters '2' through '9'.");
         }
         const steps = [];
+        let playbackTruncated = false;
         const current = Array(digits.length).fill("·");
         const result = [];
         function emit(idx, title, note, done = false) {
-            if (!done && steps.length >= MAX_STEPS - 1) return;
+            if (!done && steps.length >= MAX_STEPS - 1) {
+                playbackTruncated = true;
+                return;
+            }
             const count = result.length;
             const vars = { idx, current: current.join(""), count };
             const state = { digits, current: current.slice(), idx, words: result.slice(-8), count };
@@ -154,6 +158,7 @@ export default {
         }
         emit(-1, "Return " + result.length + " combinations", !digits ? "No digits were supplied. Return an empty vector."
             : steps.length === MAX_STEPS - 1 ? "Intermediate frames were capped. DFS continued to completion." : "All branches have returned. The latest results appear in insertion order.", true);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

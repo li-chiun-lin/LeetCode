@@ -219,12 +219,14 @@ export default {
         }
         if (top > bottom) {
             emit(-1, -1, "Return false", "No row spans the target.", "MISS");
+            Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
             return steps;
         }
         while (left <= right) {
             const c = left + Math.floor((right - left) / 2), v = matrix[midRow][c];
             if (v === target) {
                 emit(midRow, c, `Return true at (${midRow}, ${c})`, "The selected entry equals the target.", "FOUND");
+                Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
             emit(midRow, c, `Probe column ${c}`, v < target ? "The value is too small. Search to the right." : "The value is too large. Search to the left.", "COLUMNS");
@@ -232,6 +234,7 @@ export default {
             else right = c - 1;
         }
         emit(midRow, -1, "Return false", "The column interval is empty.", "MISS");
+        Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -162,6 +162,7 @@ export default {
         emit(null, raw.length, "Count copies by value", "Each distinct key creates one branch per depth, even when it has several copies.", "START");
         dfs(raw.length);
         emit(null, raw.length, `Return ${result.length} unique permutation${result.length === 1 ? "" : "s"}`, "The original counts are restored. The last few permutations appear above.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

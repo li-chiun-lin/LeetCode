@@ -130,6 +130,7 @@ export default {
             const vars = { i, sign, value, reading: String(reading), ...(result == null ? {} : { result }) };
             steps.push(frame(title, note, vars, { ...vars, reading, chars, clamp },
                 clamp ? "CLAMP" : result == null ? "SCAN" : "RETURN", clamp ? "crimson" : result == null ? "brass" : "emerald"));
+            if (result != null) Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         }
         emit(-1, "Start before the first character", "Ignore leading spaces. A sign or a digit starts the reading phase.");
         for (let i = 0; i < chars.length; ++i) {

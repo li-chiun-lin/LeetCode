@@ -144,6 +144,7 @@ export default {
                 }
                 if (tail <= left) {
                     emit(`Return ${left}`, "No replacement remains. Ignore all slots outside the green prefix.", "RETURN");
+                    Object.assign(steps.at(-1), { result: { k: left, nums: nums.slice(0, left) }, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 const from = tail;
@@ -154,6 +155,7 @@ export default {
             }
         }
         emit(`Return ${left}`, "The pointers crossed. Only the first k entries count.", "RETURN");
+        Object.assign(steps.at(-1), { result: { k: left, nums: nums.slice(0, left) }, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

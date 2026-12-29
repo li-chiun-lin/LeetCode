@@ -163,7 +163,9 @@ export default {
             stack.pop();
             return value;
         }
-        myPow(n);
+        const result = myPow(n);
+        if (!Number.isFinite(result)) throw new RangeError("Power must have a finite result.");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

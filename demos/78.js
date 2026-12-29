@@ -148,9 +148,13 @@ export default {
         const bound = 1 << n;
         const result = [];
         const steps = [];
+        let playbackTruncated = false;
         function emit(mask, active, subset, title, note, badge) {
             const done = badge === "RETURN";
-            if (!done && steps.length >= MAX_TRACE_STEPS) return;
+            if (!done && steps.length >= MAX_TRACE_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             const recent = (done ? result : result.slice(-3)).map((items, j, rows) => ({ items, number: result.length - rows.length + j + 1 }));
             const details = [["mask", mask, "indigo"], ["current subset", `[${subset.join(", ")}]`, "brass"], ["saved", `${result.length} / ${bound}`, "emerald"]];
             const vars = { mask, active, subset: subset.join(", "), count: result.length };
@@ -173,6 +177,7 @@ export default {
                 "Mask zero selects no values. Save the empty subset first.", "SAVE");
         }
         emit(bound - 1, -1, result.at(-1), `Return ${bound} subsets`, "Every mask has been visited once. The table shows all subsets in mask order.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

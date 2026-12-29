@@ -131,6 +131,7 @@ export default {
             const state = { x, reversed, sign, ...(digit == null ? {} : { digit }), ...(result == null ? {} : { result }) };
             const stop = result != null;
             steps.push(frame(title, note, state, state, stop ? "RETURN" : "DIGIT SHIFT", stop ? (title === "Overflow" ? "crimson" : "emerald") : "brass"));
+            if (result != null) Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         }
         emit("Initialize", "Check the signed lower bound before taking the magnitude.");
         if (x < -INT_MAX) {

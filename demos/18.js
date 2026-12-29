@@ -136,9 +136,13 @@ export default {
 
         const nums = [...raw].sort((a, b) => a - b);
         const steps = [];
+        let playbackTruncated = false;
         const matches = [];
         function emit(title, note, path, k, t, left, right, done = false) {
-            if (!done && steps.length >= MAX_STEPS - 1) return;
+            if (!done && steps.length >= MAX_STEPS - 1) {
+                playbackTruncated = true;
+                return;
+            }
             const vars = { k, target: t, fixed: path.map(j => nums[j]).join(", "), count: matches.length,
                 ...(left == null ? {} : { left, right }), latest: matches.at(-1)?.join(", ") || "" };
             steps.push(frame(title, note, vars, { ...vars, nums, path }, done ? "RETURN" : k === 2 ? "TWO SUM" : "K SUM", done ? "emerald" : "brass"));
@@ -184,6 +188,7 @@ export default {
         const result = kSum(target, 0, 4, []);
         emit("Return " + result.length + " quadruplets", steps.length >= MAX_STEPS - 1 ? "Intermediate frames were capped. All branches were evaluated." : "All distinct anchor and pair choices have been exhausted.", [], 4, target, null, null, true);
         steps.at(-1).vars.result = JSON.stringify(result);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

@@ -186,6 +186,7 @@ function countQueens(n, useMasks) {
     const result = useMasks ? maskSearch(0, 0, 0, 0) : boardSearch();
     emit(0, -1, empty, `Return ${result} solution${result === 1 ? "" : "s"}`, capped ? `Playback shows the first ${MAX_TRACE_STEPS} moves. All ${checks} trials contributed to the final count.` :
         "All root branches returned. The board is clear again.", "RETURN");
+    Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: capped });
     return steps;
 }
 

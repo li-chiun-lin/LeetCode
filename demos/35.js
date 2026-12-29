@@ -140,6 +140,7 @@ export default {
             const mid = left + Math.floor((right - left) / 2);
             if (nums[mid] === target) {
                 emit(mid, `Return ${mid}`, "The midpoint already holds the target.", true);
+                Object.assign(steps.at(-1), { result: mid, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
             const advance = nums[mid] < target;
@@ -149,6 +150,7 @@ export default {
             else right = mid - 1;
         }
         emit(left, `Return insertion index ${left}`, "The interval is empty. Green previews the new slot in sorted order.", true, true);
+        Object.assign(steps.at(-1), { result: left, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

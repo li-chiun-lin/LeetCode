@@ -138,9 +138,13 @@ export default {
 
         const candidates = [...raw].sort((a, b) => a - b);
         const steps = [], path = [], result = [];
+        let playbackTruncated = false;
         function emit(start, i, title, note, badge, remaining) {
             const done = badge === "RETURN";
-            if (!done && steps.length >= MAX_STEPS) return;
+            if (!done && steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             const recent = result.slice(-3).map(row => row.join(" + ") + " = " + target);
             const vars = { startIdx: start, i, remaining, path: path.map(j => candidates[j]).join(", "), count: result.length };
             if (done) vars.result = JSON.stringify(result);
@@ -175,6 +179,7 @@ export default {
         backtrack(0, target);
         emit(0, -1, `Return ${result.length} unique combination${result.length === 1 ? "" : "s"}`, steps.length >= MAX_STEPS ?
             "Playback shows the first 160 moves. The count includes all branches." : "All branches are complete. Up to three recent sums appear above.", "RETURN", target);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

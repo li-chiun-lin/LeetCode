@@ -159,6 +159,7 @@ export default {
             }
         }
         emit("Partition complete", "Current passed right. The three color regions are in order.", "RETURN");
+        Object.assign(steps.at(-1), { result: nums, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -167,6 +167,7 @@ export default {
             const vars = { k, curr, prev, split, links: links.join(", "), traversal: order.map(i => list[i]).join(", ") };
             steps.push(frame(title, note, vars, { height: order.length ? 581 : 464, list, links: [...links], curr, prev, split, order, k, done },
                 badge, done ? "emerald" : "brass"));
+            if (done) Object.assign(steps.at(-1), { result: order.map(i => list[i]), computationComplete: true, playbackTruncated: false });
         }
         if (list.length < 2) {
             emit("Return the original head", "An empty or single-node list needs no rotation.", "RETURN", -1, -1, list.length - 1);

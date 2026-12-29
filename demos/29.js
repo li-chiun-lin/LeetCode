@@ -134,6 +134,7 @@ export default {
             throw new Error("divisor must be a non-zero 32-bit signed integer.");
         }
         const steps = [];
+        let playbackTruncated = false;
         let remaining = Math.abs(dividend), quotient = 0;
         const base = Math.abs(divisor);
         function emit(title, note, ladder, badge) {
@@ -145,6 +146,7 @@ export default {
         if (dividend === INT_MIN && divisor === -1) {
             quotient = INT_MAX;
             emit("Clamp to 2147483647", "The positive quotient would exceed the signed 32-bit limit.", [], "RETURN");
+            Object.assign(steps.at(-1), { result: quotient, computationComplete: true, playbackTruncated });
             return steps;
         }
         emit("Work with magnitudes", "The teal bar tracks how much of the dividend has been subtracted.", [], "START");
@@ -157,6 +159,7 @@ export default {
                 power += power;
                 ladder.push([multiple, power]);
                 if (steps.length < 90) emit("Double both values", `${multiple} still fits inside ${remaining}.`, ladder, "DOUBLE");
+                else playbackTruncated = true;
             }
             remaining -= multiple;
             quotient += power;
@@ -164,6 +167,7 @@ export default {
         }
         if ((dividend > 0) !== (divisor > 0) && quotient) quotient = -quotient;
         emit(`Return ${quotient}`, "The remainder is smaller than the divisor magnitude. Apply the sign.", [], "RETURN");
+        Object.assign(steps.at(-1), { result: quotient, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

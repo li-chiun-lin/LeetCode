@@ -130,6 +130,7 @@ function recorder(list, steps) {
         }
         show("Return " + ref(head), "Follow next links from the returned head. Node values stay fixed.", head,
             "Traversal", order, { head: ref(head), length: order.length }, order);
+        Object.assign(steps.at(-1), { result: order.map(i => list[i]), computationComplete: true, playbackTruncated: false });
     }
     return { end, links, ref, show, finish };
 }

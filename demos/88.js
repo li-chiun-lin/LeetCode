@@ -174,6 +174,7 @@ export default {
         while (m >= 0) move(true, 9, "Keep the remaining nums1 value in place.");
         while (n >= 0) move(false, 11, "Copy the remaining nums2 tail.");
         emit(12, "All " + nums1.length + " positions are filled", "Read the merged values from left to right in nums1.", 0, true);
+        Object.assign(steps.at(-1), { result: nums1, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

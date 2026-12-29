@@ -143,6 +143,7 @@ export default {
                 duplicate ? "DUPLICATE" : "INSERT", mask, key, duplicate);
         }
         emit(13, "Return " + uniqueSubsets.size + " distinct subsets", duplicatesSkipped + " duplicate insertions were skipped.", "COMPLETE");
+        Object.assign(steps.at(-1), { result: [...uniqueSubsets.values()].sort(compare), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

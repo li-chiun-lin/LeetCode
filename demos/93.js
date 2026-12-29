@@ -152,6 +152,7 @@ export default {
                 valid ? "ACCEPT" : "REJECT", lens, parts, errors);
         }
         emit(19, "Return " + result.length + " addresses", matchingLengths + " tuples covered the input. Skip the other " + (81 - matchingLengths) + " before parsing.", "FINISHED");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

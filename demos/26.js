@@ -149,6 +149,8 @@ export default {
             }
         }
         emit("Return " + (nums.length ? writeIdx + 1 : 0), nums.length <= 1 ? "At most one value. Return the input size." : "Only the first W + 1 slots belong to the result.", null, false, true);
+        const k = nums.length ? writeIdx + 1 : 0;
+        Object.assign(steps.at(-1), { result: { k, nums: nums.slice(0, k) }, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -139,6 +139,7 @@ export default {
             const vars = { head, next, depth, tail, indices: order.join(", "), result: order.map(i => values[i]).join(", ") };
             steps.push(frame(title, note, vars, { height: 558, values, links: [...links], status: [...status], head, next, order, depth },
                 badge, badge === "DROP" ? "crimson" : badge === "KEEP" || badge === "RETURN" ? "emerald" : "brass"));
+            if (badge === "RETURN") Object.assign(steps.at(-1), { result: order.map(i => values[i]), computationComplete: true, playbackTruncated: false });
         }
         function solve(head, depth) {
             if (head < 0 || links[head] < 0) {

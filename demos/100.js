@@ -962,10 +962,14 @@ export default {
         const stack = [];
         const logs = [];
         const steps = [];
+        let playbackTruncated = false;
         const MAX_TRACE_STEPS = 160;
 
         function record(title, note, activeLine, vars, payload) {
-            if (steps.length >= MAX_TRACE_STEPS) return;
+            if (steps.length >= MAX_TRACE_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, vars, {
                     treeP,
@@ -1176,6 +1180,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: same, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

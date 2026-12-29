@@ -192,6 +192,7 @@ export default {
             result.push(...intervals, [...newInterval]);
             inserted = true;
             emit(-1, "Append and return", "The last interval ends before the new one begins. No merging is needed.", "RETURN");
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
             return steps;
         }
         while (i < n && intervals[i][0] < newInterval[0]) {
@@ -219,6 +220,7 @@ export default {
             ++i;
         }
         emit(-1, `Return ${result.length} interval${result.length === 1 ? "" : "s"}`, "The green row is sorted and contains no overlapping intervals.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

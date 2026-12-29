@@ -137,6 +137,7 @@ export default {
         }
         function finish(result, note, i = -1) {
             emit(i, 4, `Return ${result}`, note, result);
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
             return steps;
         }
         emit(-1, 0, "Locate the exponent separator", "Allow at most one e or E. The base and exponent must both be nonempty.");

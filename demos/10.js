@@ -904,6 +904,7 @@ function tracePlainDfs(input) {
             }
         )
     );
+    Object.assign(steps.at(-1), { result: matched, computationComplete: !truncated, playbackTruncated: truncated });
     return steps;
 }
 
@@ -1060,6 +1061,7 @@ function traceMemoDfs(input) {
             }
         )
     );
+    Object.assign(steps.at(-1), { result: matched, computationComplete: !truncated, playbackTruncated: truncated });
     return steps;
 }
 
@@ -1071,6 +1073,7 @@ function traceBottomUpDp(input) {
     const dp = Array.from({ length: sLen + 1 }, () => Array(pLen + 1).fill(null));
     const steps = [];
     let writes = 0;
+    let playbackTruncated = false;
 
     const cloneDp = () => dp.map((row) => [...row]);
 
@@ -1149,6 +1152,8 @@ function traceBottomUpDp(input) {
                         }
                     )
                 );
+            } else {
+                playbackTruncated = true;
             }
         }
     }
@@ -1178,6 +1183,7 @@ function traceBottomUpDp(input) {
             }
         )
     );
+    Object.assign(steps.at(-1), { result: ans, computationComplete: true, playbackTruncated });
     return steps;
 }
 

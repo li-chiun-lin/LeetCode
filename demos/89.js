@@ -147,6 +147,7 @@ export default {
         const result = build(n);
         emit(result, n, n === 1 ? 2 : 9, "Return " + result.length + " Gray words",
             "Even the last and first words differ by one bit, so the sequence closes into a cycle.", 0, result.length - 1, true);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

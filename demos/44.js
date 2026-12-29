@@ -167,6 +167,7 @@ export default {
                 emit("Give the star one more character", `Retry pattern index ${starNext} at text index ${matchStart}.`, "RETRY");
             } else {
                 emit("Return false", "The characters differ and no earlier star can absorb the mismatch.", "RETURN", false);
+                Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
         }
@@ -176,6 +177,7 @@ export default {
         }
         const matched = pIdx === pLen;
         emit(`Return ${matched}`, matched ? "Both cursors reached the end." : "The pattern still requires a character.", "RETURN", matched);
+        Object.assign(steps.at(-1), { result: matched, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

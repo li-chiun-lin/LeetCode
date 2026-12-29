@@ -1262,6 +1262,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: exists, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

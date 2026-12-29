@@ -159,6 +159,7 @@ export default {
         }
         if (strLen < windowLen) {
             emit(strLen, "Return an empty list", `The words need ${windowLen} characters. Only ${strLen} are available.`, "RETURN");
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
             return steps;
         }
         for (; offset < wordLen; ++offset) {
@@ -202,6 +203,7 @@ export default {
         hasExcess = false;
         freq.clear();
         emit(strLen, `Return ${result.length} starting indices`, "All word alignments have been scanned.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

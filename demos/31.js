@@ -139,6 +139,7 @@ export default {
             emit(`Reverse slots ${lo} and ${hi}`, "Swap the outer suffix values and move inward.", "REVERSE", lo, hi);
         }
         emit("Return in place", "The suffix is now in its smallest possible order.", "RETURN");
+        Object.assign(steps.at(-1), { result: nums, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

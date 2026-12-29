@@ -200,6 +200,9 @@ export default {
         links[prevLeft] = rightNode;
         emit(23, "Connect prevLeft to rightNode", "Follow dummy.next to read the new list in the lower row.", "RECONNECTED",
             { prevLeft, rightNode, afterRight }, prevLeft, true);
+        const result = [];
+        for (let node = links[0]; node <= values.length; node = links[node]) result.push(values[node - 1]);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

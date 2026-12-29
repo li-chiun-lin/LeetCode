@@ -1221,6 +1221,7 @@ export default {
         const treeSubtitle = formatHeaderTreePreview(tokens);
         const isDense = meta.count > 9;
         const steps = [];
+        let playbackTruncated = false;
         const MAX_TRACE_STEPS = 160;
 
         const nodeStates = new Map();
@@ -1247,7 +1248,10 @@ export default {
         });
 
         const pushStep = (title, note, activeLine, vars, overrides) => {
-            if (steps.length >= MAX_TRACE_STEPS - 1) return;
+            if (steps.length >= MAX_TRACE_STEPS - 1) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(makeStep(title, note, activeLine, vars, snapshot(overrides)));
         };
 
@@ -1307,6 +1311,7 @@ export default {
                     lineCaption: "isValidBST = true",
                 }
             );
+            Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated });
             return steps;
         }
 
@@ -1592,6 +1597,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: isValid, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

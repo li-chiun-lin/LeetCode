@@ -93,14 +93,19 @@ function snapshot(dp, r, c, title, note, badge, details, extra, vars) {
 }
 
 function recorder(dp, obstacleGrid, pad, steps) {
+    let playbackTruncated = false;
     return function emit(r, c, title, note, badge, value, stack = [], calls = 0) {
-        if (steps.length >= MAX_TRACE_STEPS && badge !== "RETURN") return;
+        if (steps.length >= MAX_TRACE_STEPS && badge !== "RETURN") {
+            playbackTruncated = true;
+            return;
+        }
         const read = (i, j) => obstacleGrid[i - pad]?.[j - pad] ? 0 : dp[i]?.[j] ?? 0;
         const up = read(r - 1, c), left = read(r, c - 1);
         const details = [[pad ? "table cell" : "DFS depth", pad ? `(${r}, ${c})` : stack.length, "indigo"],
             ["above + left", badge === "UPDATE" ? `${up} + ${left}` : "–", "teal"], ["paths", value, "brass"]];
         const extra = { obstacleGrid, pad, stack: [...stack] };
         steps.push(snapshot(dp, r, c, title, note, badge, details, extra, { up, left, paths: value, calls, depth: stack.length }));
+        if (badge === "RETURN") Object.assign(steps.at(-1), { result: value, computationComplete: true, playbackTruncated });
     };
 }
 

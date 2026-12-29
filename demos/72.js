@@ -1146,6 +1146,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: dp[m][n], computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

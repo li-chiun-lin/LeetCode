@@ -1117,6 +1117,7 @@ const approach1 = {
             )
         );
 
+        Object.assign(steps.at(-1), { result: matrix, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };
@@ -1282,6 +1283,7 @@ const approach2 = {
             )
         );
 
+        Object.assign(steps.at(-1), { result: matrix, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

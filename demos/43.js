@@ -171,6 +171,7 @@ export default {
         while (product.length > 1 && product.at(-1) === 0) product.pop();
         const result = [...product].reverse().join("");
         emit(-1, -1, -1, 0, `Return "${result}"`, "Trim high zeros, convert digits to characters and read the buffer from right to left.", "RETURN", result);
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

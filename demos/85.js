@@ -189,6 +189,7 @@ export default {
         if (bestHist) heights.splice(0, rows, ...bestHist);
         emit(bestRect?.right ?? cols - 1, -1, [], bestRect, `Return ${maxArea}`, bestRect ? "Green marks the maximum. Bars show the runs when this rectangle was found." :
             "No cell contains a one.", "RETURN");
+        Object.assign(steps.at(-1), { result: maxArea, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

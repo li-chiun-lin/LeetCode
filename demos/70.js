@@ -133,6 +133,7 @@ export default {
             emit(i, `${dp[i - 1]} + ${dp[i - 2]} = ${dp[i]}`, `Reach step ${i} from step ${i - 1} or ${i - 2}. Add both counts.`, "ADD");
         }
         emit(n, `Return ${dp[n]}`, "The last stair holds the number of distinct climbs.", "RETURN");
+        Object.assign(steps.at(-1), { result: dp[n], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

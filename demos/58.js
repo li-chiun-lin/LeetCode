@@ -141,6 +141,7 @@ export default {
             emit(token, token ? "Advance to the next word" : "No more tokens", "Keep the previous token in green while strtok scans for another word.");
         }
         emit(null, `Return ${last?.word.length ?? 0}`, last ? "Measure the saved word up to its terminator." : "No token was found. Return zero.", true);
+        Object.assign(steps.at(-1), { result: last?.word.length ?? 0, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -1558,6 +1558,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: fullResult, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

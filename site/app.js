@@ -24,6 +24,13 @@ const HERO_MOTTOS = [
     "Models answer what you ask; algorithms teach you what to ask.",
     "Tools age in months; good mental models compound for life.",
     "The machine finishes the line; you decide the direction.",
+    "When answers become abundant, the ability to judge them becomes invaluable.",
+    "Learning algorithms teaches you how to think when the solution is not yet obvious.",
+    "The easier it becomes to generate code, the more important it becomes to recognize bad code.",
+    "An algorithm is a way of thinking that happens to be executable.",
+    "The true value of solving a problem yourself is discovering what you would otherwise fail to question.",
+    "You cannot meaningfully supervise intelligence in a domain you do not understand.",
+    "In the age of AI, understanding complexity may matter more than remembering syntax.",
 ];
 
 function getDailyHeroMotto(now = new Date()) {

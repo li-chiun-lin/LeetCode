@@ -142,6 +142,7 @@ export default {
             }
         }
         emit(m - 1, n - 1, `Return ${dp[m - 1][n - 1]}`, "The destination holds the total number of routes from the upper left.", "RETURN");
+        Object.assign(steps.at(-1), { result: dp[m - 1][n - 1], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

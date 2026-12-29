@@ -157,6 +157,7 @@ export default {
                 `dp[${i}] = ${prefix} preceding + ${inner} inside + 2 for the new pair.`, "UPDATE");
         }
         emit(end, -1, `Return ${bestLen}`, bestLen ? "The green span marks a longest balanced substring." : "No balanced pair was found.", "RETURN");
+        Object.assign(steps.at(-1), { result: bestLen, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

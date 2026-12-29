@@ -145,6 +145,7 @@ export default {
                 improved ? "NEW BEST" : "SCAN");
         }
         emit(nums.length - 1, `Return ${globalMax}`, `The green interval from ${lo} through ${hi} has the largest sum.`, "RETURN");
+        Object.assign(steps.at(-1), { result: globalMax, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

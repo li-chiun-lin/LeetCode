@@ -134,10 +134,14 @@ export default {
         const n = s2.length;
         const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(-1));
         const steps = [];
+        let playbackTruncated = false;
         const MAX_TRACE_STEPS = 120;
 
         function record(line, i, j, k, title, note, badge, di = 0, dj = 0, final = false) {
-            if (!final && steps.length >= MAX_TRACE_STEPS) return;
+            if (!final && steps.length >= MAX_TRACE_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             const result = dp[i][j];
             steps.push(frame(line, title, note, { i, j, k, result, target: s3[k] ?? "end" },
                 { s1, s2, s3, i, j, k, matrix: dp.map(row => [...row]), di, dj, height: 446 + 46 * m },
@@ -178,6 +182,7 @@ export default {
         const answer = dfs(0,0,0);
         record(15, 0,0,0, "Return " + answer, answer ? "A path consumes all three strings in order." :
             "No path consumes both inputs and the entire target together.", answer ? "TRUE" : "FALSE", 0, 0, true);
+        Object.assign(steps.at(-1), { result: answer, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

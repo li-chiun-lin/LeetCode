@@ -138,6 +138,7 @@ export default {
         }
         if (s[0] === "0") {
             emit(4, 0, "Return 0 immediately", "A leading zero cannot start any code from 1 to 26.", "LEADING ZERO", [], dp.length, true);
+            Object.assign(steps.at(-1), { result: 0, computationComplete: true, playbackTruncated: false });
             return steps;
         }
         dp[n] = 1;
@@ -154,6 +155,7 @@ export default {
                 "Only the single digit " + s[i] + " is valid. Copy dp[" + (i + 1) + "].", zero ? "BLOCKED" : "SUFFIX", deps, i, zero);
         }
         emit(17, 0, "Return " + dp[0], "The suffix starting at index 0 covers the entire input.", "COMPLETE");
+        Object.assign(steps.at(-1), { result: dp[0], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

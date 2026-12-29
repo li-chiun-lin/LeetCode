@@ -139,6 +139,7 @@ export default {
             }
         }
         emit(chars.length, 0, "Return " + total, chars.length ? "All symbols have been counted." : "The empty string has value zero.", true);
+        Object.assign(steps.at(-1), { result: total, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

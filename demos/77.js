@@ -141,11 +141,15 @@ export default {
 
         const result = [];
         const steps = [];
+        let playbackTruncated = false;
         const values = Array.from({ length: totalN }, (_, i) => i + 1);
         let calls = 0;
         function emit(n, k, mask, active, title, note, badge) {
             const done = badge === "RETURN";
-            if (!done && steps.length >= MAX_TRACE_STEPS) return;
+            if (!done && steps.length >= MAX_TRACE_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             const recent = (done ? result : result.slice(-3)).map((items, j, rows) => ({ items, number: result.length - rows.length + j + 1 }));
             const details = [["remaining n", n], ["still needed", k, "brass"], ["saved", result.length, "emerald"]];
             const vars = { n, k, mask, calls, count: result.length };
@@ -181,6 +185,7 @@ export default {
         backtrack(totalN, totalK, 0);
         emit(totalN, totalK, 0, -1, `Return ${result.length} combination${result.length === 1 ? "" : "s"}`, steps.length >= MAX_TRACE_STEPS ?
             "Playback shows the first 120 moves. The total includes all branches." : "All branches have returned. The table shows every saved combination.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

@@ -167,6 +167,7 @@ export default {
         }
         result = [...result].reverse().join("");
         emit(`Return "${result}"`, "Reverse the buffer to put the most significant bit first.", "RETURN");
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

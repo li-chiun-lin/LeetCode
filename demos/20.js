@@ -1423,6 +1423,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
 
@@ -1497,6 +1498,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: isValid, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

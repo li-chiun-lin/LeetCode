@@ -165,6 +165,7 @@ export default {
             emit(0, "Write the leading one", "Include the extra slot in the returned length.", "GROW", true);
         }
         emit(-1, `Return [${result.slice(0, returnSize).join(", ")}]`, "Only the green slots belong to the returned array.", "RETURN");
+        Object.assign(steps.at(-1), { result: result.slice(0, returnSize), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

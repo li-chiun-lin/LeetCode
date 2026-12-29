@@ -110,6 +110,7 @@ export default {
         function emit(title, note, result) {
             const state = { x, remaining, reversed: String(reversed), ...(result == null ? {} : { result: String(result) }) };
             steps.push(frame(title, note, state, state, result == null ? "REVERSING" : "COMPARE", result == null ? "brass" : result ? "emerald" : "crimson"));
+            if (result != null) Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         }
         emit("Keep the original", "Peel digits from a separate copy so the original is available for comparison.");
         if (x < 0) {

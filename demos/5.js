@@ -1705,6 +1705,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: ans, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

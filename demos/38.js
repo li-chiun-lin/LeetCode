@@ -129,12 +129,13 @@ function sequence(input, recursive) {
         emit(k, "", "", [], `Request term ${k - 1}`, "Wait for the previous string before allocating the output buffer.", "DESCEND");
         return encode(solve(k - 1), k);
     }
-    if (recursive) solve(n);
+    let s = "1";
+    if (recursive) s = solve(n);
     else {
-        let s = "1";
         emit(1, "", s, [], "Start with 1", `Apply nextTerm ${n - 1} times.`, n === 1 ? "RETURN" : "START");
         for (let term = 2; term <= n; ++term) s = encode(s, term);
     }
+    Object.assign(steps.at(-1), { result: s, computationComplete: true, playbackTruncated: false });
     return steps;
 }
 
