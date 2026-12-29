@@ -707,6 +707,18 @@ textarea {
     line-height: 1.56;
 }
 
+.hero-card .hero-motto {
+    margin: 10px 0 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--hero-subtitle);
+    text-shadow: var(--hero-title-shadow);
+}
+
 @keyframes atelierBreath {
     0%, 100% {
         transform: scale(1) translate3d(0, 0, 0);

@@ -1,15 +1,98 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = 462;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => k + ": " + v)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const shown = str.length > 99 ? str.slice(0, 96) + "…" : str;
+                    const font = fitFontSize(shown, width, size, 9);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(shown.length * font * 0.63 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, shown));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 18) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.4, ink.fill, 7);
+                    label(x, y, value, w - 8, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    const dest = [end, bottom];
+                    svg.appendChild(svgEl("path", {
+                        d: "M " + x + " " + y + " Q " + mid.join(" ") + " " + dest.join(" "),
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, dest, color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 33, stride - 8, 66);
+                        label(x, y - 14, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 28, TONES[tone].fg, 20);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
 const MAX_STEPS = 200;
 
-function buildFourSumArray(nums, highlightIndices = new Set(), activeIndices = new Set(), foundSet = new Set()) {
-    return nums.map((v, idx) => {
-        if (foundSet.has(idx)) return { value: v, state: "found" };
-        if (activeIndices.has(idx)) return { value: v, state: "active" };
-        if (highlightIndices.has(idx)) return { value: v, state: "highlight" };
-        return { value: v, state: "default" };
+function paint({ nums, path, left, right, target, k, count, latest }, { svg, label, tile, pill, arc, metrics }) {
+    const marks = { [left]: ["L", "teal"], [right]: ["R", "brass"] };
+    path.forEach((j, depth) => { marks[j] = ["fix " + (depth + 1), "indigo"]; });
+    const settled = [];
+    const dx = Math.min(85, 828 / Math.max(nums.length, 1));
+    const x = j => 460 + (j + 0.5 - nums.length / 2) * dx;
+    drawCard(svg, 32, 55, 856, 165);
+    if (!nums.length) label(460, 133, "∅", 100);
+    nums.forEach((v, j) => {
+        const mark = marks[j];
+        const tone = mark ? mark[1] : settled.includes(j) ? "emerald" : "neutral";
+        tile(x(j), 133, dx - 7, 43, v, tone);
+        label(x(j), 171, j, dx - 6, P.textMuted, 12);
+        if (mark) pill(x(j), 88, dx - 4, mark[0], tone);
     });
+    if (left != null) arc(x(left), 182, x(right), 182, 54);
+    if (path.length === 2) arc(x(path[0]), 182, x(path[1]), 182, 54, P.indigo);
+    metrics(265, [["k", k, "indigo"], ["residual target", target], ["pair sum", left == null ? "–" : nums[left] + nums[right], "brass"], ["matches", count]]);
+    label(460, 333, "Last match   " + (latest || "∅"), 830, P.tealBright, 17);
 }
 
 export default {
+    stageOnly: true,
     id: 18,
     title: "18. 4Sum — Recursive kSum + Two-Pointer Trace",
     subtitle:
@@ -53,193 +136,54 @@ export default {
 
         const nums = [...raw].sort((a, b) => a - b);
         const steps = [];
-        const allQuads = [];
-        let truncated = false;
-
-        function addStep(step) {
-            if (steps.length >= MAX_STEPS) {
-                truncated = true;
-                return false;
-            }
-            steps.push(step);
-            return true;
+        const matches = [];
+        function emit(title, note, path, k, t, left, right, done = false) {
+            if (!done && steps.length >= MAX_STEPS - 1) return;
+            const vars = { k, target: t, fixed: path.map(j => nums[j]).join(", "), count: matches.length,
+                ...(left == null ? {} : { left, right }), latest: matches.at(-1)?.join(", ") || "" };
+            steps.push(frame(title, note, vars, { ...vars, nums, path }, done ? "RETURN" : k === 2 ? "TWO SUM" : "K SUM", done ? "emerald" : "brass"));
         }
-
-        addStep({
-            title: "Sort `nums` $\\to$ `[" + nums.join(", ") + "]` and call `kSum(nums, " + target + ", 0, 4)`",
-            note: "Reduce `4Sum` $\\to$ `3Sum` $\\to$ `twoSum` using sorted duplicate skipping and `minSum` / `maxSum` pruning.",
-            activeLine: 11,
-            vars: { target, k: 4 },
-            views: [
-                {
-                    type: "kv",
-                    label: "kSum State",
-                    items: [
-                        { label: "k", value: 4 },
-                        { label: "target", value: target },
-                        { label: "Quadruplets", value: 0 },
-                    ],
-                },
-                { type: "array", label: "nums (sorted)", items: nums },
-            ],
-        });
-
-        function twoSum(t, start, prefixIdxs, prefixVals) {
-            const res = [];
-            let left = start;
-            let right = nums.length - 1;
-            const hi = new Set(prefixIdxs);
-
-            while (left < right && !truncated) {
-                const pairSum = nums[left] + nums[right];
-                if (pairSum < t || (left > start && nums[left] === nums[left - 1])) {
-                    left += 1;
-                } else if (pairSum > t || (right < nums.length - 1 && nums[right] === nums[right + 1])) {
-                    right -= 1;
-                } else {
-                    const quad = [...prefixVals, nums[left], nums[right]];
-                    res.push([nums[left], nums[right]]);
-                    allQuads.push(quad);
-                    const foundSet = new Set([...prefixIdxs, left, right]);
-                    addStep({
-                        title: "Base `k == 2` (`twoSum`) found `[" + quad.join(", ") + "]`",
-                        note: "Prefix `[" + prefixVals.join(", ") + "]` + pair `[" + nums[left] + ", " + nums[right] + "]` sums to `" + target + "`.",
-                        activeLine: 4,
-                        vars: { k: 2, target: t, left, right, total: allQuads.length },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Match Found",
-                                items: [
-                                    { label: "Prefix", value: `[${prefixVals.join(", ")}]` },
-                                    { label: "Pair", value: `[${nums[left]}, ${nums[right]}]` },
-                                    { label: "Quadruplet", value: `[${quad.join(", ")}]`, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "nums (sorted)",
-                                items: buildFourSumArray(nums, hi, new Set(), foundSet),
-                                pointers: [
-                                    { index: left, name: "left", position: "top", color: "#15803d" },
-                                    { index: right, name: "right", position: "bottom", color: "#0f766e" },
-                                ],
-                            },
-                            {
-                                type: "queue",
-                                label: "Found Quadruplets",
-                                frontLabel: "First",
-                                backLabel: "Latest",
-                                items: allQuads.map((q, idx) => ({
-                                    value: `[${q.join(", ")}]`,
-                                    state: idx === allQuads.length - 1 ? "found" : "default",
-                                })),
-                            },
-                        ],
-                    });
-                    left += 1;
-                    right -= 1;
-                }
-            }
-            return res;
-        }
-
-        function kSum(t, start, k, prefixIdxs, prefixVals) {
-            if (truncated || start === nums.length || nums.length - start < k) return [];
-            const minSum = nums[start] * k;
-            const maxSum = nums[nums.length - 1] * k;
-            if (minSum > t || maxSum < t) {
-                addStep({
-                    title: "Prune `kSum(start=" + start + ", k=" + k + ")`: `[" + minSum + ", " + maxSum + "]` misses `" + t + "`",
-                    note: "Possible range `[" + minSum + ", " + maxSum + "]` cannot equal `target = " + t + "`.",
-                    activeLine: 3,
-                    vars: { k, start, target: t, minSum, maxSum },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Pruned Branch",
-                            items: [
-                                { label: "k", value: k },
-                                { label: "target", value: t },
-                                { label: "[minSum, maxSum]", value: `[${minSum}, ${maxSum}]`, accent: true },
-                                { label: "Prefix", value: prefixVals.length ? `[${prefixVals.join(", ")}]` : "[]" },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "nums (sorted)",
-                            items: buildFourSumArray(nums, new Set(prefixIdxs), new Set([start])),
-                            pointers: [{ index: start, name: "start", position: "top", color: "#b45309" }],
-                        },
-                    ],
-                });
+        function kSum(t, start, k, path) {
+            if (nums.length - start < k) {
+                emit("Short suffix", "Fewer than " + k + " numbers remain at index " + start + ". Return no tuples.", path, k, t);
                 return [];
             }
-
+            const low = nums[start] * k, high = nums.at(-1) * k;
+            if (low > t || high < t) {
+                emit("Prune this branch", "Target " + t + " lies outside [" + low + ", " + high + "].", path, k, t);
+                return [];
+            }
+            const result = [];
             if (k === 2) {
-                return twoSum(t, start, prefixIdxs, prefixVals);
-            }
-
-            const res = [];
-            for (let i = start; i < nums.length && !truncated; i += 1) {
-                if (i === start || nums[i - 1] !== nums[i]) {
-                    addStep({
-                        title: "`k = " + k + "`: Fix `nums[" + i + "] = " + nums[i] + "` $\\to$ `kSum(target=" + (t - nums[i]) + ", start=" + (i + 1) + ", k=" + (k - 1) + ")`",
-                        note: "Choose `nums[" + i + "] = " + nums[i] + "` and recurse with remaining target `" + (t - nums[i]) + "`.",
-                        activeLine: 7,
-                        vars: { k, i, "nums[i]": nums[i], nextTarget: t - nums[i] },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "kSum Recursion",
-                                items: [
-                                    { label: "k", value: k },
-                                    { label: "start", value: start },
-                                    { label: "Next target", value: t - nums[i], accent: true },
-                                    { label: "Prefix", value: `[${[...prefixVals, nums[i]].join(", ")}]` },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "nums (sorted)",
-                                items: buildFourSumArray(nums, new Set(prefixIdxs), new Set([i])),
-                                pointers: [{ index: i, name: "i", position: "top" }],
-                            },
-                        ],
-                    });
-                    const subs = kSum(t - nums[i], i + 1, k - 1, [...prefixIdxs, i], [...prefixVals, nums[i]]);
-                    for (const sub of subs) res.push([nums[i], ...sub]);
+                let left = start, right = nums.length - 1;
+                while (left < right) {
+                    const sum = nums[left] + nums[right];
+                    if (sum < t || (left > start && nums[left] === nums[left - 1])) {
+                        emit("Advance L", sum < t ? "Pair sum is too small." : "Skip the duplicate left value.", path, k, t, left, right);
+                        ++left;
+                    } else if (sum > t || (right < nums.length - 1 && nums[right] === nums[right + 1])) {
+                        emit("Retreat R", sum > t ? "Pair sum is too large." : "Skip the duplicate right value.", path, k, t, left, right);
+                        --right;
+                    } else {
+                        matches.push([...path, left, right].map(j => nums[j]));
+                        emit("Complete a quadruplet", "The pair fills the residual target. Record both values and move both pointers.", path, k, t, left, right);
+                        result.push([nums[left++], nums[right--]]);
+                    }
                 }
+                return result;
             }
-            return res;
+            for (let i = start; i < nums.length; ++i) {
+                if (i !== start && nums[i - 1] === nums[i]) continue;
+                const fixed = [...path, i];
+                emit("Fix " + nums[i] + " at index " + i, "Search the suffix from " + (i + 1) + " for " + (k - 1) + " more values.", fixed, k - 1, t - nums[i]);
+                for (const sub of kSum(t - nums[i], i + 1, k - 1, fixed)) result.push([nums[i], ...sub]);
+            }
+            return result;
         }
-
-        kSum(target, 0, 4, [], []);
-
-        steps.push({
-            title: truncated
-                ? "Trace capped at `" + MAX_STEPS + "` steps"
-                : "Return `" + allQuads.length + "` unique quadruplet" + (allQuads.length === 1 ? "" : "s"),
-            note: allQuads.length ? "Search complete." : "No quadruplet sums to `" + target + "`.",
-            activeLine: 12,
-            vars: { count: allQuads.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [{ label: "Unique Quadruplets", value: allQuads.length, accent: true }],
-                },
-                {
-                    type: "queue",
-                    label: "Found Quadruplets",
-                    frontLabel: "First",
-                    backLabel: "Last",
-                    items: allQuads.map((q) => ({ value: `[${q.join(", ")}]`, state: "found" })),
-                    emptyText: "None",
-                },
-            ],
-        });
-
+        emit("Sort and start with k = 4", "Each anchor reduces the remaining target. Equal anchors at the same depth are skipped.", [], 4, target);
+        const result = kSum(target, 0, 4, []);
+        emit("Return " + result.length + " quadruplets", steps.length >= MAX_STEPS - 1 ? "Intermediate frames were capped. All branches were evaluated." : "All distinct anchor and pair choices have been exhausted.", [], 4, target, null, null, true);
+        steps.at(-1).vars.result = JSON.stringify(result);
         return steps;
     },
 };

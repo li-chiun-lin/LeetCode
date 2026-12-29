@@ -1,3 +1,73 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowSegment, drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = 507;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => k + ": " + v)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const shown = str.length > 99 ? str.slice(0, 96) + "…" : str;
+                    const font = fitFontSize(shown, width, size, 9);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(shown.length * font * 0.63 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, shown));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 18) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.4, ink.fill, 7);
+                    label(x, y, value, w - 8, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    const dest = [end, bottom];
+                    svg.appendChild(svgEl("path", {
+                        d: "M " + x + " " + y + " Q " + mid.join(" ") + " " + dest.join(" "),
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, dest, color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 33, stride - 8, 66);
+                        label(x, y - 14, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 28, TONES[tone].fg, 20);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
 function validateKGroupInput(input) {
     const list = input?.list;
     const k = input?.k;
@@ -10,152 +80,62 @@ function validateKGroupInput(input) {
     return { list, k };
 }
 
-function buildApproach1ReversingView(nodes, groupPrev, startIdx, kth) {
-    const nextGroupIdx = kth + 1;
-    const llNodes = nodes.map((v, idx) => {
-        let state = "default";
-        let nextArrow = "right";
-        let nextState = "default";
-
-        if (idx === 0) {
-            state = "muted";
-        } else if (idx <= groupPrev) {
-            state = "found";
-            nextState = idx < groupPrev ? "found" : "removed";
-        } else if (idx <= kth) {
-            state = "active";
-        }
-
-        if (idx === groupPrev) {
-            nextArrow = "broken";
-            nextState = "removed";
-        } else if (idx >= startIdx && idx < kth) {
-            nextArrow = "left";
-            nextState = "active";
-        } else if (idx === kth) {
-            nextArrow = "broken";
-            nextState = "removed";
-        }
-
-        return {
-            value: v,
-            sentinel: idx === 0,
-            state,
-            nextArrow,
-            nextState,
-        };
+// Keep node IDs stable even while a link is detached or temporarily forms a cycle.
+function paint({ list, links, focus, stack, caption, fields, order }, { svg, label, tile, pill, arc, metrics }) {
+    const dx = Math.min(117, 840 / (list.length + 1));
+    const x = j => 460 + (j - list.length / 2) * dx;
+    const half = (dx - 23) / 2;
+    drawCard(svg, 32, 55, 856, 202);
+    label(460, 75, "NODE IDENTITY   /   NEXT LINKS", 770, P.textMuted, 13);
+    list.forEach((value, j) => {
+        const tone = focus === j ? "brass" : "indigo";
+        tile(x(j), 151, 2 * half, 38, value, tone);
+        label(x(j), 184, "#" + j, dx - 8, P.textMuted, 12);
+        const to = links[j], color = focus === j ? P.brassBright : P.teal;
+        if (to === j + 1) drawArrowSegment(svg, [x(j) + half, 151], [x(to) - half - 2, 151], color);
+        else if (to > j) arc(x(j), 129, x(to), 129, -66, color);
+        else arc(x(j), 197, x(to), 197, 60, color);
     });
-
-    const pointers = [
-        { index: groupPrev, name: "prevGroup", position: "bottom", color: "#0f766e" },
-        { index: startIdx, name: "groupHead", position: "top" },
-        { index: kth, name: "groupTail", position: "top", color: "#0f766e" },
-    ];
-    if (nextGroupIdx < nodes.length) {
-        pointers.push({ index: nextGroupIdx, name: "nextGroup", position: "bottom" });
+    tile(x(list.length), 151, 2 * half, 38, "∅", "neutral");
+    label(460, 239, caption, 810, P.tealBright, 14);
+    if (order) {
+        label(460, 293, order.length ? order.map(i => list[i]).join(" → ") : "∅", 832, P.emerald, 19);
+    } else {
+        pill(115, 294, 155, stack.name, "indigo");
+        const gap = Math.min(95, 670 / Math.max(1, stack.ids.length));
+        if (!stack.ids.length) label(232, 294, "∅", 60);
+        stack.ids.forEach((id, j) => tile(205 + gap * (j + 0.5), 294, gap - 6, 34,
+            "#" + id, j === stack.ids.length - 1 ? "brass" : "neutral", 15));
     }
-
-    const arcs = [
-        {
-            from: groupPrev,
-            to: kth,
-            position: "top",
-            label: "prevGroup->groupTail",
-            state: "found",
-        },
-        {
-            from: startIdx,
-            to: nextGroupIdx < nodes.length ? nextGroupIdx : "null",
-            position: "bottom",
-            label: "groupHead->nextGroup",
-            state: "active",
-        },
-    ];
-
-    return {
-        type: "linked-list",
-        label: "dummy -> Linked List (in-group links flipped)",
-        showNull: true,
-        nodes: llNodes,
-        pointers,
-        arcs,
-    };
+    metrics(362, fields);
 }
 
-function buildApproach2ReversingView(nodes, start, curr) {
-    const groupTail = curr - 1;
-    const llNodes = nodes.map((v, idx) => {
-        let state = "default";
-        let nextArrow = "right";
-        let nextState = "default";
-
-        if (idx < start) {
-            state = "found";
-            nextState = idx < start - 1 ? "found" : "removed";
-        } else if (idx < curr) {
-            state = "active";
+function recorder(list, steps) {
+    const end = list.length;
+    const links = list.map((_, i) => i + 1);
+    const ref = j => j === end ? "∅" : j === -1 ? "dummy" : "#" + j;
+    function show(title, note, focus, name, ids, pointers, order = null) {
+        const fields = Object.entries(pointers).map(([key, value]) => [key, value, "teal"]);
+        const vars = { ...pointers, [name]: ids.map(ref).join(" → ") || "∅" };
+        if (order) vars.result = "[" + order.map(i => list[i]).join(", ") + "]";
+        const caption = order ? "Returned traversal" : focus === end ? "End of chain" : ref(focus) + ".next → " + ref(links[focus]);
+        const state = { list, links: links.slice(), focus, stack: { name, ids: ids.slice() }, caption, fields, order };
+        steps.push(frame(title, note, vars, state, order ? "RETURN" : name.toUpperCase(), order ? "emerald" : "brass"));
+    }
+    function finish(head) {
+        const order = [];
+        for (let j = head; j !== end; j = links[j]) {
+            if (order.includes(j)) throw new Error("Cycle in returned list.");
+            order.push(j);
         }
-
-        if (start > 0 && idx === start - 1) {
-            nextArrow = "broken";
-            nextState = "removed";
-        } else if (idx >= start && idx < groupTail) {
-            nextArrow = "left";
-            nextState = "active";
-        } else if (idx === groupTail) {
-            nextArrow = "broken";
-            nextState = "removed";
-        }
-
-        return {
-            value: v,
-            state,
-            nextArrow,
-            nextState,
-        };
-    });
-
-    const pointers = [
-        { index: start, name: "oldHead", position: "top" },
-        { index: groupTail, name: "groupHead", position: "top", color: "#0f766e" },
-    ];
-    if (start > 0) {
-        pointers.push({ index: start - 1, name: "prevGroup", position: "bottom", color: "#64748b" });
+        show("Return " + ref(head), "Follow next links from the returned head. Node values stay fixed.", head,
+            "Traversal", order, { head: ref(head), length: order.length }, order);
     }
-    if (curr < nodes.length) {
-        pointers.push({ index: curr, name: "nextGroup", position: "bottom" });
-    }
-
-    const arcs = [
-        {
-            from: start,
-            to: curr < nodes.length ? curr : "null",
-            position: "bottom",
-            label: "groupHead->nextGroup",
-            state: "active",
-        },
-    ];
-    if (start > 0) {
-        arcs.push({
-            from: start - 1,
-            to: groupTail,
-            position: "top",
-            label: "prevGroup->groupTail",
-            state: "found",
-        });
-    }
-
-    return {
-        type: "linked-list",
-        label: "Linked List (popped links reversed)",
-        showNull: true,
-        nodes: llNodes,
-        pointers,
-        arcs,
-    };
+    return { end, links, ref, show, finish };
 }
 
 const approach1 = {
+    stageOnly: true,
     name: "Approach 1: Iterative In-Place Reversal",
     subtitle:
         "Uses sentinel `dummy(0, head)` and `groupPrev` to locate `kth`, reverse `[groupPrev->next .. kth]` in-place, and advance in $O(1)$ space.",
@@ -184,236 +164,50 @@ const approach1 = {
     trace(input) {
         const { list, k } = validateKGroupInput(input);
         const steps = [];
-
+        const { end, links, ref, show, finish } = recorder(list.slice(), steps);
         if (k <= 1) {
-            steps.push({
-                title: `\`k = ${k} <= 1\` — Return \`head\` unchanged`,
-                note: "Group size is `1`, so every node stays in original order.",
-                activeLine: 0,
-                vars: { k },
-                views: [
-                    { type: "kv", label: "Result", items: [{ label: "k", value: k, accent: true }] },
-                    {
-                        type: "linked-list",
-                        label: "Linked List",
-                        showNull: true,
-                        nodes: list.map((v) => ({ value: v, state: "found", nextState: "found" })),
-                    },
-                ],
-            });
+            finish(0);
             return steps;
         }
-
-        const nodes = ["dummy(0)", ...list];
-        let groupPrev = 0;
-        let groupNum = 1;
-
-        steps.push({
-            title: "Init `dummy(0, head)` and `groupPrev = &dummy`",
-            note: "Sentinel at index `0` anchors the first group smoothly.",
-            activeLine: 2,
-            vars: { groupPrev: "dummy", k },
-            views: [
-                {
-                    type: "kv",
-                    label: "Group State",
-                    items: [
-                        { label: "Phase", value: "Init" },
-                        { label: "k", value: k },
-                    ],
-                },
-                {
-                    type: "linked-list",
-                    label: "dummy -> Linked List",
-                    showNull: true,
-                    nodes: nodes.map((v, idx) => ({ value: v, sentinel: idx === 0, state: idx === 0 ? "muted" : "default" })),
-                    pointers: [{ index: 0, name: "groupPrev", position: "bottom", color: "#0f766e" }],
-                },
-            ],
-        });
-
+        let first = 0, groupPrev = -1;
         while (true) {
-            const kth = groupPrev + k;
-            if (kth >= nodes.length) {
-                steps.push({
-                    title: `Group ${groupNum}: \`!kth\` — Stop with tail unchanged`,
-                    note: `Fewer than \`k = ${k}\` nodes remain after \`groupPrev\` (\`${nodes[groupPrev]}\`).`,
-                    activeLine: 6,
-                    vars: { groupNum, remaining: nodes.length - 1 - groupPrev, k },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Group State",
-                            items: [
-                                { label: "Group", value: groupNum },
-                                { label: "Phase", value: "Stop (!kth)", accent: true },
-                            ],
-                        },
-                        {
-                            type: "linked-list",
-                            label: "dummy -> Linked List",
-                            showNull: true,
-                            nodes: nodes.map((v, idx) => ({
-                                value: v,
-                                sentinel: idx === 0,
-                                state: idx === 0 ? "muted" : idx <= groupPrev ? "found" : "highlight",
-                                nextState: idx > 0 && idx < groupPrev ? "found" : "default",
-                            })),
-                            pointers: [{ index: groupPrev, name: "groupPrev", position: "bottom", color: "#0f766e" }],
-                        },
-                    ],
-                });
+            let kth = groupPrev;
+            const group = [];
+            for (let i = 0; i < k && kth !== end; ++i) {
+                kth = kth === -1 ? first : links[kth];
+                if (kth !== end) group.push(kth);
+                show("Probe " + (i + 1) + " of " + k, "Walk from groupPrev. Reverse only a complete group.", kth,
+                    "Group", group, { groupPrev: ref(groupPrev), kth: ref(kth), k });
+            }
+            if (kth === end) {
+                show("End the scan", "There are fewer than k nodes left. Preserve the remaining links.", end,
+                    "Group", group, { groupPrev: ref(groupPrev), remaining: group.length, k });
                 break;
             }
-
-            const startIdx = groupPrev + 1;
-            const kthVal = nodes[kth];
-            steps.push({
-                title: `Group ${groupNum}: found \`kth = ${kthVal}\` (\`[${nodes.slice(startIdx, kth + 1).join(", ")}]\`)`,
-                note: `Walked \`${k}\` steps from \`groupPrev\` (\`${nodes[groupPrev]}\`) to \`kth\` (\`${kthVal}\`).`,
-                activeLine: 5,
-                vars: { groupNum, groupPrevVal: nodes[groupPrev], kthVal },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Group State",
-                        items: [
-                            { label: "Group", value: groupNum },
-                            { label: "Phase", value: "Locate kth" },
-                            { label: "kth", value: kthVal, accent: true },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "dummy -> Linked List",
-                        showNull: true,
-                        nodes: nodes.map((v, idx) => ({
-                            value: v,
-                            sentinel: idx === 0,
-                            state: idx === 0 ? "muted" : idx <= groupPrev ? "found" : idx <= kth ? "active" : "default",
-                            nextState: idx > 0 && idx < groupPrev ? "found" : idx >= startIdx && idx < kth ? "active" : "default",
-                        })),
-                        pointers: [
-                            { index: groupPrev, name: "prevGroup", position: "bottom", color: "#0f766e" },
-                            { index: startIdx, name: "groupHead", position: "top" },
-                            { index: kth, name: "groupTail", position: "top", color: "#0f766e" },
-                        ],
-                    },
-                ],
-            });
-
-            steps.push({
-                title: `Group ${groupNum}: flip links inside \`[${nodes.slice(startIdx, kth + 1).join(", ")}]\``,
-                note: `Reverse internal edges (\`curr->next = prev\`), then reconnect \`prevGroup -> groupTail\` (\`${kthVal}\`) and \`groupHead -> nextGroup\` (\`${kth + 1 < nodes.length ? nodes[kth + 1] : "NULL"}\`).`,
-                activeLine: 11,
-                vars: { groupNum, groupHead: nodes[startIdx], groupTail: kthVal },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Group State",
-                        items: [
-                            { label: "Group", value: groupNum },
-                            { label: "Phase", value: "Flip Links In-Place" },
-                            { label: "groupTail", value: kthVal, accent: true },
-                        ],
-                    },
-                    buildApproach1ReversingView(nodes, groupPrev, startIdx, kth),
-                ],
-            });
-
-            const reversed = nodes.slice(startIdx, kth + 1).reverse();
-            for (let i = 0; i < k; i += 1) {
-                nodes[startIdx + i] = reversed[i];
+            const groupNext = links[kth];
+            let prev = groupNext, curr = groupPrev === -1 ? first : links[groupPrev];
+            while (curr !== groupNext) {
+                const nextNode = links[curr];
+                links[curr] = prev;
+                show("Redirect " + ref(curr) + " to " + ref(prev), "Save nextNode first, then advance prev to curr and curr to nextNode.", curr,
+                    "Group", group, { curr: ref(curr), prev: ref(prev), nextNode: ref(nextNode), groupNext: ref(groupNext) });
+                prev = curr;
+                curr = nextNode;
             }
-
-            const oldHead = nodes[kth];
-            groupPrev = kth;
-
-            steps.push({
-                title: `Group ${groupNum}: reversed in-place $\\to$ \`[${reversed.join(" -> ")}]\``,
-                note: `Reversed links in-place, connected \`groupPrev->next = ${reversed[0]}\`, and moved \`groupPrev\` to \`${oldHead}\`.`,
-                activeLine: 17,
-                vars: { groupNum, newGroupHead: reversed[0], nextGroupPrev: oldHead },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Group State",
-                        items: [
-                            { label: "Group", value: groupNum },
-                            { label: "Phase", value: "Reversed In-Place" },
-                            { label: "New groupPrev", value: oldHead, accent: true },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "dummy -> Linked List",
-                        showNull: true,
-                        nodes: nodes.map((v, idx) => ({
-                            value: v,
-                            sentinel: idx === 0,
-                            state: idx === 0 ? "muted" : idx <= kth ? "found" : "default",
-                            nextState: idx > 0 && idx < kth ? "found" : "default",
-                        })),
-                        pointers: [
-                            { index: startIdx, name: "groupTail", position: "top" },
-                            { index: groupPrev, name: "groupPrev", position: "bottom", color: "#0f766e" },
-                        ],
-                        arcs: [
-                            {
-                                from: startIdx - 1,
-                                to: startIdx,
-                                position: "top",
-                                label: "prevGroup->groupTail",
-                                state: "found",
-                            },
-                            {
-                                from: kth,
-                                to: kth + 1 < nodes.length ? kth + 1 : "null",
-                                position: "bottom",
-                                label: "groupHead->nextGroup",
-                                state: "highlight",
-                            },
-                        ],
-                    },
-                ],
-            });
-
-            groupNum += 1;
+            const oldHead = groupPrev === -1 ? first : links[groupPrev];
+            if (groupPrev === -1) first = kth;
+            else links[groupPrev] = kth;
+            show("Reconnect the group", "Link " + ref(groupPrev) + " to " + ref(kth) + ". The old head becomes the next groupPrev.",
+                groupPrev === -1 ? kth : groupPrev, "Group", group, { "dummy.next": ref(first), groupPrev: ref(groupPrev), oldHead: ref(oldHead) });
+            groupPrev = oldHead;
         }
-
-        const finalList = nodes.slice(1);
-        steps.push({
-            title: `Return \`dummy.next\` — \`[${finalList.join(", ")}]\``,
-            note: `Completed iterative in-place reversal in $O(1)$ extra space.`,
-            activeLine: 19,
-            vars: { result: `[${finalList.join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [{ label: "Result", value: `[${finalList.join(", ")}]`, accent: true }],
-                },
-                {
-                    type: "linked-list",
-                    label: "dummy -> Final Linked List",
-                    showNull: true,
-                    nodes: nodes.map((v, idx) => ({
-                        value: v,
-                        sentinel: idx === 0,
-                        state: idx === 0 ? "muted" : "found",
-                        nextState: idx === 0 ? "found" : "found",
-                    })),
-                    pointers: nodes.length > 1 ? [{ index: 1, name: "head", position: "top", color: "#0f766e" }] : [],
-                    arcs: nodes.length > 1 ? [{ from: 0, to: 1, position: "top", label: "dummy.next", state: "found" }] : [],
-                },
-            ],
-        });
-
+        finish(first);
         return steps;
     },
 };
 
 const approach2 = {
+    stageOnly: true,
     name: "Approach 2: Stack + Recursion",
     subtitle:
         "Pushes $k$ nodes onto `nodeStack`, pops to relink them in reverse from `groupHead`, and recurses on the remaining list.",
@@ -442,230 +236,50 @@ const approach2 = {
     trace(input) {
         const { list, k } = validateKGroupInput(input);
         const steps = [];
-        const nodes = [...list];
-        let start = 0;
-        let groupNum = 1;
-
-        function stackQueue(arr) {
-            return arr.map((v, idx) => ({
-                value: v,
-                tag: idx === arr.length - 1 ? "top" : undefined,
-                state: idx === arr.length - 1 ? "active" : "default",
-            }));
+        const { end, links, ref, show, finish } = recorder(list.slice(), steps);
+        function reverse(head, depth) {
+            const stack = [];
+            if (head === end || links[head] === end) {
+                show("Base case", "Return the empty or single-node suffix unchanged.", head, "Node stack", stack, { head: ref(head), depth });
+                return head;
+            }
+            let curr = head;
+            for (let i = 0; i < k && curr !== end; ++i) {
+                stack.push(curr);
+                curr = links[curr];
+                show("Push " + ref(stack.at(-1)), "Advance curr past the saved node. The stack top is on the right.", stack.at(-1),
+                    "Node stack", stack, { head: ref(head), curr: ref(curr), k, depth });
+            }
+            if (stack.length !== k) {
+                show("Incomplete group", "Discard the local stack and return the original suffix.", head,
+                    "Node stack", stack, { head: ref(head), size: stack.length, k, depth });
+                return head;
+            }
+            const groupHead = stack.pop();
+            let tail = groupHead;
+            show("Pop the new head", "Start the reversed chain at the last node in the group.", tail,
+                "Node stack", stack, { groupHead: ref(groupHead), tail: ref(tail), depth });
+            while (stack.length) {
+                const from = tail;
+                links[tail] = stack.pop();
+                tail = links[tail];
+                show("Link " + ref(from) + " to " + ref(tail), "The new tail still has its old link until the next assignment.", from,
+                    "Node stack", stack, { groupHead: ref(groupHead), tail: ref(tail), depth });
+            }
+            show("Recurse from " + ref(curr), "Wait for the suffix head before replacing the tail link.", tail,
+                "Node stack", stack, { groupHead: ref(groupHead), tail: ref(tail), curr: ref(curr), depth });
+            links[tail] = reverse(curr, depth + 1);
+            show("Connect the returned suffix", "Set tail.next to " + ref(links[tail]) + " and return " + ref(groupHead) + ".", tail,
+                "Node stack", stack, { groupHead: ref(groupHead), tail: ref(tail), depth });
+            return groupHead;
         }
-
-        while (start < nodes.length) {
-            if (start >= nodes.length - 1 && nodes.length - start < k) {
-                steps.push({
-                    title: `Group ${groupNum}: \`!head || !head->next\` — Keep remaining node`,
-                    note: `Fewer than 2 nodes left (\`${nodes.slice(start).join(", ")}\`); return \`head\`.`,
-                    activeLine: 1,
-                    vars: { groupNum, remaining: nodes.length - start, k },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Group State",
-                            items: [
-                                { label: "Group", value: groupNum },
-                                { label: "Phase", value: "Base Case" },
-                                { label: "k", value: k },
-                            ],
-                        },
-                        {
-                            type: "linked-list",
-                            label: "Linked List",
-                            showNull: true,
-                            nodes: nodes.map((v, idx) => ({
-                                value: v,
-                                state: idx < start ? "found" : "highlight",
-                                nextState: idx < start - 1 ? "found" : "default",
-                            })),
-                        },
-                    ],
-                });
-                break;
-            }
-
-            const nodeStack = [];
-            let curr = start;
-            for (let i = 0; i < k && curr < nodes.length; i += 1) {
-                nodeStack.push(nodes[curr]);
-                curr += 1;
-            }
-
-            steps.push({
-                title: `Group ${groupNum}: pushed \`${nodeStack.length}\` node(s) onto \`nodeStack\``,
-                note: `Walked \`curr\` across [${start}..${curr - 1}]; \`nodeStack.size() = ${nodeStack.length}\`.`,
-                activeLine: 5,
-                vars: { groupNum, stackSize: nodeStack.length, k, currIdx: curr },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Group State",
-                        items: [
-                            { label: "Group", value: groupNum },
-                            { label: "Phase", value: "Push k Nodes" },
-                            { label: "nodeStack.size()", value: `${nodeStack.length} / ${k}` },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "Linked List",
-                        showNull: true,
-                        nodes: nodes.map((v, idx) => ({
-                            value: v,
-                            state: idx < start ? "found" : idx < curr ? "active" : "default",
-                            nextState: idx < start - 1 ? "found" : idx >= start && idx < curr - 1 ? "active" : "default",
-                        })),
-                        pointers: [
-                            { index: start, name: "groupHead", position: "top" },
-                            ...(curr < nodes.length ? [{ index: curr, name: "curr", position: "bottom", color: "#0f766e" }] : []),
-                        ],
-                    },
-                    { type: "queue", label: "nodeStack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(nodeStack) },
-                ],
-            });
-
-            if (nodeStack.length !== k) {
-                steps.push({
-                    title: `Group ${groupNum}: \`nodeStack.size() = ${nodeStack.length} != ${k}\` — Leave as-is`,
-                    note: `Fewer than \`k = ${k}\` nodes left, so return \`head\` without reversing.`,
-                    activeLine: 8,
-                    vars: { groupNum, stackSize: nodeStack.length, k },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Group State",
-                            items: [
-                                { label: "Group", value: groupNum },
-                                { label: "Phase", value: "Short Tail (Unchanged)", accent: true },
-                            ],
-                        },
-                        {
-                            type: "linked-list",
-                            label: "Linked List",
-                            showNull: true,
-                            nodes: nodes.map((v, idx) => ({
-                                value: v,
-                                state: idx < start ? "found" : "highlight",
-                                nextState: idx < start - 1 ? "found" : "default",
-                            })),
-                        },
-                        { type: "queue", label: "nodeStack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(nodeStack) },
-                    ],
-                });
-                break;
-            }
-
-            steps.push({
-                title: `Group ${groupNum}: reverse popped links \`[${nodes.slice(start, curr).join(", ")}]\``,
-                note: `Relink nodes in reverse from \`groupHead = ${nodes[curr - 1]}\` and reconnect \`groupHead -> nextGroup\` (\`${curr < nodes.length ? nodes[curr] : "NULL"}\`).`,
-                activeLine: 13,
-                vars: { groupNum, groupHead: nodes[curr - 1], nextStart: curr },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Group State",
-                        items: [
-                            { label: "Group", value: groupNum },
-                            { label: "Phase", value: "Flip Links (Stack)" },
-                            { label: "groupHead", value: nodes[curr - 1], accent: true },
-                        ],
-                    },
-                    buildApproach2ReversingView(nodes, start, curr),
-                    { type: "queue", label: "nodeStack", frontLabel: "Bottom", backLabel: "Top", items: stackQueue(nodeStack) },
-                ],
-            });
-
-            const reversedGroup = [];
-            while (nodeStack.length > 0) {
-                reversedGroup.push(nodeStack.pop());
-            }
-            for (let i = 0; i < k; i += 1) {
-                nodes[start + i] = reversedGroup[i];
-            }
-
-            steps.push({
-                title: `Group ${groupNum}: pop \`nodeStack\` $\\to$ reversed \`[${reversedGroup.join(" -> ")}]\``,
-                note: `\`groupHead = ${reversedGroup[0]}\`. Stitch popped nodes and recurse on \`reverseKGroup(curr, ${k})\`.`,
-                activeLine: 17,
-                vars: { groupNum, groupHead: reversedGroup[0], nextStart: curr },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Group State",
-                        items: [
-                            { label: "Group", value: groupNum },
-                            { label: "Phase", value: "Pop & Relink" },
-                            { label: "groupHead", value: reversedGroup[0], accent: true },
-                        ],
-                    },
-                    {
-                        type: "linked-list",
-                        label: "Linked List",
-                        showNull: true,
-                        nodes: nodes.map((v, idx) => ({
-                            value: v,
-                            state: idx < start ? "found" : idx < curr ? "highlight" : "default",
-                            nextState: idx < curr - 1 ? "found" : "default",
-                        })),
-                        pointers: [
-                            { index: start, name: "groupHead", position: "top" },
-                            ...(curr < nodes.length ? [{ index: curr, name: "curr", position: "bottom", color: "#0f766e" }] : []),
-                        ],
-                        arcs: [
-                            ...(start > 0
-                                ? [{
-                                    from: start - 1,
-                                    to: start,
-                                    position: "top",
-                                    label: "prevGroup->groupTail",
-                                    state: "found",
-                                }]
-                                : []),
-                            {
-                                from: curr - 1,
-                                to: curr < nodes.length ? curr : "null",
-                                position: "bottom",
-                                label: "groupHead->nextGroup",
-                                state: "highlight",
-                            },
-                        ],
-                    },
-                    { type: "queue", label: "nodeStack (emptied)", frontLabel: "Bottom", backLabel: "Top", emptyText: "Empty", items: [] },
-                ],
-            });
-
-            start = curr;
-            groupNum += 1;
-        }
-
-        steps.push({
-            title: `Done — Modified list: \`[${nodes.join(", ")}]\``,
-            note: `All complete groups of size \`k = ${k}\` reversed.`,
-            activeLine: 18,
-            vars: { result: `[${nodes.join(", ")}]` },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [{ label: "Result", value: `[${nodes.join(", ")}]`, accent: true }],
-                },
-                {
-                    type: "linked-list",
-                    label: "Final Linked List",
-                    showNull: true,
-                    nodes: nodes.map((v) => ({ value: v, state: "found", nextState: "found" })),
-                    pointers: nodes.length > 0 ? [{ index: 0, name: "head", position: "top", color: "#0f766e" }] : [],
-                },
-            ],
-        });
-
+        finish(reverse(0, 1));
         return steps;
     },
 };
 
 export default {
+    stageOnly: true,
     id: 25,
     title: "25. Reverse Nodes in k-Group",
     presets: [

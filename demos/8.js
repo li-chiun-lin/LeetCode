@@ -1,14 +1,88 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowSegment, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = 397;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => k + ": " + v)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const shown = str.length > 99 ? str.slice(0, 96) + "…" : str;
+                    const font = fitFontSize(shown, width, size, 9);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(shown.length * font * 0.63 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, shown));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 18) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.4, ink.fill, 7);
+                    label(x, y, value, w - 8, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 33, stride - 8, 66);
+                        label(x, y - 14, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 28, TONES[tone].fg, 20);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
 const INT_MAX = 2147483647;
 const INT_MIN = -2147483648;
 
-function buildAtoiChars(chars, statesByIdx, curIdx) {
-    return chars.map((ch, idx) => ({
-        value: ch === " " ? "␣" : ch,
-        state: statesByIdx[idx] || (idx === curIdx ? "active" : "default"),
-    }));
+function paint({ chars, i, sign, value, reading, result, clamp }, { svg, label, tile, pill, metrics }) {
+    drawCard(svg, 32, 56, 856, 105);
+    const dx = Math.min(49, 826 / Math.max(1, chars.length));
+    const origin = 460 - dx * chars.length / 2;
+    if (!chars.length) label(460, 108, "∅", 100);
+    chars.forEach((c, j) => {
+        const x = origin + (j + 0.5) * dx;
+        tile(x, 110, dx - 4, 38, c === " " ? "␣" : c, j === i ? "brass" : j < i ? "teal" : "neutral");
+        label(x, 143, j, dx - 2, P.textMuted, 12);
+        if (j === i) pill(x, 75, 34, "i");
+    });
+    const active = result != null ? 2 : reading ? 1 : 0;
+    ["LEADING SPACES", "READING", clamp ? "CLAMP" : "STOP"].forEach((name, j) => {
+        const x = 187 + j * 273;
+        tile(x, 194, 202, 38, name, active === j ? (clamp ? "crimson" : "brass") : "neutral", 14);
+        if (j < 2) drawArrowSegment(svg, [x + 108, 194], [x + 165, 194], P.indigo);
+    });
+    metrics(255, [["sign", sign], ["value", value], ["return", result ?? "…", clamp ? "crimson" : "brass"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 8,
     title: "8. String to Integer (atoi) — State-Machine Scan",
     subtitle:
@@ -49,308 +123,40 @@ export default {
             throw new Error("Please enter at most 30 characters for s.");
         }
 
-        const chars = [...s];
-        const charStates = {};
         const steps = [];
-        let sign = 1;
-        let value = 0;
-        let reading = false;
-
-        steps.push({
-            title: "Initialize `sign = 1`, `value = 0`, `reading = false`",
-            note: "Scan characters left to right (`' '` shown as `␣`).",
-            activeLine: 0,
-            vars: { sign, value, reading: String(reading) },
-            views: [
-                {
-                    type: "kv",
-                    label: "Parser State",
-                    items: [
-                        { label: "sign", value: 1 },
-                        { label: "reading", value: "false" },
-                        { label: "value", value: 0 },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "s",
-                    items: buildAtoiChars(chars, charStates, -1),
-                },
-            ],
-        });
-
-        for (let i = 0; i < chars.length; i += 1) {
+        const chars = [...s.split("\0")[0]];
+        let sign = 1, value = 0, reading = false;
+        function emit(i, title, note, result, clamp = false) {
+            const vars = { i, sign, value, reading: String(reading), ...(result == null ? {} : { result }) };
+            steps.push(frame(title, note, vars, { ...vars, reading, chars, clamp },
+                clamp ? "CLAMP" : result == null ? "SCAN" : "RETURN", clamp ? "crimson" : result == null ? "brass" : "emerald"));
+        }
+        emit(-1, "Start before the first character", "Ignore leading spaces. A sign or a digit starts the reading phase.");
+        for (let i = 0; i < chars.length; ++i) {
             const ch = chars[i];
             if (ch >= "0" && ch <= "9") {
-                const d = Number(ch);
-                const threshold = Math.floor((INT_MAX - d) / 10);
-                if (value > threshold) {
-                    charStates[i] = "removed";
-                    const clamped = sign === 1 ? INT_MAX : INT_MIN;
-                    steps.push({
-                        title: "Overflow at `s[" + i + "] = '" + ch + "'` — Clamp to `" + clamped + "`",
-                        note: "`value = " + value + " > (INT_MAX - " + d + ") / 10 = " + threshold + "`. Clamp and return `" + clamped + "`.",
-                        activeLine: 4,
-                        vars: { i, digit: d, value, threshold, result: clamped },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Overflow Clamped",
-                                items: [
-                                    { label: "sign", value: sign },
-                                    { label: "value", value },
-                                    { label: "Result", value: clamped, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "s",
-                                items: buildAtoiChars(chars, charStates, i),
-                                pointers: [{ index: i, name: "i", position: "top" }],
-                            },
-                        ],
-                    });
+                const d = Number(ch), limit = Math.floor((INT_MAX - d) / 10);
+                if (value > limit) {
+                    const bound = sign === 1 ? INT_MAX : INT_MIN;
+                    emit(i, "Clamp to " + bound, value + " exceeds the safe threshold " + limit + " for appending " + d + ".", bound, true);
                     return steps;
                 }
-
+                const old = value;
                 value = value * 10 + d;
                 reading = true;
-                charStates[i] = "found";
-                steps.push({
-                    title: "`i = " + i + "`: Digit `'" + ch + "'` $\\to$ `value = " + value + "`",
-                    note: "Append digit $" + d + "$: `value = " + value + "`, set `reading = true`.",
-                    activeLine: 5,
-                    vars: { i, digit: d, value, sign, reading: "true" },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Parser State",
-                            items: [
-                                { label: "sign", value: sign },
-                                { label: "reading", value: "true" },
-                                { label: "value", value, accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "s",
-                            items: buildAtoiChars(chars, charStates, i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                    ],
-                });
-            } else if (ch === "-") {
-                if (reading) {
-                    charStates[i] = "removed";
-                    const res = value * sign;
-                    steps.push({
-                        title: "`i = " + i + "`: Unexpected `'-'` while `reading = true` — Return `" + res + "`",
-                        note: "Sign after reading started stops parsing and returns `value * sign = " + res + "`.",
-                        activeLine: 8,
-                        vars: { i, sign, value, result: res },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Stopped",
-                                items: [
-                                    { label: "sign", value: sign },
-                                    { label: "value", value },
-                                    { label: "Result", value: res, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "s",
-                                items: buildAtoiChars(chars, charStates, i),
-                                pointers: [{ index: i, name: "i", position: "top" }],
-                            },
-                        ],
-                    });
-                    return steps;
-                }
-                sign = -1;
+                emit(i, "Read digit " + d, old + " × 10 + " + d + " = " + value + ". Apply the sign only when returning.");
+            } else if (!reading && (ch === "-" || ch === "+")) {
+                if (ch === "-") sign = -1;
                 reading = true;
-                charStates[i] = "highlight";
-                steps.push({
-                    title: "`i = " + i + "`: Read `'-'` — Set `sign = -1`, `reading = true`",
-                    note: "Leading minus sign sets `sign = -1` and begins reading.",
-                    activeLine: 9,
-                    vars: { i, sign, value, reading: "true" },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Parser State",
-                            items: [
-                                { label: "sign", value: -1, accent: true },
-                                { label: "reading", value: "true" },
-                                { label: "value", value },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "s",
-                            items: buildAtoiChars(chars, charStates, i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                    ],
-                });
-            } else if (ch === "+") {
-                if (reading) {
-                    charStates[i] = "removed";
-                    const res = value * sign;
-                    steps.push({
-                        title: "`i = " + i + "`: Unexpected `'+'` while `reading = true` — Return `" + res + "`",
-                        note: "Sign after reading started stops parsing and returns `" + res + "`.",
-                        activeLine: 11,
-                        vars: { i, sign, value, result: res },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Stopped",
-                                items: [
-                                    { label: "sign", value: sign },
-                                    { label: "value", value },
-                                    { label: "Result", value: res, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "s",
-                                items: buildAtoiChars(chars, charStates, i),
-                                pointers: [{ index: i, name: "i", position: "top" }],
-                            },
-                        ],
-                    });
-                    return steps;
-                }
-                reading = true;
-                charStates[i] = "highlight";
-                steps.push({
-                    title: "`i = " + i + "`: Read `'+'` — Set `reading = true`",
-                    note: "Leading plus sign keeps `sign = 1` and begins reading.",
-                    activeLine: 12,
-                    vars: { i, sign, value, reading: "true" },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Parser State",
-                            items: [
-                                { label: "sign", value: 1 },
-                                { label: "reading", value: "true", accent: true },
-                                { label: "value", value },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "s",
-                            items: buildAtoiChars(chars, charStates, i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                    ],
-                });
-            } else if (ch === " ") {
-                if (reading) {
-                    charStates[i] = "removed";
-                    const res = value * sign;
-                    steps.push({
-                        title: "`i = " + i + "`: Space after reading — Stop & return `" + res + "`",
-                        note: "Whitespace encountered after `reading = true` ends parsing.",
-                        activeLine: 14,
-                        vars: { i, sign, value, result: res },
-                        views: [
-                            {
-                                type: "kv",
-                                label: "Stopped",
-                                items: [
-                                    { label: "sign", value: sign },
-                                    { label: "value", value },
-                                    { label: "Result", value: res, accent: true },
-                                ],
-                            },
-                            {
-                                type: "array",
-                                label: "s",
-                                items: buildAtoiChars(chars, charStates, i),
-                                pointers: [{ index: i, name: "i", position: "top" }],
-                            },
-                        ],
-                    });
-                    return steps;
-                }
-                charStates[i] = "muted";
-                steps.push({
-                    title: "`i = " + i + "`: Ignore leading space `␣`",
-                    note: "Since `reading` is still `false`, skip leading `' '`.",
-                    activeLine: 13,
-                    vars: { i, sign, value, reading: "false" },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Parser State",
-                            items: [
-                                { label: "sign", value: sign },
-                                { label: "reading", value: "false" },
-                                { label: "value", value },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "s",
-                            items: buildAtoiChars(chars, charStates, i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                    ],
-                });
+                emit(i, "Accept the sign", "Set sign to " + sign + ". A second sign or space now ends the scan.");
+            } else if (ch === " " && !reading) {
+                emit(i, "Skip leading space", "No digit or sign has been read yet.");
             } else {
-                charStates[i] = "removed";
-                const res = value * sign;
-                steps.push({
-                    title: "`i = " + i + "`: Non-digit `'" + ch + "'` — Return `" + res + "`",
-                    note: "Stop scanning at non-digit character `'" + ch + "'` and return `value * sign = " + res + "`.",
-                    activeLine: 15,
-                    vars: { i, char: ch, sign, value, result: res },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "Stopped",
-                            items: [
-                                { label: "sign", value: sign },
-                                { label: "value", value },
-                                { label: "Result", value: res, accent: true },
-                            ],
-                        },
-                        {
-                            type: "array",
-                            label: "s",
-                            items: buildAtoiChars(chars, charStates, i),
-                            pointers: [{ index: i, name: "i", position: "top" }],
-                        },
-                    ],
-                });
+                emit(i, "Stop at index " + i, "This character cannot continue the number. Return " + sign * value + ".", sign * value);
                 return steps;
             }
         }
-
-        const result = value * sign;
-        steps.push({
-            title: "End of string — Return `value * sign = " + result + "`",
-            note: "Finished scanning `s`; return $" + value + " \\times " + sign + " = " + result + "$.",
-            activeLine: 17,
-            vars: { sign, value, result },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "sign", value: sign },
-                        { label: "value", value },
-                        { label: "Result", value: result, accent: true },
-                    ],
-                },
-                { type: "array", label: "s", items: buildAtoiChars(chars, charStates, -1) },
-            ],
-        });
-
+        emit(chars.length, "Return " + sign * value, "End of input. Multiply the accumulated magnitude by the sign.", sign * value);
         return steps;
     },
 };

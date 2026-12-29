@@ -1,16 +1,92 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowhead, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = 398;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => k + ": " + v)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const shown = str.length > 99 ? str.slice(0, 96) + "…" : str;
+                    const font = fitFontSize(shown, width, size, 9);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(shown.length * font * 0.63 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, shown));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 18) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.4, ink.fill, 7);
+                    label(x, y, value, w - 8, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function arc(x, y, end, bottom, bend, color = P.brassBright) {
+                    const mid = [(x + end) / 2, (y + bottom) / 2 + bend];
+                    const dest = [end, bottom];
+                    svg.appendChild(svgEl("path", {
+                        d: "M " + x + " " + y + " Q " + mid.join(" ") + " " + dest.join(" "),
+                        stroke: color, "stroke-width": 2, fill: "none",
+                    }));
+                    drawArrowhead(svg, mid, dest, color, 7, 4);
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 33, stride - 8, 66);
+                        label(x, y - 14, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 28, TONES[tone].fg, 20);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, arc, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
 const ROMAN_VAL = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 
-function buildRomanItems(chars, curIdx, isSub = false, finalMode = false) {
-    return chars.map((ch, idx) => {
-        if (finalMode) return { value: ch, state: "found" };
-        if (idx === curIdx) return { value: ch, state: isSub ? "highlight" : "active" };
-        if (isSub && idx === curIdx - 1) return { value: ch, state: "highlight" };
-        if (idx < curIdx) return { value: ch, state: "muted" };
-        return { value: ch, state: "default" };
+function paint({ chars, i, prev, cur, total }, { svg, label, tile, pill, arc, metrics }) {
+    drawCard(svg, 32, 55, 856, 159);
+    const dx = Math.min(79, 820 / Math.max(chars.length, 1));
+    if (!chars.length) label(460, 126, "∅", 100);
+    const x = j => 460 + (j + 0.5 - chars.length / 2) * dx;
+    chars.forEach((c, j) => {
+        const tone = j === i ? "brass" : j === i - 1 && cur > prev ? "crimson" : j < i ? "teal" : "neutral";
+        tile(x(j), 121, dx - 5, 45, c, tone, 23);
+        label(x(j), 162, ROMAN_VAL[c], dx - 4, TONES[tone].fg, 14);
+        if (j === i) pill(x(j), 192, 42, "i");
     });
+    if (i > 0 && cur > prev) arc(x(i), 96, x(i - 1), 96, -59, P.crimsonBright);
+    metrics(257, [["previous", prev], ["add", cur], ["correction", cur > prev ? -2 * prev : 0, "crimson"], ["total", total, "brass"]]);
 }
 
 export default {
+    stageOnly: true,
     id: 13,
     title: "13. Roman to Integer — Subtractive Correction Scan",
     subtitle:
@@ -44,109 +120,25 @@ export default {
         if (!chars.every((ch) => ch in ROMAN_VAL)) {
             throw new Error("s may only contain Roman characters I, V, X, L, C, D, M.");
         }
-
         const steps = [];
-        if (chars.length === 0) {
-            steps.push({
-                title: "Empty input `s.empty()` — Return `0`",
-                note: "Empty string guard returns `0` immediately.",
-                activeLine: 0,
-                vars: { total: 0 },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Final Result",
-                        items: [{ label: "total", value: 0, accent: true }],
-                    },
-                ],
-            });
-            return steps;
+        let prev = 0, total = 0;
+        function emit(i, cur, title, note, done = false) {
+            const vars = { i, prev, cur, total };
+            steps.push(frame(title, note, vars, { ...vars, chars }, done ? "RETURN" : prev && cur > prev ? "CORRECT" : "ADD", done ? "emerald" : "brass"));
         }
-
-        let prev = ROMAN_VAL[chars[0]];
-        let total = prev;
-
-        steps.push({
-            title: "Init `prev = toDigit('" + chars[0] + "') = " + prev + "`, `total = " + total + "`",
-            note: "Seed `total` with the first symbol `'" + chars[0] + "'` ($" + prev + "$).",
-            activeLine: 1,
-            vars: { prev, total },
-            views: [
-                {
-                    type: "kv",
-                    label: "Scan State",
-                    items: [
-                        { label: "prev", value: prev },
-                        { label: "cur", value: "—" },
-                        { label: "total", value: total, accent: true },
-                    ],
-                },
-                {
-                    type: "array",
-                    label: "s",
-                    items: buildRomanItems(chars, 0),
-                    pointers: [{ index: 0, name: "i = 0", position: "top" }],
-                },
-            ],
-        });
-
-        for (let i = 1; i < chars.length; i += 1) {
-            const cur = ROMAN_VAL[chars[i]];
-            total += cur;
-            const isSub = prev < cur;
-            if (isSub) {
-                total = total - prev - prev;
+        if (chars.length) {
+            prev = total = ROMAN_VAL[chars[0]];
+            emit(0, prev, "Seed the total", chars[0] + " sets both previous and total to " + prev + ".");
+            for (let i = 1; i < chars.length; ++i) {
+                const cur = ROMAN_VAL[chars[i]], old = total;
+                total += cur;
+                if (prev < cur) total -= 2 * prev;
+                emit(i, cur, prev < cur ? "Undo the previous addition and subtract it" : "Add " + chars[i],
+                    old + " + " + cur + (prev < cur ? " − 2 × " + prev : "") + " = " + total + ". Set previous to " + cur + ".");
+                prev = cur;
             }
-
-            const note = isSub
-                ? "`prev` $= " + prev + " <$ `cur` $= " + cur + "$ (subtractive pair `'" + chars[i - 1] + chars[i] + "'`): add $" + cur + "$ then subtract $2 \\times " + prev + "$ $\\to$ `total = " + total + "`."
-                : "`prev` $= " + prev + " \\ge$ `cur` $= " + cur + "$: simply add $" + cur + "$ $\\to$ `total = " + total + "`.";
-
-            steps.push({
-                title: "`i = " + i + "`: `'" + chars[i] + "'` (" + cur + ") $\\to$ `total = " + total + "`",
-                note,
-                activeLine: isSub ? 6 : 4,
-                vars: { i, char: chars[i], prev, cur, total },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Scan State",
-                        items: [
-                            { label: "prev", value: prev },
-                            { label: "cur", value: cur },
-                            { label: "Adjustment", value: isSub ? `+${cur} - 2×${prev}` : `+${cur}` },
-                            { label: "total", value: total, accent: true },
-                        ],
-                    },
-                    {
-                        type: "array",
-                        label: "s",
-                        items: buildRomanItems(chars, i, isSub),
-                        pointers: [{ index: i, name: "i", position: "top" }],
-                    },
-                ],
-            });
-            prev = cur;
         }
-
-        steps.push({
-            title: "Return `total = " + total + "`",
-            note: "All characters processed; `\"" + s + "\"` evaluates to `" + total + "`.",
-            activeLine: 9,
-            vars: { total },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [
-                        { label: "Roman", value: s },
-                        { label: "total", value: total, accent: true },
-                    ],
-                },
-                { type: "array", label: "s", items: buildRomanItems(chars, -1, false, true) },
-            ],
-        });
-
+        emit(chars.length, 0, "Return " + total, chars.length ? "All symbols have been counted." : "The empty string has value zero.", true);
         return steps;
     },
 };

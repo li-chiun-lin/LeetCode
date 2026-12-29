@@ -1,4 +1,4 @@
-import { loadDemo } from "../demos/registry.js?v=37";
+import { loadDemo } from "../demos/registry.js?v=40";
 import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=34";
 import { mountPlayer } from "./player.js?v=35";
 
@@ -50,9 +50,11 @@ function buildApproachDemo(demo, approach, idx) {
         id: demo.id,
         title: approach.name || `Approach ${idx + 1}`,
         subtitle: approach.subtitle ?? demo.subtitle ?? "",
+        stageOnly: approach.stageOnly ?? demo.stageOnly,
         presets: approach.presets ?? demo.presets,
         fields: approach.fields ?? demo.fields,
         code: approach.code ?? demo.code,
+        randomInput: approach.randomInput ?? demo.randomInput,
         trace: approach.trace,
     };
 }
@@ -1291,7 +1293,8 @@ function renderOverview() {
     hero.innerHTML = `
         ${buildHeroAtelierLayer()}
         <div class="hero-content">
-            <h1>LeetCode Practice Archive</h1>
+            <h1>LeetCode Practice</h1>
+            <p class="hero-motto">In an age of effortless code, the craft lies in knowing why it holds.</p>
         </div>
     `;
     wrap.appendChild(hero);

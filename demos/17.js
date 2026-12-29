@@ -1,59 +1,95 @@
+import {
+    PALETTE as P, TONES, FONT_MONO, svgEl, fitFontSize, drawPill, drawCard,
+    drawArrowSegment, createAtelierCanvas, drawAtelierHeader,
+} from "../site/atelier_svg.js";
+
+const W = 920;
+
+function frame(title, note, vars, state, badgeText, badgeTone = "brass") {
+    return {
+        title, note, vars,
+        views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const H = 345 + 57 * state.digits.length;
+                const ariaLabel = [title, note, ...Object.entries(vars).map(([k, v]) => k + ": " + v)].join(". ");
+                const svg = createAtelierCanvas(W, H, ariaLabel);
+                const badgeIcon = badgeTone === "emerald" ? "check" : badgeTone === "crimson" ? "cross" : "right";
+                drawAtelierHeader(svg, { title: "", subtitle: "", badgeText, badgeTone, badgeIcon, width: W });
+
+                function label(x, y, value, width, color = P.text, size = 16) {
+                    const str = String(value);
+                    const shown = str.length > 99 ? str.slice(0, 96) + "…" : str;
+                    const font = fitFontSize(shown, width, size, 9);
+                    svg.appendChild(svgEl("text", {
+                        x, y, fill: color, "font-size": font, "font-family": FONT_MONO,
+                        "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+                        ...(shown.length * font * 0.63 > width ? { textLength: width, lengthAdjust: "spacingAndGlyphs" } : {}),
+                    }, shown));
+                }
+
+                function tile(x, y, w, h, value, tone = "neutral", size = 18) {
+                    const ink = TONES[tone];
+                    drawCard(svg, x - w / 2, y - h / 2, w, h, ink.border, 1.4, ink.fill, 7);
+                    label(x, y, value, w - 8, ink.fg, size);
+                }
+
+                function pill(x, y, w, value, tone = "brass") {
+                    drawPill(svg, x, y, w, 23, value, { ...TONES[tone], fontFamily: FONT_MONO, fontSize: 12 });
+                }
+
+                function metrics(y, entries) {
+                    const stride = 864 / entries.length;
+                    entries.forEach(([name, value, tone = "teal"], i) => {
+                        const x = 28 + (i + 0.5) * stride;
+                        drawCard(svg, x - stride / 2 + 4, y - 33, stride - 8, 66);
+                        label(x, y - 14, name, stride - 24, P.textMuted, 12);
+                        label(x, y + 11, value, stride - 28, TONES[tone].fg, 20);
+                    });
+                }
+
+                paint(state, { svg, label, tile, pill, metrics });
+                drawCard(svg, 32, H - 91, 856, 73, TONES[badgeTone].border, 1.2);
+                label(460, H - 68, title, 818, TONES[badgeTone].fg, 18);
+                label(460, H - 41, note, 818, P.text, 15);
+                host.appendChild(svg);
+            },
+        }],
+    };
+}
+
 const KEYPAD = ["", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
 const MAX_STEPS = 200;
-const MAX_TREE_NODES = 42;
 
-function createDecisionTree(rootVal, rootSublabel) {
-    let nextId = 1;
-    let nodeCount = 1;
-    let capped = false;
-    const root = { id: 0, val: rootVal, sublabel: rootSublabel, edgeLabel: null, status: "default", children: [] };
-
-    function addChild(parent, val, edgeLabel, sublabel = null, status = "default") {
-        if (!parent) return null;
-        if (nodeCount >= MAX_TREE_NODES) {
-            capped = true;
-            return null;
-        }
-        const child = { id: nextId++, val, sublabel, edgeLabel, status, children: [] };
-        parent.children.push(child);
-        nodeCount += 1;
-        return child;
-    }
-
-    function snapshot(activeIds, activeId) {
-        const activeSet = new Set(activeIds);
-        function clone(node) {
-            const onPath = activeSet.has(node.id);
-            const isCur = node.id === activeId;
-            let state = "default";
-            if (node.status === "found") state = "found";
-            else if (node.status === "removed") state = "removed";
-            else if (isCur) state = "active";
-            else if (onPath) state = "highlight";
-
-            const out = { val: node.val, state };
-            if (node.sublabel) out.sublabel = node.sublabel;
-            if (node.edgeLabel !== null && node.edgeLabel !== undefined) {
-                out.edgeLabel = node.edgeLabel;
-                out.edgeState = node.status === "removed" ? "removed" : (onPath || isCur ? "active" : "default");
-            }
-            if (node.children.length > 0) {
-                out.children = node.children.map(clone);
-            }
-            return out;
-        }
-        return {
-            type: "tree",
-            mode: "nary",
-            label: capped ? `Decision Tree (first ${MAX_TREE_NODES} nodes shown)` : "Decision Tree",
-            root: clone(root),
-        };
-    }
-
-    return { root, addChild, snapshot };
+function paint({ digits, current, idx, words, count }, { svg, label, tile, pill, metrics }) {
+    const h = 103 + digits.length * 57;
+    drawCard(svg, 32, 55, 510, h);
+    drawCard(svg, 557, 55, 331, h);
+    label(287, 79, "DFS  /  RIGHT TO LEFT", 450, P.brassBright, 14);
+    label(723, 79, "LATEST WORDS", 290, P.tealBright, 14);
+    let parent = [287, 102];
+    [...digits].reverse().forEach((digit, depth) => {
+        const j = digits.length - 1 - depth;
+        const y = 135 + 57 * depth;
+        pill(110, y, 120, "i=" + j + "  key " + digit, idx === j ? "brass" : "neutral");
+        const choices = [...KEYPAD[digit]];
+        const start = parent;
+        choices.forEach((c, k) => {
+            const x = 355 + (k - (choices.length - 1) / 2) * 80;
+            const selected = j >= idx && c === current[j];
+            if (j >= idx) drawArrowSegment(svg, start, [x, y - 17], selected ? P.brass : P.borderStrong);
+            tile(x, y, 56, 32, c, selected ? j === idx ? "brass" : "teal" : "neutral");
+            if (selected) parent = [x, y + 17];
+        });
+    });
+    if (!digits) label(287, 123, "∅", 100);
+    if (!count) label(723, 123, "∅", 100);
+    words.forEach((word, i) => tile(645 + i % 2 * 155, 121 + Math.floor(i / 2) * 39, 137, 32, word, i === words.length - 1 ? "emerald" : "indigo"));
+    metrics(h + 98, [["index", idx], ["current buffer", current.join("") || "∅", "brass"], ["result size", count]]);
 }
 
 export default {
+    stageOnly: true,
     id: 17,
     title: "17. Letter Combinations of a Phone Number — Backtracking DFS",
     subtitle:
@@ -89,193 +125,35 @@ export default {
         if (![...digits].every((d) => d >= "2" && d <= "9")) {
             throw new Error("digits may only contain characters '2' through '9'.");
         }
-
         const steps = [];
+        const current = Array(digits.length).fill("·");
         const result = [];
-
-        if (digits.length === 0) {
-            steps.push({
-                title: "Empty `digits` — Return `[]`",
-                note: "`digits.size() == 0`, so return empty `result` immediately.",
-                activeLine: 8,
-                vars: { len: 0, count: 0 },
-                views: [
-                    {
-                        type: "kv",
-                        label: "Final Result",
-                        items: [{ label: "Total Found", value: 0, accent: true }],
-                    },
-                ],
-            });
-            return steps;
+        function emit(idx, title, note, done = false) {
+            if (!done && steps.length >= MAX_STEPS - 1) return;
+            const count = result.length;
+            const vars = { idx, current: current.join(""), count };
+            const state = { digits, current: current.slice(), idx, words: result.slice(-8), count };
+            steps.push(frame(title, note, vars, state, done ? "RETURN" : idx < 0 ? "PUSH" : "DFS", done ? "emerald" : "brass"));
         }
-
-        const len = digits.length;
-        const current = Array(len).fill("_");
-        let truncated = false;
-        const tree = createDecisionTree(current.join(""), `idx=${len - 1}`);
-        const activeStack = [tree.root.id];
-
-        steps.push({
-            title: "Start `dfs(digits, " + (len - 1) + ", current, result)`",
-            note: "Allocate `current` of length `" + len + "` and fill from rightmost index `" + (len - 1) + "` down to `0`.",
-            activeLine: 10,
-            vars: { len, idx: len - 1 },
-            views: [
-                {
-                    type: "kv",
-                    label: "DFS State",
-                    items: [
-                        { label: "idx", value: len - 1 },
-                        { label: "Total Found", value: 0 },
-                    ],
-                },
-                tree.snapshot(activeStack, tree.root.id),
-                {
-                    type: "array",
-                    label: "digits",
-                    items: [...digits],
-                    pointers: [{ index: len - 1, name: "idx", position: "top" }],
-                },
-                {
-                    type: "array",
-                    label: "current buffer",
-                    items: [...current],
-                    pointers: [{ index: len - 1, name: "idx", position: "top" }],
-                },
-            ],
-        });
-
-        function dfs(idx, parentNode) {
-            if (truncated) return;
+        function dfs(idx) {
             if (idx < 0) {
                 const word = current.join("");
                 result.push(word);
-                if (parentNode) {
-                    parentNode.status = "found";
-                    parentNode.sublabel = `#${result.length}`;
-                }
-                if (steps.length >= MAX_STEPS) {
-                    truncated = true;
-                    return;
-                }
-                steps.push({
-                    title: "Base `idx < 0` — Push `\"" + word + "\"` to `result`",
-                    note: "All positions filled; `result` now has `" + result.length + "` combinations.",
-                    activeLine: 2,
-                    vars: { idx, word, count: result.length },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "DFS State",
-                            items: [
-                                { label: "idx", value: "-1 (leaf)" },
-                                { label: "Emitted", value: `"${word}"`, accent: true },
-                                { label: "Total Found", value: result.length },
-                            ],
-                        },
-                        tree.snapshot(activeStack, parentNode ? parentNode.id : -1),
-                        {
-                            type: "array",
-                            label: "current buffer",
-                            items: current.map((ch) => ({ value: ch, state: "found" })),
-                        },
-                        {
-                            type: "queue",
-                            label: "result Combinations",
-                            frontLabel: "First",
-                            backLabel: "Latest",
-                            items: result.slice(-12).map((w, k, arr) => ({
-                                value: w,
-                                state: k === arr.length - 1 ? "found" : "default",
-                            })),
-                        },
-                    ],
-                });
+                emit(idx, "Push “" + word + "”", "All positions are assigned. Copy the buffer, then return to the caller.");
                 return;
             }
-
-            const d = Number(digits[idx]);
-            const letters = KEYPAD[d];
-            for (const c of letters) {
-                if (truncated) return;
+            for (const c of KEYPAD[digits[idx]]) {
                 current[idx] = c;
-                const childNode = tree.addChild(
-                    parentNode,
-                    current.join(""),
-                    c,
-                    idx > 0 ? `idx=${idx - 1}` : null,
-                );
-                if (childNode) activeStack.push(childNode.id);
-                if (steps.length >= MAX_STEPS) {
-                    if (childNode) activeStack.pop();
-                    truncated = true;
-                    return;
-                }
-                steps.push({
-                    title: "`idx = " + idx + "` (`'" + digits[idx] + "'` $\\to$ `keypad[" + d + "]`): set `current[" + idx + "] = '" + c + "'`",
-                    note: "Try letter `'" + c + "'` from `\"" + letters + "\"` and recurse to `idx = " + (idx - 1) + "`.",
-                    activeLine: 4,
-                    vars: { idx, digit: digits[idx], c, current: current.join("") },
-                    views: [
-                        {
-                            type: "kv",
-                            label: "DFS State",
-                            items: [
-                                { label: "idx", value: idx },
-                                { label: `keypad[${d}]`, value: letters },
-                                { label: "Total Found", value: result.length },
-                            ],
-                        },
-                        tree.snapshot(activeStack, childNode ? childNode.id : -1),
-                        {
-                            type: "array",
-                            label: "digits",
-                            items: [...digits].map((ch, k) => ({ value: ch, state: k === idx ? "active" : "default" })),
-                            pointers: [{ index: idx, name: "idx", position: "top" }],
-                        },
-                        {
-                            type: "array",
-                            label: "current buffer",
-                            items: current.map((ch, k) => ({
-                                value: ch,
-                                state: k === idx ? "active" : k > idx ? "found" : "muted",
-                            })),
-                            pointers: [{ index: idx, name: "idx", position: "top" }],
-                        },
-                    ],
-                });
-                dfs(idx - 1, childNode);
-                if (childNode) activeStack.pop();
+                emit(idx, "Write " + c + " at index " + idx, "Descend to index " + (idx - 1) + ". Lower positions are overwritten on the way down.");
+                dfs(idx - 1);
             }
         }
-
-        dfs(len - 1, tree.root);
-
-        steps.push({
-            title: truncated ? "Trace capped at `" + MAX_STEPS + "` steps" : "Return `result` (`" + result.length + "` combinations)",
-            note: truncated
-                ? "Stopped visual trace at `" + MAX_STEPS + "` steps."
-                : "Generated `" + result.length + "` combinations: `[" + result.join(", ") + "]`.",
-            activeLine: 11,
-            vars: { count: result.length },
-            views: [
-                {
-                    type: "kv",
-                    label: "Final Result",
-                    items: [{ label: "Total Combinations", value: result.length, accent: true }],
-                },
-                tree.snapshot([], -1),
-                {
-                    type: "queue",
-                    label: "result Combinations",
-                    frontLabel: "First",
-                    backLabel: "Last",
-                    items: result.slice(-16).map((w) => ({ value: w, state: "found" })),
-                },
-            ],
-        });
-
+        if (digits.length) {
+            emit(digits.length - 1, "Begin at the last key", "The leftmost digit varies fastest because the recursion moves left.");
+            dfs(digits.length - 1);
+        }
+        emit(-1, "Return " + result.length + " combinations", !digits ? "No digits were supplied. Return an empty vector."
+            : steps.length === MAX_STEPS - 1 ? "Intermediate frames were capped. DFS continued to completion." : "All branches have returned. The latest results appear in insertion order.", true);
         return steps;
     },
 };
