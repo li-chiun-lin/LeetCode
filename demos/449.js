@@ -93,8 +93,15 @@ function roundTrip({root},masked) {
     }
     decode(holder,"root");
     frame("COMPLETE","Consumed "+cursor+" tokens. Return the reconstructed BST.",cursor);
-    steps.at(-1).result=holder.root??null;
+    const result=[], pending=[holder.root];
+    for(const node of pending) {
+        result.push(node?.value ?? null);
+        if(node) pending.push(node.left,node.right);
+    }
+    while(result.at(-1)===null) result.pop();
     steps.at(-1).tokens=tokens;
+    steps.at(-1).result=result;
+    steps.at(-1).computationComplete=true;
     return steps;
 }
 

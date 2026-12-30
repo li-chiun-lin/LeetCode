@@ -53,6 +53,8 @@ export default {
         }
         result=[...result].reverse().join("");
         record("Return "+result,num===0?"Zero has one digit.":"Reverse the extracted digits to restore place order.",-1);
+        steps.at(-1).result=result;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

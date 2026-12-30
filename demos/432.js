@@ -105,7 +105,7 @@ export default {
             throw Error("Enter operations separated by spaces, e.g. +cat +dog -cat max min.");
         const calls=operations.trim().split(/\s+/);
         if(calls.length>30)throw Error("Use at most 30 operations per trace.");
-        const buckets=[],locations=new Map(),steps=[],answers=[];
+        const buckets=[],locations=new Map(),steps=[],answers=[],result=[];
         function frame(phase,note,key="") {
             const snap={buckets:structuredClone(buckets),answers:answers.slice(),key,phase,note};
             steps.push({title:phase,note,views:[{type:"custom",frameless:true,
@@ -115,11 +115,13 @@ export default {
             if(op==="min"||op==="max") {
                 const value=(op==="min"?buckets[0]:buckets.at(-1))?.keys[0]||"";
                 answers.push(value);
+                result.push(value);
                 frame("QUERY",op+" returns "+(value||'""')+". Ties use the first key in the ordered set.",value);
                 continue;
             }
             if(!/^[+-][a-z]{1,10}$/.test(op))
                 throw Error("Use +key, -key, min or max. Keys need 1 to 10 lowercase letters.");
+            result.push(null);
             const key=op.slice(1),inc=op[0]==="+";
             if(!locations.has(key)) {
                 if(!inc)throw Error("Increment "+key+" before trying to decrement it.");
@@ -146,7 +148,8 @@ export default {
             frame(inc?"INCREMENT":"DECREMENT",key+" moves from "+old.count+" to "+count+(count?".":" and leaves the list."),key);
         }
         frame("COMPLETE","Live keys: "+locations.size+". Queries answered: "+answers.length+".");
-        steps.at(-1).result=answers;
+        steps.at(-1).result=result;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

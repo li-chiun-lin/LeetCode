@@ -129,6 +129,8 @@ export default {
         result = [...result].reverse().join("") || "0";
         digits.push(...kept);
         frame("COMPLETE", "Remove leading zeros. Return " + result + ".", result);
+        steps.at(-1).result=result;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

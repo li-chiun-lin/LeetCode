@@ -135,7 +135,14 @@ export default {
         }
         holder.tree=remove(holder.tree);
         frame("COMPLETE",path.includes(key)?"Removed "+key+". The inorder traversal remains sorted.":"Key absent. Return the original tree.");
-        steps.at(-1).result=holder.tree;
+        const result=[], pending=[holder.tree];
+        for(const node of pending) {
+            result.push(node?.value ?? null);
+            if(node) pending.push(node.left,node.right);
+        }
+        while(result.at(-1)===null) result.pop();
+        steps.at(-1).result=result;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

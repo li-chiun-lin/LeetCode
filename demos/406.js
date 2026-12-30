@@ -107,6 +107,8 @@ export default {
             if (!queue.includes(people[i])) throw Error("No slot satisfies k for height "+people[i][0]+". Reduce k.");
         }
         frame("COMPLETE","Queue reconstructed. Each pair shows height and qualifying predecessors.",people.length,-1,0);
+        steps.at(-1).result=queue;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

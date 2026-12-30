@@ -91,6 +91,7 @@ export default {
             throw Error("nums must contain 1 to 12 integers between 0 and 1000000.");
         if (!Number.isInteger(k)||k<1||k>nums.length) throw Error("k must be from 1 to the number of elements.");
         const steps=[];
+        let playbackTruncated=false;
         let low=Math.max(...nums),high=nums.reduce((a,b)=>a+b),best;
         function frame(state,phase,note) {
             const snap={...state,nums,k,phase,note,cuts:[...state.cuts]};
@@ -104,6 +105,7 @@ export default {
                 if(sum+nums[i]<=mid) sum+=nums[i];
                 else {cuts.push(i);sum=nums[i];}
                 if(steps.length<130) frame({low,high,mid,cuts,i},"PACK","Current group sum = "+sum+". Limit = "+mid+".");
+                else playbackTruncated=true;
             }
             const trial={low,high,mid,cuts,i:nums.length-1};
             if(cuts.length<=k) {
@@ -116,6 +118,9 @@ export default {
             }
         }
         frame(best,"COMPLETE","Smallest feasible largest sum = "+best.mid+". Extra cuts cannot increase it.");
+        steps.at(-1).result=best.mid;
+        steps.at(-1).computationComplete=true;
+        if(playbackTruncated) steps.at(-1).playbackTruncated=true;
         return steps;
     }
 };

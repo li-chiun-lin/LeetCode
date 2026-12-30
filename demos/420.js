@@ -138,6 +138,8 @@ export default {
         record("CLASSES","Length "+n+". Red classes still need a character.");
         function finish(answer) {
             record("COMPLETE","Minimum edits = "+answer+". Changes can also supply missing classes.");
+            steps.at(-1).result=answer;
+            steps.at(-1).computationComplete=true;
             return steps;
         }
         if(n<6)return finish(Math.max(missing,6-n));

@@ -85,6 +85,8 @@ export default {
             record("MIRROR",c+" contributes "+pairs+" pairs. Only one unpaired letter fits in the center.",c);
         }
         record("COMPLETE","Maximum length = "+result+" + "+Number(!!center)+" = "+(result+Number(!!center)));
+        steps.at(-1).result=result+Number(!!center);
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

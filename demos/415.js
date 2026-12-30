@@ -65,7 +65,10 @@ function addition({num1,num2},mode) {
             num2=num2.slice(0,-1);
         }
     }
-    frame("COMPLETE","Return "+[...digits].reverse().join(""));
+    const result=[...digits].reverse().join("");
+    frame("COMPLETE","Return "+result);
+    steps.at(-1).result=result;
+    steps.at(-1).computationComplete=true;
     return steps;
 }
 

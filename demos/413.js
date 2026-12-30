@@ -88,6 +88,8 @@ export default {
             record(i,"COUNT","Exclude the pair alone. Add "+(run[i]-1)+" slices ending at index "+i+".");
         }
         record(nums.length-1,"COMPLETE","All arithmetic slices counted.");
+        steps.at(-1).result=count;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

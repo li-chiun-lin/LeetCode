@@ -151,6 +151,8 @@ export default {
             }
         }
         frame("COMPLETE","All cells have an escape level. Return "+waterTrapped+".");
+        steps.at(-1).result=waterTrapped;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

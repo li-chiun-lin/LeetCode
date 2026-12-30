@@ -121,7 +121,7 @@ export default {
             throw Error("Enter key:value to put and key to get, separated by spaces, e.g. 1:9 2:5 1.");
         const calls=operations.trim().split(/\s+/);
         if(calls.length>35)throw Error("Use at most 35 cache operations.");
-        const data=new Map(),lists=new Map(),answers=[],steps=[];
+        const data=new Map(),lists=new Map(),answers=[],result=[],steps=[];
         let minFreq=0,size=0;
         function list(freq) {
             if(!lists.has(freq))lists.set(freq,[]);
@@ -151,9 +151,11 @@ export default {
             if(value===undefined) {
                 const v=get(key);
                 answers.push(v);
+                result.push(v);
                 frame(v===-1?"MISS":"HIT","get("+key+") returns "+v+(v===-1?".":" and promotes this key."),key);
                 continue;
             }
+            result.push(null);
             if(!capacity){frame("SKIP","Zero capacity. Ignore the insertion.");continue;}
             if(get(key)!==-1) {
                 data.get(key).value=value;
@@ -174,7 +176,8 @@ export default {
             frame("INSERT","Insert key "+key+" at the front of frequency 1.",key);
         }
         frame("COMPLETE","Processed "+calls.length+" calls. The cache holds "+size+" keys.");
-        steps.at(-1).result=answers;
+        steps.at(-1).result=result;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

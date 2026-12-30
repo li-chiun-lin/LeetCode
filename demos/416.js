@@ -98,8 +98,12 @@ export default {
             throw Error("nums needs 1 to 12 positive whole numbers, each between 1 and 100.");
         const totalSum=nums.reduce((a,b)=>a+b),half=Math.floor(totalSum/2);
         const memo=nums.map(()=>({})),steps=[];
+        let playbackTruncated=false, answer=false;
         function frame(idx,target,phase,note,answer) {
-            if (steps.length>=179 && phase!=="COMPLETE")return;
+            if (steps.length>=179 && phase!=="COMPLETE") {
+                playbackTruncated=true;
+                return;
+            }
             const snap={nums,memo:structuredClone(memo),idx,target,phase,note,answer};
             steps.push({title:phase,note:answer===undefined?note:note+" Return "+answer+".",views:[{type:"custom",frameless:true,
                 render(host){host.appendChild(renderSvg(snap));}}]});
@@ -119,9 +123,12 @@ export default {
         if(totalSum%2)frame(-1,half,"COMPLETE","Total "+totalSum+" is odd, so there is no integer half.",false);
         else {
             frame(nums.length-1,half,"TARGET","Find a subset totaling "+half+". Zero is reachable even with an empty prefix.");
-            const answer=rec(nums.length-1,half);
+            answer=rec(nums.length-1,half);
             frame(nums.length-1,half,"COMPLETE","Half of "+totalSum+" is "+half+".",answer);
         }
+        steps.at(-1).result=answer;
+        steps.at(-1).computationComplete=true;
+        if(playbackTruncated) steps.at(-1).playbackTruncated=true;
         return steps;
     }
 };

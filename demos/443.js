@@ -60,8 +60,9 @@ function compress(input,byBoundary) {
         }
     }
     frame("COMPLETE","Return "+write+". Compressed prefix: "+chars.slice(0,write).join(""));
-    steps.at(-1).result=write;
     steps.at(-1).prefix=chars.slice(0,write);
+    steps.at(-1).result={ k: write, chars: chars.slice(0,write) };
+    steps.at(-1).computationComplete=true;
     return steps;
 }
 

@@ -130,6 +130,8 @@ export default {
             frame("COUNT","The queue is empty. Ship "+count+" is complete.");
         }
         frame("COMPLETE","Ships counted: "+count+". Each numbered hull belongs to one traversal.");
+        steps.at(-1).result=count;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

@@ -90,6 +90,8 @@ export default {
                 const next = s+k, route = [...paths.get(s+":"+k),next];
                 if (next === stones.at(-1)) {
                     record("COMPLETE","Return true. The highlighted jumps reach "+next+".",s,k,route);
+                    steps.at(-1).result=true;
+                    steps.at(-1).computationComplete=true;
                     return steps;
                 }
                 for (let j=-1;j<=1;j++) if (k+j) {
@@ -102,6 +104,8 @@ export default {
             }
         }
         record("COMPLETE","Return false. No reachable jump lands on the last stone.");
+        steps.at(-1).result=false;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

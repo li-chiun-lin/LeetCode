@@ -130,7 +130,17 @@ export default {
         }
         const root=rec(0,0,grid.length);
         frame(root,"COMPLETE","Return "+(root.children?"a branching root":"one leaf")+" covering "+regions.length+" uniform regions.");
-        steps.at(-1).result=root;
+        const result=[], pending=[root];
+        for(const node of pending) {
+            if(!node) result.push(null);
+            else {
+                result.push(node.children ? [0,0] : [1,node.val]);
+                pending.push(...(node.children || [null,null,null,null]));
+            }
+        }
+        while(result.at(-1)===null) result.pop();
+        steps.at(-1).result=result;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

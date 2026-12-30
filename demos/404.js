@@ -111,6 +111,8 @@ export default {
         }
         const answer=rec(tree,false);
         frame("COMPLETE","Sum of the highlighted left leaves = "+answer);
+        steps.at(-1).result=answer;
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

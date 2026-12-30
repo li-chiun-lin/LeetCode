@@ -73,6 +73,8 @@ export default {
         }
         i++;
         record("COMPLETE",distinct.size<3?"Fewer than three distinct values. Return "+Math.max(...distinct)+".":"Third maximum = "+Math.min(...distinct));
+        steps.at(-1).result=distinct.size<3 ? Math.max(...distinct) : Math.min(...distinct);
+        steps.at(-1).computationComplete=true;
         return steps;
     }
 };

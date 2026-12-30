@@ -75,6 +75,9 @@ export default {
         }
         rec(turnedOn, -1, 0);
         dial(last, "Valid times: " + times.length, "Masks checked: " + examined + ". LEDs lit: " + turnedOn + ".");
+        steps.at(-1).result=times;
+        steps.at(-1).computationComplete=true;
+        if(examined>179) steps.at(-1).playbackTruncated=true;
         return steps;
     }
 };
