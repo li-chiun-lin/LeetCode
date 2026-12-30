@@ -466,6 +466,7 @@ export default {
             i += 1;
         }
 
+        const unwrap = (node) => node.kind === "int" ? node.value | 0 : node.items.map(unwrap);
         const resultStr = formatNI(st[0].items[0]);
         steps.push(
             makeStep(
@@ -480,6 +481,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: unwrap(st[0].items[0]), computationComplete: true });
         return steps;
     },
 };

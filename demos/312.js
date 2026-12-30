@@ -422,11 +422,13 @@ const approach1 = {
         const memo = Array.from({ length: m }, () => new Array(m).fill(0));
         const stack = [];
         const steps = [];
+        let truncated = false;
         const MAX_STEPS = 176;
         let evals = 0;
 
         const pushStep = (title, note, snap) => {
             if (steps.length < MAX_STEPS) steps.push(makeStep(title, note, snap));
+            else truncated = true;
         };
 
         pushStep(
@@ -547,6 +549,7 @@ const approach1 = {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };
@@ -677,6 +680,7 @@ const approach2 = {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true });
         return steps;
     },
 };

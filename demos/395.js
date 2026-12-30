@@ -444,6 +444,9 @@ export default {
 
         const ans = longestInRange(0, s.length);
         bestLen = ans;
+        // Keep the final summary even when intermediate frames fill the budget.
+        const playbackTruncated = steps.length >= MAX_STEPS;
+        if (playbackTruncated) steps.pop();
         pushStep(
             `Complete: return ${ans}`,
             ans > 0 && bestRange
@@ -460,6 +463,8 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true });
+        if (playbackTruncated) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

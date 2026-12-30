@@ -865,9 +865,12 @@ export default {
             }
         };
 
+        let playbackTruncated = false;
         const pushStep = (title, note, snap, force = false) => {
             if (force || steps.length < MAX_STEPS - 1) {
                 steps.push(makeStep(title, note, snap));
+            } else {
+                playbackTruncated = true;
             }
         };
 
@@ -1158,6 +1161,8 @@ export default {
             true
         );
 
+        Object.assign(steps[steps.length - 1], { result: results, computationComplete: true });
+        if (playbackTruncated) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

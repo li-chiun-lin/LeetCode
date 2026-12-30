@@ -92,7 +92,7 @@ export default {
         if (!Number.isInteger(n)) {
             throw new Error("n must be an integer.");
         }
-        if (Math.abs(n) > 2147483647) {
+        if (n < -2147483648 || n > 2147483647) {
             throw new Error("n must fit in a 32-bit signed integer.");
         }
 
@@ -121,6 +121,7 @@ export default {
         });
 
         if (n === 0) {
+            Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
             return steps;
         }
 
@@ -181,6 +182,7 @@ export default {
             ],
         });
 
+        Object.assign(steps[steps.length - 1], { result: isPower, computationComplete: true });
         return steps;
     },
 };

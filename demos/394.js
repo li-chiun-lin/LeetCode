@@ -472,8 +472,12 @@ export default {
         const cloneStack = () => stack.map((f) => ({ ...f }));
         const currentOutput = () => (stack.length > 0 ? stack[0].result : "");
 
+        let playbackTruncated = false;
         function pushStep(title, note, extra) {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     encoded,
@@ -627,6 +631,8 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: finalResult, computationComplete: true });
+        if (playbackTruncated) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

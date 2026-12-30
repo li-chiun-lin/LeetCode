@@ -343,9 +343,13 @@ export default {
         const dp = new Array(n + 1).fill(0);
         dp[1] = 1;
         const steps = [];
+        let truncated = false;
 
         const push = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     n,
@@ -427,6 +431,7 @@ export default {
             footerRight: `answer = ${dp[n]}`,
         });
 
+        Object.assign(steps[steps.length - 1], { result: dp[n], computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

@@ -385,6 +385,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: true, computationComplete: true });
                 return steps;
             }
 
@@ -408,6 +409,7 @@ export default {
                 footerRight: `All ${distance.length} moves clear`,
             })
         );
+        Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
         return steps;
     },
 };

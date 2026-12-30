@@ -290,6 +290,7 @@ export default {
                     activeBucket: idx, bucketTone: "crimson", failedChar: ch,
                     returnLabel: "false", actionText: `--counts['${ch}' - 'a'] = ${counts[idx]} < 0 -> return false`,
                 });
+                Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                 return steps;
             }
             push(`Consume '${ch}' -> counts[${idx}] = ${counts[idx]}`, `Decrement bucket '${ch}' for ransomNote[${i}].`, {
@@ -309,6 +310,7 @@ export default {
             returnLabel: "true", actionText: "All buckets remained >= 0 -> return true",
         });
 
+        Object.assign(steps[steps.length - 1], { result: true, computationComplete: true });
         return steps;
     },
 };

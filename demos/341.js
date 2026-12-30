@@ -327,18 +327,20 @@ export default {
         "};",
     ],
     randomInput() {
+        let remaining = MAX_TOTAL_ITEMS - 1; // The root array counts too.
         const makeNode = (depth) => {
+            remaining -= 1;
             if (depth >= 2 || Math.random() < 0.55) {
                 return 1 + Math.floor(Math.random() * 9);
             }
             const len = Math.floor(Math.random() * 3); // 0..2
             const arr = [];
-            for (let i = 0; i < len; i += 1) arr.push(makeNode(depth + 1));
+            for (let i = 0; i < len && remaining > 0; i += 1) arr.push(makeNode(depth + 1));
             return arr;
         };
         const len = 3 + Math.floor(Math.random() * 2); // 3..4 top-level items
         const res = [];
-        for (let i = 0; i < len; i += 1) res.push(makeNode(0));
+        for (let i = 0; i < len && remaining > 0; i += 1) res.push(makeNode(0));
         return { nestedList: JSON.stringify(res) };
     },
     trace(input) {
@@ -346,12 +348,16 @@ export default {
         const stk = [];
         const output = [];
         const steps = [];
+        let playbackTruncated = false;
 
         const cloneStack = (markCount = 0) =>
             stk.map((val, idx) => ({ val, isNew: markCount > 0 && idx >= stk.length - markCount }));
 
         const pushStep = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS - 1 && extra.phase !== "done") {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     nestedList,
@@ -381,9 +387,7 @@ export default {
             }
         );
 
-        let guard = 0;
-        while (guard < 80) {
-            guard += 1;
+        while (true) {
 
             // hasNext()
             while (stk.length > 0 && Array.isArray(stk[stk.length - 1])) {
@@ -462,6 +466,7 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result: output, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

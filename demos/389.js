@@ -186,6 +186,7 @@ export default {
             views: makeViews(-1, -1, true),
         });
 
+        Object.assign(steps[steps.length - 1], { result: resultChar, computationComplete: true });
         return steps;
     },
 };

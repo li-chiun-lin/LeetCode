@@ -551,8 +551,10 @@ const approachMaxHeap = {
         const heap = [];
         const result = [];
 
+        let playbackTruncated = false;
         const pushStep = (s) => {
             if (steps.length < MAX_STEPS - 1) steps.push(s);
+            else playbackTruncated = true;
         };
 
         const markCoordMap = () => cloneMatrix(cellStates);
@@ -705,6 +707,7 @@ const approachMaxHeap = {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };
@@ -739,8 +742,10 @@ const approachMinHeap = {
         const heap = [];
         const result = [];
 
+        let playbackTruncated = false;
         const pushStep = (s) => {
             if (steps.length < MAX_STEPS - 1) steps.push(s);
+            else playbackTruncated = true;
         };
         const heapSnap = () => heap.slice().sort(compareMinHeap);
 
@@ -851,6 +856,7 @@ const approachMinHeap = {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

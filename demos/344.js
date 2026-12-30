@@ -440,7 +440,7 @@ export default {
         );
 
         let swapsDone = 0;
-        while (left < right && steps.length < 175) {
+        while (left < right) {
             const a = chars[left];
             const b = chars[right];
 
@@ -500,6 +500,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: chars, computationComplete: true });
         return steps;
     },
 };

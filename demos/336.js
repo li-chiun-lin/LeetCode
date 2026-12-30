@@ -594,9 +594,13 @@ export default {
         const root = { id: 0, children: new Map(), wordIndex: -1, palPrefixIndices: [] };
         const result = [];
         const steps = [];
+        let playbackTruncated = false;
 
         const pushStep = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS - 1 && extra.phase !== "done") {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     words,
@@ -782,6 +786,7 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

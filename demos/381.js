@@ -308,6 +308,7 @@ export default {
         const ops = parseOps(input?.ops);
         const rng = makeRng(input?.seed ?? 19);
         const steps = [];
+        const result = [];
         const values = [];
         const indexSets = new Map();
 
@@ -351,6 +352,7 @@ export default {
                 set.add(newIdx);
                 values.push(op.val);
                 const isFirst = set.size === 1;
+                result.push(isFirst);
                 push(`${op.label} -> ${isFirst}`, `Added index ${newIdx} to indexSets[${op.val}] (count = ${set.size}).`, {
                     opIdx, badgeText: isFirst ? "NEW KEY" : "DUPLICATE", badgeTone: isFirst ? "emerald" : "teal", badgeIcon: isFirst ? "check" : "right",
                     highlightIdx: newIdx, swapFromIdx: null, randomIdx: null, highlightKey: op.val, highlightTone: isFirst ? "emerald" : "teal",
@@ -359,7 +361,9 @@ export default {
                 });
             } else if (op.type === "remove") {
                 const set = indexSets.get(op.val);
-                if (!set || set.size === 0) {
+                const exists = !!set?.size;
+                result.push(exists);
+                if (!exists) {
                     push(`${op.label} -> false`, `indexSets[${op.val}] is empty; nothing removed.`, {
                         opIdx, badgeText: "EMPTY SET", badgeTone: "crimson", badgeIcon: "cross",
                         highlightIdx: null, swapFromIdx: null, randomIdx: null, highlightKey: null, highlightTone: "crimson",
@@ -401,6 +405,7 @@ export default {
                 } else {
                     const rIdx = rng() % values.length;
                     const chosen = values[rIdx];
+                    result.push(chosen);
                     const mult = getSet(chosen).size;
                     push(`${op.label} -> ${chosen}`, `Picked values[${rIdx}] = ${chosen}; probability weight is ${mult}/${values.length}.`, {
                         opIdx, badgeText: `RANDOM [${rIdx}]`, badgeTone: "emerald", badgeIcon: "check",
@@ -411,6 +416,7 @@ export default {
             }
         });
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
         return steps;
     },
 };

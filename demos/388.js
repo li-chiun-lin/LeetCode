@@ -472,6 +472,8 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: maxLen, computationComplete: true });
+        if (steps.length < entries.length + 2) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

@@ -435,8 +435,10 @@ export default {
         }
 
         const queryLog = [];
+        const answers = [];
         queries.forEach(([l, r], qi) => {
             const ans = prefixSum[r + 1] - prefixSum[l];
+            answers.push(ans | 0);
             queryLog.push({ l, r, ans });
             const isLast = qi === queries.length - 1;
             steps.push(
@@ -460,6 +462,7 @@ export default {
             );
         });
 
+        Object.assign(steps[steps.length - 1], { result: answers, computationComplete: true });
         return steps;
     },
 };

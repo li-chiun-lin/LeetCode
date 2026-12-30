@@ -451,9 +451,13 @@ export default {
         const maxDomain = Math.max(...stream) + 1;
         const intervals = [];
         const steps = [];
+        let playbackTruncated = false;
 
         const pushStep = (title, note, extra) => {
-            if (steps.length >= 178) return;
+            if (steps.length >= 178) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     minDomain,
@@ -615,6 +619,7 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result: intervals, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

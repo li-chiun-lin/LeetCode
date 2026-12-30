@@ -343,6 +343,7 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result: head[chosenIdx], computationComplete: true });
         return steps;
     },
 };

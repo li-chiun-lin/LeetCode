@@ -402,11 +402,15 @@ export default {
         const snapEdges = () => edges.map((e) => ({ ...e }));
 
         const steps = [];
+        let playbackTruncated = false;
         const itinerary = ["JFK"];
         const totalTickets = tickets.length;
 
-        const record = (title, note, extra) => {
-            if (steps.length >= 175) return;
+        const record = (title, note, extra, final = false) => {
+            if (!final && steps.length >= 174) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     airports,
@@ -434,12 +438,7 @@ export default {
             badgeIcon: null,
         });
 
-        let truncated = false;
         function dfs(airport, remaining, depth) {
-            if (steps.length >= 174) {
-                truncated = true;
-                return false;
-            }
             if (remaining === 0) {
                 return true;
             }
@@ -469,7 +468,6 @@ export default {
                 if (dfs(dest, remaining - 1, depth + 1)) {
                     return true;
                 }
-                if (truncated) return false;
 
                 // Backtrack
                 slot.val = dest;
@@ -500,22 +498,24 @@ export default {
                 badgeText: "COMPLETE",
                 badgeTone: "emerald",
                 badgeIcon: "check",
-            });
+            }, true);
         } else {
             record(
-                truncated ? "Trace step limit reached" : "No valid itinerary found",
-                truncated ? "Stopped early to keep the interactive replay responsive." : "Check that tickets form a valid Eulerian path from JFK.",
+                "No valid itinerary found",
+                "Check that tickets form a valid Eulerian path from JFK.",
                 {
                     currentAirport: "JFK",
                     remaining: totalTickets - (itinerary.length - 1),
                     action: "backtrack",
-                    badgeText: truncated ? "CAPPED" : "NO PATH",
+                    badgeText: "NO PATH",
                     badgeTone: "crimson",
                     badgeIcon: "cross",
-                }
+                },
+                true
             );
         }
 
+        Object.assign(steps[steps.length - 1], { result: itinerary, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

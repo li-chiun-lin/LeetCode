@@ -378,7 +378,6 @@ export default {
         for (let i = 1; i < n; i += 1) {
             dp[i] = { len: 1, prev: i };
             for (let j = 0; j < i; j += 1) {
-                if (steps.length > 165) break;
                 const divides = nums[i] % nums[j] === 0;
                 const improves = divides && dp[i].len < dp[j].len + 1;
                 if (improves) {
@@ -444,6 +443,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
         return steps;
     },
 };

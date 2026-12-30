@@ -348,7 +348,7 @@ function renderSvg(snap) {
             svgEl(
                 "text",
                 { x: 868, y: resY + 20, fill: PALETTE.brassBright, "font-family": FONT_MONO, "font-size": 10.5, "text-anchor": "end", "dominant-baseline": "central" },
-                "Trace step cap reached — showing results found so far"
+                "Trace step cap reached — showing all final results"
             )
         );
     } else if (snap.done) {
@@ -579,8 +579,6 @@ export default {
         }
 
         function dfs(idx, leftCount, rightCount, leftRem, rightRem, current, depth) {
-            if (truncated) return;
-
             if (idx === s.length) {
                 if (leftRem === 0 && rightRem === 0) {
                     const isNew = !validSet.has(current);
@@ -758,7 +756,7 @@ export default {
             makeStep(
                 `Complete: ${finalList.length} valid ${finalList.length === 1 ? "result" : "results"}`,
                 truncated
-                    ? `Stopped visual trace at ${MAX_STEPS} steps; found ${finalList.length} unique valid strings so far.`
+                    ? `Stopped visual trace at ${MAX_STEPS} steps; found ${finalList.length} unique valid strings in total.`
                     : `Finished exact DFS returning {${finalList.map((x) => `"${x}"`).join(", ")}}.`,
                 {
                     s,
@@ -787,6 +785,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: finalList, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

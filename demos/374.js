@@ -426,6 +426,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: pick, computationComplete: true });
                 return steps;
             }
 
@@ -480,6 +481,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: pick, computationComplete: true });
         return steps;
     },
 };

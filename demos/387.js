@@ -311,6 +311,7 @@ export default {
                         badgeText: `RETURN ${i}`, badgeTone: "emerald", badgeIcon: "check", done: true,
                     })
                 );
+                Object.assign(steps[steps.length - 1], { result: i, computationComplete: true });
                 return steps;
             }
             steps.push(
@@ -328,6 +329,7 @@ export default {
             })
         );
 
+        Object.assign(steps[steps.length - 1], { result: -1, computationComplete: true });
         return steps;
     },
 };

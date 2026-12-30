@@ -345,6 +345,7 @@ export default {
                         footerRight: `${nums[witness[0]]} < ${nums[witness[1]]} < ${nums[witness[2]]}`,
                     })
                 );
+                Object.assign(steps[steps.length - 1], { result: true, computationComplete: true });
                 return steps;
             }
         }
@@ -358,6 +359,7 @@ export default {
                 footerRight: `Checked all ${nums.length} elements`,
             })
         );
+        Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
         return steps;
     },
 };

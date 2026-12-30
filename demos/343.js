@@ -292,9 +292,13 @@ export default {
         const dp = new Array(n + 1).fill(0);
         dp[1] = 1;
         const steps = [];
+        let playbackTruncated = false;
 
         const push = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     n,
@@ -364,6 +368,7 @@ export default {
             done: true,
         });
 
+        Object.assign(steps[steps.length - 1], { result: dp[n], computationComplete: true, playbackTruncated });
         return steps;
     },
 };

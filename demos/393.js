@@ -376,6 +376,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                     return steps;
                 }
                 continuationCount -= 1;
@@ -439,6 +440,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                     return steps;
                 }
 
@@ -527,6 +529,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
         return steps;
     },
 };

@@ -431,6 +431,7 @@ export default {
         }
 
         const steps = [];
+        let playbackTruncated = false;
         const nodes = [];
         const stack = [];
         let idx = 0;
@@ -445,7 +446,10 @@ export default {
         };
 
         const pushStep = (title, note, extra) => {
-            if (steps.length >= 175) return;
+            if (steps.length >= 175) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     preorder,
@@ -640,6 +644,7 @@ export default {
             );
         }
 
+        Object.assign(steps[steps.length - 1], { result: rootOk && idx === preorder.length, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

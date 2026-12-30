@@ -591,32 +591,31 @@ export default {
         const coords = computeRadialLayout(n, adj, 460, 222, 310, 108);
 
         if (n === 1) {
-            return [
-                makeStep(
-                    "Single node base case: return {0}",
-                    "When n == 1, there are no edges so node 0 is the unique minimum height root.",
-                    {
-                        n,
-                        edges,
-                        coords,
-                        degree: [0],
-                        queue: [],
-                        queueSet: new Set(),
-                        centroids: [0],
-                        peeled: new Set(),
-                        activeNode: null,
-                        activeEdge: null,
-                        updatedNeighbor: null,
-                        round: 0,
-                        layerSize: 0,
-                        finalCentroids: [0],
-                        badgeText: "COMPLETE",
-                        badgeTone: "emerald",
-                        badgeIcon: "check",
-                        footerRight: "n == 1 -> immediate return {0}",
-                    }
-                ),
-            ];
+            const step = makeStep(
+                "Single node base case: return {0}",
+                "When n == 1, there are no edges so node 0 is the unique minimum height root.",
+                {
+                    n,
+                    edges,
+                    coords,
+                    degree: [0],
+                    queue: [],
+                    queueSet: new Set(),
+                    centroids: [0],
+                    peeled: new Set(),
+                    activeNode: null,
+                    activeEdge: null,
+                    updatedNeighbor: null,
+                    round: 0,
+                    layerSize: 0,
+                    finalCentroids: [0],
+                    badgeText: "COMPLETE",
+                    badgeTone: "emerald",
+                    badgeIcon: "check",
+                    footerRight: "n == 1 -> immediate return {0}",
+                }
+            );
+            return [{ ...step, result: [0], computationComplete: true }];
         }
 
         const degree = new Array(n).fill(0);
@@ -793,6 +792,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: centroids, computationComplete: true });
         return steps;
     },
 };

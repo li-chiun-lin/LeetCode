@@ -386,9 +386,13 @@ export default {
         const tree = new Array(2 * n).fill(0);
         const results = {};
         const steps = [];
+        let truncated = false;
 
         const push = (title, note, extra = {}) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     n,
@@ -553,6 +557,8 @@ export default {
             });
         }
 
+        const result = ops.map((op, i) => op.kind === "update" ? null : results[i] | 0);
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

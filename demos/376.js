@@ -305,8 +305,10 @@ export default {
         const n = nums.length;
         const dp = [Array(n).fill(0), Array(n).fill(0)];
         const steps = [];
+        let playbackTruncated = false;
         const pushStep = (s) => {
             if (steps.length < MAX_STEPS - 1) steps.push(s);
+            else playbackTruncated = true;
         };
 
         if (n < 2) {
@@ -324,6 +326,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps[steps.length - 1], { result: n, computationComplete: true });
             return steps;
         }
 
@@ -419,6 +422,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

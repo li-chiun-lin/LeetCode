@@ -473,6 +473,7 @@ export default {
         const STEP_BUDGET = MAX_STEPS - 2;
         let checks = 0;
         let truncated = false;
+        let skippedDigits = false;
 
         const pushStep = (title, note, snap) => {
             if (steps.length >= STEP_BUDGET) {
@@ -607,6 +608,8 @@ export default {
                             returnRightColor: PALETTE.textMuted,
                         }
                     );
+                } else {
+                    skippedDigits = true;
                 }
 
                 if (i < p1) p1 -= 1;
@@ -760,6 +763,7 @@ export default {
             );
         }
 
+        Object.assign(steps[steps.length - 1], { result: found, computationComplete: true, playbackTruncated: truncated || skippedDigits });
         return steps;
     },
 };

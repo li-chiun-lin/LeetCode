@@ -515,7 +515,7 @@ export default {
         let right = n - 1;
         let i = 0;
 
-        while (i <= right && steps.length < 170) {
+        while (i <= right) {
             const vi = virtualIndex(i, n);
             const val = nums[vi];
 
@@ -593,6 +593,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: nums, computationComplete: true });
         return steps;
     },
 };

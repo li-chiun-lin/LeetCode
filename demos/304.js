@@ -488,12 +488,14 @@ export default {
         }
 
         const queryLog = [];
+        const answers = [];
         queries.forEach(([r1, c1, r2, c2], qi) => {
             const br = prefixSum[r2 + 1][c2 + 1];
             const top = prefixSum[r1][c2 + 1];
             const left = prefixSum[r2 + 1][c1];
             const tl = prefixSum[r1][c1];
             const ans = br - top - left + tl;
+            answers.push(ans | 0);
             queryLog.push({ r1, c1, r2, c2, ans });
             const isLast = qi === queries.length - 1;
             steps.push(
@@ -520,6 +522,7 @@ export default {
             );
         });
 
+        Object.assign(steps[steps.length - 1], { result: answers, computationComplete: true });
         return steps;
     },
 };

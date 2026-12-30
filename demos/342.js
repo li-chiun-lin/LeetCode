@@ -107,9 +107,7 @@ export default {
             ],
         });
 
-        let guard = 0;
-        while (n !== 0 && (n & 0x03) === 0 && guard < 18) {
-            guard += 1;
+        while (n !== 0 && (n & 0x03) === 0) {
             const before = n;
             const checkBits = makeBitItems(before, "check-ok");
             steps.push({
@@ -171,6 +169,7 @@ export default {
             ],
         });
 
+        Object.assign(steps[steps.length - 1], { result: isPow4, computationComplete: true });
         return steps;
     },
 };

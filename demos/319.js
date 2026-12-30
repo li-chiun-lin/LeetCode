@@ -114,6 +114,7 @@ export default {
                     { n, displayN: 0, bulbs: [], activeRound: null, isDone: true, vars: { n: 0, return: 0 } }
                 )
             );
+            Object.assign(steps[steps.length - 1], { result: answer, computationComplete: true });
             return steps;
         }
 
@@ -166,6 +167,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: answer, computationComplete: true, playbackTruncated: n > displayN });
         return steps;
     },
 };

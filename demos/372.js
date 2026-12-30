@@ -153,7 +153,7 @@ export default {
                     ],
                 });
             } else {
-                while (exp > 0 && steps.length < 165) {
+                while (exp > 0) {
                     const odd = (exp & 1) === 1;
                     const prevRes = res;
                     const prevBase = base;
@@ -250,6 +250,7 @@ export default {
             ],
         });
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
         return steps;
     },
 };

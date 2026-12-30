@@ -611,6 +611,7 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result: ansVal, computationComplete: true });
         return steps;
     },
 };

@@ -389,6 +389,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: bitCounts, computationComplete: true });
         return steps;
     },
 };

@@ -263,6 +263,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps[steps.length - 1], { result: 1, computationComplete: true });
             return steps;
         }
 
@@ -341,6 +342,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: totalCount, computationComplete: true });
         return steps;
     },
 };

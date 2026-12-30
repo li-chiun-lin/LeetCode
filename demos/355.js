@@ -369,10 +369,12 @@ export default {
     },
     trace(input) {
         const ops = parseOps(input?.ops);
+        const opResults = new Array(ops.length).fill(null);
         const tweets = [];
         const following = new Map();
         const userSet = new Set();
         const steps = [];
+        let playbackTruncated = false;
 
         const isFollowing = (a, b) => Boolean(following.get(a)?.get(b));
         const snapshotEdges = () => {
@@ -387,7 +389,10 @@ export default {
         const sortedUsers = () => [...userSet].sort((a, b) => a - b);
 
         const pushStep = (title, note, extra) => {
-            if (steps.length >= 178) return;
+            if (steps.length >= 178) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     tweets: tweets.map((t) => ({ ...t })),
@@ -500,6 +505,7 @@ export default {
                         }
                     );
                 }
+                opResults[opIdx] = result;
                 lastFeed = [...result];
                 pushStep(
                     `getNewsFeed(${op.userId}) -> [${result.join(", ")}]`,
@@ -519,6 +525,7 @@ export default {
             }
         }
 
+        Object.assign(steps[steps.length - 1], { result: opResults, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

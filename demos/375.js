@@ -367,8 +367,10 @@ export default {
         const dp = Array.from({ length: n + 1 }, () => Array(n + 1).fill(0));
         const steps = [];
         const stack = [];
+        let playbackTruncated = false;
         const pushStep = (s) => {
             if (steps.length < MAX_STEPS - 1) steps.push(s);
+            else playbackTruncated = true;
         };
 
         pushStep(
@@ -395,7 +397,6 @@ export default {
             stack.push([start, end]);
             let bestCost = Infinity;
             const trials = [];
-            const isTopFocus = end - start <= n - 1;
 
             for (let guess = start; guess <= end; guess += 1) {
                 const leftCost = dfs(start, guess - 1);
@@ -404,7 +405,9 @@ export default {
                 if (worstCost < bestCost) bestCost = worstCost;
                 trials.push({ guess, cost: worstCost });
 
-                if (isTopFocus && steps.length < MAX_STEPS - 40) {
+                if (steps.length >= MAX_STEPS - 40) {
+                    playbackTruncated = true;
+                } else {
                     pushStep(
                         makeStep(
                             `[${start}..${end}] guess ${guess}: cost ${worstCost}`,
@@ -457,6 +460,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

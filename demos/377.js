@@ -285,8 +285,10 @@ export default {
         const dp = Array(target + 1).fill(0);
         dp[0] = 1;
         const steps = [];
+        let playbackTruncated = false;
         const pushStep = (s) => {
             if (steps.length < MAX_STEPS - 1) steps.push(s);
+            else playbackTruncated = true;
         };
 
         pushStep(
@@ -378,6 +380,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: dp[target] | 0, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

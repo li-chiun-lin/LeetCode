@@ -435,6 +435,7 @@ export default {
         const inResult = new Set();
         const stack = [];
         const steps = [];
+        let truncated = false;
 
         steps.push(
             makeStep(
@@ -477,6 +478,8 @@ export default {
                         }
                     )
                 );
+            } else {
+                truncated = true;
             }
         }
 
@@ -569,6 +572,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

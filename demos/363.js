@@ -468,6 +468,7 @@ export default {
             }
         }
 
+        bestSum ??= -2147483648; // INT_MIN when no rectangle qualifies.
         steps.push(
             makeStep(
                 `Complete: return ${bestSum}`,
@@ -500,6 +501,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: bestSum, computationComplete: true });
         return steps;
     },
 };

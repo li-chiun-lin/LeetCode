@@ -262,6 +262,7 @@ export default {
         const memo = Array.from({ length: m }, () => new Array(n).fill(0));
         const stack = [];
         const steps = [];
+        let truncated = false;
         let maxLen = 0;
 
         steps.push({
@@ -288,6 +289,8 @@ export default {
                             actionText: `return memo[${row}][${col}] = ${memo[row][col]}`, actionColor: PALETTE.tealBright, isDone: false,
                         })); } }],
                     });
+                } else {
+                    truncated = true;
                 }
                 return memo[row][col];
             }
@@ -310,6 +313,8 @@ export default {
                                 actionText: `${matrix[row][col]} < ${matrix[nr][nc]}  ->  dfs(${nr}, ${nc})`, actionColor: PALETTE.brassBright, isDone: false,
                             })); } }],
                         });
+                    } else {
+                        truncated = true;
                     }
                     const childLen = dfs(nr, nc);
                     if (childLen > bestNext) bestNext = childLen;
@@ -329,6 +334,8 @@ export default {
                         actionText: `memo[${row}][${col}] = bestNext(${bestNext}) + 1 = ${memo[row][col]}`, actionColor: PALETTE.indigo, isDone: false,
                     })); } }],
                 });
+            } else {
+                truncated = true;
             }
             return memo[row][col];
         }
@@ -352,6 +359,7 @@ export default {
             })); } }],
         });
 
+        Object.assign(steps[steps.length - 1], { result: maxLen, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

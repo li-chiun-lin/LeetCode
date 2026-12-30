@@ -456,6 +456,7 @@ export default {
         const memo = new Map();
         const memoEntries = [];
         const steps = [];
+        let playbackTruncated = false;
 
         const snapshotMemo = () => {
             const obj = {};
@@ -464,7 +465,10 @@ export default {
         };
 
         const pushStep = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS - 1 && extra.phase !== "done") {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     root,
@@ -568,6 +572,7 @@ export default {
             }
         );
 
+        Object.assign(steps[steps.length - 1], { result: answer, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

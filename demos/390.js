@@ -478,7 +478,7 @@ export default {
             )
         );
 
-        while (n > 1 && steps.length < 170) {
+        while (n > 1) {
             passNum += 1;
             const advance = fromLeft || n % 2 === 1;
             const dirLabel = fromLeft ? "L->R" : "R->L";
@@ -572,6 +572,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: front, computationComplete: true });
         return steps;
     },
 };

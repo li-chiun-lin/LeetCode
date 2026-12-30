@@ -242,19 +242,18 @@ export default {
 
         const n = values.length;
         if (n <= 1) {
-            return [
-                makeStep(
-                    "Early return: list has <= 1 node",
-                    "`if (!head || !head->next) return head;` leaves the list unchanged.",
-                    {
-                        values, oddIndices: n === 1 ? [0] : [], evenIndices: [], remIndices: [],
-                        currIdx: null, oddTailIdx: n === 1 ? 0 : null, evenTailIdx: null, spliced: false,
-                        badgeText: "TRIVIAL", badgeTone: "emerald", badgeIcon: "check",
-                        actionText: n === 1 ? `return [${values[0]}]` : "return nullptr", actionColor: PALETTE.emerald,
-                        isDone: true, highlightOdd: null, highlightEven: null,
-                    }
-                ),
-            ];
+            const step = makeStep(
+                "Early return: list has <= 1 node",
+                "`if (!head || !head->next) return head;` leaves the list unchanged.",
+                {
+                    values, oddIndices: n === 1 ? [0] : [], evenIndices: [], remIndices: [],
+                    currIdx: null, oddTailIdx: n === 1 ? 0 : null, evenTailIdx: null, spliced: false,
+                    badgeText: "TRIVIAL", badgeTone: "emerald", badgeIcon: "check",
+                    actionText: n === 1 ? `return [${values[0]}]` : "return nullptr", actionColor: PALETTE.emerald,
+                    isDone: true, highlightOdd: null, highlightEven: null,
+                }
+            );
+            return [{ ...step, result: values.slice(), computationComplete: true }];
         }
 
         const oddIndices = [0];
@@ -332,6 +331,8 @@ export default {
             )
         );
 
+        const result = [...oddIndices, ...evenIndices].map((i) => values[i]);
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
         return steps;
     },
 };

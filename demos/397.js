@@ -162,12 +162,17 @@ export default {
         }
 
         const result = solve(n);
+        // Keep the final summary even when intermediate frames fill the budget.
+        const playbackTruncated = steps.length >= MAX_STEPS;
+        if (playbackTruncated) steps.pop();
         pushStep(
             `Complete: return ${result}`,
             `Minimum operations to reduce \`${n}\` to \`1\` is \`${result}\` (${memo.size} distinct states memoized).`,
             n, n % 2 ? "odd" : "even", "done", result, "found"
         );
 
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
+        if (playbackTruncated) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

@@ -346,9 +346,13 @@ export default {
         const counts = new Array(n).fill(0);
         const items = nums.map((val, idx) => ({ val, idx }));
         const steps = [];
+        let truncated = false;
 
         const push = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     n,
@@ -506,6 +510,7 @@ export default {
             deltaNote: `return [${counts.join(", ")}]`,
         });
 
+        Object.assign(steps[steps.length - 1], { result: counts, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

@@ -525,7 +525,7 @@ export default {
             )
         );
 
-        while (miss <= n && steps.length < 175) {
+        while (miss <= n) {
             const prevMiss = miss;
             if (i < nums.length && nums[i] <= miss) {
                 const usedVal = nums[i];
@@ -593,6 +593,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: patches, computationComplete: true });
         return steps;
     },
 };

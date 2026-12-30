@@ -162,6 +162,7 @@ export default {
             views: makeViews(nums, target, -1, count, pickedIdx, [...matchIndices], null, true),
         });
 
+        Object.assign(steps[steps.length - 1], { result: pickedIdx, computationComplete: true });
         return steps;
     },
 };

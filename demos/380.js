@@ -372,6 +372,7 @@ function traceSwapBack(input) {
     const ops = parseOps(input?.ops);
     const rng = makeRng(input?.seed ?? 42);
     const steps = [];
+    const result = [];
     const values = [];
     const indexMap = new Map();
 
@@ -393,7 +394,9 @@ function traceSwapBack(input) {
 
     ops.forEach((op, opIdx) => {
         if (op.type === "insert") {
-            if (indexMap.has(op.val)) {
+            const exists = indexMap.has(op.val);
+            result.push(!exists);
+            if (exists) {
                 const idx = indexMap.get(op.val);
                 push(`${op.label} -> false`, `${op.val} already exists at values[${idx}].`, {
                     opIdx, badgeText: "EXISTS", badgeTone: "crimson", badgeIcon: "cross",
@@ -411,7 +414,9 @@ function traceSwapBack(input) {
                 });
             }
         } else if (op.type === "remove") {
-            if (!indexMap.has(op.val)) {
+            const exists = indexMap.has(op.val);
+            result.push(exists);
+            if (!exists) {
                 push(`${op.label} -> false`, `${op.val} is not present in indexMap.`, {
                     opIdx, badgeText: "NOT FOUND", badgeTone: "crimson", badgeIcon: "cross",
                     highlightIdx: null, swapFromIdx: null, randomIdx: null, highlightKey: null, highlightTone: "crimson", keyLabel: "",
@@ -450,6 +455,7 @@ function traceSwapBack(input) {
             } else {
                 const rIdx = rng() % values.length;
                 const chosen = values[rIdx];
+                result.push(chosen);
                 push(`${op.label} -> ${chosen}`, `Picked index ${rIdx} = rand() % ${values.length} uniformly in O(1).`, {
                     opIdx, badgeText: `RANDOM [${rIdx}]`, badgeTone: "emerald", badgeIcon: "check",
                     highlightIdx: null, swapFromIdx: null, randomIdx: rIdx, highlightKey: chosen, highlightTone: "emerald", keyLabel: "selected",
@@ -459,6 +465,7 @@ function traceSwapBack(input) {
         }
     });
 
+    Object.assign(steps[steps.length - 1], { result, computationComplete: true });
     return steps;
 }
 
@@ -466,6 +473,7 @@ function traceSetReservoir(input) {
     const ops = parseOps(input?.ops);
     const rng = makeRng(input?.seed ?? 42);
     const steps = [];
+    const result = [];
     const elements = new Set();
 
     const sorted = () => [...elements].sort((a, b) => a - b);
@@ -486,7 +494,9 @@ function traceSetReservoir(input) {
 
     ops.forEach((op, opIdx) => {
         if (op.type === "insert") {
-            if (elements.has(op.val)) {
+            const exists = elements.has(op.val);
+            result.push(!exists);
+            if (exists) {
                 push(`${op.label} -> false`, `${op.val} is already in elements.`, {
                     opIdx, opType: "insert", badgeText: "EXISTS", badgeTone: "crimson", badgeIcon: "cross",
                     currVal: op.val, chosenVal: null, count: null, rollText: "", highlightTone: "crimson",
@@ -501,7 +511,9 @@ function traceSetReservoir(input) {
                 });
             }
         } else if (op.type === "remove") {
-            if (!elements.has(op.val)) {
+            const exists = elements.has(op.val);
+            result.push(exists);
+            if (!exists) {
                 push(`${op.label} -> false`, `${op.val} not found in elements.`, {
                     opIdx, opType: "remove", badgeText: "NOT FOUND", badgeTone: "crimson", badgeIcon: "cross",
                     currVal: null, chosenVal: null, count: null, rollText: "", highlightTone: "crimson",
@@ -538,6 +550,7 @@ function traceSetReservoir(input) {
                 });
                 count += 1;
             }
+            result.push(chosen);
             push(`${op.label} -> ${chosen}`, `Finished traversing all ${arr.length} elements; returning chosen = ${chosen}.`, {
                 opIdx, opType: "getRandom", badgeText: "SELECTED", badgeTone: "emerald", badgeIcon: "check",
                 currVal: null, chosenVal: chosen, count: arr.length, rollText: `final p = 1/${arr.length}`, highlightTone: "emerald",
@@ -546,6 +559,7 @@ function traceSetReservoir(input) {
         }
     });
 
+    Object.assign(steps[steps.length - 1], { result, computationComplete: true });
     return steps;
 }
 

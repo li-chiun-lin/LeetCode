@@ -331,6 +331,7 @@ function validateInput(input) {
 function traceDnc(input) {
     const { nums, lower, upper } = validateInput(input);
     const steps = [];
+    let truncated = false;
     let totalCount = 0;
 
     steps.push({
@@ -360,6 +361,8 @@ function traceDnc(input) {
                         actionText: `nums[${left}] = ${nums[left]}  ->  ${ok ? "+1" : "+0"}`, actionColor: ok ? PALETTE.emerald : PALETTE.textMuted, isDone: false,
                     })); } }],
                 });
+            } else {
+                truncated = true;
             }
             return ok ? 1 : 0;
         }
@@ -398,6 +401,8 @@ function traceDnc(input) {
                         actionColor: added > 0 ? PALETTE.emerald : PALETTE.brassBright, isDone: false,
                     })); } }],
                 });
+            } else {
+                truncated = true;
             }
         }
 
@@ -417,6 +422,7 @@ function traceDnc(input) {
             actionText: `Total valid range sums = ${ans}`, actionColor: PALETTE.emerald, isDone: true,
         })); } }],
     });
+    Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true, playbackTruncated: truncated });
     return steps;
 }
 
@@ -427,6 +433,7 @@ function traceMerge(input) {
     for (let i = 0; i < n; i += 1) prefix[i + 1] = prefix[i] + nums[i];
 
     const steps = [];
+    let truncated = false;
     let totalCount = 0;
 
     steps.push({
@@ -481,6 +488,8 @@ function traceMerge(input) {
                         actionColor: added > 0 ? PALETTE.emerald : PALETTE.tealBright, isDone: false,
                     })); } }],
                 });
+            } else {
+                truncated = true;
             }
         }
 
@@ -504,6 +513,7 @@ function traceMerge(input) {
             actionText: `Total valid range sums = ${ans}`, actionColor: PALETTE.emerald, isDone: true,
         })); } }],
     });
+    Object.assign(steps[steps.length - 1], { result: ans, computationComplete: true, playbackTruncated: truncated });
     return steps;
 }
 

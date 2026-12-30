@@ -428,7 +428,7 @@ export default {
             )
         );
 
-        while (left < right && steps.length < 175) {
+        while (left < right) {
             const cl = chars[left];
             const cr = chars[right];
             if (!isVowel(cl)) {
@@ -502,6 +502,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: chars.join(""), computationComplete: true });
         return steps;
     },
 };
