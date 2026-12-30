@@ -378,6 +378,7 @@ function traceMinHeap(input) {
         footerRight: `${k}-th largest is ${heap[0]}`,
     }));
 
+    Object.assign(steps[steps.length - 1], { result: heap[0], computationComplete: true });
     return steps;
 }
 
@@ -430,6 +431,7 @@ function traceQuickselect(input) {
         }));
 
         if (storeIdx === targetIdx) {
+            Object.assign(steps[steps.length - 1], { result: arr[targetIdx], computationComplete: true });
             return steps;
         }
         if (storeIdx < targetIdx) {
@@ -446,6 +448,7 @@ function traceQuickselect(input) {
         footerRight: `${k}-th largest is ${arr[targetIdx]}`,
     }));
 
+    Object.assign(steps[steps.length - 1], { result: arr[targetIdx], computationComplete: true });
     return steps;
 }
 

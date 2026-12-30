@@ -379,6 +379,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: nums, computationComplete: true });
         return steps;
     },
 };

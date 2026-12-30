@@ -540,6 +540,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps[steps.length - 1], { result: [], computationComplete: true });
             return steps;
         }
 
@@ -644,6 +645,9 @@ export default {
             )
         );
 
+        const result = serTokens.map((token) => token === "null" ? null : Number(token));
+        while (result.at(-1) === null) result.pop();
+        Object.assign(steps[steps.length - 1], { result, computationComplete: true });
         return steps;
     },
 };

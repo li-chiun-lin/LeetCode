@@ -109,7 +109,8 @@ function traceRecursive(input) {
         return recurse(digitSum, depth + 1);
     }
 
-    recurse(startNum, 0);
+    const result = recurse(startNum, 0);
+    Object.assign(steps.at(-1), { result, computationComplete: true });
     return steps;
 }
 
@@ -174,6 +175,7 @@ function traceIterative(input) {
         views: buildViews(num, num, round, "result", `${num} (< 10)`, { done: true }),
     });
 
+    Object.assign(steps.at(-1), { result: num, computationComplete: true });
     return steps;
 }
 

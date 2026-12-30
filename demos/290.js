@@ -287,6 +287,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                 return steps;
             }
 
@@ -307,6 +308,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                     return steps;
                 }
                 c2w.set(ch, word);
@@ -341,6 +343,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                     return steps;
                 }
                 matchedIndices.add(patternIdx);
@@ -380,6 +383,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: ok, computationComplete: true });
         return steps;
     },
 };

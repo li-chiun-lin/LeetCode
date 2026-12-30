@@ -142,6 +142,7 @@ export default {
             views: makeViews({ nums, activeIdx: null, initialSum, total, done: true, currentNum: null }),
         });
 
+        Object.assign(steps[steps.length - 1], { result: total, computationComplete: true });
         return steps;
     },
 };

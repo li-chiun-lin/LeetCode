@@ -610,6 +610,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: opResults.map((value) => value === "ok" ? null : value), computationComplete: true });
         return steps;
     },
 };

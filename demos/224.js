@@ -490,6 +490,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: result | 0, computationComplete: true });
         return steps;
     },
 };

@@ -530,9 +530,11 @@ export default {
             )
         );
 
+        let truncated = false;
         const MAX_STEPS = 175;
         function pushStep(title, note, obj) {
             if (steps.length < MAX_STEPS) steps.push(makeStep(title, note, obj));
+            else truncated = true;
         }
 
         function invert(node) {
@@ -631,6 +633,14 @@ export default {
 
         invert(root);
 
+        const result = [];
+        const queue = root ? [root] : [];
+        for (const node of queue) {
+            result.push(node ? node.val : null);
+            if (node) queue.push(node.left, node.right);
+        }
+        while (result.at(-1) === null) result.pop();
+
         steps.push(
             makeStep(
                 "Inversion complete",
@@ -656,6 +666,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

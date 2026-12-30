@@ -306,6 +306,8 @@ export default {
                                 }
                             )
                         );
+                        Object.assign(steps[steps.length - 1], { result: true, computationComplete: true });
+                        if (truncated) steps[steps.length - 1].playbackTruncated = true;
                         return steps;
                     }
                     if (steps.length < MAX_STEPS) {
@@ -369,6 +371,8 @@ export default {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
+        if (truncated) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

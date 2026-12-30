@@ -421,7 +421,7 @@ export default {
             if (ch >= "0" && ch <= "9") {
                 const prev = currentNum;
                 const digit = ch.charCodeAt(0) - 48;
-                currentNum = currentNum * 10 + digit;
+                currentNum = (currentNum * 10 + digit) | 0;
                 steps.push(
                     makeStep(
                         `i = ${i}: digit '${ch}' -> currentNum = ${currentNum}`,
@@ -464,7 +464,7 @@ export default {
                     formula = `terms.push(${pushedVal})`;
                 } else {
                     const leftOperand = terms.pop();
-                    pushedVal = pendingOp === "*" ? leftOperand * currentNum : Math.trunc(leftOperand / currentNum);
+                    pushedVal = pendingOp === "*" ? Math.imul(leftOperand, currentNum) : Math.trunc(leftOperand / currentNum);
                     terms.push(pushedVal);
                     formula = `pop ${leftOperand}, push(${leftOperand} ${pendingOp} ${currentNum} = ${pushedVal})`;
                     opTone = "brass";
@@ -507,7 +507,7 @@ export default {
         while (terms.length > 0) {
             const top = terms.pop();
             const prevResult = result;
-            result += top;
+            result = (result + top) | 0;
             steps.push(
                 makeStep(
                     `Pop ${top} -> result = ${result}`,
@@ -563,6 +563,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true });
         return steps;
     },
 };

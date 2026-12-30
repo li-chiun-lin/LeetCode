@@ -435,6 +435,7 @@ export default {
                     footerColor: PALETTE.crimsonBright,
                 })
             );
+            Object.assign(steps.at(-1), { result: false, computationComplete: true });
             return steps;
         }
 
@@ -508,6 +509,7 @@ export default {
                         footerColor: PALETTE.crimsonBright,
                     })
                 );
+                Object.assign(steps.at(-1), { result: false, computationComplete: true });
                 return steps;
             }
 
@@ -552,6 +554,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: true, computationComplete: true });
         return steps;
     },
 };

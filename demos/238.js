@@ -302,7 +302,7 @@ export default {
 
         for (let i = 0; i < n; i += 1) {
             const prev = runningProduct;
-            runningProduct *= nums[i];
+            runningProduct = Math.imul(runningProduct, nums[i]);
             prefix[i + 1] = runningProduct;
             steps.push(
                 makeStep(`Prefix i = ${i}: prefix[${i + 1}] = ${runningProduct}`, `Multiply runningProduct (${prev}) by nums[${i}] (${nums[i]}).`, {
@@ -343,9 +343,9 @@ export default {
 
         for (let i = n - 1; i >= 0; i -= 1) {
             const prev = runningProduct;
-            runningProduct *= nums[i];
+            runningProduct = Math.imul(runningProduct, nums[i]);
             suffix[i] = runningProduct;
-            result[i] = prefix[i] * suffix[i + 1];
+            result[i] = Math.imul(prefix[i], suffix[i + 1]);
             steps.push(
                 makeStep(
                     `Suffix & combine i = ${i}: result[${i}] = ${result[i]}`,
@@ -385,6 +385,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true });
         return steps;
     },
 };

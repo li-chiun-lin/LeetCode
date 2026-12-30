@@ -537,6 +537,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: total, computationComplete: true });
         return steps;
     },
 };

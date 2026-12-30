@@ -191,6 +191,8 @@ export default {
                 ],
             },
             {
+                result: canWin,
+                computationComplete: true,
                 title: `Return ${canWin} (bool(${rem}))`,
                 note: `In C++, \`return n % 4;\` converts \`${rem}\` to \`${canWin}\`.`,
                 vars: { n, "n % 4": rem, result: canWin },

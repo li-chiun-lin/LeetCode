@@ -629,6 +629,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: [...values].reverse(), computationComplete: true });
         return steps;
     },
 };

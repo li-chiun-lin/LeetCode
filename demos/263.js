@@ -150,12 +150,13 @@ export default {
                     checkText: "0 == 0 (true)",
                 }),
             });
+            Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
             return steps;
         }
 
         for (const divisor of [5, 3, 2]) {
             let divided = false;
-            while (n % divisor === 0 && steps.length < 160) {
+            while (n % divisor === 0) {
                 const prev = n;
                 n = Math.trunc(n / divisor);
                 counts[divisor] += 1;
@@ -213,6 +214,7 @@ export default {
             }),
         });
 
+        Object.assign(steps[steps.length - 1], { result: isUgly, computationComplete: true });
         return steps;
     },
 };

@@ -436,6 +436,7 @@ export default {
             }
         }
 
+        Object.assign(steps.at(-1), { result: cur.val, computationComplete: true });
         return steps;
     },
 };

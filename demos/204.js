@@ -360,6 +360,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: primeCount, computationComplete: true });
         return steps;
     },
 };

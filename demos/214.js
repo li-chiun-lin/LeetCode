@@ -22,7 +22,7 @@ import {
 
 function validateStr(input) {
     const s = typeof input?.s === "string" ? input.s.trim().toLowerCase() : "";
-    if (!s || !/^[a-z]+$/.test(s)) throw new Error("s must contain 1 to 12 lowercase letters a-z.");
+    if (typeof input?.s !== "string" || !/^[a-z]*$/.test(s)) throw new Error("s must contain 0 to 12 lowercase letters a-z.");
     if (s.length > 12) throw new Error("Please keep s at most 12 characters for crisp DP matrix layout.");
     return s;
 }
@@ -145,7 +145,7 @@ function renderDpSvg(snap) {
 
     // Bottom Result Card
     const retCy = retY + 38;
-    const done = Boolean(snap.result);
+    const done = snap.phase === "done";
     drawCard(svg, 32, retY, 856, 76, done ? PALETTE.emerald : PALETTE.border, done ? 1.8 : 1.4);
     svg.appendChild(svgEl("text", { x: 52, y: retCy, fill: PALETTE.textMuted, "font-family": FONT_UI, "font-size": 11, "font-weight": 700, "letter-spacing": "0.06em", "dominant-baseline": "central" }, "RESULT"));
     if (done) {
@@ -154,7 +154,7 @@ function renderDpSvg(snap) {
         const origRest = snap.result.slice(revLen);
         const txt = svgEl("text", { x: 140, y: retCy, "font-family": FONT_MONO, "font-size": fitFontSize(snap.result, 420, 20, 12, true), "font-weight": 700, "dominant-baseline": "central" });
         if (revPrefix) txt.appendChild(svgEl("tspan", { fill: PALETTE.brassBright }, revPrefix));
-        txt.appendChild(svgEl("tspan", { fill: PALETTE.emerald }, origRest));
+        txt.appendChild(svgEl("tspan", { fill: PALETTE.emerald }, origRest || '""'));
         svg.appendChild(txt);
     } else {
         svg.appendChild(svgEl("text", { x: 140, y: retCy, fill: PALETTE.textSubtle, "font-family": FONT_MONO, "font-size": 12.5, "dominant-baseline": "central" }, snap.footerLeft || "Building isPal table..."));
@@ -299,7 +299,7 @@ function renderTwoPtrSvg(snap) {
     svg.appendChild(svgEl("text", { x: sx + sw / 2, y: by + 42, fill: PALETTE.text, "font-family": FONT_MONO, "font-size": 15, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central" }, snap.suffixStr || '""'));
 
     // Arrow down to assembled palindrome
-    if (snap.assembled) {
+    if (snap.assembled != null) {
         drawArrowSegment(svg, [460, midY + midH - 12], [460, retY - 2], PALETTE.emerald, { width: 2.2, headLen: 7.5 });
     }
 
@@ -308,11 +308,11 @@ function renderTwoPtrSvg(snap) {
     const done = snap.phase === "done";
     drawCard(svg, 32, retY, 856, 84, done ? PALETTE.emerald : PALETTE.border, done ? 1.9 : 1.4);
     svg.appendChild(svgEl("text", { x: 52, y: retY + 20, fill: PALETTE.textMuted, "font-family": FONT_UI, "font-size": 10.5, "font-weight": 700, "letter-spacing": "0.06em", "dominant-baseline": "central" }, "ASSEMBLED PALINDROME"));
-    if (snap.assembled) {
+    if (snap.assembled != null) {
         const revLen = snap.assembled.length - snap.origLen;
         const txt = svgEl("text", { x: 52, y: retCy + 10, "font-family": FONT_MONO, "font-size": fitFontSize(snap.assembled, 540, 21, 12, true), "font-weight": 700, "dominant-baseline": "central" });
         if (revLen > 0) txt.appendChild(svgEl("tspan", { fill: PALETTE.brassBright }, snap.assembled.slice(0, revLen)));
-        txt.appendChild(svgEl("tspan", { fill: PALETTE.emerald }, snap.assembled.slice(revLen)));
+        txt.appendChild(svgEl("tspan", { fill: PALETTE.emerald }, snap.assembled.slice(revLen) || '""'));
         svg.appendChild(txt);
     } else {
         svg.appendChild(svgEl("text", { x: 52, y: retCy + 10, fill: PALETTE.textSubtle, "font-family": FONT_MONO, "font-size": 13, "dominant-baseline": "central" }, snap.actionText));
@@ -351,6 +351,14 @@ function traceDp(input) {
         footerLeft: "Preparing isPal[left][right]", footerRight: `${(len * (len + 1)) / 2} cells`,
     }));
 
+    if (len === 0) {
+        steps.push(makeStep('Return ""', "The empty string is already a palindrome.", renderDpSvg, {
+            s, dp, left: null, right: null, scanIdx: null, bestEnd: null, phase: "done", result: s,
+            badgeText: "COMPLETE", badgeTone: "emerald", badgeIcon: "check",
+            topHint: "No cells to fill", footerLeft: s, footerRight: "added 0 char(s)",
+        }));
+    }
+
     const perCell = len <= 8;
     for (let left = len - 1; left >= 0; left -= 1) {
         for (let right = left; right < len; right += 1) {
@@ -378,13 +386,13 @@ function traceDp(input) {
         }
     }
 
-    let bestEnd = 0;
+    let result = s;
     for (let endIdx = len - 1; endIdx >= 0; endIdx -= 1) {
         const hit = dp[0][endIdx];
         if (hit) {
-            bestEnd = endIdx;
+            const bestEnd = endIdx;
             const revPrefix = [...s.slice(endIdx + 1)].reverse().join("");
-            const result = revPrefix + s;
+            result = revPrefix + s;
             steps.push(makeStep(`Longest palindromic prefix: s[0..${endIdx}]`, `First true entry in row 0 scanning right-to-left is endIdx = ${endIdx}. Prepend "${revPrefix}".`, renderDpSvg, {
                 s, dp: dp.map((r) => [...r]), left: 0, right: endIdx, scanIdx: endIdx, bestEnd, phase: "done", result,
                 badgeText: "COMPLETE", badgeTone: "emerald", badgeIcon: "check",
@@ -401,6 +409,7 @@ function traceDp(input) {
         }));
     }
 
+    Object.assign(steps[steps.length - 1], { result, computationComplete: true });
     return steps;
 }
 
@@ -408,6 +417,7 @@ function traceTwoPtr(input) {
     const s = validateStr(input);
     const steps = [];
     const origLen = s.length;
+    let truncated = false;
     const MAX_STEPS = 175;
 
     const solve = (cur, depth) => {
@@ -426,6 +436,8 @@ function traceTwoPtr(input) {
                     badgeIcon: match ? "check" : "cross",
                     footerRight: `depth ${depth}  |  right = ${right}`,
                 }));
+            } else {
+                truncated = true;
             }
             if (match) prefixEnd += 1;
         }
@@ -469,7 +481,9 @@ function traceTwoPtr(input) {
         return combined;
     };
 
-    solve(s, 0);
+    const result = solve(s, 0);
+    Object.assign(steps[steps.length - 1], { result, computationComplete: true });
+    if (truncated) steps[steps.length - 1].playbackTruncated = true;
     return steps;
 }
 

@@ -357,6 +357,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                 return steps;
             }
             sToT.set(sc, tc);
@@ -378,6 +379,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                 return steps;
             }
             tToS.set(tc, sc);
@@ -415,6 +417,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: true, computationComplete: true });
         return steps;
     },
 };

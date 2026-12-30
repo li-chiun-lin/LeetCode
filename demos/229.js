@@ -408,6 +408,7 @@ function traceBoyerMoore(input) {
         )
     );
 
+    Object.assign(steps.at(-1), { result, computationComplete: true });
     return steps;
 }
 
@@ -480,6 +481,7 @@ function traceSortRuns(input) {
         })
     );
 
+    Object.assign(steps.at(-1), { result, computationComplete: true });
     return steps;
 }
 

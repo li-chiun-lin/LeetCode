@@ -489,6 +489,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: paths, computationComplete: true });
         return steps;
     },
 };

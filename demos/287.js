@@ -310,6 +310,7 @@ function traceModulo(input) {
                     })
                 )
             );
+            Object.assign(steps[steps.length - 1], { result: targetIdx, computationComplete: true });
             return steps;
         }
 
@@ -339,6 +340,7 @@ function traceModulo(input) {
             })
         )
     );
+    Object.assign(steps[steps.length - 1], { result: 0, computationComplete: true });
     return steps;
 }
 
@@ -660,7 +662,7 @@ function traceFloyd(input) {
                 })
             )
         );
-    } while (slow !== fast && p1Iter < 80);
+    } while (slow !== fast);
 
     // Reset slow = nums[0] for Phase 2
     slow = nums[0];
@@ -677,6 +679,7 @@ function traceFloyd(input) {
                 })
             )
         );
+        Object.assign(steps[steps.length - 1], { result: fast, computationComplete: true });
         return steps;
     }
 
@@ -694,7 +697,7 @@ function traceFloyd(input) {
     );
 
     let p2Iter = 0;
-    while (slow !== fast && p2Iter < 80) {
+    while (slow !== fast) {
         p2Iter += 1;
         const prevSlow = slow;
         const prevFast = fast;
@@ -721,6 +724,7 @@ function traceFloyd(input) {
         );
     }
 
+    Object.assign(steps[steps.length - 1], { result: fast, computationComplete: true });
     return steps;
 }
 

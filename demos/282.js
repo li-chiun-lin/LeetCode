@@ -288,6 +288,7 @@ export default {
         const tokens = [];
         const steps = [];
         const MAX_STEPS = 178;
+        let playbackTruncated = false;
 
         const exprFromTokens = (tks, extraCur = 0) => {
             const committed = tks.length > 1 ? tks.slice(1).join("") : "";
@@ -298,7 +299,10 @@ export default {
         };
 
         const pushStep = (title, note, info) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(makeStep(title, note, info));
         };
 
@@ -332,7 +336,7 @@ export default {
                             formulaBody: `curVal (${curVal}) == target (${target}) && curNum == 0`,
                         }
                     );
-                } else if (curNum === 0 && steps.length < MAX_STEPS - 2) {
+                } else if (curNum === 0) {
                     const expr = tokens.slice(1).join("");
                     pushStep(
                         `Leaf miss: "${expr}" = ${curVal}`,
@@ -368,7 +372,7 @@ export default {
                     }
                 );
                 dfs(idx + 1, prevTerm, nextCur, curVal, "extend", "EXTEND", "", "extend", "indigo");
-            } else if (steps.length < MAX_STEPS - 2) {
+            } else {
                 pushStep(
                     `idx = ${idx}: leading '0' cannot extend`,
                     `curNum == 0, so extending is skipped (prevents operands like "05").`,
@@ -462,6 +466,8 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: results, computationComplete: true });
+        if (playbackTruncated) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

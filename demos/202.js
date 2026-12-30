@@ -411,8 +411,7 @@ export default {
             )
         );
 
-        const maxIters = 80;
-        for (let iter = 1; iter <= maxIters; iter += 1) {
+        for (let iter = 1;; iter += 1) {
             if (current === 1) {
                 steps.push(
                     makeStep(
@@ -438,6 +437,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: true, computationComplete: true });
                 return steps;
             }
 
@@ -472,6 +472,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps[steps.length - 1], { result: false, computationComplete: true });
                 return steps;
             }
 
@@ -503,7 +504,5 @@ export default {
                 )
             );
         }
-
-        return steps;
     },
 };

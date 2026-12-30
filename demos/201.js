@@ -300,6 +300,7 @@ export default {
             ],
         });
 
+        Object.assign(steps[steps.length - 1], { result: right, computationComplete: true });
         return steps;
     },
 };

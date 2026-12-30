@@ -387,6 +387,7 @@ function traceStack(input) {
                 badgeText: "MISMATCH", badgeTone: "crimson", badgeIcon: "cross",
                 actionText: `head->val (${leftVal}) != nodeStack.top()->val (${rightVal}) -> return false`,
             })));
+            Object.assign(steps.at(-1), { result: false, computationComplete: true });
             return steps;
         }
 
@@ -409,6 +410,7 @@ function traceStack(input) {
         badgeText: "PALINDROME", badgeTone: "emerald", badgeIcon: "check",
         actionText: "All nodes matched -> return true",
     })));
+    Object.assign(steps.at(-1), { result: true, computationComplete: true });
     return steps;
 }
 
@@ -500,6 +502,7 @@ function traceInPlace(input) {
                 done: true, result: false, badgeText: "MISMATCH", badgeTone: "crimson", badgeIcon: "cross",
                 actionText: `prev->val (${values[pSnap]}) != head->val (${values[hSnap]}) -> return false`,
             })));
+            Object.assign(steps.at(-1), { result: false, computationComplete: true });
             return steps;
         }
         steps.push(makeCustomStep(`Match: ${values[pSnap]} == ${values[hSnap]}`, `\`head (#${hSnap})\` and \`prev (#${pSnap})\` match; move both pointers inward.`, () => renderInPlaceApproachSvg({
@@ -520,6 +523,7 @@ function traceInPlace(input) {
         done: true, result: true, badgeText: "PALINDROME", badgeTone: "emerald", badgeIcon: "check",
         actionText: "All compared pairs matched -> return true",
     })));
+    Object.assign(steps.at(-1), { result: true, computationComplete: true });
     return steps;
 }
 

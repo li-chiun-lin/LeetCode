@@ -223,6 +223,7 @@ export default {
             views: finalViews,
         });
 
+        Object.assign(steps.at(-1), { result: totalOnes, computationComplete: true });
         return steps;
     },
 };

@@ -377,7 +377,7 @@ export default {
             )
         );
 
-        while (left < right && steps.length < 176) {
+        while (left < right) {
             const mid = Math.floor((right - left) / 2) + left;
             const midIsBad = isBadVersion(mid);
             calls += 1;
@@ -432,6 +432,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: left, computationComplete: true });
         return steps;
     },
 };

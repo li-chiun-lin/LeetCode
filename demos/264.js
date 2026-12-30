@@ -473,6 +473,7 @@ function traceDp(input) {
         );
     }
 
+    Object.assign(steps[steps.length - 1], { result: uglyNumbers[n - 1], computationComplete: true });
     return steps;
 }
 
@@ -562,6 +563,7 @@ function traceSet(input) {
         );
     }
 
+    Object.assign(steps[steps.length - 1], { result: answer, computationComplete: true });
     return steps;
 }
 

@@ -209,7 +209,7 @@ export default {
                 backLabel: "Latest",
                 emptyText: "No method calls yet",
                 items: outputs.map((entry, idx) => ({
-                    value: entry.value,
+                    value: String(entry.value),
                     tag: entry.op,
                     state: idx === outputs.length - 1 ? "found" : "default",
                 })),
@@ -243,7 +243,7 @@ export default {
                     throw new Error(`Invalid operation #${i + 1} (peek): iterator is already exhausted.`);
                 }
                 const ret = buffered;
-                outputs.push({ op: "peek()", value: String(ret) });
+                outputs.push({ op: "peek()", value: ret });
                 pushStep(
                     `peek() → ${ret}`,
                     `Returns \`buffered = ${ret}\` directly without advancing \`Iterator\` or changing \`buffered\`.`,
@@ -252,7 +252,7 @@ export default {
                 );
             } else if (op === "hasNext") {
                 const ret = buffered !== INT_MIN_VAL;
-                outputs.push({ op: "hasNext()", value: String(ret) });
+                outputs.push({ op: "hasNext()", value: ret });
                 pushStep(
                     `hasNext() → ${ret}`,
                     ret
@@ -280,7 +280,7 @@ export default {
                     refillNote = `Refilled \`buffered = nums[${bufferedIdx}] = ${buffered}\` from \`Iterator::next()\`.`;
                 }
 
-                outputs.push({ op: "next()", value: String(result) });
+                outputs.push({ op: "next()", value: result });
                 pushStep(
                     `next() → ${result}`,
                     `Saved \`result = ${result}\`, reset \`buffered = EMPTY\`. ${refillNote}`,
@@ -291,6 +291,7 @@ export default {
             }
         }
 
+        Object.assign(steps[steps.length - 1], { result: outputs.map((entry) => entry.value), computationComplete: true });
         return steps;
     },
 };

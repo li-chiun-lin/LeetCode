@@ -323,10 +323,14 @@ export default {
         const dq = [];
         const result = [];
         const steps = [];
+        let truncated = false;
         const MAX_STEPS = 160;
 
         function pushStep(title, note, extra) {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     nums,
@@ -468,6 +472,7 @@ export default {
             badgeIcon: "check",
         });
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

@@ -342,7 +342,7 @@ function runTrace(input, approach) {
     let truncated = false;
 
     const pushStep = (title, note, extra) => {
-        if (steps.length >= MAX_STEPS) {
+        if (steps.length >= MAX_STEPS - 1 && extra.phase !== "done") {
             truncated = true;
             return;
         }
@@ -398,10 +398,6 @@ function runTrace(input, approach) {
     };
 
     const dfs = (row, col, node, prefix) => {
-        if (steps.length >= MAX_STEPS) {
-            truncated = true;
-            return;
-        }
         const ch = board[row][col];
         const nextNode = node.children.get(ch);
         if (!nextNode) {
@@ -486,16 +482,14 @@ function runTrace(input, approach) {
                 flushSkipped();
                 dfs(r, c, root, "");
             }
-            if (truncated) break;
         }
-        if (truncated) break;
     }
     flushSkipped();
 
     const sortedFound = [...found].sort();
     pushStep(
         `Return [${sortedFound.map((w) => `"${w}"`).join(", ")}]`,
-        truncated ? `Stopped after ${MAX_STEPS} steps; found ${sortedFound.length} word(s) so far.` : `Finished scanning all ${m * n} starting cells.`,
+        truncated ? `Playback shortened. Scanned all ${m * n} starting cells.` : `Finished scanning all ${m * n} starting cells.`,
         {
             badgeText: "COMPLETE",
             badgeTone: sortedFound.length > 0 ? "emerald" : "crimson",
@@ -509,6 +503,8 @@ function runTrace(input, approach) {
         }
     );
 
+    Object.assign(steps[steps.length - 1], { result: sortedFound, computationComplete: true });
+    if (truncated) steps[steps.length - 1].playbackTruncated = true;
     return steps;
 }
 

@@ -343,6 +343,7 @@ export default {
         const pushStack = [];
         const popStack = [];
         const outputs = [];
+        const result = [];
         const steps = [];
 
         steps.push(
@@ -359,7 +360,7 @@ export default {
         );
 
         const moveToPopStack = (opIdx) => {
-            while (pushStack.length > 0 && steps.length < 175) {
+            while (pushStack.length > 0) {
                 const val = pushStack.pop();
                 popStack.push(val);
                 steps.push(
@@ -380,6 +381,7 @@ export default {
         for (let idx = 0; idx < ops.length; idx += 1) {
             const op = ops[idx];
             if (op.kind === "push") {
+                result.push(null);
                 pushStack.push(op.val);
                 steps.push(
                     makeStep(
@@ -401,6 +403,7 @@ export default {
                     moveToPopStack(idx);
                 }
                 const frontVal = popStack.pop();
+                result.push(frontVal);
                 outputs.push(String(frontVal));
                 steps.push(
                     makeStep(
@@ -422,6 +425,7 @@ export default {
                     moveToPopStack(idx);
                 }
                 const val = popStack[popStack.length - 1];
+                result.push(val);
                 outputs.push(String(val));
                 steps.push(
                     makeStep(
@@ -437,6 +441,7 @@ export default {
                 );
             } else {
                 const isEmpty = popStack.length === 0 && pushStack.length === 0;
+                result.push(isEmpty);
                 outputs.push(String(isEmpty));
                 steps.push(
                     makeStep(
@@ -468,6 +473,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true });
         return steps;
     },
 };

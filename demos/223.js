@@ -295,7 +295,7 @@ export default {
             areaA, areaB, totalArea,
         };
 
-        return [
+        const steps = [
             makeStep(
                 "Plot Rectangle A and Rectangle B",
                 `A spans [${ax1}, ${ax2}] x [${ay1}, ${ay2}], and B spans [${bx1}, ${bx2}] x [${by1}, ${by2}].`,
@@ -329,5 +329,8 @@ export default {
                 { ...base, stage: 6, badgeText: "COMPLETE", badgeTone: "emerald", badgeIcon: "check" }
             ),
         ];
+
+        Object.assign(steps.at(-1), { result: totalArea, computationComplete: true });
+        return steps;
     },
 };

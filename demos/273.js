@@ -295,7 +295,6 @@ export default {
         };
 
         const pushStep = (title, note, vars, activeNodeId, activeInfo, badgeText, badgeTone, badgeIcon, done = false, overrideOut = null) => {
-            if (steps.length >= 175) return;
             const snap = {
                 rootNum,
                 treeSnapshot: cloneTree(rootNode),
@@ -428,6 +427,7 @@ export default {
             finalWord
         );
 
+        Object.assign(steps[steps.length - 1], { result: finalWord, computationComplete: true });
         return steps;
     },
 };

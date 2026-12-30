@@ -310,6 +310,7 @@ export default {
             ],
         });
 
+        Object.assign(steps.at(-1), { result: [firstSigned, secondSigned], computationComplete: true });
         return steps;
     },
 };

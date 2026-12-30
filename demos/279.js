@@ -395,6 +395,8 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: dp[n], computationComplete: true });
+        if (checks > steps.length - 2) steps[steps.length - 1].playbackTruncated = true;
         return steps;
     },
 };

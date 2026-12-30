@@ -508,6 +508,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: board, computationComplete: true });
         return steps;
     },
 };

@@ -573,6 +573,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: valid ? order : [], computationComplete: true });
         return steps;
     },
 };

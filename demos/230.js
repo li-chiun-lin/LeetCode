@@ -419,9 +419,11 @@ export default {
             })
         );
 
+        let truncated = false;
         const MAX_STEPS = 175;
         function push(title, note, obj) {
             if (steps.length < MAX_STEPS) steps.push(makeStep(title, note, obj));
+            else truncated = true;
         }
 
         function inorder(node) {
@@ -494,6 +496,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: answer, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

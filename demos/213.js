@@ -347,6 +347,7 @@ function traceHouseRobber(input) {
                 footerRight: `max(${nums.join(", ")}) = ${best}`,
             })
         );
+        Object.assign(steps[steps.length - 1], { result: best, computationComplete: true });
         return steps;
     }
 
@@ -464,6 +465,7 @@ function traceHouseRobber(input) {
         footerRight: `max(${skipLastMax}, ${skipFirstMax}) = ${finalAns}  |  houses [${winPicks.join(", ")}]`,
     }));
 
+    Object.assign(steps[steps.length - 1], { result: finalAns, computationComplete: true });
     return steps;
 }
 

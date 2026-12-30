@@ -40,6 +40,7 @@ function removeAt(arr, idx) {
 
 function computeStreamLayout(n, cardY) {
     const innerW = 816;
+    if (n === 0) return { tiles: [], cardH: 112, extraY: 0 };
     if (n <= 10) {
         const gap = n <= 6 ? 18 : 10;
         const tileW = Math.min(82, Math.floor((innerW - (n - 1) * gap) / n));
@@ -449,8 +450,8 @@ export default {
     },
     trace(input) {
         const stream = input?.stream;
-        if (!Array.isArray(stream) || stream.length < 1) {
-            throw new Error("stream must contain at least 1 integer.");
+        if (!Array.isArray(stream)) {
+            throw new Error("stream must be an array of integers.");
         }
         if (stream.length > 14) {
             throw new Error("Please enter at most 14 integers in stream for clear visualization.");
@@ -462,6 +463,7 @@ export default {
         let leftHalf = [];
         let rightHalf = [];
         const steps = [];
+        const medians = [];
 
         steps.push(
             makeStep(
@@ -618,6 +620,7 @@ export default {
             const maxL = leftHalf[leftHalf.length - 1];
             const isEven = leftHalf.length === rightHalf.length;
             const medVal = isEven ? (maxL + rightHalf[0]) / 2 : maxL;
+            medians.push(medVal);
             const medFmt = formatMedian(medVal);
             const formula = isEven
                 ? `(${maxL} + ${rightHalf[0]}) / 2 = ${medFmt}`
@@ -651,6 +654,7 @@ export default {
             );
         }
 
+        Object.assign(steps[steps.length - 1], { result: medians, computationComplete: true });
         return steps;
     },
 };

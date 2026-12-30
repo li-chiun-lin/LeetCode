@@ -396,10 +396,14 @@ export default {
         let probes = 0;
         const eliminatedRows = new Set();
         const steps = [];
+        let truncated = false;
         const MAX_STEPS = 160;
 
         function pushStep(title, note, extra) {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     matrix,
@@ -530,6 +534,7 @@ export default {
                                     badgeIcon: "check",
                                 }
                             );
+                            Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated: truncated });
                             return steps;
                         }
                     }
@@ -553,6 +558,7 @@ export default {
             badgeIcon: "cross",
         });
 
+        Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

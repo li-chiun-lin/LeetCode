@@ -522,10 +522,14 @@ export default {
         const edgeHits = new Map();
         const stackNodes = [];
         let lcaId = null;
+        let truncated = false;
         const MAX_STEPS = 160;
 
         function pushStep(title, note, extra) {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     nodes,
@@ -768,6 +772,7 @@ export default {
             }
         );
 
+        Object.assign(steps.at(-1), { result: answer.val, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

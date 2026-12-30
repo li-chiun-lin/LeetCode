@@ -222,6 +222,7 @@ export default {
                     ...buildBitGrid(`Non-positive input (${width}-bit two's complement)`, n, nMinus1, andVal, width, false, lowPos, false),
                 ],
             });
+            Object.assign(steps.at(-1), { result: false, computationComplete: true });
             return steps;
         }
 
@@ -265,6 +266,7 @@ export default {
             ],
         });
 
+        Object.assign(steps.at(-1), { result: ans, computationComplete: true });
         return steps;
     },
 };

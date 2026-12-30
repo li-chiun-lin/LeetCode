@@ -606,7 +606,7 @@ export default {
 
                 for (const leftVal of leftResults) {
                     for (const rightVal of rightResults) {
-                        const val = ch === "+" ? leftVal + rightVal : ch === "-" ? leftVal - rightVal : leftVal * rightVal;
+                        const val = ch === "+" ? (leftVal + rightVal) | 0 : ch === "-" ? (leftVal - rightVal) | 0 : Math.imul(leftVal, rightVal);
                         results.push(val);
 
                         record(
@@ -689,6 +689,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: finalResults, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

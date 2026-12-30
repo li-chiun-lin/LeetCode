@@ -332,7 +332,7 @@ export default {
         const copiedArr = values.slice();
         copiedArr[targetIdx] = nextVal;
 
-        return [
+        const steps = [
             makeStep(
                 `Given pointer to node(${target})`,
                 `We do not have head, only node(${target}). Its successor node(${nextVal}) exists.`,
@@ -394,5 +394,8 @@ export default {
                 }
             ),
         ];
+
+        Object.assign(steps.at(-1), { result: values.filter((_, i) => i !== targetIdx), computationComplete: true });
+        return steps;
     },
 };

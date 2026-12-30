@@ -361,6 +361,7 @@ export default {
                     decisionIcon: "check",
                 })
             );
+            Object.assign(steps.at(-1), { result: ranges, computationComplete: true });
             return steps;
         }
 
@@ -389,6 +390,7 @@ export default {
                     decisionIcon: "check",
                 })
             );
+            Object.assign(steps.at(-1), { result: ranges, computationComplete: true });
             return steps;
         }
 
@@ -497,6 +499,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: ranges, computationComplete: true });
         return steps;
     },
 };

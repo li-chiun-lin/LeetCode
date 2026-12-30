@@ -478,6 +478,7 @@ export default {
             )
         );
 
+        Object.assign(steps[steps.length - 1], { result: `${bulls}A${cows}B`, computationComplete: true });
         return steps;
     },
 };

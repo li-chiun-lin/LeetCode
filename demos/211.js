@@ -560,9 +560,13 @@ function traceOps(input) {
     let wordCount = 0;
     const opResults = ops.map(() => null);
     const MAX_STEPS = 175;
+    let truncated = false;
 
     const pushStep = (title, note, extra) => {
-        if (steps.length >= MAX_STEPS) return;
+        if (steps.length >= MAX_STEPS) {
+            truncated = true;
+            steps.pop();
+        }
         steps.push(
             makeStep(title, note, {
                 ops,
@@ -890,6 +894,8 @@ function traceOps(input) {
         }
     }
 
+    Object.assign(steps[steps.length - 1], { result: opResults.map((value) => value === "added" ? null : value), computationComplete: true });
+    if (truncated) steps[steps.length - 1].playbackTruncated = true;
     return steps;
 }
 

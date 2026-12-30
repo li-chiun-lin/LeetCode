@@ -331,9 +331,7 @@ export default {
             )
         );
 
-        let guard = 0;
-        while ((buildingIdx < n || heap.length > 0) && guard < 120) {
-            guard += 1;
+        while (buildingIdx < n || heap.length > 0) {
             let sweepX = heap.length > 0 ? heap[0].right : buildings[buildingIdx][0];
             const pushedIdxs = [];
             const poppedItems = [];
@@ -404,6 +402,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps[steps.length - 1], { result: skyline, computationComplete: true });
         return steps;
     },
 };

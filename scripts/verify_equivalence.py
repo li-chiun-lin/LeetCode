@@ -39,8 +39,16 @@ INT32_MAX = 2**31 - 1
 UINT32_MAX = 2**32 - 1
 INT64_MIN = -(2**63)
 INT64_MAX = 2**63 - 1
-OOP_PROBLEMS = {146: "LRUCache", 155: "MinStack", 173: "BSTIterator"}
-SPECIAL_HARNESS_PROBLEMS = {116, 117, 133, 138, 141, 142, 146, 155, 160, 173}
+OOP_PROBLEMS = {
+    146: "LRUCache", 155: "MinStack", 173: "BSTIterator",
+    208: "Trie", 211: "WordDictionary", 225: "MyStack",
+    232: "MyQueue", 284: "PeekingIterator", 295: "MedianFinder",
+    297: "Codec",
+}
+SPECIAL_HARNESS_PROBLEMS = {
+    116, 117, 133, 138, 141, 142, 146, 155, 160, 173,
+    208, 211, 225, 232, 235, 236, 237, 278, 284, 295, 297,
+}
 
 BROWSER_CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -404,6 +412,12 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "cycle_entry"
             elif prob_id == 160:
                 spec.special_kind = "intersect_lists"
+            elif prob_id in (235, 236):
+                spec.special_kind = "lca_tree"
+            elif prob_id == 237:
+                spec.special_kind = "delete_list_node"
+            elif prob_id == 278:
+                spec.special_kind = "first_bad_version"
             specs.append(spec)
         elif lang == "c" and "{" in body and "}" in body:
             specs.append(parse_c_solution(prob_id, len(specs), body))
@@ -714,6 +728,11 @@ static inline string to_json(const vector<int>& v) {
     for (size_t i = 0; i < v.size(); i++) { if (i) o += ","; o += to_json(v[i]); }
     return o + "]";
 }
+static inline string to_json(const vector<double>& v) {
+    string o = "[";
+    for (size_t i = 0; i < v.size(); i++) { if (i) o += ","; o += to_json(v[i]); }
+    return o + "]";
+}
 static inline string to_json(const vector<string>& v) {
     string o = "[";
     for (size_t i = 0; i < v.size(); i++) { if (i) o += ","; o += to_json(v[i]); }
@@ -987,8 +1006,18 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         return "int"
     if spec.special_kind == "intersect_lists":
         return "nullable_int"
-    if spec.special_kind in ("oop_146", "oop_155", "oop_173"):
+    if spec.special_kind == "lca_tree":
+        return "nullable_int"
+    if spec.special_kind == "delete_list_node":
+        return "ListNode*"
+    if spec.special_kind == "first_bad_version":
+        return "int"
+    if spec.special_kind in ("oop_146", "oop_155", "oop_173", "oop_208", "oop_211", "oop_225", "oop_232", "oop_284"):
         return "oop_results"
+    if spec.special_kind == "oop_295":
+        return "vector<double>"
+    if spec.special_kind == "oop_297":
+        return "TreeNode*"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
         return "multi_k_nums"
     if spec.ret_type == "void":
@@ -1297,6 +1326,266 @@ struct Node {
             out_j += "]";
             if (ti) cout << ",";
             cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "lca_tree":
+        hdr = r"""
+static inline TreeNode* find_tree_node_val(TreeNode* root, int target) {
+    if (!root) return nullptr;
+    if (root->val == target) return root;
+    TreeNode* l = find_tree_node_val(root->left, target);
+    if (l) return l;
+    return find_tree_node_val(root->right, target);
+}
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 3) throw runtime_error("arity mismatch");
+            TreeNode* root = j_tree(checked_arg(tc, 0));
+            int pVal = j_int(checked_arg(tc, 1));
+            int qVal = j_int(checked_arg(tc, 2));
+            TreeNode* pNode = find_tree_node_val(root, pVal);
+            TreeNode* qNode = find_tree_node_val(root, qVal);
+            if (!pNode || !qNode) throw runtime_error("LCA target node not found in tree");
+            Solution sol;
+            TreeNode* res = sol.lowestCommonAncestor(root, pNode, qNode);
+            string out_j = res ? to_string(res->val) : "null";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "delete_list_node":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            ListNode* head = j_list(checked_arg(tc, 0));
+            int targetVal = j_int(checked_arg(tc, 1));
+            ListNode* target = head;
+            while (target && target->val != targetVal) target = target->next;
+            if (!target) throw runtime_error("deleteNode target value not found");
+            if (!target->next) throw runtime_error("deleteNode target cannot be tail node");
+            Solution sol;
+            sol.deleteNode(target);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(head) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "first_bad_version":
+        hdr = r"""
+static int g_first_bad_version = 1;
+static bool isBadVersion(int version) { return version >= g_first_bad_version; }
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            int bad = j_int(checked_arg(tc, 1));
+            g_first_bad_version = bad;
+            Solution sol;
+            int res = sol.firstBadVersion(n);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_208":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            Trie trie;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "insert") { trie.insert(j_str(op.arr[1])); out_j += "null"; }
+                else if (name == "search") { out_j += (trie.search(j_str(op.arr[1])) ? "true" : "false"); }
+                else if (name == "startsWith") { out_j += (trie.startsWith(j_str(op.arr[1])) ? "true" : "false"); }
+                else throw runtime_error("unknown Trie op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_211":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            WordDictionary wd;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "addWord") { wd.addWord(j_str(op.arr[1])); out_j += "null"; }
+                else if (name == "search") { out_j += (wd.search(j_str(op.arr[1])) ? "true" : "false"); }
+                else throw runtime_error("unknown WordDictionary op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_225":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyStack st;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "push") { st.push(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "pop") { out_j += to_string(st.pop()); }
+                else if (name == "top") { out_j += to_string(st.top()); }
+                else if (name == "empty") { out_j += (st.empty() ? "true" : "false"); }
+                else throw runtime_error("unknown MyStack op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_232":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyQueue q;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "push") { q.push(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "pop") { out_j += to_string(q.pop()); }
+                else if (name == "peek") { out_j += to_string(q.peek()); }
+                else if (name == "empty") { out_j += (q.empty() ? "true" : "false"); }
+                else throw runtime_error("unknown MyQueue op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_284":
+        hdr = r"""
+class Iterator {
+    vector<int> data_;
+    size_t idx_ = 0;
+public:
+    Iterator(const vector<int>& nums) : data_(nums) {}
+    Iterator(const Iterator& iter) = default;
+    virtual ~Iterator() = default;
+    int next() { return data_[idx_++]; }
+    bool hasNext() const { return idx_ < data_.size(); }
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<int> nums = j_vi(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            PeekingIterator it(nums);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                string name = j_str(ops.arr[i]);
+                if (name == "peek") out_j += to_string(it.peek());
+                else if (name == "next") out_j += to_string(it.next());
+                else if (name == "hasNext") out_j += (it.hasNext() ? "true" : "false");
+                else throw runtime_error("unknown PeekingIterator op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_295":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            vector<int> stream = j_vi(checked_arg(tc, 0));
+            MedianFinder mf;
+            vector<double> meds;
+            meds.reserve(stream.size());
+            for (int x : stream) {
+                mf.addNum(x);
+                meds.push_back(mf.findMedian());
+            }
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(meds) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_297":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            TreeNode* root = j_tree(checked_arg(tc, 0));
+            Codec codec;
+            string ser = codec.serialize(root);
+            TreeNode* back = codec.deserialize(ser);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(back) << "}";
         } catch (const exception& ex) {
             if (ti) cout << ",";
             cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
@@ -1804,6 +2093,84 @@ def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
             else:
                 raise ValueError(f"Unrecognized BSTIterator op: {tok!r}")
         return out
+    if prob_id == 208:
+        out = []
+        for tok in re.split(r"[;\n,]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r'(insert|search|startsWith)\s*\(?\s*["\']?([a-z]+)["\']?\s*\)?', tok, re.I)
+            if not m:
+                raise ValueError(f"Unrecognized Trie op: {tok!r}")
+            op = m.group(1).lower()
+            kind = "startsWith" if op == "startswith" else op
+            out.append([kind, m.group(2)])
+        return out
+    if prob_id == 211:
+        out = []
+        for tok in re.split(r"[,;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_colon = re.fullmatch(r'(add|addWord|search)\s*:\s*["\']?([a-z.]+)["\']?', tok, re.I)
+            if m_colon:
+                op = m_colon.group(1).lower()
+                kind = "addWord" if op in ("add", "addword") else "search"
+                out.append([kind, m_colon.group(2)])
+                continue
+            m_call = re.fullmatch(r'(addWord|search)\s*\(?\s*["\']?([a-z.]+)["\']?\s*\)?', tok, re.I)
+            if m_call:
+                op = m_call.group(1).lower()
+                kind = "addWord" if op == "addword" else "search"
+                out.append([kind, m_call.group(2)])
+                continue
+            raise ValueError(f"Unrecognized WordDictionary op: {tok!r}")
+        return out
+    if prob_id == 225:
+        out = []
+        for tok in re.split(r"[,;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_push = re.fullmatch(r"push\s*\(?\s*(-?\d+)\s*\)?", tok, re.I)
+            if m_push:
+                out.append(["push", int(m_push.group(1))])
+                continue
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            if low in ("pop", "top", "empty"):
+                out.append([low])
+            else:
+                raise ValueError(f"Unrecognized MyStack op: {tok!r}")
+        return out
+    if prob_id == 232:
+        out = []
+        for tok in re.split(r"[,;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_push = re.fullmatch(r"push\s*\(?\s*(-?\d+)\s*\)?", tok, re.I)
+            if m_push:
+                out.append(["push", int(m_push.group(1))])
+                continue
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            if low in ("pop", "peek", "empty"):
+                out.append([low])
+            else:
+                raise ValueError(f"Unrecognized MyQueue op: {tok!r}")
+        return out
+    if prob_id == 284:
+        out = []
+        for tok in re.split(r"[,;\n]+", ops_raw):
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            if not low:
+                continue
+            if low in ("peek", "next"):
+                out.append(low)
+            elif low == "hasnext":
+                out.append("hasNext")
+            else:
+                raise ValueError(f"Unrecognized PeekingIterator op: {tok!r}")
+        return out
     raise ValueError(f"Unsupported OOP problem: {prob_id}")
 
 
@@ -1837,6 +2204,33 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
         if len(raw_args) != 2:
             raise ValueError("expected [tree, ops] for #173")
         return [parse_tree_str(raw_args[0]), parse_oop_ops(173, str(raw_args[1]))]
+    if spec.special_kind == "lca_tree":
+        if len(raw_args) != 3:
+            raise ValueError(f"expected [tree, p, q] for #{spec.prob_id}")
+        return [parse_tree_str(raw_args[0]), raw_args[1], raw_args[2]]
+    if spec.special_kind in ("delete_list_node", "first_bad_version"):
+        return raw_args
+    if spec.special_kind in ("oop_208", "oop_211", "oop_225", "oop_232"):
+        if len(raw_args) != 1:
+            raise ValueError(f"expected [ops] for #{spec.prob_id}")
+        return [parse_oop_ops(spec.prob_id, str(raw_args[0]))]
+    if spec.special_kind == "oop_284":
+        if len(raw_args) != 2:
+            raise ValueError("expected [nums, ops] for #284")
+        return [raw_args[0], parse_oop_ops(284, str(raw_args[1]))]
+    if spec.special_kind == "oop_295":
+        if len(raw_args) != 1:
+            raise ValueError("expected [stream] for #295")
+        return [raw_args[0]]
+    if spec.special_kind == "oop_297":
+        if len(raw_args) != 1:
+            raise ValueError("expected [tree] for #297")
+        return [parse_tree_str(raw_args[0])]
+
+    if spec.prob_id == 209 and len(raw_args) == 2 and isinstance(raw_args[0], list):
+        raw_args = [raw_args[1], raw_args[0]]
+    if spec.prob_id == 222 and len(raw_args) == 1 and is_exact_int(raw_args[0]):
+        return [list(range(1, raw_args[0] + 1))]
 
     in_params = [p for p in spec.params if not p.is_out_size and not p.is_out_col_sizes]
     if len(raw_args) != len(in_params):
@@ -1895,7 +2289,10 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                     row = row.strip()
                     if not row:
                         continue
-                    rows.append([int(x.strip()) for x in row.split(",") if x.strip()])
+                    if spec.prob_id == 289 and "," not in row:
+                        rows.append([int(c) for c in row if c in "01"])
+                    else:
+                        rows.append([int(x.strip()) for x in row.split(",") if x.strip()])
                 adapted.append(rows)
         elif nt == "vector<string>" and isinstance(val, str):
             s = val.strip()
@@ -1975,6 +2372,10 @@ def validate_explicit_result(val: Any, target_type: str) -> tuple[bool, Any, str
         if isinstance(val, list) and all(is_exact_int(x) and INT32_MIN <= x <= INT32_MAX for x in val):
             return True, list(val), ""
         return False, None, f"expected int32 array, got {val!r}"
+    if t == "vector<double>":
+        if isinstance(val, list) and all(is_finite_number(x) for x in val):
+            return True, [float(x) for x in val], ""
+        return False, None, f"expected finite number array, got {val!r}"
     if t == "TreeNode*":
         if isinstance(val, list) and all(x is None or (is_exact_int(x) and INT32_MIN <= x <= INT32_MAX) for x in val):
             return True, strip_trailing_nulls(val), ""
@@ -2347,15 +2748,56 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return [sorted(r) for r in c_arr] == [sorted(r) for r in j_arr]
 
-    if prob_id in (146, 155, 173):
+    if prob_id in (146, 155, 173, 208, 211, 225, 232, 284):
         if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
             return False
         return all(type(a) is type(b) and a == b for a, b in zip(cpp_val, js_val))
 
-    if prob_id == 160:
+    if prob_id in (160, 235, 236):
         if cpp_val is None or js_val is None:
             return cpp_val is js_val
         return is_exact_int(cpp_val) and is_exact_int(js_val) and cpp_val == js_val
+
+    if prob_id == 210:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        if len(c_arr) == 0:
+            return len(j_arr) == 0
+        num_courses, prereqs = args[0], args[1]
+        if len(j_arr) != num_courses or set(j_arr) != set(range(num_courses)):
+            return False
+        pos = {c: i for i, c in enumerate(j_arr)}
+        return all(pos[b] < pos[a] for a, b in prereqs)
+
+    if prob_id in (212, 257, 282):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 216:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(sorted(x) for x in c_arr) == sorted(sorted(x) for x in j_arr)
+
+    if prob_id in (229, 241, 260):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 295 or ret_type == "vector<double>":
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<double>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<double>")
+        if not c_ok or not j_ok or len(c_arr) != len(j_arr):
+            return False
+        return all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(c_arr, j_arr))
 
     # Strict type-aware equality (prevent Python True == 1).
     if type(cpp_val) is not type(js_val):
@@ -2420,6 +2862,21 @@ def run_self_tests() -> int:
     assert compare_results(160, "int", [], None, None) is True
     assert compare_results(160, "int", [], 8, None) is False
     assert compare_results(133, "vector<vector<int>>", [], [[2, 4], [1, 3]], [[4, 2], [3, 1]]) is True
+    # 10. #201-#300 extensions
+    assert compare_results(210, "vector<int>", [4, [[1, 0], [2, 0], [3, 1], [3, 2]]], [0, 1, 2, 3], [0, 2, 1, 3]) is True
+    assert compare_results(210, "vector<int>", [4, [[1, 0], [2, 0], [3, 1], [3, 2]]], [0, 1, 2, 3], [1, 0, 2, 3]) is False
+    assert compare_results(210, "vector<int>", [2, [[1, 0], [0, 1]]], [], []) is True
+    assert compare_results(241, "vector<int>", ["2-1-1"], [0, 2], [2, 0]) is True
+    assert compare_results(241, "vector<int>", ["2*3-4*5"], [-34, -14, -10, -10, 10], [-34, -14, -10, 10]) is False
+    assert compare_results(295, "oop_ops", [], [1.0, 1.5, 2.0], [1, 1.5, 2]) is True
+    assert compare_results(295, "oop_ops", [], [1.0, 1.5], [1.0, 1.6]) is False
+    assert parse_oop_ops(208, "insert apple; search app; startsWith app") == [["insert", "apple"], ["search", "app"], ["startsWith", "app"]]
+    assert parse_oop_ops(211, "add:bad, search:.ad, addWord(cat), search c..") == [["addWord", "bad"], ["search", ".ad"], ["addWord", "cat"], ["search", "c.."]]
+    assert parse_oop_ops(225, "push 1, top, pop, empty") == [["push", 1], ["top"], ["pop"], ["empty"]]
+    assert parse_oop_ops(232, "push 2, peek, pop, empty") == [["push", 2], ["peek"], ["pop"], ["empty"]]
+    assert parse_oop_ops(284, "peek(), next, hasNext()") == ["peek", "next", "hasNext"]
+    gol_spec = SolutionSpec(289, 0, "cpp", "", "void", "gameOfLife", [ParamSpec("vector<vector<int>>&", "vector<vector<int>>", "board", is_ref=True)], in_place_idx=0)
+    assert adapt_js_args(gol_spec, ["010; 001; 111; 000"]) == [[[0, 1, 0], [0, 0, 1], [1, 1, 1], [0, 0, 0]]]
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 

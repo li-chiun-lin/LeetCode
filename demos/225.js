@@ -322,6 +322,7 @@ export default {
         const ops = parseOps(input?.ops);
         const queue = [];
         const outputs = [];
+        const result = [];
         const steps = [];
 
         steps.push(
@@ -351,6 +352,7 @@ export default {
         for (let idx = 0; idx < ops.length; idx += 1) {
             const op = ops[idx];
             if (op.kind === "push") {
+                result.push(null);
                 let prevSize = queue.length;
                 queue.push(op.val);
                 steps.push(
@@ -412,6 +414,7 @@ export default {
                     throw new Error(`Cannot execute pop() at operation #${idx + 1}: stack is empty.`);
                 }
                 const topValue = queue.shift();
+                result.push(topValue);
                 outputs.push(String(topValue));
                 steps.push(
                     makeStep(
@@ -441,6 +444,7 @@ export default {
                     throw new Error(`Cannot execute top() at operation #${idx + 1}: stack is empty.`);
                 }
                 const val = queue[0];
+                result.push(val);
                 outputs.push(String(val));
                 steps.push(
                     makeStep(
@@ -467,6 +471,7 @@ export default {
                 );
             } else {
                 const isEmpty = queue.length === 0;
+                result.push(isEmpty);
                 outputs.push(String(isEmpty));
                 steps.push(
                     makeStep(
@@ -518,6 +523,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true });
         return steps;
     },
 };
