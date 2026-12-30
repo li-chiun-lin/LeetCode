@@ -590,6 +590,7 @@ export default {
         }
 
         const steps = [];
+        let playbackTruncated = false;
         const leftStack = [];
         const visitedIds = [];
         const emitted = [];
@@ -687,7 +688,10 @@ export default {
 
         let nextCallsUsed = 0;
         for (let opIdx = 0; opIdx < ops.length; opIdx += 1) {
-            if (steps.length >= 175) break;
+            if (steps.length >= 175) {
+                playbackTruncated = true;
+                break;
+            }
             const op = ops[opIdx];
             if (op === "hasNext") {
                 const ans = leftStack.length > 0;
@@ -723,6 +727,7 @@ export default {
                             })
                         )
                     );
+                    opResults.pop(); // Keep the error marker only in the display snapshot.
                     break;
                 }
                 const current = leftStack.pop();
@@ -774,6 +779,7 @@ export default {
             }
         }
 
+        Object.assign(steps.at(-1), { result: opResults, computationComplete: !playbackTruncated, playbackTruncated });
         return steps;
     },
 };

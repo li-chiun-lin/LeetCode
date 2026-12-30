@@ -475,6 +475,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result: null, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -601,6 +602,7 @@ export default {
             );
         }
 
+        Object.assign(steps.at(-1), { result: ptrA === null ? null : graph.nodeById.get(ptrA).val, computationComplete: ptrA === ptrB, playbackTruncated: ptrA !== ptrB });
         return steps;
     },
 };

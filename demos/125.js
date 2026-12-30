@@ -510,6 +510,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
         }
@@ -541,6 +542,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

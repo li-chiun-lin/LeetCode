@@ -365,6 +365,7 @@ export default {
     trace(input) {
         const { root, nodes } = parseLevelOrderTree(input?.root);
         const steps = [];
+        let playbackTruncated = false;
         const MAX_STEPS = 160;
         const computedHeights = new Map();
         const winningEdges = new Set();
@@ -373,7 +374,10 @@ export default {
         const bestChild = new Map();
 
         const pushStep = (title, note, activeLine, overrides) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     root, nodes,
@@ -405,6 +409,7 @@ export default {
                 subnoteText: "Empty tree has zero nodes",
                 done: true, finalDepth: 0, footerRight: "0 nodes visited",
             });
+            Object.assign(steps.at(-1), { result: 0, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -509,6 +514,7 @@ export default {
             }
         );
 
+        Object.assign(steps.at(-1), { result: totalDepth, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

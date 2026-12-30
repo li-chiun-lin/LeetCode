@@ -448,13 +448,17 @@ export default {
     trace(input) {
         const { root, count } = parseLevelOrderTree(input?.tree);
         const steps = [];
+        let playbackTruncated = false;
         const computed = new Map();
         const winChoice = new Map();
         const stack = [];
         const activeEdges = [];
 
         const pushStep = (title, note, activeLine, partial) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     root,
@@ -489,6 +493,7 @@ export default {
                 result: 0,
                 footerRight: "No nodes in tree  |  depth = 0",
             });
+            Object.assign(steps.at(-1), { result: 0, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -693,6 +698,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: answer, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

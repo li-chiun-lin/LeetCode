@@ -360,6 +360,7 @@ export default {
             badgeText: "COMPLETE", badgeTone: "emerald", badgeIcon: "check",
         }));
 
+        Object.assign(steps.at(-1), { result: nums[left], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

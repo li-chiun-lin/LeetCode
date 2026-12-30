@@ -392,6 +392,7 @@ export default {
         const chosenWords = [];
         let solutionWords = [];
         let truncated = false;
+        let computationComplete = true;
 
         const snapMemo = () => [...memo.entries()].map(([key, val]) => ({ key, val }));
         const pushStep = (title, note, snap) => {
@@ -420,6 +421,7 @@ export default {
         function canSegment(remaining, remStart) {
             if (steps.length >= MAX_STEPS) {
                 truncated = true;
+                computationComplete = false;
                 return false;
             }
 
@@ -446,6 +448,7 @@ export default {
             for (const word of wordDict) {
                 if (steps.length >= MAX_STEPS) {
                     truncated = true;
+                    computationComplete = false;
                     break;
                 }
                 if (startsWith(remaining, word)) {
@@ -526,6 +529,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: ans, computationComplete, playbackTruncated: truncated });
         return steps;
     },
 };

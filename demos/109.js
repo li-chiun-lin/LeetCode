@@ -283,6 +283,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result: [], computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -387,6 +388,23 @@ export default {
             )
         );
 
-        return steps.slice(0, 180);
+        const playbackTruncated = steps.length > 180;
+        if (playbackTruncated) steps.length = 180;
+        // Inorder indices distinguish left and right children even for equal values.
+        const byIndex = new Map(nodes.map(node => [node.idx, node]));
+        for (const node of nodes) {
+            if (node.parentIdx === null) continue;
+            const parent = byIndex.get(node.parentIdx);
+            parent[node.idx < node.parentIdx ? "left" : "right"] = node;
+        }
+        const result = [];
+        const queue = [nodes[0]];
+        for (const node of queue) {
+            result.push(node?.val ?? null);
+            if (node) queue.push(node.left, node.right);
+        }
+        while (result.at(-1) === null) result.pop();
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
+        return steps;
     },
 };

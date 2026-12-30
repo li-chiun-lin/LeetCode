@@ -76,6 +76,11 @@ function renderCopyListSvg(snap) {
         badgeIcon: snap.badgeIcon,
     });
 
+    if (n === 0) {
+        drawPill(svg, W / 2, H / 2, 180, 32, "copyHead = NULL", TONES.emerald);
+        return svg;
+    }
+
     // Phase indicator bar
     const phaseY = 64;
     const phases = [
@@ -500,14 +505,22 @@ export default {
     },
     trace(input) {
         const vals = input?.values;
-        if (!Array.isArray(vals) || vals.length < 1) {
-            throw new Error("values must contain at least 1 integer.");
+        if (!Array.isArray(vals)) {
+            throw new Error("values must be an array of integers.");
         }
         if (vals.length > 7) {
             throw new Error("Please enter at most 7 nodes for crisp arrow routing.");
         }
         if (!vals.every((x) => Number.isInteger(x))) {
             throw new Error("All node values must be integers.");
+        }
+        const steps = [];
+        if (vals.length === 0) {
+            steps.push(makeStep("Return null", "The input list is empty.", {
+                vals, origRandom: [], badgeText: "EMPTY LIST", badgeTone: "emerald", badgeIcon: "check",
+            }));
+            Object.assign(steps.at(-1), { result: [], computationComplete: true, playbackTruncated: false });
+            return steps;
         }
         const origRandom = parseRandomIndices(input?.randoms, vals.length);
         const n = vals.length;
@@ -516,8 +529,6 @@ export default {
         const interleaved = Array(n).fill(false);
         const copyRandomWired = Array(n).fill(false);
         const unwoven = Array(n).fill(false);
-
-        const steps = [];
 
         steps.push(
             makeStep(
@@ -649,6 +660,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: vals.map((val, i) => [val, origRandom[i] ?? -1]), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

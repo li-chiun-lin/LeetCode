@@ -349,6 +349,7 @@ export default {
             actionText: `return nums[${left}] -> ${nums[left]}`, actionColor: PALETTE.emerald,
         }));
 
+        Object.assign(steps.at(-1), { result: nums[left], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

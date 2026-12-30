@@ -406,6 +406,9 @@ export default {
             )
         );
 
-        return steps.slice(0, 180);
+        const playbackTruncated = steps.length > 180;
+        if (playbackTruncated) steps.length = 180;
+        Object.assign(steps.at(-1), { result: balanced, computationComplete: true, playbackTruncated });
+        return steps;
     },
 };

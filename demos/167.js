@@ -638,6 +638,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps.at(-1), { result: [left + 1, right + 1], computationComplete: true, playbackTruncated: false });
                 return steps;
             }
         }
@@ -664,6 +665,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps.at(-1), { result: [0, 0], computationComplete: left >= right, playbackTruncated: left < right });
         return steps;
     },
 };

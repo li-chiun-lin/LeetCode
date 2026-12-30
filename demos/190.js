@@ -185,6 +185,7 @@ export default {
             ],
         });
 
+        Object.assign(steps.at(-1), { result: reversed, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

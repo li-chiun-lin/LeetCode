@@ -325,6 +325,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result: "0", computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -352,6 +353,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -382,6 +384,7 @@ export default {
                 const startIdx = remainderIndex.get(remainder);
                 const cycleLen = result.length - startIdx;
                 result = `${result.slice(0, startIdx)}(${result.slice(startIdx)})`;
+                if (truncated) break;
                 steps.push(
                     makeStep(
                         `Remainder ${remainder} repeated -> insert '(' at ${startIdx}`,
@@ -397,12 +400,26 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
 
-            if (iter >= MAX_DIGITS) {
+            if (iter === MAX_DIGITS) {
                 truncated = true;
-                break;
+                steps.push(
+                    makeStep(
+                        `Stopped display at ${MAX_DIGITS} digits`,
+                        `Long period exceeds the ${MAX_DIGITS}-digit display cap for this stage.`,
+                        {
+                            numerator, denominator, resultStr: result, cycleStart: null, cycleEnd: null,
+                            mapEntries: snapshotMap(), focusRem: null, hitRem: null, insertRem: null, highlightIdx: null,
+                            setupLine, divEq: `display cap reached (${MAX_DIGITS} digits)`,
+                            badgeText: "CAPPED", badgeTone: "brass", badgeIcon: null,
+                            actionText: `Cycle length > ${MAX_DIGITS}`, actionColor: PALETTE.brassBright,
+                            done: true, truncated: true, returnRight: "display cap reached",
+                        }
+                    )
+                );
             }
 
             const curRem = remainder;
@@ -414,6 +431,7 @@ export default {
             result += String(digit);
             remainder = nextRem;
             iter += 1;
+            if (truncated) continue;
 
             steps.push(
                 makeStep(
@@ -435,23 +453,7 @@ export default {
             );
         }
 
-        if (truncated) {
-            steps.push(
-                makeStep(
-                    `Stopped display at ${MAX_DIGITS} digits`,
-                    `Long period exceeds the ${MAX_DIGITS}-digit display cap for this stage.`,
-                    {
-                        numerator, denominator, resultStr: result, cycleStart: null, cycleEnd: null,
-                        mapEntries: snapshotMap(), focusRem: null, hitRem: null, insertRem: null, highlightIdx: null,
-                        setupLine, divEq: `display cap reached (${MAX_DIGITS} digits)`,
-                        badgeText: "CAPPED", badgeTone: "brass", badgeIcon: null,
-                        actionText: `Cycle length > ${MAX_DIGITS}`, actionColor: PALETTE.brassBright,
-                        done: true, truncated: true, returnRight: "display cap reached",
-                    }
-                )
-            );
-        }
-
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

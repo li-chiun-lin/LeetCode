@@ -447,6 +447,7 @@ export default {
         }
 
         const steps = [];
+        let playbackTruncated = false;
         const MAX_STEPS = 160;
         const matchedIds = new Set();
         const failedIds = new Set();
@@ -454,7 +455,10 @@ export default {
         const stack = [];
 
         const pushStep = (title, note, activeLine, payload) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     nodes,
@@ -634,6 +638,7 @@ export default {
             }
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

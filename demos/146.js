@@ -767,6 +767,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: ops.map((op, i) => op.type === "put" ? null : opResults[i]), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

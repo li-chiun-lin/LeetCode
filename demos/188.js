@@ -459,6 +459,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: totalProfit, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

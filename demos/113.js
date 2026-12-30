@@ -416,6 +416,7 @@ export default {
         }
 
         const steps = [];
+        let playbackTruncated = false;
         const currentPath = [];
         const pathNodeIds = [];
         const pathEdgeKeys = [];
@@ -423,7 +424,10 @@ export default {
         const results = [];
 
         const pushStep = (title, note, activeLine, partial) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     root,
@@ -453,6 +457,7 @@ export default {
                 opDetail: "No paths to collect",
                 done: true,
             });
+            Object.assign(steps.at(-1), { result: results, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -557,6 +562,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: results, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

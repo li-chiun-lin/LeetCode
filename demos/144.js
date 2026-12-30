@@ -369,9 +369,13 @@ export default {
         const doneSet = new Set();
         const stack = [];
         const MAX_STEPS = 175;
+        let truncated = false;
 
         const snap = (title, note, extra) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS && !extra.done) {
+                truncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, {
                     root,
@@ -392,11 +396,11 @@ export default {
                 actionDesc: "No nodes to visit; return empty vector.",
                 actionColor: PALETTE.textMuted,
             });
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: truncated });
             return steps;
         }
 
         function preorder(node, parentId = null, side = null) {
-            if (steps.length >= MAX_STEPS) return;
             if (!node) {
                 stack.push({ label: "NULL", step: "return", isNull: true });
                 snap("Base case: !node", `Hit NULL ${side} child; return to caller.`, {
@@ -425,7 +429,6 @@ export default {
             stack[stack.length - 1].step = "call left";
             preorder(node.left, node.id, "left");
 
-            if (steps.length >= MAX_STEPS) { stack.pop(); return; }
             stack[stack.length - 1].step = "call right";
             preorder(node.right, node.id, "right");
 
@@ -443,6 +446,7 @@ export default {
             actionColor: PALETTE.emerald,
         });
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: truncated });
         return steps;
     },
 };

@@ -583,6 +583,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result: nums.slice(), computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -690,6 +691,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: items.map((item) => item.val), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

@@ -698,6 +698,7 @@ export default {
                     cloneState({ badgeText: "NO PATH", badgeTone: "crimson", badgeIcon: "cross" })
                 )
             );
+            Object.assign(steps.at(-1), { result: [], computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -786,10 +787,9 @@ export default {
         // DFS backtracking from endIdx to beginIdx
         const reversePaths = [];
         const reversePath = [endIdx];
-        const MAX_PATHS_TRACKED = 12;
+        let playbackTruncated = false;
 
         function dfs(curr) {
-            if (reversePaths.length >= MAX_PATHS_TRACKED) return;
             if (curr === beginIdx) {
                 reversePaths.push([...reversePath]);
                 if (steps.length < MAX_STEPS - 3) {
@@ -811,6 +811,8 @@ export default {
                             })
                         )
                     );
+                } else {
+                    playbackTruncated = true;
                 }
                 return;
             }
@@ -836,6 +838,8 @@ export default {
                             })
                         )
                     );
+                } else {
+                    playbackTruncated = true;
                 }
                 dfs(prev);
                 reversePath.pop();
@@ -888,6 +892,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: resultPaths, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

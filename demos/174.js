@@ -345,6 +345,7 @@ export default {
         const dp = Array.from({ length: rows }, () => Array(cols).fill(0));
         const cloneDp = () => dp.map((r) => r.slice());
         const steps = [];
+        let playbackTruncated = false;
         const INT_MAX = 1e9;
 
         const baseSnap = (extra) => ({
@@ -423,6 +424,8 @@ export default {
                         })
                     )
                 );
+            } else {
+                playbackTruncated = true;
             }
 
             const rightNeed = minHealthFrom(row, col + 1);
@@ -454,6 +457,8 @@ export default {
                         })
                     )
                 );
+            } else {
+                playbackTruncated = true;
             }
             return dp[row][col];
         }
@@ -477,6 +482,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: answer, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

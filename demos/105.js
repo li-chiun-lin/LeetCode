@@ -432,6 +432,7 @@ export default {
         inorder.forEach((v, idx) => inorderIndex.set(v, idx));
 
         const steps = [];
+        let playbackTruncated = false;
         const MAX_STEPS = 170;
         const stack = [];
         let preorderIdx = 0;
@@ -445,7 +446,10 @@ export default {
         };
 
         const pushStep = (title, note, activeLine, overrides) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     preorder, inorder,
@@ -542,6 +546,14 @@ export default {
             }
         );
 
+        const result = [];
+        const queue = [treeRoot];
+        for (const node of queue) {
+            result.push(node?.val ?? null);
+            if (node) queue.push(node.left, node.right);
+        }
+        while (result.at(-1) === null) result.pop();
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

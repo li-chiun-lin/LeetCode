@@ -445,6 +445,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: minCuts[0], computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

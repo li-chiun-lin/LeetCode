@@ -890,6 +890,7 @@ export default {
         const steps = [];
         const levelQueue = [];
         const nextLinks = new Map();
+        const result = [];
 
         const snapBase = (overrides) => ({
             tree,
@@ -926,6 +927,7 @@ export default {
                     })
                 )
             );
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -1034,6 +1036,11 @@ export default {
                     );
                 }
             }
+            // Right-to-left BFS leaves the leftmost node at the head of the chain.
+            for (let id = prevRightId; id !== null; id = nextLinks.get(id)) {
+                result.push(tree.nodes[id].val);
+            }
+            result.push("#");
             currentLevel += 1;
         }
 
@@ -1052,6 +1059,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

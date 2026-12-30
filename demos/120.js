@@ -739,6 +739,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: minSum, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

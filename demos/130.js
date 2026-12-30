@@ -514,6 +514,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: board, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

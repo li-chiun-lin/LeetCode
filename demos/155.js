@@ -325,6 +325,7 @@ export default {
         const ops = parseOperations(input?.ops);
         const entries = [];
         const outputs = [];
+        const result = Array(ops.length).fill(null);
         const steps = [];
 
         steps.push(makeStep("Initialize empty MinStack", "Each pushed pair stores {value, minimum up to this slot}.", {
@@ -375,6 +376,7 @@ export default {
             } else if (op.kind === "top") {
                 if (entries.length === 0) throw new Error(`Cannot call top() on an empty stack (operation #${idx + 1}).`);
                 const val = entries[entries.length - 1].val;
+                result[idx] = val;
                 outputs.push({ opNum: idx + 1, kind: "top", call: "top()", val });
                 steps.push(makeStep(`top() -> ${val}`, `Returned entries.top().first = ${val} in O(1) time.`, {
                     ops, activeOpIdx: idx, activeKind: "top",
@@ -387,6 +389,7 @@ export default {
             } else if (op.kind === "getMin") {
                 if (entries.length === 0) throw new Error(`Cannot call getMin() on an empty stack (operation #${idx + 1}).`);
                 const val = entries[entries.length - 1].minSoFar;
+                result[idx] = val;
                 outputs.push({ opNum: idx + 1, kind: "getMin", call: "getMin()", val });
                 steps.push(makeStep(`getMin() -> ${val}`, `Returned entries.top().second = ${val} in O(1) time.`, {
                     ops, activeOpIdx: idx, activeKind: "getMin",
@@ -408,6 +411,7 @@ export default {
             done: true,
         }));
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

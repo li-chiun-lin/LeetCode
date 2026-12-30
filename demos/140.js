@@ -430,6 +430,7 @@ export default {
         const chosenIndices = [];
         const results = [];
         let truncated = false;
+        let computationComplete = true;
 
         const pushStep = (title, note, snap) => {
             if (steps.length >= MAX_STEPS) {
@@ -454,6 +455,7 @@ export default {
         function dfs(startPos) {
             if (steps.length >= MAX_STEPS) {
                 truncated = true;
+                computationComplete = false;
                 return;
             }
             if (startPos >= s.length) {
@@ -480,6 +482,7 @@ export default {
             while (pos < s.length) {
                 if (steps.length >= MAX_STEPS) {
                     truncated = true;
+                    computationComplete = false;
                     return;
                 }
                 const ch = s[pos];
@@ -554,6 +557,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: results, computationComplete, playbackTruncated: truncated });
         return steps;
     },
 };

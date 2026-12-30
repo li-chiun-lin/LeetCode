@@ -301,6 +301,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result: vals.slice(), computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -512,6 +513,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: sorted, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

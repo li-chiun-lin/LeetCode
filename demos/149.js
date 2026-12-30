@@ -373,6 +373,7 @@ export default {
                     }
                 )
             );
+            Object.assign(steps.at(-1), { result: n, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -495,6 +496,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: bestOtherCount + 1, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

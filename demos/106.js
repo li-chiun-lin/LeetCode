@@ -620,6 +620,23 @@ export default {
             )
         );
 
-        return steps.slice(0, 180);
+        const playbackTruncated = steps.length > 180;
+        if (playbackTruncated) steps.length = 180;
+        // Inorder indices distinguish left and right children even for equal values.
+        const byIndex = new Map(builtNodes.map(node => [node.inIdx, node]));
+        for (const node of builtNodes) {
+            if (node.parentInIdx === null) continue;
+            const parent = byIndex.get(node.parentInIdx);
+            parent[node.inIdx < node.parentInIdx ? "left" : "right"] = node;
+        }
+        const result = [];
+        const queue = [builtNodes[0]];
+        for (const node of queue) {
+            result.push(node?.val ?? null);
+            if (node) queue.push(node.left, node.right);
+        }
+        while (result.at(-1) === null) result.pop();
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
+        return steps;
     },
 };

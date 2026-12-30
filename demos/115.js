@@ -325,6 +325,7 @@ export default {
         const tLen = t.length;
         const dp = Array.from({ length: sLen + 1 }, () => Array(tLen + 1).fill(null));
         const steps = [];
+        let playbackTruncated = false;
 
         for (let i = 0; i <= sLen; i += 1) dp[i][0] = 1n;
         for (let j = 1; j <= tLen; j += 1) dp[0][j] = 0n;
@@ -389,6 +390,8 @@ export default {
                             }
                         )
                     );
+                } else {
+                    playbackTruncated = true;
                 }
             }
         }
@@ -415,6 +418,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: Number(answer), computationComplete: true, playbackTruncated });
         return steps;
     },
 };

@@ -446,10 +446,14 @@ export default {
         const { root: head, count } = parseLevelOrderTree(input?.tree);
         const preorder = getPreorder(head);
         const steps = [];
+        let playbackTruncated = false;
         const flattenedIds = [];
 
         const pushStep = (title, note, activeLine, partial) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     treeSnapshot: cloneTree(head),
@@ -482,6 +486,7 @@ export default {
                 noteColor: PALETTE.textMuted,
                 done: true,
             });
+            Object.assign(steps.at(-1), { result: [], computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -591,6 +596,14 @@ export default {
             done: true,
         });
 
+        const result = [];
+        const queue = [head];
+        for (const node of queue) {
+            result.push(node?.val ?? null);
+            if (node) queue.push(node.left, node.right);
+        }
+        while (result.at(-1) === null) result.pop();
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

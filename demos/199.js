@@ -591,6 +591,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: rightView.map((entry) => entry.val), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

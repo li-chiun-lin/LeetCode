@@ -441,6 +441,7 @@ export default {
                     base({ done: true, badgeText: "RETURN 0", badgeTone: "emerald", badgeIcon: "check", formulaText: "!root -> return 0" })
                 )
             );
+            Object.assign(steps.at(-1), { result: 0, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -559,6 +560,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: totalSum, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

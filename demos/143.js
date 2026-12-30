@@ -433,6 +433,7 @@ export default {
                     orderText: chainStr(0),
                 })
             );
+            Object.assign(steps.at(-1), { result: values.slice(), computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -593,6 +594,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: traverseChain(0, nextArr, n).map((id) => values[id]), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

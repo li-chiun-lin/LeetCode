@@ -958,11 +958,14 @@ export default {
         const cols = grid[0].length;
         const islandIds = Array.from({ length: rows }, () => Array(cols).fill(0));
         const steps = [];
+        let playbackTruncated = false;
         let islandCount = 0;
         const MAX_STEPS = 175;
         const pushStep = (title, note, snap) => {
             if (steps.length < MAX_STEPS) {
                 steps.push(makeStep(title, note, snap));
+            } else {
+                playbackTruncated = true;
             }
         };
 
@@ -1156,6 +1159,7 @@ export default {
             )
         );
 
+        Object.assign(steps.at(-1), { result: islandCount, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

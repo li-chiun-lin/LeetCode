@@ -36,8 +36,11 @@ VSWHERE_PATH = Path(r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\v
 MAX_REPORT_BYTES = 16 * 1024 * 1024
 INT32_MIN = -(2**31)
 INT32_MAX = 2**31 - 1
+UINT32_MAX = 2**32 - 1
 INT64_MIN = -(2**63)
 INT64_MAX = 2**63 - 1
+OOP_PROBLEMS = {146: "LRUCache", 155: "MinStack", 173: "BSTIterator"}
+SPECIAL_HARNESS_PROBLEMS = {116, 117, 133, 138, 141, 142, 146, 155, 160, 173}
 
 BROWSER_CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -69,6 +72,8 @@ class SolutionSpec:
     ret_type: str
     method_name: str
     params: list[ParamSpec]
+    # Special harness marker (non-empty for #116/#117/#133/#138/#141/#142/#146/#155/#160/#173)
+    special_kind: str = ""
     in_place_idx: int = -1
 
 
@@ -267,7 +272,7 @@ def parse_cpp_solution(prob_id: int, approach_idx: int, code: str) -> SolutionSp
                     raise ValueError("Unbalanced braces in method body")
                 if access == "public":
                     mm = re.match(
-                        r"^(?:virtual\s+|static\s+|inline\s+)*([A-Za-z_][A-Za-z0-9_:<>*&\s,]*?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([\s\S]*)\)\s*(?:const\s*)?$",
+                        r"^(?:virtual\s+|static\s+|inline\s+)*([A-Za-z_][A-Za-z0-9_:<>*&\s,]*?)(?:\s+|(?<=[*&]))([A-Za-z_][A-Za-z0-9_]*)\s*\(([\s\S]*)\)\s*(?:const\s*)?$",
                         header,
                     )
                     if mm:
@@ -331,7 +336,7 @@ def parse_c_solution(prob_id: int, approach_idx: int, code: str) -> SolutionSpec
             if not re.match(r"^(?:typedef\s+)?(?:struct|enum|union)\b", header):
                 is_static = bool(re.match(r"^static\b", header))
                 mm = re.match(
-                    r"^(?:static\s+|inline\s+)*([A-Za-z_][A-Za-z0-9_*\s]*?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([\s\S]*)\)\s*$",
+                    r"^(?:static\s+|inline\s+)*([A-Za-z_][A-Za-z0-9_*\s]*?)(?:\s+|(?<=[*]))([A-Za-z_][A-Za-z0-9_]*)\s*\(([\s\S]*)\)\s*$",
                     header,
                 )
                 if mm and not is_static:
@@ -365,20 +370,55 @@ def parse_c_solution(prob_id: int, approach_idx: int, code: str) -> SolutionSpec
     )
 
 
+def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
+    fences = re.findall(r"```(cpp|c\+\+|c)\s*\n([\s\S]*?)```", text, re.I)
+    specs: list[SolutionSpec] = []
+    oop_cls = OOP_PROBLEMS.get(prob_id)
+    for lang_raw, body in fences:
+        lang = "c" if lang_raw.lower() == "c" else "cpp"
+        if oop_cls and lang == "cpp" and re.search(rf"\bclass\s+{oop_cls}\b", body):
+            specs.append(
+                SolutionSpec(
+                    prob_id=prob_id,
+                    approach_idx=len(specs),
+                    lang="cpp",
+                    code=body,
+                    ret_type="oop_ops",
+                    method_name=oop_cls,
+                    params=[],
+                    special_kind=f"oop_{prob_id}",
+                )
+            )
+            continue
+        if lang == "cpp" and re.search(r"\bclass\s+Solution\b", body):
+            spec = parse_cpp_solution(prob_id, len(specs), body)
+            if prob_id in (116, 117):
+                spec.special_kind = "next_right_tree"
+            elif prob_id == 133:
+                spec.special_kind = "clone_graph"
+            elif prob_id == 138:
+                spec.special_kind = "random_list"
+            elif prob_id == 141:
+                spec.special_kind = "cycle_bool"
+            elif prob_id == 142:
+                spec.special_kind = "cycle_entry"
+            elif prob_id == 160:
+                spec.special_kind = "intersect_lists"
+            specs.append(spec)
+        elif lang == "c" and "{" in body and "}" in body:
+            specs.append(parse_c_solution(prob_id, len(specs), body))
+    return specs
+
+
 def extract_solutions(prob_id: int, md_path: Path) -> list[SolutionSpec]:
     md = md_path.read_text(encoding="utf-8")
     sm = re.search(r"^##\s+Solution\b", md, re.M)
     section = md[sm.start() :] if sm else md
-    fences = re.findall(r"```(cpp|c\+\+|c)\s*\n([\s\S]*?)```", section, re.I)
-    specs: list[SolutionSpec] = []
-    for lang_raw, body in fences:
-        lang = "c" if lang_raw.lower() == "c" else "cpp"
-        if lang == "cpp" and re.search(r"\bclass\s+Solution\b", body):
-            specs.append(parse_cpp_solution(prob_id, len(specs), body))
-        elif lang == "c" and "{" in body and "}" in body:
-            specs.append(parse_c_solution(prob_id, len(specs), body))
+    specs = _extract_from_text(prob_id, section)
+    if not specs and sm:
+        specs = _extract_from_text(prob_id, md)
     if not specs:
-        raise ValueError(f"No C/C++ solution block found under ## Solution in {md_path}")
+        raise ValueError(f"No C/C++ solution block found in {md_path}")
     return specs
 
 
@@ -456,6 +496,7 @@ RUNTIME_HPP = r"""#pragma once
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <list>
 #include <map>
 #include <numeric>
 #include <queue>
@@ -659,6 +700,7 @@ static inline string j_escape(const string& s) {
 }
 
 static inline string to_json(int v) { return to_string(v); }
+static inline string to_json(uint32_t v) { return to_string(v); }
 static inline string to_json(long long v) { return to_string(v); }
 static inline string to_json(bool v) { return v ? "true" : "false"; }
 static inline string to_json(double v) {
@@ -772,6 +814,12 @@ static inline int j_int(const JVal& v) {
     if (v.i < numeric_limits<int>::min() || v.i > numeric_limits<int>::max())
         throw runtime_error("integer out of int32 range");
     return (int)v.i;
+}
+static inline uint32_t j_u32(const JVal& v) {
+    if (v.kind != JVal::Num || !v.is_int) throw runtime_error("expected exact uint32");
+    if (v.i < 0 || v.i > (long long)numeric_limits<uint32_t>::max())
+        throw runtime_error("integer out of uint32 range");
+    return (uint32_t)v.i;
 }
 static inline long long j_ll(const JVal& v) {
     if (v.kind != JVal::Num || !v.is_int) throw runtime_error("expected exact int64");
@@ -905,6 +953,7 @@ MULTI_OUTPUT_PROBLEMS = {26, 27, 80}
 
 TYPE_CONVERTER = {
     "int": ("int", "j_int"),
+    "uint32_t": ("uint32_t", "j_u32"),
     "long long": ("long long", "j_ll"),
     "long": ("long long", "j_ll"),
     "double": ("double", "j_double"),
@@ -926,6 +975,20 @@ def input_param_count(spec: SolutionSpec) -> int:
 
 
 def effective_cmp_type(spec: SolutionSpec) -> str:
+    if spec.special_kind == "next_right_tree":
+        return "next_right_tree"
+    if spec.special_kind == "clone_graph":
+        return "vector<vector<int>>"
+    if spec.special_kind == "random_list":
+        return "vector<vector<int>>"
+    if spec.special_kind == "cycle_bool":
+        return "bool"
+    if spec.special_kind == "cycle_entry":
+        return "int"
+    if spec.special_kind == "intersect_lists":
+        return "nullable_int"
+    if spec.special_kind in ("oop_146", "oop_155", "oop_173"):
+        return "oop_results"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
         return "multi_k_nums"
     if spec.ret_type == "void":
@@ -935,6 +998,313 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
     if spec.lang == "c" and spec.ret_type == "int**":
         return "vector<vector<int>>"
     return spec.ret_type
+
+
+def special_header_and_invoke(spec: SolutionSpec) -> tuple[str, str]:
+    sk = spec.special_kind
+    if sk == "next_right_tree":
+        hdr = r"""
+struct Node {
+    int val;
+    Node* left;
+    Node* right;
+    Node* next;
+    Node() : val(0), left(nullptr), right(nullptr), next(nullptr) {}
+    Node(int _val) : val(_val), left(nullptr), right(nullptr), next(nullptr) {}
+    Node(int _val, Node* _left, Node* _right, Node* _next) : val(_val), left(_left), right(_right), next(_next) {}
+};
+static inline Node* j_next_tree(const JVal& v) {
+    if (v.kind != JVal::Arr) throw runtime_error("expected level-order array");
+    if (v.arr.empty() || v.arr[0].kind == JVal::Null) return nullptr;
+    Node* root = new Node(j_int(v.arr[0]));
+    queue<Node*> q; q.push(root);
+    size_t i = 1;
+    while (!q.empty() && i < v.arr.size()) {
+        Node* n = q.front(); q.pop();
+        if (i < v.arr.size() && v.arr[i].kind != JVal::Null) { n->left = new Node(j_int(v.arr[i])); q.push(n->left); }
+        i++;
+        if (i < v.arr.size() && v.arr[i].kind != JVal::Null) { n->right = new Node(j_int(v.arr[i])); q.push(n->right); }
+        i++;
+    }
+    return root;
+}
+static inline string serialize_next_tree(Node* root) {
+    if (!root) return "[]";
+    vector<string> out;
+    unordered_set<Node*> seen;
+    Node* levelStart = root;
+    while (levelStart) {
+        Node* nextLevel = nullptr;
+        for (Node* cur = levelStart; cur; cur = cur->next) {
+            if (!seen.insert(cur).second) throw runtime_error("cycle in next pointers");
+            out.push_back(to_string(cur->val));
+            if (!nextLevel) nextLevel = cur->left ? cur->left : cur->right;
+        }
+        out.push_back("\"#\"");
+        levelStart = nextLevel;
+    }
+    string s = "[";
+    for (size_t i = 0; i < out.size(); i++) { if (i) s += ","; s += out[i]; }
+    return s + "]";
+}
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            Solution sol;
+            Node* root = j_next_tree(checked_arg(tc, 0));
+            Node* res = sol.connect(root);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << serialize_next_tree(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "clone_graph":
+        hdr = r"""
+struct Node {
+    int val;
+    vector<Node*> neighbors;
+    Node() : val(0), neighbors() {}
+    Node(int _val) : val(_val), neighbors() {}
+    Node(int _val, vector<Node*> _neighbors) : val(_val), neighbors(_neighbors) {}
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            vector<vector<int>> adj = j_vvi(checked_arg(tc, 0));
+            Solution sol;
+            string out_j = "[]";
+            if (!adj.empty()) {
+                vector<Node*> orig(adj.size() + 1, nullptr);
+                unordered_set<Node*> orig_set;
+                for (size_t i = 1; i <= adj.size(); i++) { orig[i] = new Node((int)i); orig_set.insert(orig[i]); }
+                for (size_t i = 1; i <= adj.size(); i++) {
+                    for (int nb : adj[i - 1]) orig[i]->neighbors.push_back(orig[nb]);
+                }
+                Node* cloned = sol.cloneGraph(orig[1]);
+                if (!cloned) throw runtime_error("cloneGraph returned null for non-empty graph");
+                unordered_map<int, Node*> byVal;
+                queue<Node*> q;
+                q.push(cloned);
+                while (!q.empty()) {
+                    Node* u = q.front(); q.pop();
+                    if (orig_set.count(u)) throw runtime_error("cloneGraph reused original Node pointer");
+                    if (byVal.count(u->val)) continue;
+                    byVal[u->val] = u;
+                    for (Node* nb : u->neighbors) if (!byVal.count(nb->val)) q.push(nb);
+                }
+                vector<vector<int>> res(adj.size());
+                for (size_t i = 1; i <= adj.size(); i++) {
+                    if (!byVal.count((int)i)) throw runtime_error("cloned graph missing node");
+                    for (Node* nb : byVal[(int)i]->neighbors) res[i - 1].push_back(nb->val);
+                }
+                out_j = to_json(res);
+            } else {
+                if (sol.cloneGraph(nullptr) != nullptr) throw runtime_error("expected nullptr for empty graph");
+            }
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "random_list":
+        hdr = r"""
+struct Node {
+    int val;
+    Node* next;
+    Node* random;
+    Node(int _val) : val(_val), next(nullptr), random(nullptr) {}
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<int> vals = j_vi(checked_arg(tc, 0));
+            vector<int> rands = j_vi(checked_arg(tc, 1));
+            if (vals.size() != rands.size()) throw runtime_error("values/randoms size mismatch");
+            vector<Node*> orig;
+            unordered_set<Node*> orig_set;
+            for (int v : vals) { Node* n = new Node(v); orig.push_back(n); orig_set.insert(n); }
+            for (size_t i = 0; i < orig.size(); i++) {
+                if (i + 1 < orig.size()) orig[i]->next = orig[i + 1];
+                if (rands[i] >= 0) orig[i]->random = orig[rands[i]];
+            }
+            Solution sol;
+            Node* copied = sol.copyRandomList(orig.empty() ? nullptr : orig[0]);
+            vector<Node*> cnodes;
+            unordered_map<Node*, int> cidx;
+            for (Node* p = copied; p; p = p->next) {
+                if (orig_set.count(p)) throw runtime_error("copyRandomList reused original Node pointer");
+                if (cidx.count(p)) throw runtime_error("cycle in copied list");
+                cidx[p] = (int)cnodes.size();
+                cnodes.push_back(p);
+            }
+            vector<vector<int>> out;
+            for (Node* p : cnodes) {
+                int r = p->random ? (cidx.count(p->random) ? cidx[p->random] : -2) : -1;
+                if (r == -2) throw runtime_error("random pointer outside copied list");
+                out.push_back({p->val, r});
+            }
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk in ("cycle_bool", "cycle_entry"):
+        stmt = (
+            "bool ans = sol.hasCycle(head); string out_j = to_json(ans);"
+            if sk == "cycle_bool"
+            else "ListNode* entry = sol.detectCycle(head); int ans = entry ? (idxMap.count(entry) ? idxMap[entry] : -2) : -1; if (ans == -2) throw runtime_error(\"returned foreign pointer\"); string out_j = to_json(ans);"
+        )
+        inv = f"""
+        try {{
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<int> vals = j_vi(checked_arg(tc, 0));
+            int pos = j_int(checked_arg(tc, 1));
+            vector<ListNode*> nodes;
+            unordered_map<ListNode*, int> idxMap;
+            for (size_t i = 0; i < vals.size(); i++) {{
+                ListNode* n = new ListNode(vals[i]);
+                nodes.push_back(n);
+                idxMap[n] = (int)i;
+            }}
+            for (size_t i = 0; i + 1 < nodes.size(); i++) nodes[i]->next = nodes[i + 1];
+            if (!nodes.empty() && pos >= 0 && pos < (int)nodes.size()) nodes.back()->next = nodes[pos];
+            ListNode* head = nodes.empty() ? nullptr : nodes[0];
+            Solution sol;
+            {stmt}
+            if (ti) cout << ",";
+            cout << "{{\\"ok\\":true,\\"value\\":" << out_j << "}}";
+        }} catch (const exception& ex) {{
+            if (ti) cout << ",";
+            cout << "{{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}}";
+        }}
+"""
+        return "", inv
+
+    if sk == "intersect_lists":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 3) throw runtime_error("arity mismatch");
+            vector<int> pA = j_vi(checked_arg(tc, 0));
+            vector<int> pB = j_vi(checked_arg(tc, 1));
+            vector<int> sh = j_vi(checked_arg(tc, 2));
+            ListNode dA(0), *tA = &dA;
+            for (int v : pA) { tA->next = new ListNode(v); tA = tA->next; }
+            ListNode dB(0), *tB = &dB;
+            for (int v : pB) { tB->next = new ListNode(v); tB = tB->next; }
+            ListNode dS(0), *tS = &dS;
+            for (int v : sh) { tS->next = new ListNode(v); tS = tS->next; }
+            tA->next = dS.next;
+            tB->next = dS.next;
+            Solution sol;
+            ListNode* hit = sol.getIntersectionNode(dA.next, dB.next);
+            if (hit != dS.next) throw runtime_error("returned pointer mismatch vs shared head");
+            string out_j = hit ? to_string(hit->val) : "null";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_146":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int cap = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            LRUCache cache(cap);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "put") { cache.put(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "get") { out_j += to_string(cache.get(j_int(op.arr[1]))); }
+                else throw runtime_error("unknown LRUCache op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_155":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MinStack st;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "push") { st.push(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "pop") { st.pop(); out_j += "null"; }
+                else if (name == "top") { out_j += to_string(st.top()); }
+                else if (name == "getMin") { out_j += to_string(st.getMin()); }
+                else throw runtime_error("unknown MinStack op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_173":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            TreeNode* root = j_tree(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            BSTIterator it(root);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                string name = j_str(ops.arr[i]);
+                if (name == "next") out_j += to_string(it.next());
+                else if (name == "hasNext") out_j += (it.hasNext() ? "true" : "false");
+                else throw runtime_error("unknown BSTIterator op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    raise ValueError(f"Unknown special_kind: {sk}")
 
 
 def build_invoke_body(spec: SolutionSpec) -> str:
@@ -1057,7 +1427,11 @@ def compile_oracle(spec: SolutionSpec, env: dict[str, str], use_cache: bool = Tr
     if not cl_exe:
         raise RuntimeError("cl.exe not found in MSVC environment PATH")
 
-    invoke = build_invoke_body(spec)
+    if spec.special_kind:
+        extra_hdr, invoke = special_header_and_invoke(spec)
+    else:
+        extra_hdr = ""
+        invoke = build_invoke_body(spec)
     main_cpp = f"""
 int main() {{
     ios::sync_with_stdio(false);
@@ -1077,7 +1451,7 @@ int main() {{
 }}
 """
     if spec.lang == "cpp":
-        drv_src = f'#include "equiv_runtime.hpp"\n\n{spec.code}\n\n{main_cpp}\n'
+        drv_src = f'#include "equiv_runtime.hpp"\n{extra_hdr}\n{spec.code}\n\n{main_cpp}\n'
         c_src = ""
         key_material = f"cpp|{cl_exe}|/std:c++20|/EHsc|/O2|{RUNTIME_HPP}|{drv_src}"
     else:
@@ -1362,8 +1736,108 @@ def is_finite_number(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(float(val))
 
 
+def parse_tree_str(val: Any) -> Any:
+    if not isinstance(val, str):
+        return val
+    s = val.strip()
+    if not s:
+        return []
+    if s.startswith("["):
+        return json.loads(s)
+    nodes: list[int | None] = []
+    for tok in s.split(","):
+        tok = tok.strip()
+        if not tok or tok.lower() in ("null", "none"):
+            nodes.append(None)
+        else:
+            nodes.append(int(tok))
+    return nodes
+
+
+def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
+    if prob_id == 146:
+        out: list[Any] = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_put = re.fullmatch(r"put\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)", tok, re.I)
+            if m_put:
+                out.append(["put", int(m_put.group(1)), int(m_put.group(2))])
+                continue
+            m_get = re.fullmatch(r"get\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m_get:
+                out.append(["get", int(m_get.group(1))])
+                continue
+            raise ValueError(f"Unrecognized LRUCache op: {tok!r}")
+        return out
+    if prob_id == 155:
+        out = []
+        for tok in re.split(r"[,;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_push = re.fullmatch(r"push\s*\(?\s*(-?\d+)\s*\)?", tok, re.I)
+            if m_push:
+                out.append(["push", int(m_push.group(1))])
+                continue
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            if low == "pop":
+                out.append(["pop"])
+            elif low == "top":
+                out.append(["top"])
+            elif low == "getmin":
+                out.append(["getMin"])
+            else:
+                raise ValueError(f"Unrecognized MinStack op: {tok!r}")
+        return out
+    if prob_id == 173:
+        out = []
+        for tok in re.split(r"[,;\n]+", ops_raw):
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            if not low:
+                continue
+            if low == "next":
+                out.append("next")
+            elif low == "hasnext":
+                out.append("hasNext")
+            else:
+                raise ValueError(f"Unrecognized BSTIterator op: {tok!r}")
+        return out
+    raise ValueError(f"Unsupported OOP problem: {prob_id}")
+
+
 def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
     """Convert string-encoded JS preset/random inputs into canonical JSON structures for C/C++."""
+    if spec.special_kind == "next_right_tree":
+        if len(raw_args) != 1:
+            raise ValueError(f"expected 1 arg for #{spec.prob_id}, got {len(raw_args)}")
+        return [parse_tree_str(raw_args[0])]
+    if spec.special_kind == "clone_graph":
+        if len(raw_args) != 1:
+            raise ValueError(f"expected 1 arg for #133, got {len(raw_args)}")
+        v = raw_args[0]
+        if isinstance(v, str):
+            s = v.strip()
+            return [[] if not s else json.loads(s)]
+        return [v]
+    if spec.special_kind in ("random_list", "cycle_bool", "cycle_entry"):
+        return raw_args
+    if spec.special_kind == "intersect_lists":
+        return raw_args
+    if spec.special_kind == "oop_146":
+        if len(raw_args) != 2:
+            raise ValueError("expected [capacity, ops] for #146")
+        return [raw_args[0], parse_oop_ops(146, str(raw_args[1]))]
+    if spec.special_kind == "oop_155":
+        if len(raw_args) != 1:
+            raise ValueError("expected [ops] for #155")
+        return [parse_oop_ops(155, str(raw_args[0]))]
+    if spec.special_kind == "oop_173":
+        if len(raw_args) != 2:
+            raise ValueError("expected [tree, ops] for #173")
+        return [parse_tree_str(raw_args[0]), parse_oop_ops(173, str(raw_args[1]))]
+
     in_params = [p for p in spec.params if not p.is_out_size and not p.is_out_col_sizes]
     if len(raw_args) != len(in_params):
         raise ValueError(f"arg count mismatch: js={len(raw_args)}, cpp={len(in_params)}")
@@ -1387,14 +1861,23 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
             s = val.strip()
             if not s:
                 adapted.append([])
+            elif s.startswith("["):
+                adapted.append(json.loads(s))
             else:
-                sep = "/" if "/" in s else ";"
+                if "/" in s:
+                    sep = "/"
+                elif ";" in s:
+                    sep = ";"
+                elif "," in s and all(len(tok.strip()) > 1 for tok in s.split(",") if tok.strip()):
+                    sep = ","
+                else:
+                    sep = "\n"
                 rows = []
                 for row in s.split(sep):
                     row = row.strip()
                     if not row:
                         continue
-                    if "," in row:
+                    if sep != "," and "," in row:
                         rows.append([c.strip() for c in row.split(",") if c.strip()])
                     else:
                         rows.append(list(row))
@@ -1403,6 +1886,8 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
             s = val.strip()
             if not s:
                 adapted.append([])
+            elif s.startswith("["):
+                adapted.append(json.loads(s))
             else:
                 sep = ";" if ";" in s else "/"
                 rows = []
@@ -1414,20 +1899,14 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                 adapted.append(rows)
         elif nt == "vector<string>" and isinstance(val, str):
             s = val.strip()
-            adapted.append([] if not s else [x.strip() for x in s.split(",") if x.strip()])
-        elif nt == "TreeNode*" and isinstance(val, str):
-            s = val.strip()
             if not s:
                 adapted.append([])
+            elif s.startswith("["):
+                adapted.append(json.loads(s))
             else:
-                nodes: list[int | None] = []
-                for tok in s.split(","):
-                    tok = tok.strip()
-                    if not tok or tok.lower() in ("null", "none"):
-                        nodes.append(None)
-                    else:
-                        nodes.append(int(tok))
-                adapted.append(nodes)
+                adapted.append([x.strip() for x in s.split(",") if x.strip()])
+        elif nt == "TreeNode*" and isinstance(val, str):
+            adapted.append(parse_tree_str(val))
         else:
             adapted.append(val)
     return adapted
@@ -1460,6 +1939,22 @@ def validate_explicit_result(val: Any, target_type: str) -> tuple[bool, Any, str
         if is_exact_int(val) and INT32_MIN <= val <= INT32_MAX:
             return True, val, ""
         return False, None, f"expected int32, got {val!r}"
+    if t == "nullable_int":
+        if val is None or (is_exact_int(val) and INT32_MIN <= val <= INT32_MAX):
+            return True, val, ""
+        return False, None, f"expected int32|null, got {val!r}"
+    if t == "uint32_t":
+        if is_exact_int(val) and 0 <= val <= UINT32_MAX:
+            return True, val, ""
+        return False, None, f"expected uint32, got {val!r}"
+    if t == "next_right_tree":
+        if isinstance(val, list) and all(x == "#" or (is_exact_int(x) and INT32_MIN <= x <= INT32_MAX) for x in val):
+            return True, list(val), ""
+        return False, None, f"expected array of int32|'#', got {val!r}"
+    if t == "oop_results":
+        if isinstance(val, list) and all(x is None or isinstance(x, bool) or (is_exact_int(x) and INT32_MIN <= x <= INT32_MAX) for x in val):
+            return True, list(val), ""
+        return False, None, f"expected array of int32|bool|null, got {val!r}"
     if t in ("long", "long long"):
         if is_exact_int(val) and INT64_MIN <= val <= INT64_MAX:
             return True, val, ""
@@ -1775,6 +2270,93 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return c_tree == j_tree
 
+    if prob_id in (105, 106, 114):
+        c_ok, c_tree, _ = validate_explicit_result(cpp_val, "TreeNode*")
+        j_ok, j_tree, _ = validate_explicit_result(js_val, "TreeNode*")
+        if not c_ok or not j_ok:
+            return False
+        return c_tree == j_tree
+
+    if prob_id in (108, 109):
+        c_ok, c_tree, _ = validate_explicit_result(cpp_val, "TreeNode*")
+        j_ok, j_tree, _ = validate_explicit_result(js_val, "TreeNode*")
+        if not c_ok or not j_ok:
+            return False
+        if c_tree == j_tree:
+            return True
+        # Accept any valid height-balanced BST with identical inorder traversal.
+        def tree_inorder_balanced(arr: list[Any]) -> tuple[bool, list[int]]:
+            if not arr:
+                return True, []
+            nodes = [arr[0]]
+            # Rebuild level-order links cleanly
+            children: dict[int, list[int | None]] = {}
+            q = [0]
+            i = 1
+            while q and i < len(arr):
+                idx = q.pop(0)
+                lc = i if i < len(arr) and arr[i] is not None else None
+                i += 1
+                rc = i if i < len(arr) and arr[i] is not None else None
+                i += 1
+                children[idx] = [lc, rc]
+                if lc is not None:
+                    q.append(lc)
+                if rc is not None:
+                    q.append(rc)
+            order: list[int] = []
+            def dfs(idx: int | None) -> tuple[bool, int]:
+                if idx is None:
+                    return True, 0
+                lc, rc = children.get(idx, [None, None])
+                lok, lh = dfs(lc)
+                order.append(arr[idx])
+                rok, rh = dfs(rc)
+                return lok and rok and abs(lh - rh) <= 1, 1 + max(lh, rh)
+            ok, _ = dfs(0)
+            return ok and all(order[k] < order[k + 1] for k in range(len(order) - 1)), order
+        c_bal, c_in = tree_inorder_balanced(c_tree)
+        j_bal, j_in = tree_inorder_balanced(j_tree)
+        return c_bal and j_bal and c_in == j_in
+
+    if prob_id in (113,):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id in (126, 131):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<string>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<string>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id in (140, 187):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 133:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        return [sorted(r) for r in c_arr] == [sorted(r) for r in j_arr]
+
+    if prob_id in (146, 155, 173):
+        if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
+            return False
+        return all(type(a) is type(b) and a == b for a, b in zip(cpp_val, js_val))
+
+    if prob_id == 160:
+        if cpp_val is None or js_val is None:
+            return cpp_val is js_val
+        return is_exact_int(cpp_val) and is_exact_int(js_val) and cpp_val == js_val
+
     # Strict type-aware equality (prevent Python True == 1).
     if type(cpp_val) is not type(js_val):
         return False
@@ -1828,6 +2410,16 @@ def run_self_tests() -> int:
     assert validate_explicit_result([1, 2, None, None], "TreeNode*") == (True, [1, 2], "")
     assert validate_explicit_result([["a", "b"]], "vector<vector<char>>")[0] is True
     assert validate_explicit_result([["ab"]], "vector<vector<char>>")[0] is False
+    # 9. #101-#200 extensions
+    assert validate_explicit_result(4294967295, "uint32_t")[0] is True
+    assert validate_explicit_result(-1, "uint32_t")[0] is False
+    assert validate_explicit_result([1, "#", 2, 3, "#"], "next_right_tree")[0] is True
+    assert validate_explicit_result([None, -1, True], "oop_results")[0] is True
+    assert compare_results(146, "oop_ops", [], [None, 1, None, -1], [None, 1, None, -1]) is True
+    assert compare_results(146, "oop_ops", [], [None, 1], [None, True]) is False
+    assert compare_results(160, "int", [], None, None) is True
+    assert compare_results(160, "int", [], 8, None) is False
+    assert compare_results(133, "vector<vector<int>>", [], [[2, 4], [1, 3]], [[4, 2], [3, 1]]) is True
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 

@@ -443,7 +443,7 @@ export default {
         const steps = [];
         const history = [];
 
-        if (n < 2) {
+        if (n === 0 || nextOf(0) === null) {
             steps.push(
                 makeStep("Guard: fewer than two nodes", "if (!head || !head->next) triggers immediately, returning false.", {
                     values, pos, iter: 0,
@@ -455,6 +455,7 @@ export default {
                     returnRight: "O(1) time  |  O(1) space", returnRightColor: PALETTE.crimsonBright,
                 })
             );
+            Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -490,6 +491,7 @@ export default {
                         returnRight: "Terminated cleanly at NULL", returnRightColor: PALETTE.crimsonBright,
                     })
                 );
+                Object.assign(steps.at(-1), { result: false, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
 
@@ -511,6 +513,7 @@ export default {
                         returnRight: `Met at node[${slow}] after ${iter} ${iter === 1 ? "iteration" : "iterations"}`, returnRightColor: PALETTE.emerald,
                     })
                 );
+                Object.assign(steps.at(-1), { result: true, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
 
@@ -528,6 +531,7 @@ export default {
             );
         }
 
+        Object.assign(steps.at(-1), { result: false, computationComplete: false, playbackTruncated: true });
         return steps;
     },
 };

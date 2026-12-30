@@ -205,6 +205,7 @@ function traceShift(input) {
         ],
     });
 
+    Object.assign(steps.at(-1), { result: count, computationComplete: true, playbackTruncated: false });
     return steps;
 }
 
@@ -280,6 +281,7 @@ function traceKernighan(input) {
         ],
     });
 
+    Object.assign(steps.at(-1), { result: count, computationComplete: true, playbackTruncated: false });
     return steps;
 }
 

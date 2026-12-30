@@ -541,6 +541,7 @@ export default {
                             })
                         )
                     );
+                    Object.assign(steps.at(-1), { result: length, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
 
@@ -587,6 +588,7 @@ export default {
                 snapBase({ length, levelSize: 0, result: 0, badgeText: "RETURN 0", badgeTone: "crimson", badgeIcon: "cross", footerLeft: "No valid ladder exists" })
             )
         );
+        Object.assign(steps.at(-1), { result: 0, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

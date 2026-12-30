@@ -297,6 +297,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: total, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

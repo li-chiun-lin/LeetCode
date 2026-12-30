@@ -423,7 +423,7 @@ export default {
         const history = [];
         let stepNum = 0;
 
-        if (n < 2) {
+        if (n === 0 || nextOf(0) === null) {
             steps.push(
                 makeStep("Guard: fewer than two nodes", "if (!head || !head->next) returns NULL immediately.", {
                     values, pos, phase: 0, stepNum: 0,
@@ -435,6 +435,7 @@ export default {
                     returnRight: "O(1) time  |  O(1) space", returnRightColor: PALETTE.crimsonBright,
                 })
             );
+            Object.assign(steps.at(-1), { result: -1, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -469,6 +470,7 @@ export default {
                         returnRight: "No cycle exists", returnRightColor: PALETTE.crimsonBright,
                     })
                 );
+                Object.assign(steps.at(-1), { result: -1, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
 
@@ -506,7 +508,10 @@ export default {
             );
         }
 
-        if (meetNode === null) return steps;
+        if (meetNode === null) {
+            Object.assign(steps.at(-1), { result: -1, computationComplete: false, playbackTruncated: true });
+            return steps;
+        }
 
         // Phase 2: reset slow = head
         slow = 0;
@@ -559,6 +564,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: slow, computationComplete: slow === fast, playbackTruncated: slow !== fast });
         return steps;
     },
 };

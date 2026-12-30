@@ -304,6 +304,7 @@ export default {
                         }
                     )
                 );
+                Object.assign(steps.at(-1), { result: res, computationComplete: true, playbackTruncated: false });
                 return steps;
             }
 
@@ -345,6 +346,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps.at(-1), { result: 1, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 steps.push(
@@ -383,6 +385,7 @@ export default {
                             }
                         )
                     );
+                    Object.assign(steps.at(-1), { result: -1, computationComplete: true, playbackTruncated: false });
                     return steps;
                 }
                 steps.push(
@@ -415,6 +418,7 @@ export default {
                 }
             )
         );
+        Object.assign(steps.at(-1), { result: 0, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

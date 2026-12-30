@@ -409,6 +409,7 @@ export default {
     trace(input) {
         const { root, nodes } = parseLevelOrderTree(input?.root);
         const steps = [];
+        let playbackTruncated = false;
         const MAX_STEPS = 170;
         const result = [];
         const dq = [];
@@ -423,7 +424,10 @@ export default {
         };
 
         const pushStep = (title, note, activeLine, overrides) => {
-            if (steps.length >= MAX_STEPS) return;
+            if (steps.length >= MAX_STEPS) {
+                playbackTruncated = true;
+                return;
+            }
             steps.push(
                 makeStep(title, note, activeLine, {
                     root, nodes,
@@ -450,6 +454,7 @@ export default {
                 actionText: "return result;", actionColor: PALETTE.emerald,
                 done: true, footerRight: "0 nodes visited",
             });
+            Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -592,6 +597,7 @@ export default {
             }
         );
 
+        Object.assign(steps.at(-1), { result, computationComplete: true, playbackTruncated });
         return steps;
     },
 };

@@ -396,6 +396,7 @@ export default {
             history: [...history],
         }));
 
+        Object.assign(steps.at(-1), { result: bestProd, computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };

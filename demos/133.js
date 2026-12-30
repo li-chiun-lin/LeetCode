@@ -374,6 +374,7 @@ export default {
                     badgeText: "NULL", badgeTone: "crimson", badgeIcon: "cross",
                 })
             );
+            Object.assign(steps.at(-1), { result: [], computationComplete: true, playbackTruncated: false });
             return steps;
         }
 
@@ -452,6 +453,7 @@ export default {
             })
         );
 
+        Object.assign(steps.at(-1), { result: adj.map((neighbors) => neighbors.slice()), computationComplete: true, playbackTruncated: false });
         return steps;
     },
 };
