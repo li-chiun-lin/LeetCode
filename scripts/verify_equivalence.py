@@ -55,7 +55,7 @@ SPECIAL_HARNESS_PROBLEMS = {
     208, 211, 225, 232, 235, 236, 237, 278, 284, 295, 297,
     303, 304, 307, 341, 352, 355, 374, 380, 381, 382, 384, 385, 398,
     427, 429, 430, 432, 449, 460, 470, 478, 497, 519,
-    528, 558, 559,
+    528, 558, 559, 589, 590,
 }
 
 BROWSER_CANDIDATES = [
@@ -456,6 +456,10 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "quad_tree_or"
             elif prob_id == 559:
                 spec.special_kind = "nary_max_depth"
+            elif prob_id == 589:
+                spec.special_kind = "nary_preorder"
+            elif prob_id == 590:
+                spec.special_kind = "nary_postorder"
             specs.append(spec)
         elif lang == "c" and "{" in body and "}" in body:
             specs.append(parse_c_solution(prob_id, len(specs), body))
@@ -1126,6 +1130,8 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         return "int"
     if spec.special_kind == "quad_tree_or":
         return "quad_tree"
+    if spec.special_kind in ("nary_preorder", "nary_postorder"):
+        return "vector<int>"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
         return "multi_k_nums"
     if spec.ret_type == "void":
@@ -2436,6 +2442,52 @@ public:
 """
         return hdr, inv
 
+    if sk in ("nary_preorder", "nary_postorder"):
+        method = "preorder" if sk == "nary_preorder" else "postorder"
+        hdr = r"""
+class Node {
+public:
+    int val;
+    vector<Node*> children;
+    Node() : val(0) {}
+    Node(int _val) : val(_val) {}
+    Node(int _val, vector<Node*> _children) : val(_val), children(_children) {}
+};
+static inline Node* j_nary_tree(const JVal& v) {
+    if (v.kind != JVal::Arr) throw runtime_error("expected array for N-ary tree");
+    if (v.arr.empty() || v.arr[0].kind == JVal::Null) return nullptr;
+    Node* root = new Node(j_int(v.arr[0]));
+    queue<Node*> q;
+    q.push(root);
+    size_t i = 1;
+    if (i < v.arr.size() && v.arr[i].kind == JVal::Null) i++;
+    while (!q.empty() && i < v.arr.size()) {
+        Node* cur = q.front(); q.pop();
+        while (i < v.arr.size() && v.arr[i].kind != JVal::Null) {
+            Node* child = new Node(j_int(v.arr[i++]));
+            cur->children.push_back(child);
+            q.push(child);
+        }
+        if (i < v.arr.size() && v.arr[i].kind == JVal::Null) i++;
+    }
+    return root;
+}
+"""
+        inv = f"""
+        try {{
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            Node* root = j_nary_tree(checked_arg(tc, 0));
+            Solution sol;
+            vector<int> res = sol.{method}(root);
+            if (ti) cout << ",";
+            cout << "{{\\"ok\\":true,\\"value\\":" << to_json(res) << "}}";
+        }} catch (const exception& ex) {{
+            if (ti) cout << ",";
+            cout << "{{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}}";
+        }}
+"""
+        return hdr, inv
+
     raise ValueError(f"Unknown special_kind: {sk}")
 
 
@@ -3230,7 +3282,7 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
             raise ValueError(f"expected 1 arg for #{spec.prob_id}")
         v = raw_args[0]
         return [json.loads(v) if isinstance(v, str) else v]
-    if spec.special_kind in ("nary_level_order", "oop_449"):
+    if spec.special_kind in ("nary_level_order", "nary_preorder", "nary_postorder", "oop_449"):
         if len(raw_args) != 1:
             raise ValueError(f"expected 1 arg for #{spec.prob_id}")
         return [parse_tree_str(raw_args[0])]
@@ -4131,14 +4183,14 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             and nums[js_val] == target
         )
 
-    if prob_id in (401, 472, 500):
+    if prob_id in (401, 472, 500, 599):
         c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
         if not c_ok or not j_ok:
             return False
         return sorted(c_arr) == sorted(j_arr)
 
-    if prob_id in (417, 491):
+    if prob_id in (417, 491, 587):
         c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
         if not c_ok or not j_ok:
@@ -4458,6 +4510,10 @@ def run_self_tests() -> int:
     assert adapt_js_args(mat542_spec, ["011/111/110"]) == [[[0, 1, 1], [1, 1, 1], [1, 1, 0]]]
     mat547_spec = SolutionSpec(547, 0, "cpp", "", "int", "findCircleNum", [ParamSpec("vector<vector<int>>&", "vector<vector<int>>", "isConnected", is_ref=True)])
     assert adapt_js_args(mat547_spec, ["110/110/001"]) == [[[1, 1, 0], [1, 1, 0], [0, 0, 1]]]
+    # 14. #564-#600 extensions
+    assert compare_results(587, "vector<vector<int>>", [], [[1, 1], [2, 0], [4, 2]], [[4, 2], [1, 1], [2, 0]]) is True
+    assert compare_results(599, "vector<string>", [], ["Shogun", "KFC"], ["KFC", "Shogun"]) is True
+    assert compare_results(599, "vector<string>", [], ["Shogun"], ["KFC"]) is False
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 
