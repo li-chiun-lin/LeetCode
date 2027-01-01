@@ -9,7 +9,6 @@ import re
 import shutil
 from collections import Counter
 from pathlib import Path
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = ROOT / "site"
@@ -582,7 +581,7 @@ def build_prerender_overview_html(solved: list[dict], demo_count: int, topic_cou
             '    <div class="demo-section-header">',
             '      <div class="demo-section-title-group">',
             "        <h2>Featured Interactive Visualizations</h2>",
-            '        <div class="result-count">Each page links to its step-by-step interactive demo.</div>',
+            '        <div class="result-count">Each page links to its step-by-step interactive visualization.</div>',
             "      </div>",
             "    </div>",
             '    <div class="demo-grid">',
@@ -721,6 +720,7 @@ def generate_static_pages_and_sitemap(manifest: dict, meta_by_id: dict[int, dict
                 '<meta charset="UTF-8">',
                 '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
                 f"<title>{html.escape(page_title)}</title>",
+                '<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">',
                 f'<meta name="description" content="{html.escape(desc, quote=True)}">',
                 f'<link rel="canonical" href="{html.escape(page_url, quote=True)}">',
                 '<meta property="og:type" content="article">',
@@ -807,6 +807,7 @@ def generate_static_pages_and_sitemap(manifest: dict, meta_by_id: dict[int, dict
             '<meta charset="UTF-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
             f"<title>{html.escape(dir_title)}</title>",
+            '<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">',
             f'<meta name="description" content="{html.escape(dir_desc, quote=True)}">',
             f'<link rel="canonical" href="{html.escape(dir_url, quote=True)}">',
             '<meta property="og:type" content="website">',
@@ -875,6 +876,7 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
     topic_count = len({tag for p in solved for tag in p["tags"]})
 
     # Layer 0: leaf asset hashes
+    h_favicon = sha256_short((SITE_DIR / "favicon.svg").read_bytes())
     h_banner_light = sha256_short((SITE_DIR / "banner-atelier-light.webp").read_bytes())
     h_banner_dark = sha256_short((SITE_DIR / "banner-atelier-dark.webp").read_bytes())
     h_topbar_light = sha256_short((SITE_DIR / "topbar-atelier-light.webp").read_bytes())
@@ -956,6 +958,7 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
 
     # Layer 6: index.html (depends on styles, atelier_svg, app, plus SEO meta & prerendered overview)
     index_text = INDEX_HTML_PATH.read_text(encoding="utf-8")
+    index_text = replace_query_version(index_text, "site/favicon.svg", h_favicon)
     index_text = replace_query_version(index_text, "site/styles.css", h_styles)
     index_text = replace_query_version(index_text, "./site/atelier_svg.js", h_atelier_svg)
     index_text = replace_query_version(index_text, "site/app.js", h_app)
@@ -964,6 +967,7 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
     write_text_if_changed(INDEX_HTML_PATH, index_text)
 
     return {
+        "favicon": h_favicon,
         "styles": h_styles,
         "app": h_app,
         "problem_view": h_problem_view,

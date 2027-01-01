@@ -51,6 +51,9 @@ OOP_PROBLEMS = {
     432: "AllOne", 449: "Codec", 460: "LFUCache",
     622: "MyCircularQueue", 641: "MyCircularDeque",
     676: "MagicDictionary", 677: "MapSum",
+    703: "KthLargest", 705: "MyHashSet", 706: "MyHashMap",
+    707: "MyLinkedList", 710: "Solution", 715: "RangeModule",
+    729: "MyCalendar", 731: "MyCalendarTwo", 732: "MyCalendarThree",
 }
 SPECIAL_HARNESS_PROBLEMS = {
     116, 117, 133, 138, 141, 142, 146, 155, 160, 173,
@@ -59,6 +62,7 @@ SPECIAL_HARNESS_PROBLEMS = {
     427, 429, 430, 432, 449, 460, 470, 478, 497, 519,
     528, 558, 559, 589, 590,
     622, 641, 676, 677, 690,
+    703, 705, 706, 707, 710, 715, 725, 729, 731, 732, 744,
 }
 
 BROWSER_CANDIDATES = [
@@ -465,6 +469,10 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "nary_postorder"
             elif prob_id == 690:
                 spec.special_kind = "employee_imp"
+            elif prob_id == 725:
+                spec.special_kind = "split_list_parts"
+            elif prob_id == 744:
+                spec.special_kind = "next_greatest_letter"
             specs.append(spec)
         elif lang == "c" and prob_id == 622 and "myCircularQueueCreate" in body:
             specs.append(
@@ -1150,8 +1158,16 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         return "quad_tree"
     if spec.special_kind in ("nary_preorder", "nary_postorder"):
         return "vector<int>"
-    if spec.special_kind in ("oop_622", "oop_622_c", "oop_641", "oop_676", "oop_677"):
+    if spec.special_kind in (
+        "oop_622", "oop_622_c", "oop_641", "oop_676", "oop_677",
+        "oop_703", "oop_705", "oop_706", "oop_707", "oop_710",
+        "oop_715", "oop_729", "oop_731", "oop_732",
+    ):
         return "oop_results"
+    if spec.special_kind == "split_list_parts":
+        return "vector<vector<int>>"
+    if spec.special_kind == "next_greatest_letter":
+        return "char"
     if spec.special_kind == "employee_imp":
         return "int"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
@@ -2668,6 +2684,243 @@ void myCircularQueueFree(MyCircularQueue* obj);
 """
         return "", inv
 
+    if sk == "oop_703":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 3) throw runtime_error("arity mismatch");
+            int k = j_int(checked_arg(tc, 0));
+            vector<int> nums = j_vi(checked_arg(tc, 1));
+            const JVal& ops = checked_arg(tc, 2);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            KthLargest kl(k, nums);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "add") out_j += to_string(kl.add(j_int(op.arr[1])));
+                else throw runtime_error("unknown KthLargest op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_705":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyHashSet hs;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "add") { hs.add(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "remove") { hs.remove(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "contains") out_j += (hs.contains(j_int(op.arr[1])) ? "true" : "false");
+                else throw runtime_error("unknown MyHashSet op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_706":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyHashMap hm;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "put") { hm.put(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "get") out_j += to_string(hm.get(j_int(op.arr[1])));
+                else if (name == "remove") { hm.remove(j_int(op.arr[1])); out_j += "null"; }
+                else throw runtime_error("unknown MyHashMap op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_707":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyLinkedList ml;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "get") out_j += to_string(ml.get(j_int(op.arr[1])));
+                else if (name == "addAtHead") { ml.addAtHead(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "addAtTail") { ml.addAtTail(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "addAtIndex") { ml.addAtIndex(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "deleteAtIndex") { ml.deleteAtIndex(j_int(op.arr[1])); out_j += "null"; }
+                else throw runtime_error("unknown MyLinkedList op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_710":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 3) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            vector<int> bl = j_vi(checked_arg(tc, 1));
+            const JVal& ops = checked_arg(tc, 2);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            srand(42);
+            Solution sol(n, bl);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "pick") out_j += to_string(sol.pick());
+                else throw runtime_error("unknown Solution(710) op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_715":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            RangeModule rm;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "addRange") { rm.addRange(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "removeRange") { rm.removeRange(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "queryRange") out_j += (rm.queryRange(j_int(op.arr[1]), j_int(op.arr[2])) ? "true" : "false");
+                else throw runtime_error("unknown RangeModule op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk in ("oop_729", "oop_731", "oop_732"):
+        cls = "MyCalendar" if sk == "oop_729" else ("MyCalendarTwo" if sk == "oop_731" else "MyCalendarThree")
+        book_expr = (
+            'to_string(cal.book(j_int(op.arr[1]), j_int(op.arr[2])))'
+            if sk == "oop_732"
+            else '(cal.book(j_int(op.arr[1]), j_int(op.arr[2])) ? "true" : "false")'
+        )
+        inv = f"""
+        try {{
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            {cls} cal;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {{
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "book") out_j += {book_expr};
+                else throw runtime_error("unknown {cls} op: " + name);
+            }}
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{{\\"ok\\":true,\\"value\\":" << out_j << "}}";
+        }} catch (const exception& ex) {{
+            if (ti) cout << ",";
+            cout << "{{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}}";
+        }}
+"""
+        return "", inv
+
+    if sk == "split_list_parts":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            ListNode* head = j_list(checked_arg(tc, 0));
+            int k = j_int(checked_arg(tc, 1));
+            Solution sol;
+            vector<ListNode*> parts = sol.splitListToParts(head, k);
+            string out_j = "[";
+            for (size_t i = 0; i < parts.size(); i++) {
+                if (i) out_j += ",";
+                out_j += to_json(parts[i]);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "next_greatest_letter":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<char> letters = j_vc(checked_arg(tc, 0));
+            string ts = j_str(checked_arg(tc, 1));
+            if (ts.empty()) throw runtime_error("empty target char");
+            Solution sol;
+            char ans = sol.nextGreatestLetter(letters, ts[0]);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(ans) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
     if sk == "employee_imp":
         hdr = r"""
 class Employee {
@@ -3461,6 +3714,112 @@ def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
                 continue
             raise ValueError(f"Unrecognized MapSum op: {tok!r}")
         return out
+    if prob_id == 703:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"add\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m:
+                val = m.group(1) if m.group(1) is not None else m.group(2)
+                out.append(["add", int(val)])
+                continue
+            raise ValueError(f"Unrecognized KthLargest op: {tok!r}")
+        return out
+    if prob_id == 705:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"(add|remove|contains)\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m:
+                op = m.group(1).lower()
+                val = m.group(2) if m.group(2) is not None else m.group(3)
+                out.append([op, int(val)])
+                continue
+            raise ValueError(f"Unrecognized MyHashSet op: {tok!r}")
+        return out
+    if prob_id == 706:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_put = re.fullmatch(r"put\s*(?:\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)|\s+(-?\d+)\s+(-?\d+))", tok, re.I)
+            if m_put:
+                k = m_put.group(1) if m_put.group(1) is not None else m_put.group(3)
+                v = m_put.group(2) if m_put.group(2) is not None else m_put.group(4)
+                out.append(["put", int(k), int(v)])
+                continue
+            m_kv = re.fullmatch(r"(get|remove)\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m_kv:
+                k = m_kv.group(2) if m_kv.group(2) is not None else m_kv.group(3)
+                out.append([m_kv.group(1).lower(), int(k)])
+                continue
+            raise ValueError(f"Unrecognized MyHashMap op: {tok!r}")
+        return out
+    if prob_id == 707:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_1 = re.fullmatch(r"(get|addAtHead|addAtTail|deleteAtIndex)\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m_1:
+                canon = {"get": "get", "addathead": "addAtHead", "addattail": "addAtTail", "deleteatindex": "deleteAtIndex"}[m_1.group(1).lower()]
+                v = m_1.group(2) if m_1.group(2) is not None else m_1.group(3)
+                out.append([canon, int(v)])
+                continue
+            m_2 = re.fullmatch(r"addAtIndex\s*(?:\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)|\s+(-?\d+)\s+(-?\d+))", tok, re.I)
+            if m_2:
+                idx = m_2.group(1) if m_2.group(1) is not None else m_2.group(3)
+                v = m_2.group(2) if m_2.group(2) is not None else m_2.group(4)
+                out.append(["addAtIndex", int(idx), int(v)])
+                continue
+            raise ValueError(f"Unrecognized MyLinkedList op: {tok!r}")
+        return out
+    if prob_id == 710:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            if tok.replace("(", "").replace(")", "").strip().lower() == "pick":
+                out.append(["pick"])
+                continue
+            raise ValueError(f"Unrecognized Solution(710) op: {tok!r}")
+        return out
+    if prob_id == 715:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"(addRange|removeRange|queryRange)\s*(?:\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)|\s+(-?\d+)\s+(-?\d+))", tok, re.I)
+            if m:
+                canon = {"addrange": "addRange", "removerange": "removeRange", "queryrange": "queryRange"}[m.group(1).lower()]
+                l = m.group(2) if m.group(2) is not None else m.group(4)
+                r = m.group(3) if m.group(3) is not None else m.group(5)
+                out.append([canon, int(l), int(r)])
+                continue
+            raise ValueError(f"Unrecognized RangeModule op: {tok!r}")
+        return out
+    if prob_id in (729, 731, 732):
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"book\s*(?:\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)|\s+(-?\d+)\s+(-?\d+))", tok, re.I)
+            if m:
+                s = m.group(1) if m.group(1) is not None else m.group(3)
+                e = m.group(2) if m.group(2) is not None else m.group(4)
+                out.append(["book", int(s), int(e)])
+                continue
+            raise ValueError(f"Unrecognized MyCalendar op: {tok!r}")
+        return out
     raise ValueError(f"Unsupported OOP problem: {prob_id}")
 
 
@@ -3639,6 +3998,30 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
         if len(raw_args) != 1:
             raise ValueError("expected [ops] for #677")
         return [parse_oop_ops(677, str(raw_args[0]))]
+    if spec.special_kind == "oop_703":
+        if len(raw_args) != 3:
+            raise ValueError("expected [k, nums, ops] for #703")
+        nums = json.loads(raw_args[1]) if isinstance(raw_args[1], str) else raw_args[1]
+        return [int(raw_args[0]), nums, parse_oop_ops(703, str(raw_args[2]))]
+    if spec.special_kind in ("oop_705", "oop_706", "oop_707", "oop_715", "oop_729", "oop_731", "oop_732"):
+        if len(raw_args) != 1:
+            raise ValueError(f"expected [ops] for #{spec.prob_id}")
+        return [parse_oop_ops(spec.prob_id, str(raw_args[0]))]
+    if spec.special_kind == "oop_710":
+        if len(raw_args) != 3:
+            raise ValueError("expected [n, blacklist, ops] for #710")
+        bl = json.loads(raw_args[1]) if isinstance(raw_args[1], str) else raw_args[1]
+        return [int(raw_args[0]), bl, parse_oop_ops(710, str(raw_args[2]))]
+    if spec.special_kind == "split_list_parts":
+        if len(raw_args) != 2:
+            raise ValueError("expected [head, k] for #725")
+        head = json.loads(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [head, int(raw_args[1])]
+    if spec.special_kind == "next_greatest_letter":
+        if len(raw_args) != 2:
+            raise ValueError("expected [letters, target] for #744")
+        letters = json.loads(raw_args[0]) if isinstance(raw_args[0], str) and raw_args[0].strip().startswith("[") else raw_args[0]
+        return [letters, str(raw_args[1])]
     if spec.special_kind == "employee_imp":
         if len(raw_args) != 2:
             raise ValueError("expected [employees, id] for #690")
@@ -3758,13 +4141,13 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                     else:
                         rows.append([int(x.strip()) for x in row.split(",") if x.strip()])
                 adapted.append(rows)
-        elif nt == "vector<vector<string>>" and isinstance(val, str) and spec.prob_id == 332:
+        elif nt == "vector<vector<string>>" and isinstance(val, str):
             s = val.strip()
             if not s:
                 adapted.append([])
             elif s.startswith("["):
                 adapted.append(json.loads(s))
-            else:
+            elif spec.prob_id == 332:
                 rows = []
                 for tok in re.split(r"[,;\n]+", s):
                     tok = tok.strip()
@@ -3775,6 +4158,8 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                         raise ValueError(f"Unrecognized #332 ticket: {tok!r}")
                     rows.append([m.group(1).strip(), m.group(2).strip()])
                 adapted.append(rows)
+            else:
+                adapted.append(json.loads(s))
         elif nt == "vector<char>" and isinstance(val, str):
             adapted.append(list(val))
         elif nt == "vector<string>" and isinstance(val, str):
@@ -4301,10 +4686,32 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return [sorted(r) for r in c_arr] == [sorted(r) for r in j_arr]
 
-    if prob_id in (146, 155, 173, 208, 211, 225, 232, 284, 460, 622, 641, 676, 677):
+    if prob_id in (
+        146, 155, 173, 208, 211, 225, 232, 284, 460,
+        622, 641, 676, 677,
+        703, 705, 706, 707, 715, 729, 731, 732,
+    ):
         if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
             return False
         return all(type(a) is type(b) and a == b for a, b in zip(cpp_val, js_val))
+
+    if prob_id == 710:
+        n, blacklist, ops = args[0], set(args[1]), args[2]
+        if not isinstance(cpp_val, list) or not isinstance(js_val, list):
+            return False
+        if len(cpp_val) != len(ops) or len(js_val) != len(ops):
+            return False
+        return (
+            all(is_exact_int(x) and 0 <= x < n and x not in blacklist for x in cpp_val)
+            and all(is_exact_int(x) and 0 <= x < n and x not in blacklist for x in js_val)
+        )
+
+    if prob_id == 721:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<string>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<string>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
 
     if prob_id in (160, 235, 236):
         if cpp_val is None or js_val is None:
@@ -4848,6 +5255,18 @@ def run_self_tests() -> int:
     assert parse_oop_ops(622, "enQueue(1); Rear(); isFull(); deQueue(); Front(); isEmpty()") == [["enQueue", 1], ["Rear"], ["isFull"], ["deQueue"], ["Front"], ["isEmpty"]]
     assert parse_oop_ops(641, "insertFront(1); insertLast(2); deleteFront(); deleteLast(); getFront(); getRear()") == [["insertFront", 1], ["insertLast", 2], ["deleteFront"], ["deleteLast"], ["getFront"], ["getRear"]]
     assert parse_oop_ops(677, "insert(apple,3); sum(ap); insert app 2; sum ap") == [["insert", "apple", 3], ["sum", "ap"], ["insert", "app", 2], ["sum", "ap"]]
+    # 16. #701-#752 extensions
+    assert parse_oop_ops(703, "add(3); add(5)") == [["add", 3], ["add", 5]]
+    assert parse_oop_ops(705, "add(1); remove(1); contains(2)") == [["add", 1], ["remove", 1], ["contains", 2]]
+    assert parse_oop_ops(706, "put(1,2); get(1); remove(1)") == [["put", 1, 2], ["get", 1], ["remove", 1]]
+    assert parse_oop_ops(707, "addAtHead(1); addAtTail(3); addAtIndex(1,2); get(1); deleteAtIndex(1)") == [["addAtHead", 1], ["addAtTail", 3], ["addAtIndex", 1, 2], ["get", 1], ["deleteAtIndex", 1]]
+    assert parse_oop_ops(710, "pick(); pick()") == [["pick"], ["pick"]]
+    assert parse_oop_ops(715, "addRange(10,20); removeRange(14,16); queryRange(10,14)") == [["addRange", 10, 20], ["removeRange", 14, 16], ["queryRange", 10, 14]]
+    assert parse_oop_ops(729, "book(10,20); book(15,25)") == [["book", 10, 20], ["book", 15, 25]]
+    assert compare_results(710, "oop_results", [5, [1, 3], [["pick"], ["pick"]]], [0, 4], [2, 0]) is True
+    assert compare_results(710, "oop_results", [5, [1, 3], [["pick"], ["pick"]]], [0, 4], [1, 0]) is False
+    assert compare_results(721, "vector<vector<string>>", [], [["Mary", "m@x"], ["John", "a@x", "b@x"]], [["John", "a@x", "b@x"], ["Mary", "m@x"]]) is True
+    assert compare_results(721, "vector<vector<string>>", [], [["John", "a@x", "b@x"]], [["John", "b@x", "a@x"]]) is False
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 

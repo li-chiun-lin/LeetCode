@@ -2,7 +2,7 @@
  * Individual problem detail view, related visualizations, and interactive demo mounting.
  */
 
-import { loadDemo } from "../demos/registry.js?v=9b1c1fe2a8";
+import { loadDemo } from "../demos/registry.js?v=09e7e39627";
 import { getFamiliesForTags } from "./families.js?v=45809f20bb";
 import { setTagFilter } from "./filters.js?v=850283b526";
 import { enhanceCodeAndDiagrams, renderMarkdownWithMath, splitProblemSections } from "./markdown.js?v=0316b4b63f";
