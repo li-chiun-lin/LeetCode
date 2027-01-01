@@ -57,6 +57,11 @@ OOP_PROBLEMS = {
     855: "ExamRoom", 895: "FreqStack", 900: "RLEIterator",
     901: "StockSpanner", 911: "TopVotedCandidate",
     919: "CBTInserter", 933: "RecentCounter", 981: "TimeMap",
+    1032: "StreamChecker",
+    1115: "FooBar", 1116: "ZeroEvenOdd", 1117: "H2O", 1146: "SnapshotArray",
+    1157: "MajorityChecker", 1172: "DinnerPlates", 1195: "FizzBuzz",
+    1206: "Skiplist", 1226: "DiningPhilosophers",
+    1261: "FindElements", 1286: "CombinationIterator",
 }
 SPECIAL_HARNESS_PROBLEMS = {
     116, 117, 133, 138, 141, 142, 146, 155, 160, 173,
@@ -67,7 +72,10 @@ SPECIAL_HARNESS_PROBLEMS = {
     622, 641, 676, 677, 690,
     703, 705, 706, 707, 710, 715, 725, 729, 731, 732, 744, 762,
     821, 843, 855, 863, 894, 895, 900,
-    901, 911, 919, 933, 981,
+    901, 911, 919, 933, 981, 1032,
+    1095, 1115, 1116, 1117, 1146,
+    1157, 1172, 1177, 1195, 1206, 1226, 1237,
+    1261, 1286, 1315,
 }
 
 BROWSER_CANDIDATES = [
@@ -404,7 +412,11 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
     oop_cls = OOP_PROBLEMS.get(prob_id)
     for lang_raw, body in fences:
         lang = "c" if lang_raw.lower() == "c" else "cpp"
+        if prob_id == 1237 and "class Solution" not in body:
+            continue
         if oop_cls and lang == "cpp" and re.search(rf"\bclass\s+{oop_cls}\b", body):
+            if prob_id == 1115 and "public:" not in body:
+                continue
             specs.append(
                 SolutionSpec(
                     prob_id=prob_id,
@@ -488,6 +500,14 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "distance_k_tree"
             elif prob_id == 894:
                 spec.special_kind = "all_possible_fbt"
+            elif prob_id == 1095:
+                spec.special_kind = "mountain_array"
+            elif prob_id == 1177:
+                spec.special_kind = "can_make_pali"
+            elif prob_id == 1237:
+                spec.special_kind = "custom_function"
+            elif prob_id == 1315:
+                spec.special_kind = "sum_even_grandparent"
             specs.append(spec)
         elif lang == "c" and prob_id == 622 and "myCircularQueueCreate" in body:
             specs.append(
@@ -1178,13 +1198,28 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         "oop_703", "oop_705", "oop_706", "oop_707", "oop_710",
         "oop_715", "oop_729", "oop_731", "oop_732",
         "oop_855", "oop_895", "oop_900",
-        "oop_901", "oop_911", "oop_933",
+        "oop_901", "oop_911", "oop_933", "oop_1032", "oop_1146",
+        "oop_1157", "oop_1172", "oop_1206", "oop_1261",
     ):
         return "oop_results"
     if spec.special_kind == "oop_919":
         return "oop_results_nested"
     if spec.special_kind == "oop_981":
         return "oop_results_str"
+    if spec.special_kind == "mountain_array":
+        return "int"
+    if spec.special_kind in ("oop_1115", "oop_1116", "oop_1117"):
+        return "string"
+    if spec.special_kind == "can_make_pali":
+        return "vector<bool>"
+    if spec.special_kind == "oop_1195":
+        return "vector<string>"
+    if spec.special_kind in ("oop_1226", "custom_function"):
+        return "vector<vector<int>>"
+    if spec.special_kind == "oop_1286":
+        return "oop_results_mixed"
+    if spec.special_kind == "sum_even_grandparent":
+        return "int"
     if spec.special_kind == "guess_word":
         return "vector<string>"
     if spec.special_kind == "distance_k_tree":
@@ -3306,6 +3341,450 @@ public:
 """
         return "", inv
 
+    if sk == "oop_1032":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<string> words = j_vs(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            StreamChecker sc(words);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "query") {
+                    string s = j_str(op.arr[1]);
+                    if (s.size() != 1) throw runtime_error("StreamChecker query expects 1 char");
+                    out_j += sc.query(s[0]) ? "true" : "false";
+                } else throw runtime_error("unknown StreamChecker op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "mountain_array":
+        hdr = r"""
+class MountainArray {
+    vector<int> a_;
+public:
+    explicit MountainArray(vector<int> a) : a_(move(a)) {}
+    int get(int index) { return a_.at(index); }
+    int length() { return (int)a_.size(); }
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int target = j_int(checked_arg(tc, 0));
+            MountainArray ma(j_vi(checked_arg(tc, 1)));
+            Solution sol;
+            int res = sol.findInMountainArray(target, ma);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1115":
+        hdr = "#include <thread>\n#include <mutex>\n#include <condition_variable>\n#include <functional>\n"
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            FooBar fb(n);
+            string out;
+            mutex om;
+            thread t1([&]{ fb.foo([&]{ lock_guard<mutex> g(om); out += "foo"; }); });
+            thread t2([&]{ fb.bar([&]{ lock_guard<mutex> g(om); out += "bar"; }); });
+            t1.join(); t2.join();
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1116":
+        hdr = r"""#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <functional>
+struct sem_t {
+    mutex mtx;
+    condition_variable cv;
+    int cnt = 0;
+};
+static inline int sem_init(sem_t* s, int, unsigned int value) {
+    s->cnt = (int)value;
+    return 0;
+}
+static inline int sem_wait(sem_t* s) {
+    unique_lock<mutex> lk(s->mtx);
+    s->cv.wait(lk, [&]{ return s->cnt > 0; });
+    --s->cnt;
+    return 0;
+}
+static inline int sem_post(sem_t* s) {
+    { lock_guard<mutex> lk(s->mtx); ++s->cnt; }
+    s->cv.notify_one();
+    return 0;
+}
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            ZeroEvenOdd zeo(n);
+            string out;
+            mutex om;
+            auto pr = [&](int x){ lock_guard<mutex> g(om); out += to_string(x); };
+            thread t1([&]{ zeo.zero(pr); });
+            thread t2([&]{ zeo.even(pr); });
+            thread t3([&]{ zeo.odd(pr); });
+            t1.join(); t2.join(); t3.join();
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1117":
+        hdr = "#include <thread>\n#include <mutex>\n#include <condition_variable>\n#include <functional>\n"
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            string water = j_str(checked_arg(tc, 0));
+            H2O h2o;
+            string out;
+            mutex om;
+            vector<thread> ts;
+            ts.reserve(water.size());
+            for (char c : water) {
+                if (c == 'H') ts.emplace_back([&]{ h2o.hydrogen([&]{ lock_guard<mutex> g(om); out.push_back('H'); }); });
+                else if (c == 'O') ts.emplace_back([&]{ h2o.oxygen([&]{ lock_guard<mutex> g(om); out.push_back('O'); }); });
+                else throw runtime_error("unexpected char in H2O input");
+            }
+            for (auto& t : ts) t.join();
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1146":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int length = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            SnapshotArray sa(length);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "set") { sa.set(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "snap") out_j += to_string(sa.snap());
+                else if (name == "get") out_j += to_string(sa.get(j_int(op.arr[1]), j_int(op.arr[2])));
+                else throw runtime_error("unknown SnapshotArray op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_1157":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<int> arr = j_vi(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MajorityChecker mc(arr);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "query") out_j += to_string(mc.query(j_int(op.arr[1]), j_int(op.arr[2]), j_int(op.arr[3])));
+                else throw runtime_error("unknown MajorityChecker op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_1172":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int capacity = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            DinnerPlates dp(capacity);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "push") { dp.push(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "pop") out_j += to_string(dp.pop());
+                else if (name == "popAtStack") out_j += to_string(dp.popAtStack(j_int(op.arr[1])));
+                else throw runtime_error("unknown DinnerPlates op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "can_make_pali":
+        hdr = "#ifdef _MSC_VER\n#include <intrin.h>\nstatic inline int __builtin_popcount(unsigned int x) { return (int)__popcnt(x); }\n#endif\n"
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            string s = j_str(checked_arg(tc, 0));
+            vector<vector<int>> queries = j_vvi(checked_arg(tc, 1));
+            Solution sol;
+            auto res = sol.canMakePaliQueries(s, queries);
+            string out_j = "[";
+            for (size_t i = 0; i < res.size(); i++) { if (i) out_j += ","; out_j += res[i] ? "true" : "false"; }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1195":
+        hdr = "#include <thread>\n#include <mutex>\n#include <condition_variable>\n#include <functional>\n"
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            FizzBuzz fb(n);
+            vector<string> out;
+            mutex om;
+            thread t1([&]{ fb.fizz([&]{ lock_guard<mutex> g(om); out.push_back("fizz"); }); });
+            thread t2([&]{ fb.buzz([&]{ lock_guard<mutex> g(om); out.push_back("buzz"); }); });
+            thread t3([&]{ fb.fizzbuzz([&]{ lock_guard<mutex> g(om); out.push_back("fizzbuzz"); }); });
+            thread t4([&]{ fb.number([&](int x){ lock_guard<mutex> g(om); out.push_back(to_string(x)); }); });
+            t1.join(); t2.join(); t3.join(); t4.join();
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1206":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            Skiplist sl;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "add") { sl.add(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "search") out_j += sl.search(j_int(op.arr[1])) ? "true" : "false";
+                else if (name == "erase") out_j += sl.erase(j_int(op.arr[1])) ? "true" : "false";
+                else throw runtime_error("unknown Skiplist op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_1226":
+        hdr = "#include <thread>\n#include <mutex>\n#include <functional>\n#include <array>\n"
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            DiningPhilosophers dp;
+            vector<vector<int>> out;
+            mutex om;
+            vector<thread> ts;
+            for (int p = 0; p < 5; p++) {
+                ts.emplace_back([&, p]{
+                    for (int k = 0; k < n; k++) {
+                        dp.wantsToEat(p,
+                            [&, p]{ lock_guard<mutex> g(om); out.push_back({p, 1, 1}); },
+                            [&, p]{ lock_guard<mutex> g(om); out.push_back({p, 2, 1}); },
+                            [&, p]{ lock_guard<mutex> g(om); out.push_back({p, 0, 3}); },
+                            [&, p]{ lock_guard<mutex> g(om); out.push_back({p, 1, 2}); },
+                            [&, p]{ lock_guard<mutex> g(om); out.push_back({p, 2, 2}); }
+                        );
+                    }
+                });
+            }
+            for (auto& t : ts) t.join();
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "custom_function":
+        hdr = r"""
+class CustomFunction {
+    int fid_;
+public:
+    explicit CustomFunction(int fid) : fid_(fid) {}
+    int f(int x, int y) {
+        switch (fid_) {
+            case 1: return x + y;
+            case 2: return x * y;
+            case 3: return x * x + y;
+            case 4: return x + y * y;
+            case 5: return x * x + y * y;
+            case 6: return (x + y) * (x + y);
+            case 7: return x * x * x + y * y * y;
+            case 8: return x * x * y;
+            case 9: return x * y * y;
+            default: return x + y;
+        }
+    }
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int fid = j_int(checked_arg(tc, 0));
+            int z = j_int(checked_arg(tc, 1));
+            CustomFunction cf(fid);
+            Solution sol;
+            auto res = sol.findSolution(cf, z);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1261":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            TreeNode* root = j_tree(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            FindElements fe(root);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "find") out_j += fe.find(j_int(op.arr[1])) ? "true" : "false";
+                else throw runtime_error("unknown FindElements op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_1286":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 3) throw runtime_error("arity mismatch");
+            string chars = j_str(checked_arg(tc, 0));
+            int len = j_int(checked_arg(tc, 1));
+            const JVal& ops = checked_arg(tc, 2);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            CombinationIterator ci(chars, len);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "next") out_j += j_escape(ci.next());
+                else if (name == "hasNext") out_j += ci.hasNext() ? "true" : "false";
+                else throw runtime_error("unknown CombinationIterator op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "sum_even_grandparent":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            TreeNode* root = j_tree(checked_arg(tc, 0));
+            Solution sol;
+            int res = sol.sumEvenGrandparent(root);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
     if sk == "employee_imp":
         hdr = r"""
 class Employee {
@@ -3410,6 +3889,12 @@ def build_invoke_body(spec: SolutionSpec) -> str:
         if not has_ret_size or not has_ret_cols:
             raise ValueError("C int** return missing returnSize/returnColumnSizes out-parameters")
         stmt = f"int** res = {callee}({args_str}); string out_j = to_json_int_matrix(res, ret_size, ret_col_sizes);"
+    elif spec.ret_type == "vector<bool>":
+        stmt = (
+            f"auto res = {callee}({args_str}); string out_j = \"[\"; "
+            "for (size_t i = 0; i < res.size(); i++) { if (i) out_j += \",\"; out_j += res[i] ? \"true\" : \"false\"; } "
+            "out_j += \"]\";"
+        )
     else:
         stmt = f"auto res = {callee}({args_str}); string out_j = to_json(res);"
 
@@ -3501,9 +3986,13 @@ int main() {{
 """
     if spec.lang == "cpp":
         cpp_code = rewrite_lp64_long(spec.code)
+        if spec.special_kind == "oop_1226":
+            cpp_code = cpp_code.replace("vector<mutex> mu;", "array<mutex, n> mu;")
+            cpp_code = cpp_code.replace("mu = vector<mutex>(n);", "// init array<mutex, n>")
         drv_src = f'#include "equiv_runtime.hpp"\n{extra_hdr}\n{cpp_code}\n\n{main_cpp}\n'
         c_src = ""
-        key_material = f"cpp|{cl_exe}|/std:c++20|/EHsc|/O2|{RUNTIME_HPP}|{drv_src}"
+        stack_opt = "/STACK:16777216" if spec.prob_id == 1036 else ""
+        key_material = f"cpp|{cl_exe}|/std:c++20|/EHsc|/O2|{stack_opt}|{RUNTIME_HPP}|{drv_src}" if stack_opt else f"cpp|{cl_exe}|/std:c++20|/EHsc|/O2|{RUNTIME_HPP}|{drv_src}"
     else:
         c_src = transform_c_code_for_msvc(spec.code)
         extern_decl = extra_hdr if spec.special_kind else build_c_extern_decl(spec)
@@ -3524,6 +4013,8 @@ int main() {{
 
         if spec.lang == "cpp":
             cmd = [cl_exe, "/nologo", "/std:c++20", "/EHsc", "/O2", f"/I{work_dir}", f"/Fe:{tmp_exe}", str(drv)]
+            if spec.prob_id == 1036:
+                cmd.extend(["/link", "/STACK:16777216"])
         else:
             c_file = work_dir / "sol.c"
             c_file.write_text(c_src, encoding="utf-8")
@@ -4321,6 +4812,106 @@ def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
                 continue
             raise ValueError(f"Unrecognized TimeMap op: {tok!r}")
         return out
+    if prob_id == 1032:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"query\s*\(\s*([a-zA-Z])\s*\)", tok, re.I)
+            if m:
+                out.append(["query", m.group(1)])
+                continue
+            raise ValueError(f"Unrecognized StreamChecker op: {tok!r}")
+        return out
+    if prob_id == 1146:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_set = re.fullmatch(r"set\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)", tok, re.I)
+            if m_set:
+                out.append(["set", int(m_set.group(1)), int(m_set.group(2))])
+                continue
+            if re.fullmatch(r"snap\s*\(\s*\)", tok, re.I) or tok.lower() == "snap":
+                out.append(["snap"])
+                continue
+            m_get = re.fullmatch(r"get\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)", tok, re.I)
+            if m_get:
+                out.append(["get", int(m_get.group(1)), int(m_get.group(2))])
+                continue
+            raise ValueError(f"Unrecognized SnapshotArray op: {tok!r}")
+        return out
+    if prob_id == 1157:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"query\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)", tok, re.I)
+            if m:
+                out.append(["query", int(m.group(1)), int(m.group(2)), int(m.group(3))])
+                continue
+            raise ValueError(f"Unrecognized MajorityChecker op: {tok!r}")
+        return out
+    if prob_id == 1172:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_push = re.fullmatch(r"push\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m_push:
+                out.append(["push", int(m_push.group(1))])
+                continue
+            if re.fullmatch(r"pop\s*\(\s*\)", tok, re.I) or tok.lower() == "pop":
+                out.append(["pop"])
+                continue
+            m_pas = re.fullmatch(r"popAtStack\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m_pas:
+                out.append(["popAtStack", int(m_pas.group(1))])
+                continue
+            raise ValueError(f"Unrecognized DinnerPlates op: {tok!r}")
+        return out
+    if prob_id == 1206:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"(add|search|erase)\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m:
+                out.append([m.group(1).lower(), int(m.group(2))])
+                continue
+            raise ValueError(f"Unrecognized Skiplist op: {tok!r}")
+        return out
+    if prob_id == 1261:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"find\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m:
+                out.append(["find", int(m.group(1))])
+                continue
+            raise ValueError(f"Unrecognized FindElements op: {tok!r}")
+        return out
+    if prob_id == 1286:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            if low == "next":
+                out.append(["next"])
+            elif low == "hasnext":
+                out.append(["hasNext"])
+            else:
+                raise ValueError(f"Unrecognized CombinationIterator op: {tok!r}")
+        return out
     raise ValueError(f"Unsupported OOP problem: {prob_id}")
 
 
@@ -4565,6 +5156,67 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
             raise ValueError("expected [root, ops] for #919")
         root_arr = parse_tree_str(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
         return [root_arr, parse_oop_ops(919, str(raw_args[1]))]
+    if spec.special_kind == "oop_1032":
+        if len(raw_args) != 2:
+            raise ValueError("expected [words, ops] for #1032")
+        words = json.loads(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [words, parse_oop_ops(1032, str(raw_args[1]))]
+    if spec.special_kind == "mountain_array":
+        if len(raw_args) != 2:
+            raise ValueError("expected [target, mountainArr] for #1095")
+        arr = json.loads(raw_args[1]) if isinstance(raw_args[1], str) else raw_args[1]
+        return [int(raw_args[0]), arr]
+    if spec.special_kind in ("oop_1115", "oop_1116"):
+        if len(raw_args) != 1:
+            raise ValueError(f"expected [n] for #{spec.prob_id}")
+        return [int(raw_args[0])]
+    if spec.special_kind == "oop_1117":
+        if len(raw_args) != 1:
+            raise ValueError("expected [water] for #1117")
+        return [str(raw_args[0])]
+    if spec.special_kind == "oop_1146":
+        if len(raw_args) != 2:
+            raise ValueError("expected [length, ops] for #1146")
+        return [int(raw_args[0]), parse_oop_ops(1146, str(raw_args[1]))]
+    if spec.special_kind == "oop_1157":
+        if len(raw_args) != 2:
+            raise ValueError("expected [arr, ops] for #1157")
+        arr = json.loads(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [arr, parse_oop_ops(1157, str(raw_args[1]))]
+    if spec.special_kind == "oop_1172":
+        if len(raw_args) != 2:
+            raise ValueError("expected [capacity, ops] for #1172")
+        return [int(raw_args[0]), parse_oop_ops(1172, str(raw_args[1]))]
+    if spec.special_kind == "can_make_pali":
+        if len(raw_args) != 2:
+            raise ValueError("expected [s, queries] for #1177")
+        qs = json.loads(raw_args[1]) if isinstance(raw_args[1], str) else raw_args[1]
+        return [str(raw_args[0]), qs]
+    if spec.special_kind in ("oop_1195", "oop_1226"):
+        if len(raw_args) != 1:
+            raise ValueError(f"expected [n] for #{spec.prob_id}")
+        return [int(raw_args[0])]
+    if spec.special_kind == "oop_1206":
+        if len(raw_args) != 1:
+            raise ValueError("expected [ops] for #1206")
+        return [parse_oop_ops(1206, str(raw_args[0]))]
+    if spec.special_kind == "custom_function":
+        if len(raw_args) != 2:
+            raise ValueError("expected [function_id, z] for #1237")
+        return [int(raw_args[0]), int(raw_args[1])]
+    if spec.special_kind == "oop_1261":
+        if len(raw_args) != 2:
+            raise ValueError("expected [root, ops] for #1261")
+        root = parse_tree_str(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [root, parse_oop_ops(1261, str(raw_args[1]))]
+    if spec.special_kind == "oop_1286":
+        if len(raw_args) != 3:
+            raise ValueError("expected [characters, combinationLength, ops] for #1286")
+        return [str(raw_args[0]), int(raw_args[1]), parse_oop_ops(1286, str(raw_args[2]))]
+    if spec.special_kind == "sum_even_grandparent":
+        if len(raw_args) != 1:
+            raise ValueError("expected [root] for #1315")
+        return [parse_tree_str(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]]
     if spec.special_kind == "employee_imp":
         if len(raw_args) != 2:
             raise ValueError("expected [employees, id] for #690")
@@ -4704,7 +5356,11 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
             else:
                 adapted.append(json.loads(s))
         elif nt == "vector<char>" and isinstance(val, str):
-            adapted.append(list(val))
+            s = val.strip()
+            if s.startswith("["):
+                adapted.append([str(x) for x in json.loads(s)])
+            else:
+                adapted.append(list(val))
         elif nt == "vector<string>" and isinstance(val, str):
             s = val.strip()
             if not s:
@@ -4800,6 +5456,10 @@ def validate_explicit_result(val: Any, target_type: str) -> tuple[bool, Any, str
         if isinstance(val, list) and all(x is None or isinstance(x, str) for x in val):
             return True, list(val), ""
         return False, None, f"expected array of str|null, got {val!r}"
+    if t == "oop_results_mixed":
+        if isinstance(val, list) and all(x is None or isinstance(x, (str, bool)) for x in val):
+            return True, list(val), ""
+        return False, None, f"expected array of str|bool|null, got {val!r}"
     if t == "int":
         if is_exact_int(val) and INT32_MIN <= val <= INT32_MAX:
             return True, val, ""
@@ -4886,6 +5546,10 @@ def validate_explicit_result(val: Any, target_type: str) -> tuple[bool, Any, str
                 return False, None, err
             norm_trees.append(tree)
         return True, norm_trees, ""
+    if t == "vector<bool>":
+        if isinstance(val, list) and all(isinstance(x, bool) for x in val):
+            return True, list(val), ""
+        return False, None, f"expected boolean array, got {val!r}"
     if t == "vector<string>":
         if isinstance(val, list) and all(isinstance(x, str) for x in val):
             return True, list(val), ""
@@ -5061,7 +5725,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
     if ret_type == "double":
         if not (is_finite_number(cpp_val) and is_finite_number(js_val)):
             return False
-        tol = 1e-6 if prob_id in (643, 688, 808, 812, 813, 837, 857, 963) else 1e-9
+        tol = 1e-6 if prob_id in (643, 688, 808, 812, 813, 837, 857, 963, 1227) else 1e-9
         return math.isclose(float(cpp_val), float(js_val), rel_tol=tol, abs_tol=tol)
 
     if prob_id == 5:
@@ -5154,7 +5818,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
                 return False
         return True
 
-    if prob_id in (95, 652, 894):
+    if prob_id in (95, 652, 894, 1110):
         c_ok, c_trees, _ = validate_explicit_result(cpp_val, "vector<TreeNode*>")
         j_ok, j_trees, _ = validate_explicit_result(js_val, "vector<TreeNode*>")
         if not c_ok or not j_ok:
@@ -5249,7 +5913,8 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         146, 155, 173, 208, 211, 225, 232, 284, 460,
         622, 641, 676, 677,
         703, 705, 706, 707, 715, 729, 731, 732,
-        855, 895, 900, 901, 911, 919, 933, 981,
+        855, 895, 900, 901, 911, 919, 933, 981, 1032, 1146,
+        1157, 1172, 1206, 1261, 1286,
     ):
         if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
             return False
@@ -5538,6 +6203,347 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             and Counter(js_val) == want and "aaa" not in js_val and "bbb" not in js_val
         )
 
+    if prob_id == 1002:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 1030:
+        rows, cols, r0, c0 = int(args[0]), int(args[1]), int(args[2]), int(args[3])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        expected_cells = {(r, c) for r in range(rows) for c in range(cols)}
+        def _valid_dist_order(arr: list[list[int]]) -> bool:
+            if len(arr) != rows * cols or not all(len(p) == 2 for p in arr):
+                return False
+            if {(p[0], p[1]) for p in arr} != expected_cells:
+                return False
+            dists = [abs(p[0] - r0) + abs(p[1] - c0) for p in arr]
+            return all(dists[i] <= dists[i + 1] for i in range(len(dists) - 1))
+        return _valid_dist_order(c_arr) and _valid_dist_order(j_arr)
+
+    if prob_id == 1042:
+        n, paths = int(args[0]), args[1]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        def _valid_coloring(arr: list[int]) -> bool:
+            if len(arr) != n or not all(is_exact_int(x) and 1 <= x <= 4 for x in arr):
+                return False
+            return all(arr[u - 1] != arr[v - 1] for u, v in paths)
+        return _valid_coloring(c_arr) and _valid_coloring(j_arr)
+
+    if prob_id == 1044:
+        s = str(args[0])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if len(js_val) != len(cpp_val):
+            return False
+        def _is_dup(sub: str) -> bool:
+            if sub == "":
+                return True
+            pos = s.find(sub)
+            return pos != -1 and s.find(sub, pos + 1) != -1
+        return _is_dup(cpp_val) and _is_dup(js_val)
+
+    if prob_id == 1054:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        want = Counter(args[0])
+        def _valid_barcodes(arr: list[int]) -> bool:
+            return Counter(arr) == want and all(arr[i] != arr[i + 1] for i in range(len(arr) - 1))
+        return _valid_barcodes(c_arr) and _valid_barcodes(j_arr)
+
+    if prob_id == 1092:
+        s1, s2 = str(args[0]), str(args[1])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if len(js_val) != len(cpp_val):
+            return False
+        def _is_subseq(sub: str, sup: str) -> bool:
+            it = iter(sup)
+            return all(ch in it for ch in sub)
+        return _is_subseq(s1, cpp_val) and _is_subseq(s2, cpp_val) and _is_subseq(s1, js_val) and _is_subseq(s2, js_val)
+
+    if prob_id == 1111:
+        seq = str(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        def _split_depth(arr: list[int]) -> int | None:
+            if len(arr) != len(seq) or not all(is_exact_int(x) and x in (0, 1) for x in arr):
+                return None
+            da = db = ma = mb = 0
+            for ch, b in zip(seq, arr):
+                if b == 0:
+                    da += 1 if ch == "(" else -1
+                    if da < 0: return None
+                    ma = max(ma, da)
+                else:
+                    db += 1 if ch == "(" else -1
+                    if db < 0: return None
+                    mb = max(mb, db)
+            if da != 0 or db != 0:
+                return None
+            return max(ma, mb)
+        cd, jd = _split_depth(c_arr), _split_depth(j_arr)
+        return cd is not None and jd is not None and cd == jd
+
+    if prob_id == 1117:
+        water = str(args[0])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if len(cpp_val) != len(water) or len(js_val) != len(water) or len(water) % 3 != 0:
+            return False
+        def _valid_h2o(out: str) -> bool:
+            return all(Counter(out[i:i + 3]) == {"H": 2, "O": 1} for i in range(0, len(out), 3))
+        return _valid_h2o(cpp_val) and _valid_h2o(js_val)
+
+    if prob_id == 1125:
+        req_skills, people = set(args[0]), args[1]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok or len(c_arr) != len(j_arr):
+            return False
+        def _valid_team(arr: list[int]) -> bool:
+            if len(set(arr)) != len(arr):
+                return False
+            covered: set[str] = set()
+            for idx in arr:
+                if not is_exact_int(idx) or not (0 <= idx < len(people)):
+                    return False
+                covered.update(people[idx])
+            return req_skills.issubset(covered)
+        return _valid_team(c_arr) and _valid_team(j_arr)
+
+    if prob_id == 1138:
+        target = str(args[0])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if len(js_val) != len(cpp_val):
+            return False
+        def _sim_board(path: str) -> str | None:
+            r = c = 0
+            out: list[str] = []
+            for ch in path:
+                if ch == "U": r -= 1
+                elif ch == "D": r += 1
+                elif ch == "L": c -= 1
+                elif ch == "R": c += 1
+                elif ch == "!": out.append(chr(ord("a") + r * 5 + c)); continue
+                else: return None
+                if not ((0 <= r <= 4 and 0 <= c <= 4) or (r == 5 and c == 0)):
+                    return None
+            return "".join(out)
+        return _sim_board(cpp_val) == target and _sim_board(js_val) == target
+
+    if prob_id in (1169, 1233):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 1171:
+        head = list(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        def _has_zero_subarray(arr: list[int]) -> bool:
+            seen = {0}
+            s = 0
+            for v in arr:
+                s += v
+                if s in seen:
+                    return True
+                seen.add(s)
+            return False
+        def _can_delete_zero(arr: list[int]) -> bool:
+            if _has_zero_subarray(arr):
+                return False
+            n, m = len(head), len(arr)
+            pref = [0] * (n + 1)
+            for i, v in enumerate(head):
+                pref[i + 1] = pref[i] + v
+            dp = [[False] * (m + 1) for _ in range(n + 1)]
+            dp[0][0] = True
+            for i in range(n):
+                for j in range(m + 1):
+                    if not dp[i][j]:
+                        continue
+                    if j < m and head[i] == arr[j]:
+                        dp[i + 1][j + 1] = True
+                    for k in range(i + 1, n + 1):
+                        if pref[k] == pref[i]:
+                            dp[k][j] = True
+            return dp[n][m]
+        return _can_delete_zero(c_arr) and _can_delete_zero(j_arr)
+
+    if prob_id == 1192:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(sorted(e) for e in c_arr) == sorted(sorted(e) for e in j_arr)
+
+    if prob_id == 1203:
+        n, m, group, before_items = int(args[0]), int(args[1]), args[2], args[3]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        if len(c_arr) == 0:
+            return len(j_arr) == 0
+        def _valid_order(arr: list[int]) -> bool:
+            if len(arr) != n or set(arr) != set(range(n)):
+                return False
+            pos = {item: idx for idx, item in enumerate(arr)}
+            for u, befores in enumerate(before_items):
+                for b in befores:
+                    if pos[b] >= pos[u]:
+                        return False
+            seen_closed: set[int] = set()
+            prev_g = -1
+            for item in arr:
+                g = group[item]
+                if g != prev_g:
+                    if prev_g != -1:
+                        seen_closed.add(prev_g)
+                    if g != -1 and g in seen_closed:
+                        return False
+                    prev_g = g
+            return True
+        return _valid_order(c_arr) and _valid_order(j_arr)
+
+    if prob_id in (1222, 1237):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 1226:
+        n = int(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        def _valid_dining(ops: list[list[int]]) -> bool:
+            if len(ops) != 25 * n or not all(len(o) == 3 for o in ops):
+                return False
+            fork_owner = [-1] * 5
+            holding: list[set[int]] = [set() for _ in range(5)]
+            ate = [0] * 5
+            for p, fork, act in ops:
+                if not (is_exact_int(p) and 0 <= p < 5 and is_exact_int(fork) and is_exact_int(act)):
+                    return False
+                fidx = p if fork == 1 else ((p + 1) % 5 if fork == 2 else -1)
+                if act == 1 and fidx != -1:
+                    if fork_owner[fidx] != -1:
+                        return False
+                    fork_owner[fidx] = p
+                    holding[p].add(fidx)
+                elif act == 2 and fidx != -1:
+                    if fork_owner[fidx] != p:
+                        return False
+                    fork_owner[fidx] = -1
+                    holding[p].discard(fidx)
+                elif act == 3 and fork == 0:
+                    if p not in holding[p] or ((p + 1) % 5) not in holding[p]:
+                        return False
+                    ate[p] += 1
+                else:
+                    return False
+            return all(o == -1 for o in fork_owner) and all(c == n for c in ate)
+        return _valid_dining(c_arr) and _valid_dining(j_arr)
+
+    if prob_id == 1238:
+        n, start = int(args[0]), int(args[1])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        size = 1 << n
+        def _valid_perm(arr: list[int]) -> bool:
+            if len(arr) != size or arr[0] != start or set(arr) != set(range(size)):
+                return False
+            for i in range(size):
+                diff = arr[i] ^ arr[(i + 1) % size]
+                if diff <= 0 or (diff & (diff - 1)) != 0:
+                    return False
+            return True
+        return _valid_perm(c_arr) and _valid_perm(j_arr)
+
+    if prob_id == 1249:
+        s = str(args[0])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if len(js_val) != len(cpp_val):
+            return False
+        def _valid_parens(out: str) -> bool:
+            it = iter(s)
+            if not all(ch in it for ch in out):
+                return False
+            d = 0
+            for ch in out:
+                if ch == "(": d += 1
+                elif ch == ")":
+                    d -= 1
+                    if d < 0: return False
+            return d == 0
+        return _valid_parens(cpp_val) and _valid_parens(js_val)
+
+    if prob_id == 1253:
+        upper, lower, colsum = int(args[0]), int(args[1]), args[2]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        if len(c_arr) == 0:
+            return len(j_arr) == 0
+        n = len(colsum)
+        def _valid_mat(mat: list[list[int]]) -> bool:
+            if len(mat) != 2 or len(mat[0]) != n or len(mat[1]) != n:
+                return False
+            if not all(v in (0, 1) for row in mat for v in row):
+                return False
+            return sum(mat[0]) == upper and sum(mat[1]) == lower and all(mat[0][i] + mat[1][i] == colsum[i] for i in range(n))
+        return _valid_mat(c_arr) and _valid_mat(j_arr)
+
+    if prob_id == 1282:
+        gs = args[0]
+        n = len(gs)
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        def _valid_groups(groups: list[list[int]]) -> bool:
+            flat = [x for g in groups for x in g]
+            if len(flat) != n or set(flat) != set(range(n)):
+                return False
+            return all(len(g) == gs[x] for g in groups for x in g)
+        return _valid_groups(c_arr) and _valid_groups(j_arr)
+
+    if prob_id == 1304:
+        n = int(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        return (
+            len(c_arr) == n and len(set(c_arr)) == n and sum(c_arr) == 0
+            and len(j_arr) == n and len(set(j_arr)) == n and sum(j_arr) == 0
+        )
+
     if prob_id in (160, 235, 236):
         if cpp_val is None or js_val is None:
             return cpp_val is js_val
@@ -5582,7 +6588,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<double>")
         if not c_ok or not j_ok or len(c_arr) != len(j_arr):
             return False
-        tol = 1e-6 if prob_id in (399, 480, 637) else 1e-9
+        tol = 1e-6 if prob_id in (399, 480, 637, 1093) else 1e-9
         return all(math.isclose(a, b, rel_tol=tol, abs_tol=tol) for a, b in zip(c_arr, j_arr))
 
     if prob_id == 301:
@@ -6158,6 +7164,82 @@ def run_self_tests() -> int:
     assert compare_results(984, "string", [4, 1], "aabaa", "aabaa") is True
     assert compare_results(984, "string", [4, 1], "aabaa", "aaaba") is False
     assert compare_results(984, "string", [4, 1], "aabaa", "abaaa") is False
+    # 22. #1001-#1052 extensions
+    assert validate_explicit_result([True, False, True], "vector<bool>") == (True, [True, False, True], "")
+    assert validate_explicit_result([1, 0], "vector<bool>")[0] is False
+    assert parse_oop_ops(1032, "query(a); query(b); query(c)") == [["query", "a"], ["query", "b"], ["query", "c"]]
+    assert compare_results(1032, "oop_results", [], [False, False, True], [False, False, True]) is True
+    assert compare_results(1032, "oop_results", [], [False, False, True], [False, True, True]) is False
+    assert compare_results(1002, "vector<string>", [], ["e", "l", "l"], ["l", "e", "l"]) is True
+    assert compare_results(1002, "vector<string>", [], ["e", "l", "l"], ["e", "l"]) is False
+    assert compare_results(1030, "vector<vector<int>>", [2, 2, 0, 1], [[0, 1], [0, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 0], [1, 0]]) is True
+    assert compare_results(1030, "vector<vector<int>>", [2, 2, 0, 1], [[0, 1], [0, 0], [1, 1], [1, 0]], [[1, 0], [0, 1], [0, 0], [1, 1]]) is False
+    assert compare_results(1042, "vector<int>", [3, [[1, 2], [2, 3], [3, 1]]], [1, 2, 3], [4, 2, 1]) is True
+    assert compare_results(1042, "vector<int>", [3, [[1, 2], [2, 3], [3, 1]]], [1, 2, 3], [1, 1, 2]) is False
+    assert compare_results(1042, "vector<int>", [3, [[1, 2]]], [1, 2, 1], [1, 5, 1]) is False
+    assert compare_results(1044, "string", ["banana"], "ana", "ana") is True
+    assert compare_results(1044, "string", ["abab"], "ab", "ab") is True
+    assert compare_results(1044, "string", ["banana"], "ana", "ban") is False
+    assert compare_results(1044, "string", ["banana"], "ana", "an") is False
+    # 23. #1053-#1156 extensions
+    assert parse_oop_ops(1146, "set(0,5); snap(); set(0,6); get(0,0)") == [
+        ["set", 0, 5], ["snap"], ["set", 0, 6], ["get", 0, 0],
+    ]
+    assert compare_results(1146, "oop_results", [], [None, 0, None, 5], [None, 0, None, 5]) is True
+    assert compare_results(1146, "oop_results", [], [None, 0, None, 5], [None, 0, None, 6]) is False
+    assert compare_results(1054, "vector<int>", [[1, 1, 1, 2, 2, 2]], [2, 1, 2, 1, 2, 1], [1, 2, 1, 2, 1, 2]) is True
+    assert compare_results(1054, "vector<int>", [[1, 1, 1, 2, 2, 2]], [2, 1, 2, 1, 2, 1], [1, 1, 2, 2, 1, 2]) is False
+    assert compare_results(1092, "string", ["abac", "cab"], "cabac", "cabac") is True
+    assert compare_results(1092, "string", ["abac", "cab"], "cabac", "abacb") is False
+    assert compare_results(1093, "vector<double>", [], [1.0, 3.0, 2.0, 2.0, 2.0], [1.0, 3.0, 2.0000001, 2.0, 2.0]) is True
+    assert compare_results(1093, "vector<double>", [], [1.0, 3.0, 2.0, 2.0, 2.0], [1.0, 3.0, 2.5, 2.0, 2.0]) is False
+    assert compare_results(1110, "vector<TreeNode*>", [], [[1, 2], [4]], [[4], [1, 2]]) is True
+    assert compare_results(1111, "vector<int>", ["(()())"], [0, 1, 1, 1, 1, 0], [1, 0, 0, 0, 0, 1]) is True
+    assert compare_results(1111, "vector<int>", ["(()())"], [0, 1, 1, 1, 1, 0], [0, 0, 0, 0, 0, 0]) is False
+    assert compare_results(1117, "string", ["OOHHHH"], "HHOOHH", "OOOHHH") is False
+    assert compare_results(1117, "string", ["OOHHHH"], "HHOOHH", "HOHHHO") is True
+    assert compare_results(1125, "vector<int>", [["java", "nodejs", "reactjs"], [["java"], ["nodejs"], ["nodejs", "reactjs"]]], [0, 2], [2, 0]) is True
+    assert compare_results(1125, "vector<int>", [["java", "nodejs", "reactjs"], [["java"], ["nodejs"], ["nodejs", "reactjs"]]], [0, 2], [0, 1]) is False
+    assert compare_results(1138, "string", ["az"], "!DDDDD!", "!DDDDD!") is True
+    assert compare_results(1138, "string", ["az"], "!DDDDD!", "!DRDDDL!") is False
+    # 24. #1157-#1248 extensions
+    assert parse_oop_ops(1157, "query(0,5,4); query(0,3,3)") == [["query", 0, 5, 4], ["query", 0, 3, 3]]
+    assert parse_oop_ops(1172, "push(1); pop(); popAtStack(0)") == [["push", 1], ["pop"], ["popAtStack", 0]]
+    assert parse_oop_ops(1206, "add(1); search(1); erase(1)") == [["add", 1], ["search", 1], ["erase", 1]]
+    assert compare_results(1157, "oop_results", [], [1, -1], [1, -1]) is True
+    assert compare_results(1172, "oop_results", [], [None, 1, -1], [None, 1, -1]) is True
+    assert compare_results(1206, "oop_results", [], [None, True, True], [None, True, False]) is False
+    assert compare_results(1169, "vector<string>", [], ["a", "b"], ["b", "a"]) is True
+    assert compare_results(1171, "vector<int>", [[1, 2, -3, 3, 1]], [3, 1], [3, 1]) is True
+    assert compare_results(1171, "vector<int>", [[1, 2, -3, 3, 1]], [3, 1], [1, 2, -3, 3, 1]) is False
+    assert compare_results(1192, "vector<vector<int>>", [], [[1, 3]], [[3, 1]]) is True
+    assert compare_results(1192, "vector<vector<int>>", [], [[1, 3]], [[1, 2]]) is False
+    assert compare_results(1203, "vector<int>", [4, 2, [0, 0, 1, 1], [[], [0], [], [2]]], [0, 1, 2, 3], [2, 3, 0, 1]) is True
+    assert compare_results(1203, "vector<int>", [4, 2, [0, 0, 1, 1], [[], [0], [], [2]]], [0, 1, 2, 3], [0, 2, 1, 3]) is False
+    assert compare_results(1222, "vector<vector<int>>", [], [[0, 1], [1, 0]], [[1, 0], [0, 1]]) is True
+    assert compare_results(1233, "vector<string>", [], ["/a", "/c/d"], ["/c/d", "/a"]) is True
+    assert compare_results(1237, "vector<vector<int>>", [], [[1, 4], [2, 3]], [[2, 3], [1, 4]]) is True
+    assert compare_results(1238, "vector<int>", [2, 3], [3, 2, 0, 1], [3, 1, 0, 2]) is True
+    assert compare_results(1238, "vector<int>", [2, 3], [3, 2, 0, 1], [3, 0, 2, 1]) is False
+    _dp_ok = [op for p in range(5) for op in ([p, 1, 1], [p, 2, 1], [p, 0, 3], [p, 1, 2], [p, 2, 2])]
+    assert compare_results(1226, "vector<vector<int>>", [1], _dp_ok, _dp_ok) is True
+    assert compare_results(1226, "vector<vector<int>>", [1], _dp_ok, [[0, 0, 3]] + _dp_ok[1:]) is False
+    # 25. #1249-#1316 extensions
+    assert validate_explicit_result(["ab", True, False, None], "oop_results_mixed")[0] is True
+    assert validate_explicit_result([123], "oop_results_mixed")[0] is False
+    assert parse_oop_ops(1261, "find(1); find(5)") == [["find", 1], ["find", 5]]
+    assert parse_oop_ops(1286, "next(); hasNext()") == [["next"], ["hasNext"]]
+    assert compare_results(1261, "oop_results", [], [False, True], [False, True]) is True
+    assert compare_results(1286, "oop_results_mixed", [], ["ab", True], ["ab", True]) is True
+    assert compare_results(1286, "oop_results_mixed", [], ["ab", True], ["ab", False]) is False
+    assert compare_results(1249, "string", ["a)b(c)d"], "ab(c)d", "ab(c)d") is True
+    assert compare_results(1249, "string", ["a)b(c)d"], "ab(c)d", "a)b(cd") is False
+    assert compare_results(1253, "vector<vector<int>>", [2, 1, [1, 1, 1]], [[1, 1, 0], [0, 0, 1]], [[1, 0, 1], [0, 1, 0]]) is True
+    assert compare_results(1253, "vector<vector<int>>", [2, 1, [1, 1, 1]], [[1, 1, 0], [0, 0, 1]], [[1, 1, 1], [0, 0, 0]]) is False
+    assert compare_results(1282, "vector<vector<int>>", [[2, 1, 3, 3, 3, 2]], [[1], [0, 5], [2, 3, 4]], [[0, 5], [2, 4, 3], [1]]) is True
+    assert compare_results(1282, "vector<vector<int>>", [[2, 1, 3, 3, 3, 2]], [[1], [0, 5], [2, 3, 4]], [[0, 1], [2, 3, 4], [5]]) is False
+    assert compare_results(1304, "vector<int>", [5], [-7, -1, 1, 3, 4], [-2, -1, 0, 1, 2]) is True
+    assert compare_results(1304, "vector<int>", [5], [-7, -1, 1, 3, 4], [0, 0, 0, 0, 0]) is False
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 
