@@ -54,6 +54,7 @@ OOP_PROBLEMS = {
     703: "KthLargest", 705: "MyHashSet", 706: "MyHashMap",
     707: "MyLinkedList", 710: "Solution", 715: "RangeModule",
     729: "MyCalendar", 731: "MyCalendarTwo", 732: "MyCalendarThree",
+    855: "ExamRoom", 895: "FreqStack", 900: "RLEIterator",
 }
 SPECIAL_HARNESS_PROBLEMS = {
     116, 117, 133, 138, 141, 142, 146, 155, 160, 173,
@@ -62,7 +63,8 @@ SPECIAL_HARNESS_PROBLEMS = {
     427, 429, 430, 432, 449, 460, 470, 478, 497, 519,
     528, 558, 559, 589, 590,
     622, 641, 676, 677, 690,
-    703, 705, 706, 707, 710, 715, 725, 729, 731, 732, 744,
+    703, 705, 706, 707, 710, 715, 725, 729, 731, 732, 744, 762,
+    821, 843, 855, 863, 894, 895, 900,
 }
 
 BROWSER_CANDIDATES = [
@@ -473,6 +475,16 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "split_list_parts"
             elif prob_id == 744:
                 spec.special_kind = "next_greatest_letter"
+            elif prob_id == 762:
+                spec.special_kind = "prime_set_bits"
+            elif prob_id == 821:
+                spec.special_kind = "shortest_to_char"
+            elif prob_id == 843:
+                spec.special_kind = "guess_word"
+            elif prob_id == 863:
+                spec.special_kind = "distance_k_tree"
+            elif prob_id == 894:
+                spec.special_kind = "all_possible_fbt"
             specs.append(spec)
         elif lang == "c" and prob_id == 622 and "myCircularQueueCreate" in body:
             specs.append(
@@ -1162,12 +1174,23 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         "oop_622", "oop_622_c", "oop_641", "oop_676", "oop_677",
         "oop_703", "oop_705", "oop_706", "oop_707", "oop_710",
         "oop_715", "oop_729", "oop_731", "oop_732",
+        "oop_855", "oop_895", "oop_900",
     ):
         return "oop_results"
+    if spec.special_kind == "guess_word":
+        return "vector<string>"
+    if spec.special_kind == "distance_k_tree":
+        return "vector<int>"
+    if spec.special_kind == "all_possible_fbt":
+        return "vector<TreeNode*>"
     if spec.special_kind == "split_list_parts":
         return "vector<vector<int>>"
     if spec.special_kind == "next_greatest_letter":
         return "char"
+    if spec.special_kind == "prime_set_bits":
+        return "int"
+    if spec.special_kind == "shortest_to_char":
+        return "vector<int>"
     if spec.special_kind == "employee_imp":
         return "int"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
@@ -2921,6 +2944,230 @@ void myCircularQueueFree(MyCircularQueue* obj);
 """
         return "", inv
 
+    if sk == "prime_set_bits":
+        hdr = r"""
+#ifdef _MSC_VER
+#include <intrin.h>
+static inline int __builtin_popcount(unsigned int x) { return (int)__popcnt(x); }
+#endif
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int left = j_int(checked_arg(tc, 0));
+            int right = j_int(checked_arg(tc, 1));
+            Solution sol;
+            int ans = sol.countPrimeSetBits(left, right);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(ans) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "shortest_to_char":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            string s = j_str(checked_arg(tc, 0));
+            string cs = j_str(checked_arg(tc, 1));
+            if (cs.empty()) throw runtime_error("empty target char");
+            Solution sol;
+            vector<int> ans = sol.shortestToChar(s, cs[0]);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(ans) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "guess_word":
+        hdr = r"""
+class Master {
+    string secret_;
+public:
+    vector<string> guesses;
+    explicit Master(const string& secret) : secret_(secret) {}
+    int guess(string word) {
+        guesses.push_back(word);
+        int matches = 0;
+        for (size_t i = 0; i < min(word.size(), secret_.size()); ++i)
+            if (word[i] == secret_[i]) ++matches;
+        return matches;
+    }
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            string secret = j_str(checked_arg(tc, 0));
+            vector<string> words = j_vs(checked_arg(tc, 1));
+            Master master(secret);
+            Solution sol;
+            sol.findSecretWord(words, master);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(master.guesses) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_855":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            ExamRoom er(n);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "seat") out_j += to_string(er.seat());
+                else if (name == "leave") { er.leave(j_int(op.arr[1])); out_j += "null"; }
+                else throw runtime_error("unknown ExamRoom op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "distance_k_tree":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 3) throw runtime_error("arity mismatch");
+            TreeNode* root = j_tree(checked_arg(tc, 0));
+            int targetVal = j_int(checked_arg(tc, 1));
+            int k = j_int(checked_arg(tc, 2));
+            TreeNode* targetNode = nullptr;
+            function<void(TreeNode*)> find_t = [&](TreeNode* node) {
+                if (!node || targetNode) return;
+                if (node->val == targetVal) { targetNode = node; return; }
+                find_t(node->left);
+                find_t(node->right);
+            };
+            find_t(root);
+            if (!targetNode) throw runtime_error("target node not found");
+            Solution sol;
+            vector<int> ans = sol.distanceK(root, targetNode, k);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(ans) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_895":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            FreqStack fs;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "push") { fs.push(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "pop") out_j += to_string(fs.pop());
+                else throw runtime_error("unknown FreqStack op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_900":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<int> enc = j_vi(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            RLEIterator it(enc);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "next") out_j += to_string(it.next(j_int(op.arr[1])));
+                else throw runtime_error("unknown RLEIterator op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "all_possible_fbt":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            Solution sol;
+            vector<TreeNode*> trees = sol.allPossibleFBT(n);
+            auto ser_dag_tree = [](TreeNode* root) -> string {
+                if (!root) return "[]";
+                vector<string> out;
+                queue<TreeNode*> q;
+                q.push(root);
+                while (!q.empty()) {
+                    if (out.size() > 2000) throw runtime_error("tree serialization exceeded limit");
+                    TreeNode* cur = q.front(); q.pop();
+                    if (!cur) { out.push_back("null"); continue; }
+                    out.push_back(to_string(cur->val));
+                    q.push(cur->left);
+                    q.push(cur->right);
+                }
+                while (!out.empty() && out.back() == "null") out.pop_back();
+                string s = "[";
+                for (size_t i = 0; i < out.size(); ++i) {
+                    if (i) s += ",";
+                    s += out[i];
+                }
+                s += "]";
+                return s;
+            };
+            string out_j = "[";
+            for (size_t i = 0; i < trees.size(); ++i) {
+                if (i) out_j += ",";
+                out_j += ser_dag_tree(trees[i]);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
     if sk == "employee_imp":
         hdr = r"""
 class Employee {
@@ -3820,6 +4067,51 @@ def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
                 continue
             raise ValueError(f"Unrecognized MyCalendar op: {tok!r}")
         return out
+    if prob_id == 855:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            if tok.replace("(", "").replace(")", "").strip().lower() == "seat":
+                out.append(["seat"])
+                continue
+            m = re.fullmatch(r"leave\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m:
+                val = m.group(1) if m.group(1) is not None else m.group(2)
+                out.append(["leave", int(val)])
+                continue
+            raise ValueError(f"Unrecognized ExamRoom op: {tok!r}")
+        return out
+    if prob_id == 895:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"push\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m:
+                val = m.group(1) if m.group(1) is not None else m.group(2)
+                out.append(["push", int(val)])
+                continue
+            if tok.replace("(", "").replace(")", "").strip().lower() == "pop":
+                out.append(["pop"])
+                continue
+            raise ValueError(f"Unrecognized FreqStack op: {tok!r}")
+        return out
+    if prob_id == 900:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m = re.fullmatch(r"next\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m:
+                val = m.group(1) if m.group(1) is not None else m.group(2)
+                out.append(["next", int(val)])
+                continue
+            raise ValueError(f"Unrecognized RLEIterator op: {tok!r}")
+        return out
     raise ValueError(f"Unsupported OOP problem: {prob_id}")
 
 
@@ -4022,6 +4314,33 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
             raise ValueError("expected [letters, target] for #744")
         letters = json.loads(raw_args[0]) if isinstance(raw_args[0], str) and raw_args[0].strip().startswith("[") else raw_args[0]
         return [letters, str(raw_args[1])]
+    if spec.special_kind == "shortest_to_char":
+        if len(raw_args) != 2:
+            raise ValueError("expected [s, c] for #821")
+        return [str(raw_args[0]), str(raw_args[1])]
+    if spec.special_kind == "guess_word":
+        if len(raw_args) != 2:
+            raise ValueError("expected [secret, words] for #843")
+        words = json.loads(raw_args[1]) if isinstance(raw_args[1], str) else raw_args[1]
+        return [str(raw_args[0]), words]
+    if spec.special_kind == "oop_855":
+        if len(raw_args) != 2:
+            raise ValueError("expected [n, ops] for #855")
+        return [int(raw_args[0]), parse_oop_ops(855, str(raw_args[1]))]
+    if spec.special_kind == "distance_k_tree":
+        if len(raw_args) != 3:
+            raise ValueError("expected [root, target, k] for #863")
+        root_arr = parse_tree_str(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [root_arr, int(raw_args[1]), int(raw_args[2])]
+    if spec.special_kind == "oop_895":
+        if len(raw_args) != 1:
+            raise ValueError("expected [ops] for #895")
+        return [parse_oop_ops(895, str(raw_args[0]))]
+    if spec.special_kind == "oop_900":
+        if len(raw_args) != 2:
+            raise ValueError("expected [encoding, ops] for #900")
+        enc = json.loads(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [enc, parse_oop_ops(900, str(raw_args[1]))]
     if spec.special_kind == "employee_imp":
         if len(raw_args) != 2:
             raise ValueError("expected [employees, id] for #690")
@@ -4180,6 +4499,22 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                         t = t[1:-1]
                     toks.append(t)
                 adapted.append(toks)
+        elif nt == "vector<int>" and isinstance(val, str):
+            s = val.strip()
+            if not s:
+                adapted.append([])
+            elif s.startswith("["):
+                adapted.append(json.loads(s))
+            else:
+                adapted.append([int(x.strip()) for x in s.split(",") if x.strip()])
+        elif nt == "ListNode*" and isinstance(val, str):
+            s = val.strip()
+            if not s:
+                adapted.append([])
+            elif s.startswith("["):
+                adapted.append(json.loads(s))
+            else:
+                adapted.append([int(x.strip()) for x in s.split(",") if x.strip()])
         elif nt == "TreeNode*" and isinstance(val, str):
             adapted.append(parse_tree_str(val))
         else:
@@ -4502,7 +4837,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
     if ret_type == "double":
         if not (is_finite_number(cpp_val) and is_finite_number(js_val)):
             return False
-        tol = 1e-6 if prob_id in (643, 688) else 1e-9
+        tol = 1e-6 if prob_id in (643, 688, 808, 812, 813, 837, 857) else 1e-9
         return math.isclose(float(cpp_val), float(js_val), rel_tol=tol, abs_tol=tol)
 
     if prob_id == 5:
@@ -4595,7 +4930,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
                 return False
         return True
 
-    if prob_id in (95, 652):
+    if prob_id in (95, 652, 894):
         c_ok, c_trees, _ = validate_explicit_result(cpp_val, "vector<TreeNode*>")
         j_ok, j_trees, _ = validate_explicit_result(js_val, "vector<TreeNode*>")
         if not c_ok or not j_ok:
@@ -4690,6 +5025,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         146, 155, 173, 208, 211, 225, 232, 284, 460,
         622, 641, 676, 677,
         703, 705, 706, 707, 715, 729, 731, 732,
+        855, 895, 900,
     ):
         if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
             return False
@@ -4712,6 +5048,147 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         if not c_ok or not j_ok:
             return False
         return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 753:
+        n, k = int(args[0]), int(args[1])
+        target_len = (k ** n) + n - 1
+        valid_digits = {chr(ord("0") + d) for d in range(k)}
+        def _valid_debruijn(s: Any) -> bool:
+            if not isinstance(s, str) or len(s) != target_len:
+                return False
+            if any(ch not in valid_digits for ch in s):
+                return False
+            seen = {s[i : i + n] for i in range(len(s) - n + 1)}
+            return len(seen) == (k ** n)
+        return _valid_debruijn(cpp_val) and _valid_debruijn(js_val)
+
+    if prob_id == 767:
+        s = str(args[0])
+        if not isinstance(cpp_val, str) or not isinstance(js_val, str):
+            return False
+        if cpp_val == "":
+            return js_val == ""
+        def _valid_reorg(t: str) -> bool:
+            return Counter(t) == Counter(s) and all(t[i] != t[i + 1] for i in range(len(t) - 1))
+        return _valid_reorg(cpp_val) and _valid_reorg(js_val)
+
+    if prob_id == 784:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id in (811, 816):
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 791:
+        order, s = str(args[0]), str(args[1])
+        rank = {ch: i for i, ch in enumerate(order)}
+        def _valid_custom(t: Any) -> bool:
+            if not isinstance(t, str) or Counter(t) != Counter(s):
+                return False
+            seq = [rank[ch] for ch in t if ch in rank]
+            return all(seq[i] <= seq[i + 1] for i in range(len(seq) - 1))
+        return _valid_custom(cpp_val) and _valid_custom(js_val)
+
+    if prob_id == 797:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<int>>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<int>>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 842:
+        num = str(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        if len(c_arr) == 0:
+            return len(j_arr) == 0
+        if len(j_arr) < 3:
+            return False
+        if any(x < 0 or x > INT32_MAX for x in j_arr):
+            return False
+        if "".join(str(x) for x in j_arr) != num:
+            return False
+        return all(j_arr[i] == j_arr[i - 1] + j_arr[i - 2] for i in range(2, len(j_arr)))
+
+    if prob_id == 863:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 870:
+        nums1, nums2 = args[0], args[1]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok or len(j_arr) != len(nums2):
+            return False
+        if Counter(j_arr) != Counter(nums1):
+            return False
+        c_adv = sum(1 for a, b in zip(c_arr, nums2) if a > b)
+        j_adv = sum(1 for a, b in zip(j_arr, nums2) if a > b)
+        return c_adv == j_adv
+
+    if prob_id == 884:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
+        if not c_ok or not j_ok:
+            return False
+        return sorted(c_arr) == sorted(j_arr)
+
+    if prob_id == 888:
+        alice, bob = args[0], args[1]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok or len(j_arr) != 2:
+            return False
+        a, b = j_arr[0], j_arr[1]
+        return a in alice and b in bob and sum(alice) - a + b == sum(bob) - b + a
+
+    if prob_id == 889:
+        preorder, postorder = args[0], args[1]
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "TreeNode*")
+        if not j_ok:
+            return False
+        if not j_arr or j_arr[0] is None:
+            return len(preorder) == 0 and len(postorder) == 0
+        # Rebuild binary tree from level-order array and verify preorder & postorder
+        nodes: list[dict[str, Any]] = [{"v": j_arr[0], "l": None, "r": None}]
+        q_idx = 0
+        i = 1
+        while q_idx < len(nodes) and i < len(j_arr):
+            cur = nodes[q_idx]
+            q_idx += 1
+            if j_arr[i] is not None:
+                ln = {"v": j_arr[i], "l": None, "r": None}
+                cur["l"] = ln
+                nodes.append(ln)
+            i += 1
+            if i < len(j_arr) and j_arr[i] is not None:
+                rn = {"v": j_arr[i], "l": None, "r": None}
+                cur["r"] = rn
+                nodes.append(rn)
+            i += 1
+        got_pre: list[int] = []
+        got_post: list[int] = []
+        def _walk(node: dict[str, Any] | None) -> None:
+            if node is None:
+                return
+            got_pre.append(node["v"])
+            _walk(node["l"])
+            _walk(node["r"])
+            got_post.append(node["v"])
+        _walk(nodes[0])
+        return got_pre == preorder and got_post == postorder
 
     if prob_id in (160, 235, 236):
         if cpp_val is None or js_val is None:
@@ -5267,6 +5744,36 @@ def run_self_tests() -> int:
     assert compare_results(710, "oop_results", [5, [1, 3], [["pick"], ["pick"]]], [0, 4], [1, 0]) is False
     assert compare_results(721, "vector<vector<string>>", [], [["Mary", "m@x"], ["John", "a@x", "b@x"]], [["John", "a@x", "b@x"], ["Mary", "m@x"]]) is True
     assert compare_results(721, "vector<vector<string>>", [], [["John", "a@x", "b@x"]], [["John", "b@x", "a@x"]]) is False
+    # 17. #753-#799 extensions
+    assert compare_results(753, "string", [2, 2], "00110", "01100") is True
+    assert compare_results(753, "string", [2, 2], "00110", "00100") is False
+    assert compare_results(767, "string", ["aab"], "aba", "aba") is True
+    assert compare_results(767, "string", ["aab"], "aba", "aab") is False
+    assert compare_results(767, "string", ["aaab"], "", "") is True
+    assert compare_results(784, "vector<string>", ["a1b2"], ["a1b2", "A1b2"], ["A1b2", "a1b2"]) is True
+    assert compare_results(791, "string", ["cba", "abcd"], "cbad", "dcba") is True
+    assert compare_results(791, "string", ["cba", "abcd"], "cbad", "abcd") is False
+    assert compare_results(797, "vector<vector<int>>", [], [[0, 1, 3], [0, 2, 3]], [[0, 2, 3], [0, 1, 3]]) is True
+    # 18. #801-#841 extensions
+    assert compare_results(811, "vector<string>", [], ["9001 com", "9001 leetcode.com"], ["9001 leetcode.com", "9001 com"]) is True
+    assert compare_results(811, "vector<string>", [], ["9001 com"], ["9002 com"]) is False
+    assert compare_results(816, "vector<string>", [], ["(1, 23)", "(12, 3)"], ["(12, 3)", "(1, 23)"]) is True
+    assert compare_results(816, "vector<string>", [], ["(1, 23)"], ["(1, 2.3)"]) is False
+    # 19. #842-#900 extensions
+    assert parse_oop_ops(855, "seat(); leave(4); seat()") == [["seat"], ["leave", 4], ["seat"]]
+    assert parse_oop_ops(895, "push(5); pop()") == [["push", 5], ["pop"]]
+    assert parse_oop_ops(900, "next(2); next(1)") == [["next", 2], ["next", 1]]
+    assert compare_results(842, "vector<int>", ["112358"], [1, 1, 2, 3, 5, 8], [1, 1, 2, 3, 5, 8]) is True
+    assert compare_results(842, "vector<int>", ["112358"], [1, 1, 2, 3, 5, 8], [11, 2, 3]) is False
+    assert compare_results(863, "vector<int>", [], [7, 4, 1], [1, 7, 4]) is True
+    assert compare_results(870, "vector<int>", [[1, 2, 10, 20], [5, 6, 7, 8]], [1, 2, 10, 20], [2, 1, 20, 10]) is True
+    assert compare_results(870, "vector<int>", [[2, 7, 11, 15], [1, 10, 4, 11]], [2, 11, 7, 15], [15, 11, 7, 2]) is False
+    assert compare_results(884, "vector<string>", [], ["sweet", "sour"], ["sour", "sweet"]) is True
+    assert compare_results(888, "vector<int>", [[1, 2, 5], [2, 4]], [5, 4], [5, 4]) is True
+    assert compare_results(888, "vector<int>", [[1, 2, 5], [2, 4]], [5, 4], [1, 2]) is False
+    assert compare_results(889, "TreeNode*", [[1, 2, 3], [2, 3, 1]], [1, 2, 3], [1, 2, 3]) is True
+    assert compare_results(889, "TreeNode*", [[1, 2, 3], [2, 3, 1]], [1, 2, 3], [1, 3, 2]) is False
+    assert compare_results(894, "vector<TreeNode*>", [], [[0, 0, 0], [0]], [[0], [0, 0, 0]]) is True
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 
