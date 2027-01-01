@@ -55,6 +55,7 @@ SPECIAL_HARNESS_PROBLEMS = {
     208, 211, 225, 232, 235, 236, 237, 278, 284, 295, 297,
     303, 304, 307, 341, 352, 355, 374, 380, 381, 382, 384, 385, 398,
     427, 429, 430, 432, 449, 460, 470, 478, 497, 519,
+    528, 558, 559,
 }
 
 BROWSER_CANDIDATES = [
@@ -449,6 +450,12 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "rand_rects"
             elif prob_id == 519:
                 spec.special_kind = "rand_flip_matrix"
+            elif prob_id == 528:
+                spec.special_kind = "rand_weight"
+            elif prob_id == 558:
+                spec.special_kind = "quad_tree_or"
+            elif prob_id == 559:
+                spec.special_kind = "nary_max_depth"
             specs.append(spec)
         elif lang == "c" and "{" in body and "}" in body:
             specs.append(parse_c_solution(prob_id, len(specs), body))
@@ -1115,6 +1122,10 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         return "TreeNode*"
     if spec.special_kind == "oop_460":
         return "oop_results"
+    if spec.special_kind in ("rand_weight", "nary_max_depth"):
+        return "int"
+    if spec.special_kind == "quad_tree_or":
+        return "quad_tree"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
         return "multi_k_nums"
     if spec.ret_type == "void":
@@ -2304,6 +2315,127 @@ static int rand7() {
 """
         return "", inv
 
+    if sk == "rand_weight":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<int> w = j_vi(checked_arg(tc, 0));
+            (void)j_int(checked_arg(tc, 1));
+            Solution sol(w);
+            int res = sol.pickIndex();
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "quad_tree_or":
+        hdr = r"""
+class Node {
+public:
+    bool val;
+    bool isLeaf;
+    Node* topLeft;
+    Node* topRight;
+    Node* bottomLeft;
+    Node* bottomRight;
+    Node() : val(false), isLeaf(false), topLeft(nullptr), topRight(nullptr), bottomLeft(nullptr), bottomRight(nullptr) {}
+    Node(bool _val, bool _isLeaf) : val(_val), isLeaf(_isLeaf), topLeft(nullptr), topRight(nullptr), bottomLeft(nullptr), bottomRight(nullptr) {}
+    Node(bool _val, bool _isLeaf, Node* _tl, Node* _tr, Node* _bl, Node* _br)
+        : val(_val), isLeaf(_isLeaf), topLeft(_tl), topRight(_tr), bottomLeft(_bl), bottomRight(_br) {}
+};
+static inline Node* build_quad(const vector<vector<int>>& g, int x, int y, int n) {
+    if (n == 1) return new Node(g[x][y] != 0, true);
+    int h = n / 2;
+    Node* tl = build_quad(g, x, y, h);
+    Node* tr = build_quad(g, x, y + h, h);
+    Node* bl = build_quad(g, x + h, y, h);
+    Node* br = build_quad(g, x + h, y + h, h);
+    if (tl->isLeaf && tr->isLeaf && bl->isLeaf && br->isLeaf &&
+        tl->val == tr->val && tl->val == bl->val && tl->val == br->val) {
+        return new Node(tl->val, true);
+    }
+    return new Node(false, false, tl, tr, bl, br);
+}
+static inline string to_json_quad(Node* root) {
+    if (!root) return "[]";
+    unordered_set<Node*> seen;
+    vector<string> vals;
+    queue<Node*> q;
+    q.push(root);
+    while (!q.empty()) {
+        Node* n = q.front(); q.pop();
+        if (!n) { vals.push_back("null"); continue; }
+        if (!seen.insert(n).second) throw runtime_error("cycle in quad tree");
+        if (seen.size() > 10000) throw runtime_error("quad tree too large");
+        vals.push_back(string("[") + (n->isLeaf ? "1" : "0") + "," + (n->val ? "1" : "0") + "]");
+        q.push(n->topLeft);
+        q.push(n->topRight);
+        q.push(n->bottomLeft);
+        q.push(n->bottomRight);
+    }
+    while (!vals.empty() && vals.back() == "null") vals.pop_back();
+    string o = "[";
+    for (size_t i = 0; i < vals.size(); i++) { if (i) o += ","; o += vals[i]; }
+    return o + "]";
+}
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<vector<int>> g1 = j_vvi(checked_arg(tc, 0));
+            vector<vector<int>> g2 = j_vvi(checked_arg(tc, 1));
+            if (g1.empty() || g2.empty() || g1.size() != g2.size()) throw runtime_error("invalid quad grids");
+            Node* q1 = build_quad(g1, 0, 0, (int)g1.size());
+            Node* q2 = build_quad(g2, 0, 0, (int)g2.size());
+            Solution sol;
+            Node* res = sol.intersect(q1, q2);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json_quad(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "nary_max_depth":
+        hdr = r"""
+class Node {
+public:
+    int val;
+    vector<Node*> children;
+    Node() : val(0) {}
+    Node(int _val) : val(_val) {}
+    Node(int _val, vector<Node*> _children) : val(_val), children(_children) {}
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            vector<int> parents = j_vi(checked_arg(tc, 0));
+            vector<Node*> nodes;
+            nodes.reserve(parents.size());
+            for (size_t i = 0; i < parents.size(); i++) nodes.push_back(new Node((int)i));
+            for (size_t i = 1; i < parents.size(); i++) {
+                int p = parents[i];
+                if (p < 0 || p >= (int)i) throw runtime_error("invalid parent index");
+                nodes[p]->children.push_back(nodes[i]);
+            }
+            Solution sol;
+            int res = sol.maxDepth(nodes.empty() ? nullptr : nodes[0]);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
     raise ValueError(f"Unknown special_kind: {sk}")
 
 
@@ -3121,6 +3253,34 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
         if len(raw_args) != 2:
             raise ValueError("expected [capacity, ops] for #460")
         return [raw_args[0], parse_oop_ops(460, str(raw_args[1]))]
+    if spec.special_kind == "rand_weight":
+        return raw_args
+    if spec.special_kind == "quad_tree_or":
+        if len(raw_args) != 2:
+            raise ValueError("expected [first, second] for #558")
+        grids = []
+        for g in raw_args:
+            if isinstance(g, str):
+                s = g.strip()
+                if s.startswith("["):
+                    grids.append(json.loads(s))
+                else:
+                    grids.append([[int(c) for c in row.strip() if c in "01"] for row in s.split("/") if row.strip()])
+            else:
+                grids.append(g)
+        return grids
+    if spec.special_kind == "nary_max_depth":
+        if len(raw_args) != 1:
+            raise ValueError("expected [parents] for #559")
+        v = raw_args[0]
+        if isinstance(v, list):
+            return [v]
+        s = str(v).strip()
+        if not s or s.lower() == "null":
+            return [[]]
+        if s.lower() == "root":
+            return [[-1]]
+        return [[-1] + [int(x.strip()) for x in s.split(",") if x.strip()]]
 
     if spec.prob_id == 209 and len(raw_args) == 2 and isinstance(raw_args[0], list):
         raw_args = [raw_args[1], raw_args[0]]
@@ -3230,7 +3390,7 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                     row = row.strip()
                     if not row:
                         continue
-                    if spec.prob_id == 289 and "," not in row:
+                    if spec.prob_id in (289, 542, 547) and "," not in row:
                         rows.append([int(c) for c in row if c in "01"])
                     else:
                         rows.append([int(x.strip()) for x in row.split(",") if x.strip()])
@@ -3985,7 +4145,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return sorted(c_arr) == sorted(j_arr)
 
-    if prob_id == 427:
+    if prob_id in (427, 558):
         c_ok, c_arr, _ = validate_explicit_result(cpp_val, "quad_tree")
         j_ok, j_arr, _ = validate_explicit_result(js_val, "quad_tree")
         if not c_ok or not j_ok or len(c_arr) != len(j_arr):
@@ -4148,6 +4308,25 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
                 seen_j.add(tj_pair)
         return True
 
+    if prob_id == 528:
+        w, draw = args[0], args[1]
+        if not (is_exact_int(cpp_val) and is_exact_int(js_val)):
+            return False
+        if not (0 <= cpp_val < len(w) and w[cpp_val] > 0):
+            return False
+        total_w = sum(w)
+        if total_w <= 0:
+            return False
+        ticket = (draw % total_w) + 1
+        acc = 0
+        expected_idx = 0
+        for idx, wt in enumerate(w):
+            acc += wt
+            if acc >= ticket:
+                expected_idx = idx
+                break
+        return js_val == expected_idx
+
     # Strict type-aware equality (prevent Python True == 1).
     if type(cpp_val) is not type(js_val):
         return False
@@ -4267,6 +4446,18 @@ def run_self_tests() -> int:
     assert compare_results(497, "vector<int>", [[[1, 1, 3, 3], [5, 5, 6, 6]]], [2, 2], [4, 4]) is False
     assert compare_results(519, "void", [2, 2, [0, 0, -1, 0]], [[0, 0], [0, 1], None, [0, 0]], [[1, 1], [1, 0], None, [1, 1]]) is True
     assert compare_results(519, "void", [2, 2, [0, 0]], [[0, 0], [0, 1]], [[1, 1], [1, 1]]) is False
+    # 13. #521-#563 extensions
+    assert compare_results(528, "int", [[1, 3, 2], 3], 0, 1) is True
+    assert compare_results(528, "int", [[1, 3, 2], 3], 0, 2) is False
+    assert compare_results(558, "Node*", [], [[0, 1], [1, 1], [1, 0], [1, 1], [1, 0]], [[0, 0], [1, 1], [1, 0], [1, 1], [1, 0]]) is True
+    nary_spec = SolutionSpec(559, 0, "cpp", "", "int", "maxDepth", [], special_kind="nary_max_depth")
+    assert adapt_js_args(nary_spec, ["null"]) == [[]]
+    assert adapt_js_args(nary_spec, ["root"]) == [[-1]]
+    assert adapt_js_args(nary_spec, ["0,0,0,1,1"]) == [[-1, 0, 0, 0, 1, 1]]
+    mat542_spec = SolutionSpec(542, 0, "cpp", "", "vector<vector<int>>", "updateMatrix", [ParamSpec("vector<vector<int>>&", "vector<vector<int>>", "mat", is_ref=True)])
+    assert adapt_js_args(mat542_spec, ["011/111/110"]) == [[[0, 1, 1], [1, 1, 1], [1, 1, 0]]]
+    mat547_spec = SolutionSpec(547, 0, "cpp", "", "int", "findCircleNum", [ParamSpec("vector<vector<int>>&", "vector<vector<int>>", "isConnected", is_ref=True)])
+    assert adapt_js_args(mat547_spec, ["110/110/001"]) == [[[1, 1, 0], [1, 1, 0], [0, 0, 1]]]
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 
