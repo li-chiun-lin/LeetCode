@@ -6,6 +6,9 @@ vendor
 .vscode
 .obsidian
 site/problems.json
+site/manifest.min.json
+site/p/
+site/sitemap.xml
 __pycache__/
 *.py[cod]
 .DS_Store
