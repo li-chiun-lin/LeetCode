@@ -49,6 +49,8 @@ OOP_PROBLEMS = {
     341: "NestedIterator", 352: "SummaryRanges", 355: "Twitter",
     380: "RandomizedSet", 381: "RandomizedCollection",
     432: "AllOne", 449: "Codec", 460: "LFUCache",
+    622: "MyCircularQueue", 641: "MyCircularDeque",
+    676: "MagicDictionary", 677: "MapSum",
 }
 SPECIAL_HARNESS_PROBLEMS = {
     116, 117, 133, 138, 141, 142, 146, 155, 160, 173,
@@ -56,6 +58,7 @@ SPECIAL_HARNESS_PROBLEMS = {
     303, 304, 307, 341, 352, 355, 374, 380, 381, 382, 384, 385, 398,
     427, 429, 430, 432, 449, 460, 470, 478, 497, 519,
     528, 558, 559, 589, 590,
+    622, 641, 676, 677, 690,
 }
 
 BROWSER_CANDIDATES = [
@@ -460,7 +463,22 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "nary_preorder"
             elif prob_id == 590:
                 spec.special_kind = "nary_postorder"
+            elif prob_id == 690:
+                spec.special_kind = "employee_imp"
             specs.append(spec)
+        elif lang == "c" and prob_id == 622 and "myCircularQueueCreate" in body:
+            specs.append(
+                SolutionSpec(
+                    prob_id=622,
+                    approach_idx=len(specs),
+                    lang="c",
+                    code=body,
+                    ret_type="oop_ops",
+                    method_name="MyCircularQueue",
+                    params=[],
+                    special_kind="oop_622_c",
+                )
+            )
         elif lang == "c" and "{" in body and "}" in body:
             specs.append(parse_c_solution(prob_id, len(specs), body))
         elif lang == "cpp" and not re.search(r"\bclass\s+\w+\b", body) and "{" in body and "}" in body:
@@ -1132,6 +1150,10 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         return "quad_tree"
     if spec.special_kind in ("nary_preorder", "nary_postorder"):
         return "vector<int>"
+    if spec.special_kind in ("oop_622", "oop_622_c", "oop_641", "oop_676", "oop_677"):
+        return "oop_results"
+    if spec.special_kind == "employee_imp":
+        return "int"
     if spec.prob_id in MULTI_OUTPUT_PROBLEMS:
         return "multi_k_nums"
     if spec.ret_type == "void":
@@ -2488,6 +2510,200 @@ static inline Node* j_nary_tree(const JVal& v) {
 """
         return hdr, inv
 
+    if sk == "oop_622":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int k = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyCircularQueue q(k);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "enQueue") out_j += (q.enQueue(j_int(op.arr[1])) ? "true" : "false");
+                else if (name == "deQueue") out_j += (q.deQueue() ? "true" : "false");
+                else if (name == "Front") out_j += to_string(q.Front());
+                else if (name == "Rear") out_j += to_string(q.Rear());
+                else if (name == "isEmpty") out_j += (q.isEmpty() ? "true" : "false");
+                else if (name == "isFull") out_j += (q.isFull() ? "true" : "false");
+                else throw runtime_error("unknown MyCircularQueue op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_622_c":
+        hdr = r"""
+extern "C" {
+typedef struct MyCircularQueue MyCircularQueue;
+MyCircularQueue* myCircularQueueCreate(int k);
+bool myCircularQueueEnQueue(MyCircularQueue* obj, int value);
+bool myCircularQueueDeQueue(MyCircularQueue* obj);
+int myCircularQueueFront(MyCircularQueue* obj);
+int myCircularQueueRear(MyCircularQueue* obj);
+bool myCircularQueueIsEmpty(MyCircularQueue* obj);
+bool myCircularQueueIsFull(MyCircularQueue* obj);
+void myCircularQueueFree(MyCircularQueue* obj);
+}
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int k = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyCircularQueue* q = myCircularQueueCreate(k);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "enQueue") out_j += (myCircularQueueEnQueue(q, j_int(op.arr[1])) ? "true" : "false");
+                else if (name == "deQueue") out_j += (myCircularQueueDeQueue(q) ? "true" : "false");
+                else if (name == "Front") out_j += to_string(myCircularQueueFront(q));
+                else if (name == "Rear") out_j += to_string(myCircularQueueRear(q));
+                else if (name == "isEmpty") out_j += (myCircularQueueIsEmpty(q) ? "true" : "false");
+                else if (name == "isFull") out_j += (myCircularQueueIsFull(q) ? "true" : "false");
+                else throw runtime_error("unknown MyCircularQueue op: " + name);
+            }
+            myCircularQueueFree(q);
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_641":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int k = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MyCircularDeque dq(k);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "insertFront") out_j += (dq.insertFront(j_int(op.arr[1])) ? "true" : "false");
+                else if (name == "insertLast") out_j += (dq.insertLast(j_int(op.arr[1])) ? "true" : "false");
+                else if (name == "deleteFront") out_j += (dq.deleteFront() ? "true" : "false");
+                else if (name == "deleteLast") out_j += (dq.deleteLast() ? "true" : "false");
+                else if (name == "getFront") out_j += to_string(dq.getFront());
+                else if (name == "getRear") out_j += to_string(dq.getRear());
+                else if (name == "isEmpty") out_j += (dq.isEmpty() ? "true" : "false");
+                else if (name == "isFull") out_j += (dq.isFull() ? "true" : "false");
+                else throw runtime_error("unknown MyCircularDeque op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_676":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            vector<string> dict = j_vs(checked_arg(tc, 0));
+            vector<string> queries = j_vs(checked_arg(tc, 1));
+            MagicDictionary md;
+            md.buildDict(dict);
+            string out_j = "[";
+            for (size_t i = 0; i < queries.size(); i++) {
+                if (i) out_j += ",";
+                out_j += (md.search(queries[i]) ? "true" : "false");
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_677":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            MapSum ms;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "insert") { ms.insert(j_str(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "sum") out_j += to_string(ms.sum(j_str(op.arr[1])));
+                else throw runtime_error("unknown MapSum op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "employee_imp":
+        hdr = r"""
+class Employee {
+public:
+    int id;
+    int importance;
+    vector<int> subordinates;
+};
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            const JVal& list = checked_arg(tc, 0);
+            int targetId = j_int(checked_arg(tc, 1));
+            if (list.kind != JVal::Arr) throw runtime_error("expected employees array");
+            vector<Employee*> emps;
+            emps.reserve(list.arr.size());
+            for (const auto& item : list.arr) {
+                if (item.kind != JVal::Arr || item.arr.size() != 3) throw runtime_error("expected [id, importance, subs]");
+                Employee* e = new Employee();
+                e->id = j_int(item.arr[0]);
+                e->importance = j_int(item.arr[1]);
+                e->subordinates = j_vi(item.arr[2]);
+                emps.push_back(e);
+            }
+            Solution sol;
+            int res = sol.getImportance(emps, targetId);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
     raise ValueError(f"Unknown special_kind: {sk}")
 
 
@@ -2560,10 +2776,19 @@ def build_invoke_body(spec: SolutionSpec) -> str:
         stmt = f"auto res = {callee}({args_str}); string out_j = to_json(res);"
 
     sol_decl = "Solution sol;" if spec.lang == "cpp" else ""
+    cout_guard = ""
+    if spec.lang == "cpp" and re.search(r"\b(?:std::)?cout\b", spec.code):
+        cout_guard = (
+            "struct _CoutMute { streambuf* b; ostringstream s; "
+            "_CoutMute() : b(cout.rdbuf()) { cout.rdbuf(s.rdbuf()); } "
+            "~_CoutMute() { cout.rdbuf(b); } }; string out_j;"
+        )
+        stmt = f"{{ _CoutMute _cm; {stmt.replace('string out_j = ', 'out_j = ', 1)} }}"
     return f"""
         try {{
             if (tc.kind != JVal::Arr || tc.arr.size() != {arg_idx})
                 throw runtime_error("arity mismatch");
+            {cout_guard}
             {sol_decl}
             {" ".join(decls)}
             {stmt}
@@ -2643,7 +2868,7 @@ int main() {{
         key_material = f"cpp|{cl_exe}|/std:c++20|/EHsc|/O2|{RUNTIME_HPP}|{drv_src}"
     else:
         c_src = transform_c_code_for_msvc(spec.code)
-        extern_decl = build_c_extern_decl(spec)
+        extern_decl = extra_hdr if spec.special_kind else build_c_extern_decl(spec)
         drv_src = f'#include "equiv_runtime.hpp"\n\n{extern_decl}\n\n{main_cpp}\n'
         key_material = f"c|{cl_exe}|/TC|/std:c++20|/EHsc|/O2|{RUNTIME_HPP}|{c_src}|{drv_src}"
 
@@ -3180,6 +3405,62 @@ def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
                 continue
             raise ValueError(f"Unrecognized LFUCache op: {tok!r}")
         return out
+    if prob_id == 622:
+        out = []
+        for tok in re.split(r"[;\n,]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_enq = re.fullmatch(r"enQueue\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m_enq:
+                val = m_enq.group(1) if m_enq.group(1) is not None else m_enq.group(2)
+                out.append(["enQueue", int(val)])
+                continue
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            canon = {"dequeue": "deQueue", "front": "Front", "rear": "Rear", "isempty": "isEmpty", "isfull": "isFull"}
+            if low in canon:
+                out.append([canon[low]])
+            else:
+                raise ValueError(f"Unrecognized MyCircularQueue op: {tok!r}")
+        return out
+    if prob_id == 641:
+        out = []
+        for tok in re.split(r"[;\n,]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_ins = re.fullmatch(r"(insertFront|insertLast)\s*(?:\(\s*(-?\d+)\s*\)|\s+(-?\d+))", tok, re.I)
+            if m_ins:
+                op = "insertFront" if m_ins.group(1).lower() == "insertfront" else "insertLast"
+                val = m_ins.group(2) if m_ins.group(2) is not None else m_ins.group(3)
+                out.append([op, int(val)])
+                continue
+            low = tok.replace("(", "").replace(")", "").strip().lower()
+            canon = {"deletefront": "deleteFront", "deletelast": "deleteLast", "getfront": "getFront", "getrear": "getRear", "isempty": "isEmpty", "isfull": "isFull"}
+            if low in canon:
+                out.append([canon[low]])
+            else:
+                raise ValueError(f"Unrecognized MyCircularDeque op: {tok!r}")
+        return out
+    if prob_id == 677:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_ins = re.fullmatch(r'insert\s*(?:\(\s*["\']?([a-z]+)["\']?\s*,\s*(-?\d+)\s*\)|\s+["\']?([a-z]+)["\']?\s+(-?\d+))', tok, re.I)
+            if m_ins:
+                key = m_ins.group(1) if m_ins.group(1) is not None else m_ins.group(3)
+                val = m_ins.group(2) if m_ins.group(2) is not None else m_ins.group(4)
+                out.append(["insert", key, int(val)])
+                continue
+            m_sum = re.fullmatch(r'sum\s*(?:\(\s*["\']?([a-z]*)["\']?\s*\)|\s+["\']?([a-z]*)["\']?)', tok, re.I)
+            if m_sum:
+                pref = m_sum.group(1) if m_sum.group(1) is not None else m_sum.group(2)
+                out.append(["sum", pref])
+                continue
+            raise ValueError(f"Unrecognized MapSum op: {tok!r}")
+        return out
     raise ValueError(f"Unsupported OOP problem: {prob_id}")
 
 
@@ -3333,6 +3614,36 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
         if s.lower() == "root":
             return [[-1]]
         return [[-1] + [int(x.strip()) for x in s.split(",") if x.strip()]]
+    if spec.special_kind in ("oop_622", "oop_622_c"):
+        if len(raw_args) != 2:
+            raise ValueError("expected [k, ops] for #622")
+        return [raw_args[0], parse_oop_ops(622, str(raw_args[1]))]
+    if spec.special_kind == "oop_641":
+        if len(raw_args) != 2:
+            raise ValueError("expected [k, ops] for #641")
+        return [raw_args[0], parse_oop_ops(641, str(raw_args[1]))]
+    if spec.special_kind == "oop_676":
+        if len(raw_args) != 2:
+            raise ValueError("expected [dictionary, queries] for #676")
+        def _parse_str_list(v: Any) -> list[str]:
+            if isinstance(v, list):
+                return [str(x) for x in v]
+            s = str(v).strip()
+            if not s:
+                return []
+            if s.startswith("["):
+                return [str(x) for x in json.loads(s)]
+            return [x.strip() for x in s.split(",") if x.strip()]
+        return [_parse_str_list(raw_args[0]), _parse_str_list(raw_args[1])]
+    if spec.special_kind == "oop_677":
+        if len(raw_args) != 1:
+            raise ValueError("expected [ops] for #677")
+        return [parse_oop_ops(677, str(raw_args[0]))]
+    if spec.special_kind == "employee_imp":
+        if len(raw_args) != 2:
+            raise ValueError("expected [employees, id] for #690")
+        v = raw_args[0]
+        return [json.loads(v) if isinstance(v, str) else v, raw_args[1]]
 
     if spec.prob_id == 209 and len(raw_args) == 2 and isinstance(raw_args[0], list):
         raw_args = [raw_args[1], raw_args[0]]
@@ -3472,6 +3783,8 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
                 adapted.append([])
             elif s.startswith("["):
                 adapted.append(json.loads(s))
+            elif spec.prob_id == 609:
+                adapted.append([x.strip() for x in re.split(r"[;\n]+", s) if x.strip()])
             else:
                 toks = []
                 for x in s.split(","):
@@ -3804,7 +4117,8 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
     if ret_type == "double":
         if not (is_finite_number(cpp_val) and is_finite_number(js_val)):
             return False
-        return math.isclose(float(cpp_val), float(js_val), rel_tol=1e-9, abs_tol=1e-9)
+        tol = 1e-6 if prob_id in (643, 688) else 1e-9
+        return math.isclose(float(cpp_val), float(js_val), rel_tol=tol, abs_tol=tol)
 
     if prob_id == 5:
         s = args[0]
@@ -3854,7 +4168,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return sorted(c_arr) == sorted(j_arr)
 
-    if prob_id == 49:
+    if prob_id in (49, 609):
         c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<vector<string>>")
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<vector<string>>")
         if not c_ok or not j_ok:
@@ -3896,7 +4210,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
                 return False
         return True
 
-    if prob_id == 95:
+    if prob_id in (95, 652):
         c_ok, c_trees, _ = validate_explicit_result(cpp_val, "vector<TreeNode*>")
         j_ok, j_trees, _ = validate_explicit_result(js_val, "vector<TreeNode*>")
         if not c_ok or not j_ok:
@@ -3987,7 +4301,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return [sorted(r) for r in c_arr] == [sorted(r) for r in j_arr]
 
-    if prob_id in (146, 155, 173, 208, 211, 225, 232, 284, 460):
+    if prob_id in (146, 155, 173, 208, 211, 225, 232, 284, 460, 622, 641, 676, 677):
         if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
             return False
         return all(type(a) is type(b) and a == b for a, b in zip(cpp_val, js_val))
@@ -4036,7 +4350,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<double>")
         if not c_ok or not j_ok or len(c_arr) != len(j_arr):
             return False
-        tol = 1e-6 if prob_id in (399, 480) else 1e-9
+        tol = 1e-6 if prob_id in (399, 480, 637) else 1e-9
         return all(math.isclose(a, b, rel_tol=tol, abs_tol=tol) for a, b in zip(c_arr, j_arr))
 
     if prob_id == 301:
@@ -4379,6 +4693,18 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
                 break
         return js_val == expected_idx
 
+    if prob_id == 667:
+        n, k = args[0], args[1]
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok or len(c_arr) != n or len(j_arr) != n:
+            return False
+        if set(c_arr) != set(range(1, n + 1)) or set(j_arr) != set(range(1, n + 1)):
+            return False
+        c_diffs = {abs(c_arr[i + 1] - c_arr[i]) for i in range(n - 1)}
+        j_diffs = {abs(j_arr[i + 1] - j_arr[i]) for i in range(n - 1)}
+        return len(c_diffs) == k and len(j_diffs) == k
+
     # Strict type-aware equality (prevent Python True == 1).
     if type(cpp_val) is not type(js_val):
         return False
@@ -4514,6 +4840,14 @@ def run_self_tests() -> int:
     assert compare_results(587, "vector<vector<int>>", [], [[1, 1], [2, 0], [4, 2]], [[4, 2], [1, 1], [2, 0]]) is True
     assert compare_results(599, "vector<string>", [], ["Shogun", "KFC"], ["KFC", "Shogun"]) is True
     assert compare_results(599, "vector<string>", [], ["Shogun"], ["KFC"]) is False
+    # 15. #601-#700 extensions
+    assert compare_results(609, "vector<vector<string>>", [], [["a/1", "b/2"], ["c/3", "d/4"]], [["d/4", "c/3"], ["b/2", "a/1"]]) is True
+    assert compare_results(652, "vector<TreeNode*>", [], [[4], [2, 4]], [[2, 4], [4]]) is True
+    assert compare_results(667, "vector<int>", [3, 2], [1, 3, 2], [3, 1, 2]) is True
+    assert compare_results(667, "vector<int>", [3, 2], [1, 3, 2], [1, 2, 3]) is False
+    assert parse_oop_ops(622, "enQueue(1); Rear(); isFull(); deQueue(); Front(); isEmpty()") == [["enQueue", 1], ["Rear"], ["isFull"], ["deQueue"], ["Front"], ["isEmpty"]]
+    assert parse_oop_ops(641, "insertFront(1); insertLast(2); deleteFront(); deleteLast(); getFront(); getRear()") == [["insertFront", 1], ["insertLast", 2], ["deleteFront"], ["deleteLast"], ["getFront"], ["getRear"]]
+    assert parse_oop_ops(677, "insert(apple,3); sum(ap); insert app 2; sum ap") == [["insert", "apple", 3], ["sum", "ap"], ["insert", "app", 2], ["sum", "ap"]]
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 
