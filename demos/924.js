@@ -1,0 +1,197 @@
+import { createAtelierCanvas, drawAtelierHeader, drawCard, drawPill, FONT_MONO, TONES, svgEl } from "../site/atelier_svg.js";
+
+const title = "924. Minimize Malware Spread";
+const roll = n => Math.floor(Math.random() * n);
+
+function playback(graph, infected) {
+    const steps = [];
+    let truncated = false;
+    return function show(phase, note, build, result) {
+        const done = result !== undefined;
+        if (!done && steps.length >= 100) {
+            truncated = true;
+            return;
+        }
+        const { rows, colors } = structuredClone(build());
+        const step = { title: phase, note, views: [{
+            type: "custom", frameless: true,
+            render(host) {
+                const width = globalThis.matchMedia?.("(max-width: 640px)").matches ? 420 : 920;
+                const top = 300;
+                const height = top + rows.length * 60 + 92;
+                const svg = createAtelierCanvas(width, height, note);
+                drawAtelierHeader(svg, { title, width, badgeText: phase, badgeTone: done ? "emerald" : "brass" });
+                network(svg, width, graph, infected, colors);
+                drawCard(svg, 16, top, width - 32, rows.length * 60 + 16);
+                const left = width === 420 ? 110 : 166;
+                rows.forEach(([label, values, colors = []], r) => {
+                    const y = top + 38 + r * 60;
+                    drawPill(svg, (left + 20) / 2, y, left - 30, 30, label, { ...TONES.indigo, fontSize: 14 });
+                    const pitch = (width - left - 24) / values.length;
+                    values.forEach((v, i) => {
+                        const x = left + (i + 0.5) * pitch;
+                        drawPill(svg, x, y, pitch - 4, 38, String(v), {
+                            ...(TONES[colors[i]] ?? TONES.neutral), fontFamily: FONT_MONO, fontSize: width === 420 ? 14 : 17
+                        });
+                    });
+                });
+                drawPill(svg, width / 2, height - 38, width - 32, 44, note, {
+                    ...(done ? TONES.emerald : TONES.teal), fontSize: width === 420 ? 14 : 17
+                });
+                host.appendChild(svg);
+                if (width === 420) queueMicrotask(() => {
+                    if (host.parentElement) host.parentElement.style.minWidth = "0";
+                });
+            }
+        }] };
+        if (done) {
+            Object.assign(step, { result, computationComplete: true });
+            if (truncated) step.playbackTruncated = true;
+        }
+        steps.push(step);
+        return steps;
+    };
+}
+
+function network(svg, width, graph, infected, colors) {
+    const points = graph.map((_, i) => {
+        const angle = 2 * Math.PI * i / graph.length;
+        return [width / 2 + Math.sin(angle) * 145, 174 - Math.cos(angle) * 98];
+    });
+    points.forEach(([x1, y1], i) => {
+        for (let j = 0; j < i; j++) {
+            if (!graph[i][j]) continue;
+            const [x2, y2] = points[j];
+            svg.appendChild(svgEl("line", { x1, y1, x2, y2, stroke: TONES.neutral.border, "stroke-width": 2 }));
+        }
+    });
+    points.forEach(([x, y], i) => {
+        if (infected.has(i)) svg.appendChild(svgEl("circle", {
+            cx: x, cy: y, r: 23, fill: "none", stroke: TONES.crimson.fg, "stroke-width": 2
+        }));
+        drawPill(svg, x, y, 36, 36, i, { ...TONES[colors[i]], fontSize: 16 });
+    });
+}
+
+function trace({ graph, initial }) {
+    const g = JSON.parse(graph);
+    if (!Array.isArray(g) || !g.length || !g.every((row, i) => Array.isArray(row) && row.length === g.length &&
+        row.every((v, j) => (v === 0 || v === 1) && v === g[j]?.[i])))
+        throw Error("Enter a symmetric binary matrix.");
+    const infected = new Set([...initial].sort((a, b) => a - b));
+    if (!infected.size || [...infected].some(i => !Number.isInteger(i) || !g[i])) throw Error("Check the infected indices.");
+    const show = playback(g, infected), n = g.length;
+    let best = Math.min(...infected);
+    const visited = Array(n).fill(false);
+    let max = 0;
+    const summary = () => ["Best", ["node " + best, "saved " + max], ["emerald", "teal"]];
+    show("SOURCES", "Red rings mark initially infected nodes.", () => ({
+        colors: g.map(() => "neutral"), rows: [summary()]
+    }));
+    for (const i of infected) {
+        if (visited[i]) continue;
+        visited[i] = true;
+        const queue = [i];
+        let head = 0, another = false;
+        const build = () => ({
+            colors: g.map((_, k) => queue.slice(head).includes(k) ? "brass" :
+                queue.includes(k) ? "teal" : visited[k] ? "indigo" : "neutral"),
+            rows: [
+                ["Queue", [queue.slice(head, head + 6).join(" → ") || "∅"], ["brass"]],
+                ["Group", ["size " + queue.length, another ? "shared" : "source " + i], ["teal", another ? "crimson" : "brass"]],
+                summary()
+            ]
+        });
+        show("SEED", "Start a breadth-first search at node " + i + ".", build);
+        while (head < queue.length) {
+            const u = queue[head++];
+            for (let v = 0; v < n; v++) {
+                if (!g[u][v] || visited[v]) continue;
+                if (infected.has(v)) another = true;
+                visited[v] = true;
+                queue.push(v);
+            }
+            show("EXPAND", "Visit " + u + " and enqueue unseen neighbors.", build);
+        }
+        if (!another && max < queue.length) {
+            max = queue.length;
+            best = i;
+        }
+        show("COMPARE", another ? "Another source can reinfect this group." : "Only a larger group changes the best choice.", build);
+    }
+    return show("COMPLETE", "Clear the initial infection at node " + best + ".", () => ({
+        colors: g.map((_, i) => i === best ? "emerald" : "neutral"), rows: [summary()]
+    }), best);
+}
+
+export default {
+    id: 924, title, stageOnly: true,
+    subtitle: "Search each infected component. Clearing its only source saves the entire component.",
+    fields: [
+        {"key":"graph","type":"text","label":"Adjacency matrix (JSON)","placeholder":"[[1,1,0,0],[1,1,1,0],[0,1,1,1],[0,0,1,1]]"},
+        {"key":"initial","type":"array","label":"Initially infected nodes","placeholder":"1,0"}
+    ],
+    presets: [
+        {"name":"Bridge","input":{"graph":"[[1,1,0,0],[1,1,1,0],[0,1,1,1],[0,0,1,1]]","initial":[1,0]}},
+        {"name":"Larger island","input":{"graph":"[[1,0,0,0],[0,1,1,0],[0,1,1,1],[0,0,1,1]]","initial":[0,2]}},
+        {"name":"Shared neighbor","input":{"graph":"[[1,1,0],[1,1,1],[0,1,1]]","initial":[2,0]}}
+    ],
+    randomInput() {
+        const n = 3 + roll(4);
+        const graph = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Number(i === j)));
+        for (let i = 1; i < n; i++)
+            for (let j = 0; j < i; j++) graph[i][j] = graph[j][i] = Number(roll(3) === 0);
+        const first = roll(n);
+        return { graph: JSON.stringify(graph), initial: [first, (first + 1 + roll(n - 1)) % n] };
+    },
+    code: `class Solution {
+public:
+    int minMalwareSpread(vector<vector<int>>& graph, vector<int>& initial) {
+        int n = size(graph);
+        set<int> init(begin(initial), end(initial));
+        vector<bool> visited(n);
+        int max_cnt = 0;
+        int max_idx = *begin(init);
+
+        for (int i : init)
+        {
+            if (visited[i])
+                continue;
+
+            visited[i] = true;
+            bool visit_another_init = false;
+            int cnt = 1;
+            queue<int> que;
+            que.push(i);
+
+            while (size(que))
+            {
+                auto u = que.front();
+                que.pop();
+
+                for (int v = 0; v < n; ++v)
+                {
+                    if (graph[u][v] && ! visited[v])
+                    {
+                        if (init.count(v))
+                            visit_another_init = true;
+
+                        visited[v] = true;
+                        que.push(v);
+                        ++ cnt;
+                    }
+                }
+            }
+
+            if (! visit_another_init && max_cnt < cnt)
+            {
+                max_cnt = cnt;
+                max_idx = i;
+            }
+        }
+
+        return max_idx;
+    }
+};`.split("\n"),
+    trace
+};
