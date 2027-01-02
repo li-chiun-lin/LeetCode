@@ -2,7 +2,7 @@
  * Light/dark theme state and highlight.js stylesheet switching.
  */
 
-import { dom } from "./state.js?v=02cfe96363";
+import { dom } from "./state.js?v=26c2e1187b";
 
 export function applyTheme(theme) {
     const isDark = theme === "dark";

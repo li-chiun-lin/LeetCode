@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -91,12 +96,12 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Understanding <strong>Array</strong> indexing helps explain why jumping straight to a bucket is fast. You do not need advanced math to use a hash table effectively — only the idea that a deterministic rule maps each key to a bucket index, and <strong>collisions</strong> (two different keys mapping to the same bucket) must be handled cleanly.</p>
 <h2>Worked Trace</h2>
 <p>Store 4 fruit inventory counts in a table with <code>5</code> buckets using the simple hash <code>sum(ord(ch)) % 5</code>:</p>
-<table><thead><tr><th>Key</th><th>Value</th><th>Bucket (<code>hash % 5</code>)</th><th>Table state at bucket</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Value</th><th>Bucket (<code>hash % 5</code>)</th><th>Table state at bucket</th></tr></thead><tbody>
 <tr><td><code>&quot;pear&quot;</code></td><td><code>14</code></td><td><code>424 % 5 = 4</code></td><td><code>[(&quot;pear&quot;, 14)]</code></td></tr>
 <tr><td><code>&quot;date&quot;</code></td><td><code>9</code></td><td><code>414 % 5 = 4</code></td><td><code>[(&quot;pear&quot;, 14), (&quot;date&quot;, 9)]</code> <em>(collision!)</em></td></tr>
 <tr><td><code>&quot;kiwi&quot;</code></td><td><code>22</code></td><td><code>436 % 5 = 1</code></td><td><code>[(&quot;kiwi&quot;, 22)]</code></td></tr>
 <tr><td><code>&quot;fig&quot;</code></td><td><code>6</code></td><td><code>310 % 5 = 0</code></td><td><code>[(&quot;fig&quot;, 6)]</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
     K[&quot;Keys&quot;] --&gt; H[&quot;hash(key) % 5&quot;]
     H --&gt; B0[&quot;Bucket 0: (fig, 6)&quot;]
@@ -168,10 +173,10 @@ public:
     }
 };</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation</th><th>Average Time</th><th>Worst Case</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Average Time</th><th>Worst Case</th><th>Why</th></tr></thead><tbody>
 <tr><td>Lookup / Insert / Delete</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(n)</span></td><td>Good hashing + resizing keeps each bucket near constant length; adversarial collisions pile keys in one bucket.</td></tr>
 <tr><td>Space</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Stores all entries plus some empty bucket overhead.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Expecting keys in a hash table to stay sorted (use an <strong>Ordered Set</strong> or sorted map when order matters).</li><li>Mutating an object after using it as a key — its hash changes, leaving the entry &quot;lost&quot; in the wrong bucket.</li><li>Accidentally inserting a default entry in C++ by reading <code>counts[missing]</code> instead of calling <code>counts.find(missing)</code> or <code>counts.count(missing)</code>.</li></ul>
 <h2>Quick Self-Check</h2>

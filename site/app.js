@@ -3,15 +3,15 @@
  * fault-isolated algorithm guide loading, and hash routing.
  */
 
-import { loadAlgoManifest } from "./algo_manifest.js?v=4736871f6b";
-import { initAlgoSidebar, renderAlgoSidebarTree } from "./algo_sidebar.js?v=488452883d";
-import { renderAlgoDetail, renderAlgoHub } from "./algo_view.js?v=e07234516a";
-import { applyFilters, initFilters, populateTagFilter, updateDemoFilterButton } from "./filters.js?v=d3b1a8a2b8";
+import { loadAlgoManifest } from "./algo_manifest.js?v=80e3bd9ea4";
+import { initAlgoSidebar, renderAlgoSidebarTree } from "./algo_sidebar.js?v=efef411d1f";
+import { renderAlgoDetail, renderAlgoHub } from "./algo_view.js?v=2f3b545844";
+import { applyFilters, initFilters, populateTagFilter, updateDemoFilterButton } from "./filters.js?v=4ed2c421da";
 import { loadManifest } from "./manifest.js?v=758deb2f0b";
-import { refreshOverviewTopicsIfActive, renderOverview, updateOverviewDemos } from "./overview.js?v=4b12606f62";
-import { refreshActiveProblemTags, renderProblem } from "./problem_view.js?v=55ab95ec42";
-import { initRouter, isAlgoHash, isProblemHash, parseRoute } from "./router.js?v=f1e618c7e0";
-import { closeMobileSidebarIfOpen, initSidebarDrawer } from "./sidebar.js?v=93a2c10d48";
+import { refreshOverviewTopicsIfActive, renderOverview, updateOverviewDemos } from "./overview.js?v=94739ad9c4";
+import { refreshActiveProblemTags, renderProblem } from "./problem_view.js?v=c41550de15";
+import { initRouter, isAlgoHash, isProblemHash, parseRoute } from "./router.js?v=3f177844c5";
+import { closeMobileSidebarIfOpen, initSidebarDrawer } from "./sidebar.js?v=f376fd8e42";
 import {
     destroyActivePlayers,
     dom,
@@ -19,8 +19,8 @@ import {
     setFooterVisible,
     state,
     updateTopbarPill,
-} from "./state.js?v=02cfe96363";
-import { initTheme } from "./theme.js?v=c376cf3eb0";
+} from "./state.js?v=26c2e1187b";
+import { initTheme } from "./theme.js?v=093e14f885";
 
 function showBootError(message) {
     const existing = dom.mainContent.querySelector(".boot-error-banner");

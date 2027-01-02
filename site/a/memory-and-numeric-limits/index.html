@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -91,12 +96,12 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>CPU <strong>cache lines</strong> also pull nearby bytes together in chunks (commonly 64 bytes), which is why scanning a side-by-side <code>std::vector</code> is often dramatically faster than chasing scattered heap pointers.</p>
 <h2>Before You Start</h2>
 <p>Read <strong>Array</strong> and <strong>Recursion</strong> first. Keep these standard C++ sizes memorized:</p>
-<table><thead><tr><th>Type</th><th>Width</th><th>Safe range</th><th>Common trap</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Width</th><th>Safe range</th><th>Common trap</th></tr></thead><tbody>
 <tr><td><code>int</code> (signed 32-bit)</td><td><code>4 bytes</code></td><td><code>-2,147,483,648</code> to <code>2,147,483,647</code> (<code>~2.1 × 10⁹</code>)</td><td>Multiplying two <code>10⁵</code> values overflows <code>int</code></td></tr>
 <tr><td><code>long long</code> (signed 64-bit)</td><td><code>8 bytes</code></td><td><code>≈ -9.22 × 10¹⁸</code> to <code>9.22 × 10¹⁸</code></td><td>Adding two <code>5 × 10¹⁸</code> values overflows</td></tr>
 <tr><td><code>std::size_t</code> (unsigned)</td><td><code>8 bytes</code> (64-bit)</td><td><code>0</code> to <code>≈ 1.84 × 10¹⁹</code></td><td>Subtracting <code>1</code> from <code>0</code> wraps to <code>SIZE_MAX</code>!</td></tr>
 <tr><td><code>double</code> (IEEE-754)</td><td><code>8 bytes</code></td><td>Exact integers up to <code>2⁵³</code> (<code>≈ 9 × 10¹⁵</code>)</td><td><code>0.1 + 0.2</code> does not equal <code>0.3</code> exactly!</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Worked Trace</h2>
 <p>Trace three classic bugs on small values:</p>
 <ol><li><strong>Midpoint overflow:</strong> <code>lo = 2,000,000,000</code>, <code>hi = 2,000,000,010</code> in signed 32-bit <code>int</code>. Writing <code>(lo + hi) / 2</code> computes <code>4,000,000,010</code> first — <strong>overflows <code>int</code></strong>! Writing <code>lo + (hi - lo) / 2</code> computes <code>hi - lo = 10</code>, halves to <code>5</code>, adds to <code>lo</code> → exact <code>2,000,000,005</code>.</li><li><strong>Unsigned underflow:</strong> <code>std::vector&lt;int&gt; v;</code> has <code>v.size() == 0</code>. Writing <code>for (std::size_t i = 0; i &lt; v.size() - 1; ++i)</code> computes <code>0u - 1u = 18,446,744,073,709,551,615</code> and crashes out of bounds!</li><li><strong>Floating-point rounding:</strong> binary floating point cannot represent <code>0.1</code> or <code>0.2</code> exactly, so <code>0.1 + 0.2 == 0.3</code> evaluates to <code>false</code> (<code>0.30000000000000004</code>).</li></ol>
@@ -154,9 +159,9 @@ int main() {
     return 0;
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td><code>safe_midpoint</code> / <code>safe_mul_ll</code></td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Constant number of arithmetic checks and comparisons.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Writing <code>v.size() - 1</code> or <code>i - 1</code> on <code>std::size_t</code> without checking <code>v.size() &gt;= 1</code> / <code>i &gt;= 1</code>.</li><li>Casting the <em>result</em> <code>static_cast&lt;long long&gt;(a * b)</code> instead of casting an <em>operand</em> <code>static_cast&lt;long long&gt;(a) * b</code>.</li><li>Putting huge arrays like <code>int buf[5&#x27;000&#x27;000]</code> on the stack instead of <code>std::vector&lt;int&gt; buf(5&#x27;000&#x27;000)</code> (heap).</li><li>Using <code>==</code> directly on <code>double</code> values computed from sums/divisions.</li></ul>
 <h2>Quick Self-Check</h2>

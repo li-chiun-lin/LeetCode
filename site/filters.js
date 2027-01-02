@@ -3,8 +3,8 @@
  */
 
 import { ALGORITHM_FAMILIES, getFamilyForTag } from "./families.js?v=45809f20bb";
-import { appendProblemPage, setSidebarOpen } from "./sidebar.js?v=93a2c10d48";
-import { dom, isMobileViewport, state } from "./state.js?v=02cfe96363";
+import { appendProblemPage, setSidebarOpen } from "./sidebar.js?v=f376fd8e42";
+import { dom, isMobileViewport, state } from "./state.js?v=26c2e1187b";
 
 let onFiltersChange = null;
 

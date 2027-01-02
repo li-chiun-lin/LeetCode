@@ -4,7 +4,7 @@
  * (static build lint rejects executable HTML, inline event handlers, and javascript: URLs).
  */
 
-import { encodePath, escapeHtml } from "./state.js?v=02cfe96363";
+import { encodePath, escapeHtml } from "./state.js?v=26c2e1187b";
 
 const PURE_IDENT_RE = /^(?:[A-Za-z][A-Za-z0-9]{1,}|[A-Za-z]{2,}(?:_[A-Za-z]{2,})+)$/;
 const SIMPLE_ACCESS_RE = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[[A-Za-z0-9_.,+\-\s]+\])+$/;
@@ -348,6 +348,11 @@ export async function renderMermaidInto(host, source, idPrefix = "mermaid-svg") 
     const { svg } = await mermaid.render(`${idPrefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, source);
     if (host.isConnected) {
         host.innerHTML = svg;
+        const svgEl = host.querySelector("svg");
+        const vb = svgEl?.viewBox?.baseVal;
+        if (svgEl && vb && vb.width > 0) {
+            svgEl.style.setProperty("--mermaid-w", `${Math.ceil(vb.width)}px`);
+        }
     }
     ensureMermaidThemeObserver();
 }

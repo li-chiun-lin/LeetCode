@@ -2,7 +2,7 @@
  * Sidebar drawer behavior, responsive inert/focus handling, and paginated problem list rendering.
  */
 
-import { MOBILE_MQ, diffBadgeClass, dom, isMobileViewport, state } from "./state.js?v=02cfe96363";
+import { MOBILE_MQ, diffBadgeClass, dom, isMobileViewport, state } from "./state.js?v=26c2e1187b";
 
 const PAGE_SIZE = 150;
 

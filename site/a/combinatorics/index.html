@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -92,13 +97,13 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Read <strong>Math</strong> and <strong>Counting</strong> first. <strong>Inclusion-Exclusion Principle</strong> and <strong>Pigeonhole Principle</strong> extend combinatorics to overlapping sets and existence proofs.</p>
 <h2>Worked Trace</h2>
 <p>Build <strong>Pascal&#x27;s Triangle</strong> rows <code>0..4</code> using <span class="math-inline">\binom{n}{k} = \binom{n - 1}{k - 1} + \binom{n - 1}{k}</span> (no division needed!):</p>
-<table><thead><tr><th><code>n</code></th><th><code>k=0</code></th><th><code>k=1</code></th><th><code>k=2</code></th><th><code>k=3</code></th><th><code>k=4</code></th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th><code>n</code></th><th><code>k=0</code></th><th><code>k=1</code></th><th><code>k=2</code></th><th><code>k=3</code></th><th><code>k=4</code></th></tr></thead><tbody>
 <tr><td><code>0</code></td><td><code>1</code></td><td></td><td></td><td></td><td></td></tr>
 <tr><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td></td><td></td><td></td></tr>
 <tr><td><code>2</code></td><td><code>1</code></td><td><code>2</code></td><td><code>1</code></td><td></td><td></td></tr>
 <tr><td><code>3</code></td><td><code>1</code></td><td><code>3</code></td><td><code>3</code></td><td><code>1</code></td><td></td></tr>
 <tr><td><code>4</code></td><td><code>1</code></td><td><code>4</code></td><td><strong><code>6</code></strong></td><td><code>4</code></td><td><code>1</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
     A[&quot;C(3,1)=3&quot;] --&gt; C[&quot;C(4,2)=6&quot;]
     B[&quot;C(3,2)=3&quot;] --&gt; C</code></pre></figure>
@@ -132,10 +137,10 @@ std::uint64_t n_choose_k(unsigned int n, unsigned int k) {
     return result;
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Single <code>n_choose_k(n, k)</code></td><td><span class="math-inline">O(\min(k, n - k))</span></td><td><span class="math-inline">O(1)</span></td><td>Uses symmetry <span class="math-inline">\binom{n}{k} = \binom{n}{n - k}</span>.</td></tr>
 <tr><td>Precomputed factorials mod prime <code>p</code></td><td><span class="math-inline">O(N)</span> build, <span class="math-inline">O(1)</span> query</td><td><span class="math-inline">O(N)</span></td><td>Fast when answering many queries modulo a prime.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Confusing <strong>permutations</strong> (order matters) with <strong>combinations</strong> (order ignored).</li><li>Computing <code>n!</code> directly before dividing in fixed-width integer languages.</li><li>Forgetting <code>k &gt; n</code> or <code>k &lt; 0</code> returns <code>0</code> cleanly.</li></ul>
 <h2>Quick Self-Check</h2>

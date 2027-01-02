@@ -11,14 +11,14 @@ import {
     getRelatedProblemsForNode,
     loadAlgoManifest,
     resolveCanonicalSlug,
-} from "./algo_manifest.js?v=4736871f6b";
-import { renderAlgoSidebarTree, syncAlgoSidebarControls, updateActiveAlgoSidebarItem } from "./algo_sidebar.js?v=488452883d";
+} from "./algo_manifest.js?v=80e3bd9ea4";
+import { renderAlgoSidebarTree, syncAlgoSidebarControls, updateActiveAlgoSidebarItem } from "./algo_sidebar.js?v=efef411d1f";
 import { ALGORITHM_FAMILIES } from "./families.js?v=45809f20bb";
-import { browseConceptProblems } from "./filters.js?v=d3b1a8a2b8";
-import { enhanceCodeAndDiagrams, renderMarkdownWithMath, renderMermaidInto } from "./markdown.js?v=06f9f4a78f";
-import { createDemoLinkCard, getDailyHeroMotto } from "./overview.js?v=4b12606f62";
-import { updateActiveSidebarItem } from "./sidebar.js?v=93a2c10d48";
-import { dom, escapeHtml, setFooterVisible, state } from "./state.js?v=02cfe96363";
+import { browseConceptProblems } from "./filters.js?v=4ed2c421da";
+import { enhanceCodeAndDiagrams, renderMarkdownWithMath, renderMermaidInto } from "./markdown.js?v=4882303a74";
+import { createDemoLinkCard, getDailyHeroMotto } from "./overview.js?v=94739ad9c4";
+import { updateActiveSidebarItem } from "./sidebar.js?v=f376fd8e42";
+import { dom, escapeHtml, setFooterVisible, state } from "./state.js?v=26c2e1187b";
 
 function levelBadge(level) {
     const span = document.createElement("span");
@@ -751,6 +751,13 @@ export async function renderAlgoDetail(rawSlug) {
 
         const parsed = renderMarkdownWithMath(mdText, "algorithms");
         enhanceDetailsInlineMarkdown(parsed);
+        parsed.querySelectorAll("table").forEach((tbl) => {
+            if (tbl.parentElement?.classList.contains("table-wrap")) return;
+            const wrapEl = document.createElement("div");
+            wrapEl.className = "table-wrap";
+            tbl.replaceWith(wrapEl);
+            wrapEl.appendChild(tbl);
+        });
         const articleEl = wrapAlgoSections(parsed);
         bodySlot.innerHTML = "";
         bodySlot.appendChild(articleEl);

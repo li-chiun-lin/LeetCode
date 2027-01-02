@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -99,13 +104,13 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
     B --- D[&quot;D (d=2)&quot;]
     C --- E[&quot;E (d=2)&quot;]
     D --- E</code></pre></figure>
-<table><thead><tr><th>Dequeued</th><th>Distance</th><th>Newly enqueued neighbors</th><th>Queue afterward</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Dequeued</th><th>Distance</th><th>Newly enqueued neighbors</th><th>Queue afterward</th></tr></thead><tbody>
 <tr><td><code>A</code></td><td><code>0</code></td><td><code>B (1)</code>, <code>C (1)</code></td><td><code>[B, C]</code></td></tr>
 <tr><td><code>B</code></td><td><code>1</code></td><td><code>D (2)</code></td><td><code>[C, D]</code></td></tr>
 <tr><td><code>C</code></td><td><code>1</code></td><td><code>E (2)</code></td><td><code>[D, E]</code></td></tr>
 <tr><td><code>D</code></td><td><code>2</code></td><td>— (<code>E</code> already marked!)</td><td><code>[E]</code></td></tr>
 <tr><td><code>E</code></td><td><code>2</code></td><td>—</td><td><code>[]</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Every station receives its exact minimum number of hops from <code>A</code>.</p>
 <h2>Counterexample: When It Breaks</h2>
 <p>Suppose edge <code>A -&gt; E</code> costs <code>10</code> minutes while <code>A -&gt; B -&gt; E</code> costs <code>2 + 2 = 4</code> minutes. BFS reaches <code>E</code> in <strong>1 hop</strong> (<code>cost 10</code>) before exploring <code>B -&gt; E</code> (<strong>2 hops</strong>, <code>cost 4</code>), so plain BFS <strong>cannot</strong> find cheapest weighted paths! Switch to <strong>0-1 BFS</strong> (weights in <code>{0, 1}</code>) or <strong>Dijkstra&#x27;s Algorithm</strong> (non-negative weights).</p>
@@ -141,9 +146,9 @@ std::unordered_map&lt;int, int&gt; bfs_distances(
     return dist;
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Structure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Structure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Graph (<span class="math-inline">V</span> vertices, <span class="math-inline">E</span> edges)</td><td><span class="math-inline">O(V + E)</span></td><td><span class="math-inline">O(V)</span></td><td>Each vertex enters and leaves the queue once; each edge is checked at most once (or twice if undirected).</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Mark nodes as visited <strong>when enqueueing them</strong> (not when dequeuing them) so the same neighbor never gets added to the queue dozens of times by different parents in the same ring.</p>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Marking <code>visited</code> only upon dequeue instead of enqueue, causing huge duplicate queue growth in dense graphs.</li><li>Using BFS directly on graphs with unequal positive edge weights (use <strong>Dijkstra&#x27;s Algorithm</strong> instead).</li><li>Removing from the front of a <code>std::vector</code> with <code>erase(begin())</code> instead of using <code>std::queue</code> or <code>std::deque</code>.</li></ul>

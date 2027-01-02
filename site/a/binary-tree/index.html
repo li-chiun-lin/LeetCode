@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -100,11 +105,11 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
     N2 --&gt; N4[&quot;C&quot;]
     N2 --&gt; N5[&quot;K&quot;]</code></pre></figure>
 <p>Three standard depth-first <strong>traversal orders</strong> visit the exact same nodes in different sequences, depending only on <em>when</em> you record the current node:</p>
-<table><thead><tr><th>Traversal</th><th>Visit order</th><th>Result on tree above</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Traversal</th><th>Visit order</th><th>Result on tree above</th></tr></thead><tbody>
 <tr><td><strong>Preorder</strong></td><td>Node, Left, Right</td><td><code>M, G, C, K, T</code></td></tr>
 <tr><td><strong>Inorder</strong></td><td>Left, Node, Right</td><td><code>C, G, K, M, T</code></td></tr>
 <tr><td><strong>Postorder</strong></td><td>Left, Right, Node</td><td><code>C, K, G, T, M</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>A fourth order (<strong>Level-order</strong>, via <strong>Breadth-First Search</strong>) visits row by row: <code>M, G, T, C, K</code>.</p>
 <h2>Counterexample: When It Breaks</h2>
 <p>Suppose you try to reconstruct a <strong>unique</strong> binary tree from <strong>only</strong> its preorder output <code>A, B, C</code>. At least five distinct shapes share that exact preorder (e.g., <code>A -&gt; left B -&gt; left C</code>, <code>A -&gt; right B -&gt; right C</code>, <code>A</code> with left <code>B</code> and right <code>C</code>, etc.). A single traversal without null markers omits shape information!</p>
@@ -137,10 +142,10 @@ void postorder(const BinaryNode* node, std::vector&lt;std::string&gt;&amp; out) 
     out.push_back(node-&gt;label);
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Preorder / Inorder / Postorder</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(h)</span></td><td>Each node is visited once; stack depth equals tree height <span class="math-inline">h</span> (<span class="math-inline">\approx \log_2 n</span> balanced, <span class="math-inline">n</span> skewed).</td></tr>
 <tr><td>Level-order (BFS)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(w)</span></td><td>Queue holds up to one full level of width <span class="math-inline">w</span> (<span class="math-inline">\le n/2 + 1</span>), and temporarily remnants of two adjacent levels during transitions.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Confusing <strong>full</strong> (0 or 2 children per node), <strong>complete</strong> (levels filled top-to-bottom, left-to-right), and <strong>perfect</strong> (every internal node has exactly 2 children and all leaves share the exact same depth) binary trees.</li><li>Assuming every binary tree is automatically sorted like a <strong>Binary Search Tree</strong>.</li><li>Treating <code>left</code> and <code>right</code> as interchangeable — in a binary tree, a single left child is structurally distinct from a single right child.</li></ul>
 <h2>Quick Self-Check</h2>

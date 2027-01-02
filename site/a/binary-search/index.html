@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -93,14 +98,14 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Read <strong>Array</strong> and <strong>Sorting</strong> first. Binary search requires <strong>random access</strong> (jumping straight to <code>mid</code>) and a <strong>monotonic</strong> condition (either sorted values, or a yes/no predicate that switches from <code>false</code> to <code>true</code> exactly once).</p>
 <h2>Worked Trace</h2>
 <p>Search for <code>target = 23</code> inside sorted array <code>[4, 9, 15, 23, 31, 42, 58]</code> using inclusive bounds <code>[lo, hi]</code>:</p>
-<table><thead><tr><th>Step</th><th><code>lo</code></th><th><code>hi</code></th><th><code>mid</code></th><th><code>values[mid]</code></th><th>Action</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th><code>lo</code></th><th><code>hi</code></th><th><code>mid</code></th><th><code>values[mid]</code></th><th>Action</th></tr></thead><tbody>
 <tr><td>1</td><td><code>0</code></td><td><code>6</code></td><td><code>3</code></td><td><code>23</code></td><td>Exact match → return <code>3</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Now search for <code>target = 42</code> in the same array:</p>
-<table><thead><tr><th>Step</th><th><code>lo</code></th><th><code>hi</code></th><th><code>mid</code></th><th><code>values[mid]</code></th><th>Action</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th><code>lo</code></th><th><code>hi</code></th><th><code>mid</code></th><th><code>values[mid]</code></th><th>Action</th></tr></thead><tbody>
 <tr><td>1</td><td><code>0</code></td><td><code>6</code></td><td><code>3</code></td><td><code>23</code></td><td><code>23 &lt; 42</code> → discard left half (<code>lo = 4</code>)</td></tr>
 <tr><td>2</td><td><code>4</code></td><td><code>6</code></td><td><code>5</code></td><td><code>42</code></td><td>Exact match → return <code>5</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
     R[&quot;[4, 9, 15, 23, 31, 42, 58] mid=23&quot;] --&gt;|&quot;23 &lt; 42&quot;| R2[&quot;[31, 42, 58] mid=42 -&gt; Found idx 5&quot;]</code></pre></figure>
 <p>For duplicate keys, a <strong>lower-bound</strong> search returns the <strong>first</strong> index where <code>values[i] &gt;= target</code>, keeping <code>hi = mid</code> instead of stopping on the first match encountered.</p>
@@ -144,9 +149,9 @@ std::size_t lower_bound_index(const std::vector&lt;int&gt;&amp; sorted_vals, int
     return lo;
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Measure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Measure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Exact / lower-bound search</td><td><span class="math-inline">O(\log n)</span></td><td><span class="math-inline">O(1)</span></td><td>Every step halves the remaining interval length <code>hi - lo</code>.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Notice the half-open interval <code>[lo, hi)</code> never underflows <code>std::size_t</code> even when <code>sorted_vals</code> is empty (<code>lo = 0, hi = 0</code>), and <code>lo + (hi - lo) / 2</code> avoids signed integer overflow in fixed-width languages.</p>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Infinite loops when <code>hi - lo == 1</code> and neither bound strictly shrinks (half-open <code>[lo, hi)</code> with <code>lo = mid + 1</code> and <code>hi = mid</code> guarantees progress because <code>lo &lt;= mid &lt; hi</code>).</li><li>Using <code>(lo + hi) / 2</code> in C++/Java where large indices could overflow.</li><li>Mixing up inclusive <code>[lo, hi]</code> with half-open <code>[lo, hi)</code> boundary rules mid-function.</li></ul>

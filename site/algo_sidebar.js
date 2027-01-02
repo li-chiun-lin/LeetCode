@@ -3,10 +3,10 @@
  * and collapsible family hierarchy tree. Must NOT import algo_view.js.
  */
 
-import { buildFamilyTree } from "./algo_manifest.js?v=4736871f6b";
+import { buildFamilyTree } from "./algo_manifest.js?v=80e3bd9ea4";
 import { ALGORITHM_FAMILIES } from "./families.js?v=45809f20bb";
-import { setSidebarOpen } from "./sidebar.js?v=93a2c10d48";
-import { dom, isMobileViewport, state } from "./state.js?v=02cfe96363";
+import { setSidebarOpen } from "./sidebar.js?v=f376fd8e42";
+import { dom, isMobileViewport, state } from "./state.js?v=26c2e1187b";
 
 let onFilterChangeCb = null;
 let onRetryCb = null;

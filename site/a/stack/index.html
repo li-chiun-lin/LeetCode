@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -92,13 +97,13 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>No prior data structure is required. A dynamic <strong>Array</strong> (append/pop at the end) or a <strong>Linked List</strong> (insert/remove at the head) can implement a stack effortlessly.</p>
 <h2>Worked Trace</h2>
 <p>Simulate browser &quot;Back&quot; history as a reader moves between pages:</p>
-<table><thead><tr><th>Action</th><th>Top of stack (rightmost)</th><th>Stack contents</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Top of stack (rightmost)</th><th>Stack contents</th></tr></thead><tbody>
 <tr><td>Visit <code>&quot;home&quot;</code></td><td><code>&quot;home&quot;</code></td><td><code>[&quot;home&quot;]</code></td></tr>
 <tr><td>Visit <code>&quot;books&quot;</code></td><td><code>&quot;books&quot;</code></td><td><code>[&quot;home&quot;, &quot;books&quot;]</code></td></tr>
 <tr><td>Visit <code>&quot;maps&quot;</code></td><td><code>&quot;maps&quot;</code></td><td><code>[&quot;home&quot;, &quot;books&quot;, &quot;maps&quot;]</code></td></tr>
 <tr><td>Click <strong>Back</strong> (pop)</td><td><code>&quot;books&quot;</code> returned</td><td><code>[&quot;home&quot;, &quot;books&quot;]</code></td></tr>
 <tr><td>Visit <code>&quot;weather&quot;</code></td><td><code>&quot;weather&quot;</code></td><td><code>[&quot;home&quot;, &quot;books&quot;, &quot;weather&quot;]</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TB
     T[&quot;Top: &#x27;weather&#x27;&quot;] --- B[&quot;&#x27;books&#x27;&quot;] --- H[&quot;Bottom: &#x27;home&#x27;&quot;]</code></pre></figure>
 <p>Notice why your computer also uses a <strong>call stack</strong> behind the scenes: whenever function A calls function B, B must finish and pop before A resumes.</p>
@@ -139,11 +144,11 @@ public:
     }
 };</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Time</th><th>Why</th></tr></thead><tbody>
 <tr><td><code>push</code></td><td><span class="math-inline">O(1)</span> amortized</td><td>Appends to the end of the backing dynamic array.</td></tr>
 <tr><td><code>pop</code></td><td><span class="math-inline">O(1)</span></td><td>Removes the last slot — zero shifting required.</td></tr>
 <tr><td><code>peek</code> / <code>empty</code></td><td><span class="math-inline">O(1)</span></td><td>Reads the last slot or length directly.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Space complexity is <span class="math-inline">O(n)</span> for <span class="math-inline">n</span> currently stacked items.</p>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Calling <code>pop()</code> or <code>peek()</code> on an empty stack without guarding with <code>empty()</code>.</li><li>Choosing the <strong>front</strong> (index <code>0</code>) of an array as the stack top instead of the back — turning every <code>push</code>/<code>pop</code> into an <span class="math-inline">O(n)</span> shift.</li><li>Mixing up nested-order checks (stack) with level-by-level exploration (<strong>Queue</strong>).</li></ul>

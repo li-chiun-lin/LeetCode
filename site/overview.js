@@ -2,7 +2,7 @@
  * Overview landing page rendering, daily mottos, Atelier hero layer, and paginated grids.
  */
 
-import { resolveCanonicalSlug } from "./algo_manifest.js?v=4736871f6b";
+import { resolveCanonicalSlug } from "./algo_manifest.js?v=80e3bd9ea4";
 import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=45809f20bb";
 import {
     applyFilters,
@@ -12,9 +12,9 @@ import {
     populateTagFilter,
     resetAllFilters,
     updateDemoFilterButton,
-} from "./filters.js?v=d3b1a8a2b8";
-import { updateActiveSidebarItem } from "./sidebar.js?v=93a2c10d48";
-import { diffBadgeClass, dom, setFooterVisible, state } from "./state.js?v=02cfe96363";
+} from "./filters.js?v=4ed2c421da";
+import { updateActiveSidebarItem } from "./sidebar.js?v=f376fd8e42";
+import { diffBadgeClass, dom, setFooterVisible, state } from "./state.js?v=26c2e1187b";
 
 const OVERVIEW_PAGE_SIZE = 120;
 

@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -94,12 +99,12 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Read <strong>Two Pointers</strong> (and <strong>Array</strong> / <strong>String</strong>) first. Variable-size windows also frequently pair with a <strong>Hash Table</strong> to count items currently inside the window.</p>
 <h2>Worked Trace</h2>
 <p><strong>Fixed-size window:</strong> Find the largest total rainfall across any <code>3</code> consecutive days in <code>[4, 1, 7, 2, 5, 3]</code>.</p>
-<table><thead><tr><th>Window <code>[left..right]</code></th><th>Values</th><th>Update rule</th><th>Running sum</th><th>Best so far</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Window <code>[left..right]</code></th><th>Values</th><th>Update rule</th><th>Running sum</th><th>Best so far</th></tr></thead><tbody>
 <tr><td><code>[0..2]</code></td><td><code>4, 1, 7</code></td><td>Initial sum</td><td><code>12</code></td><td><code>12</code></td></tr>
 <tr><td><code>[1..3]</code></td><td><code>1, 7, 2</code></td><td><code>12 + 2 - 4</code></td><td><code>10</code></td><td><code>12</code></td></tr>
 <tr><td><code>[2..4]</code></td><td><code>7, 2, 5</code></td><td><code>10 + 5 - 1</code></td><td><code>14</code></td><td><code>14</code></td></tr>
 <tr><td><code>[3..5]</code></td><td><code>2, 5, 3</code></td><td><code>14 + 3 - 7</code></td><td><code>10</code></td><td><code>14</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
     W0[&quot;[4, 1, 7] -&gt; sum 12&quot;] --&gt; W1[&quot;-4, +2 =&gt; [1, 7, 2] -&gt; 10&quot;]
     W1 --&gt; W2[&quot;-1, +5 =&gt; [7, 2, 5] -&gt; 14&quot;]
@@ -158,10 +163,10 @@ std::pair&lt;std::size_t, std::size_t&gt; longest_within_budget(
     return {best_len, best_start};
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Fixed-size sum window</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Index loop avoids slice copies; adds one incoming element and subtracts one outgoing element per step.</td></tr>
 <tr><td>Variable-size monotonic window</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span> (or <span class="math-inline">O(\lvert\Sigma\rvert)</span> with counts)</td><td>Even with a nested <code>while</code>, <code>left</code> and <code>right</code> each advance at most <span class="math-inline">n</span> times total.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Assuming a nested <code>while</code> inside a <code>for</code> loop automatically makes runtime <span class="math-inline">O(n^2)</span> — count how many times <code>left</code> can ever move!</li><li>Copying a <code>k</code>-element subarray on every step (allocates <span class="math-inline">O(k)</span> extra memory) when an index loop uses <span class="math-inline">O(1)</span> space.</li><li>Applying a shrinking-sum window when <strong>negative</strong> numbers are allowed.</li></ul>
 <h2>Quick Self-Check</h2>

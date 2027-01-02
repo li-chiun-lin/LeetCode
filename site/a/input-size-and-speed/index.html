@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -91,7 +96,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <h2>Before You Start</h2>
 <p>Read <strong>Time and Space Complexity (Big-O)</strong> first. Treat the table below as an <em>engineering estimate</em>, never a hard law — constant factors and hardware cache behavior still shift the exact cutoff.</p>
 <h3>Rule-of-Thumb Input Size vs. Practical Growth Rates (C++, ~1 second budget)</h3>
-<table><thead><tr><th>Input size <code>n</code></th><th>Usually comfortable</th><th>Often too slow</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Input size <code>n</code></th><th>Usually comfortable</th><th>Often too slow</th></tr></thead><tbody>
 <tr><td><code>n ≤ 11</code></td><td><code>O(n!)</code>, <code>O(2ⁿ)</code></td><td>—</td></tr>
 <tr><td><code>n ≤ 20</code></td><td><code>O(2ⁿ · n)</code></td><td><code>O(n!)</code></td></tr>
 <tr><td><code>n ≤ 500</code></td><td><code>O(n³)</code></td><td><code>O(2ⁿ)</code></td></tr>
@@ -99,7 +104,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <tr><td><code>n ≤ 200,000</code></td><td><code>O(n log n)</code>, <code>O(n)</code></td><td><code>O(n²)</code></td></tr>
 <tr><td><code>n ≤ 10⁷</code></td><td><code>O(n)</code> (tight loop, low memory)</td><td><code>O(n log n)</code> with heavy allocations</td></tr>
 <tr><td><code>n ≤ 10¹⁸</code></td><td><code>O(log n)</code>, <code>O(√n)</code> (if small), <code>O(1)</code></td><td><code>O(n)</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Worked Trace</h2>
 <p>Suppose a weather archive stores <code>n = 100,000</code> timestamps and you want to check for duplicate readings:</p>
 <ul><li><strong>Nested pair scan (<code>O(n²)</code>):</strong> <code>n(n - 1) / 2 ≈ 5 × 10⁹</code> comparisons → <strong>~50–100× over</strong> a <code>10⁸</code> budget!</li><li><strong>Sort then neighbor scan (<code>O(n log n)</code>):</strong> <code>100,000 × 17 ≈ 1.7 × 10⁶</code> comparisons → comfortably finishes in a fraction of a second!</li></ul>
@@ -139,9 +144,9 @@ int main() {
     return 0;
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td><code>check_budget(n)</code></td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Computes <code>⌊log₂ n⌋</code> by halving <code>n</code>; avoids multiplication overflow with <code>n &gt; BUDGET / log_n</code>.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Checking only <strong>time</strong> while forgetting <strong>memory</strong> (<code>10⁸</code> <code>long long</code> values already consume <strong><code>~800 MB</code></strong>!).</li><li>Treating <code>n ≤ 10⁵</code> as &quot;just try <code>O(n²)</code> first&quot; — <code>10¹⁰</code> iterations stalls noticeably.</li><li>Forgetting <strong>multi-test totals</strong>: <code>1,000</code> independent batches of <code>n = 1,000</code> still run <code>10⁶</code> total items; check the <em>sum</em> of <code>n</code>, not just one batch.</li></ul>
 <h2>Quick Self-Check</h2>

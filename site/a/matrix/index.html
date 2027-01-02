@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -93,11 +98,11 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Read <strong>Array</strong> first for zero-based indexing and contiguous memory. Matrix patterns connect directly to <strong>Prefix Sum</strong> (2D totals), <strong>Breadth-First Search</strong>, <strong>Depth-First Search</strong> (grid exploration), and <strong>Linear Algebra</strong>.</p>
 <h2>Worked Trace</h2>
 <p>Sum the main diagonal and inspect a 4-neighbor check on a <code>3 × 3</code> garden elevation grid:</p>
-<table><thead><tr><th></th><th>Col <code>0</code></th><th>Col <code>1</code></th><th>Col <code>2</code></th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th></th><th>Col <code>0</code></th><th>Col <code>1</code></th><th>Col <code>2</code></th></tr></thead><tbody>
 <tr><td><strong>Row <code>0</code></strong></td><td><code>4</code></td><td><code>2</code></td><td><code>7</code></td></tr>
 <tr><td><strong>Row <code>1</code></strong></td><td><code>1</code></td><td><code>5</code></td><td><code>3</code></td></tr>
 <tr><td><strong>Row <code>2</code></strong></td><td><code>8</code></td><td><code>6</code></td><td><code>9</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
     C00[&quot;(0,0): 4&quot;] --&gt; C11[&quot;(1,1): 5&quot;] --&gt; C22[&quot;(2,2): 9&quot;]</code></pre></figure>
 <ul><li><strong>Main diagonal (<code>r == c</code>):</strong> <code>4 + 5 + 9 = 18</code>.</li><li><strong>4-directional neighbors of <code>(1, 1)</code>:</strong> <code>(0, 1)=2</code>, <code>(2, 1)=6</code>, <code>(1, 0)=1</code>, <code>(1, 2)=3</code>.</li><li><strong>Transpose (swap rows and columns):</strong> element <code>(r, c)</code> moves to <code>(c, r)</code>, turning an <code>m × n</code> grid into an <code>n × m</code> grid.</li></ul>
@@ -134,11 +139,11 @@ long long main_diagonal_sum(const std::vector&lt;std::vector&lt;int&gt;&gt;&amp;
     return total;
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation (<code>m</code> rows, <code>n</code> cols)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation (<code>m</code> rows, <code>n</code> cols)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Read <code>grid[r][c]</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Direct two-index lookup.</td></tr>
 <tr><td>Transpose rectangular grid</td><td><span class="math-inline">O(m \cdot n)</span></td><td><span class="math-inline">O(m \cdot n)</span></td><td>Copies every cell into a new <code>n × m</code> grid.</td></tr>
 <tr><td>Main diagonal sum</td><td><span class="math-inline">O(\min(m, n))</span></td><td><span class="math-inline">O(1)</span></td><td>Visits only entries <code>(i, i)</code>.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Passing mismatched row lengths (jagged vectors) when a rectangular <code>rows × cols</code> matrix is expected.</li><li>Mixing up <code>grid[r][c]</code> (row first, column second) with <code>(x, y)</code> Cartesian coordinates.</li><li>Forgetting empty-grid checks (<code>grid.empty()</code> or <code>grid[0].empty()</code>).</li></ul>
 <h2>Quick Self-Check</h2>

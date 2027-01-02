@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -93,14 +98,14 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Read <strong>Linked List</strong> and <strong>Stack</strong> first (lazy tree/nested iterators use a small explicit stack to pause traversal between <code>next()</code> calls!).</p>
 <h2>Worked Trace</h2>
 <p>Flatten a 2D ragged grid <code>[[1, 2], [], [3], [4, 5]]</code> lazily using <code>(row, col)</code> cursor without allocating a flattened copy:</p>
-<table><thead><tr><th>Call</th><th>Skips empty?</th><th>Returned</th><th>Cursor after <code>(row, col)</code></th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Call</th><th>Skips empty?</th><th>Returned</th><th>Cursor after <code>(row, col)</code></th></tr></thead><tbody>
 <tr><td>Start</td><td>—</td><td>—</td><td><code>(0, 0)</code></td></tr>
 <tr><td><code>next()</code></td><td>—</td><td><code>1</code></td><td><code>(0, 1)</code></td></tr>
 <tr><td><code>next()</code></td><td>—</td><td><code>2</code></td><td><code>(0, 2)</code> → advances to <code>(2, 0)</code> skipping empty <code>[]</code>!</td></tr>
 <tr><td><code>next()</code></td><td>Skipped row <code>1</code></td><td><code>3</code></td><td><code>(3, 0)</code></td></tr>
 <tr><td><code>next()</code></td><td>—</td><td><code>4</code></td><td><code>(3, 1)</code></td></tr>
 <tr><td><code>next()</code></td><td>—</td><td><code>5</code></td><td><code>(4, 0)</code> (<code>has_next() == false</code>)</td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
     R0[&quot;[1, 2]&quot;] --&gt; R1[&quot;[] (skipped)&quot;] --&gt; R2[&quot;[3]&quot;] --&gt; R3[&quot;[4, 5]&quot;]</code></pre></figure>
 <h2>Counterexample: When It Breaks</h2>
@@ -142,9 +147,9 @@ public:
     }
 };</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Operation (<code>R</code> rows, <code>N</code> total items)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Operation (<code>R</code> rows, <code>N</code> total items)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Full iteration (<code>N</code> calls)</td><td><span class="math-inline">O(R + N)</span> total (<span class="math-inline">O(1)</span> amortized if <code>R = O(N)</code>)</td><td><span class="math-inline">O(1)</span></td><td>Cursor skips each empty row once and visits each value once — zero copied buffer!</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
 <ul><li>Using <code>if</code> instead of <code>while</code> when skipping empty nested containers.</li><li>Failing to call <code>advance_to_valid()</code> in the constructor, causing <code>has_next()</code> to lie (<code>true</code>) on <code>[ [], [] ]</code>.</li><li>Mutating the underlying container while an iterator holds indices into it.</li></ul>
 <h2>Quick Self-Check</h2>

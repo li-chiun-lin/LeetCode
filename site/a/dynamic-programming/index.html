@@ -42,33 +42,38 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-beginner{color:var(--easy);background:var(--easy-bg)}
 .badge-intermediate{color:var(--medium);background:var(--medium-bg)}
 .badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose{min-width:0;overflow-wrap:break-word;word-break:break-word}
 .algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
 .algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
 .algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
-.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:.86rem;line-height:1.5;max-width:100%}
 .algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
-.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose :not(pre)>code{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.algo-prose table{display:table;width:100%;border-collapse:collapse;margin:0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left;word-break:normal;overflow-wrap:normal}
 .algo-prose th{background:var(--bg);font-weight:600}
 .algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
-.algo-prose summary{cursor:pointer;font-weight:600}
-.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600;line-height:1.45}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
 .rel-label{color:var(--muted);font-weight:600;min-width:96px}
 .section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
-.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600;max-width:100%;text-align:center}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
 .desc p:last-child{margin-bottom:0}
 .pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
 .bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
 .bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
-.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
 .dir-list a:hover{border-color:var(--brass);text-decoration:none}
 .dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:640px){.wrap{padding:14px 12px 44px}.card{padding:16px;margin-bottom:14px;border-radius:10px}h1{font-size:1.42rem;overflow-wrap:break-word}.algo-prose h2{font-size:1.1rem;margin:20px 0 8px}.algo-prose pre{font-size:.8rem;padding:10px 12px}.algo-prose table{font-size:.82rem}.algo-prose th,.algo-prose td{padding:6px 8px}.algo-prose details{padding:8px 10px}.rel-row{flex-direction:column;align-items:flex-start;gap:4px}.rel-label{min-width:0}.cta{display:block;width:100%;padding:10px 14px}.dir-list{grid-template-columns:1fr}.dir-title{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:390px){.wrap{padding:10px 8px 36px}.card{padding:12px}h1{font-size:1.28rem}}</style>
 </head>
 <body>
 <main class="wrap">
@@ -96,20 +101,20 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 <p>Read <strong>Recursion</strong> first so defining a task in terms of smaller versions of itself already feels natural.</p>
 <h2>Worked Trace</h2>
 <p><strong>Original example — Ribbon cutting revenue (classic textbook model):</strong> You have a decorative fabric ribbon of length <code>n</code> meters and a price chart for fixed piece lengths:</p>
-<table><thead><tr><th>Piece length <code>len</code></th><th><code>1</code></th><th><code>2</code></th><th><code>3</code></th><th><code>4</code></th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Piece length <code>len</code></th><th><code>1</code></th><th><code>2</code></th><th><code>3</code></th><th><code>4</code></th></tr></thead><tbody>
 <tr><td>Selling price</td><td><code>2</code></td><td><code>5</code></td><td><code>7</code></td><td><code>9</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>What is the maximum total price you can earn by cutting a ribbon of length <code>n = 5</code> into pieces from the chart (pieces may repeat)?</p>
 <p>Let <code>dp[i]</code> = best revenue from a ribbon of length <code>i</code> (with base case <code>dp[0] = 0</code>). Try every possible <em>first piece</em> <code>len</code> fitting inside <code>i</code>:</p>
 <pre class="math-block">dp[i] = \max_{\substack{1 \le len \le \min(i, L)}} \bigl(\text{price}[len] + dp[i - len]\bigr).</pre>
-<table><thead><tr><th>Length <code>i</code></th><th>Best candidate cut</th><th><code>dp[i]</code></th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Length <code>i</code></th><th>Best candidate cut</th><th><code>dp[i]</code></th></tr></thead><tbody>
 <tr><td><code>0</code></td><td>base case (empty ribbon)</td><td><code>0</code></td></tr>
 <tr><td><code>1</code></td><td><code>2 + dp[0] = 2</code></td><td><code>2</code></td></tr>
 <tr><td><code>2</code></td><td><code>max(2 + dp[1]=4, 5 + dp[0]=5)</code></td><td><code>5</code></td></tr>
 <tr><td><code>3</code></td><td><code>max(2 + dp[2]=7, 5 + dp[1]=7, 7 + dp[0]=7)</code></td><td><code>7</code></td></tr>
 <tr><td><code>4</code></td><td><code>max(2 + dp[3]=9, 5 + dp[2]=10, 7 + dp[1]=9, 9 + dp[0]=9)</code></td><td><code>10</code></td></tr>
 <tr><td><code>5</code></td><td><code>max(2 + dp[4]=12, 5 + dp[3]=12, 7 + dp[2]=12, 9 + dp[1]=11)</code></td><td><code>12</code></td></tr>
-</tbody></table>
+</tbody></table></div>
 <figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
     D0[&quot;dp[0]=0&quot;] --&gt; D1[&quot;dp[1]=2&quot;] --&gt; D2[&quot;dp[2]=5&quot;] --&gt; D3[&quot;dp[3]=7&quot;] --&gt; D4[&quot;dp[4]=10&quot;] --&gt; D5[&quot;dp[5]=12&quot;]
     D2 -. &quot;+price[3]=7&quot; .-&gt; D5
@@ -142,10 +147,10 @@ std::optional&lt;long long&gt; max_ribbon_revenue(int n, const std::vector&lt;in
     return dp[static_cast&lt;std::size_t&gt;(n)];
 }</code></pre>
 <h2>Complexity Intuition</h2>
-<table><thead><tr><th>Approach (length <code>n</code>, <code>L</code> piece sizes)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Approach (length <code>n</code>, <code>L</code> piece sizes)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
 <tr><td>Naive recursion</td><td>Exponential in <span class="math-inline">n</span></td><td><span class="math-inline">O(n)</span> stack</td><td>Recomputes identical smaller lengths repeatedly.</td></tr>
 <tr><td>Bottom-up table</td><td><span class="math-inline">O(n \cdot L)</span></td><td><span class="math-inline">O(n)</span></td><td>Computes <code>n</code> states, checking up to <code>L</code> candidate cuts per state.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>In general, DP runtime is the <strong>sum of work over all states</strong>:</p>
 <pre class="math-block">\text{Time} = \sum_{s} \bigl(\text{transitions checked from } s \times \text{cost per transition}\bigr).</pre>
 <p>That is often estimated as <code>(number of distinct states) × (average transitions examined per state × cost per transition)</code> — forgetting the branching factor (e.g., checking <code>n</code> candidates per state) underestimates <span class="math-inline">O(n^2)</span> DP as <span class="math-inline">O(n)</span>!</p>

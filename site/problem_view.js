@@ -3,13 +3,13 @@
  */
 
 import { loadDemo } from "../demos/registry.js?v=1183f97a92";
-import { resolveCanonicalSlug } from "./algo_manifest.js?v=4736871f6b";
+import { resolveCanonicalSlug } from "./algo_manifest.js?v=80e3bd9ea4";
 import { getFamiliesForTags } from "./families.js?v=45809f20bb";
-import { setTagFilter } from "./filters.js?v=d3b1a8a2b8";
-import { enhanceCodeAndDiagrams, renderMarkdownWithMath, splitProblemSections } from "./markdown.js?v=06f9f4a78f";
-import { createDemoLinkCard } from "./overview.js?v=4b12606f62";
+import { setTagFilter } from "./filters.js?v=4ed2c421da";
+import { enhanceCodeAndDiagrams, renderMarkdownWithMath, splitProblemSections } from "./markdown.js?v=4882303a74";
+import { createDemoLinkCard } from "./overview.js?v=94739ad9c4";
 import { mountPlayer } from "./player.js?v=7a7143a5cf";
-import { updateActiveSidebarItem } from "./sidebar.js?v=93a2c10d48";
+import { updateActiveSidebarItem } from "./sidebar.js?v=f376fd8e42";
 import {
     destroyActivePlayers,
     diffBadgeClass,
@@ -18,7 +18,7 @@ import {
     escapeHtml,
     setFooterVisible,
     state,
-} from "./state.js?v=02cfe96363";
+} from "./state.js?v=26c2e1187b";
 
 function createDemoSection(kickerText = "Interactive Visualization", id = null) {
     const section = document.createElement("section");

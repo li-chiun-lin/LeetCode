@@ -83,5 +83,5 @@ Whenever two elements compare equal according to the sort key, the element that 
 </details>
 
 <details><summary>2. Why does insertion sort finish in $O(n)$ when the input is already sorted?</summary>
-The inner `while` condition (`result[j - 1] > key`) fails immediately on the first check for every item, so only `n - 1` comparisons occur and zero shifts happen.
+The inner `while` condition (`items[j - 1] > key`) fails immediately on the first check for every item, so only `n - 1` comparisons occur and zero shifts happen.
 </details>

@@ -130,6 +130,8 @@ html, body {
     margin: 0;
     padding: 0;
     height: 100%;
+    max-width: 100%;
+    overflow-x: clip;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
@@ -1644,11 +1646,20 @@ textarea {
 }
 
 .mermaid-wrap {
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 12px;
     background: var(--surface-2);
     border-radius: 10px;
     margin: 12px 0;
+}
+
+.mermaid-wrap svg,
+.algo-dag-chart svg {
+    display: inline-block;
+    max-width: none;
+    height: auto;
 }
 
 /* Utility */
@@ -3685,6 +3696,7 @@ a.topic-chip:hover {
 
 /* Progressive Mermaid Map */
 .algo-dag-wrap {
+    min-width: 0;
     margin-bottom: 14px;
     padding: 12px;
     border-radius: 10px;
@@ -3693,7 +3705,9 @@ a.topic-chip:hover {
 }
 
 .algo-dag-chart {
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     text-align: center;
     padding: 6px 0;
 }
@@ -3746,6 +3760,11 @@ a.topic-chip:hover {
     color: var(--text);
 }
 
+.algo-detail-header {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .algo-detail-header h1 {
     margin: 0 0 10px;
     font-family: var(--font-display);
@@ -3757,7 +3776,6 @@ a.topic-chip:hover {
     margin: 12px 0 0;
     font-size: 1rem;
     color: var(--text);
-    max-width: 72ch;
 }
 
 .algo-relations-grid {
@@ -3790,10 +3808,13 @@ a.topic-chip:hover {
     flex-direction: column;
     gap: 14px;
     margin-top: 14px;
+    min-width: 0;
 }
 
 .algo-section-card {
     margin-bottom: 0;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .algo-section-heading {
@@ -3806,10 +3827,21 @@ a.topic-chip:hover {
 }
 
 .algo-section-card .markdown-body {
-    max-width: 78ch;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.algo-section-card .markdown-body :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
 }
 
 .algo-section-card .markdown-body details {
+    width: 100%;
     margin: 10px 0;
     padding: 10px 14px;
     border-radius: 8px;
@@ -3823,13 +3855,20 @@ a.topic-chip:hover {
     color: var(--text);
 }
 
+.table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 12px 0;
+}
+
 .algo-section-card .markdown-body table {
+    display: table;
     width: 100%;
     border-collapse: collapse;
-    margin: 12px 0;
+    margin: 0;
     font-size: 0.9rem;
-    display: block;
-    overflow-x: auto;
 }
 
 .algo-section-card .markdown-body th,
@@ -3837,6 +3876,8 @@ a.topic-chip:hover {
     border: 1px solid var(--border);
     padding: 7px 10px;
     text-align: left;
+    word-break: normal;
+    overflow-wrap: normal;
 }
 
 .algo-section-card .markdown-body th {
@@ -3856,10 +3897,15 @@ a.topic-chip:hover {
 .algo-related-section {
     margin-top: 22px;
     border-top: 3px solid var(--brass);
+    min-width: 0;
+    max-width: 100%;
 }
 
 .algo-browse-btn {
     margin-top: 16px;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
 }
 
 .algo-error-actions {
@@ -3937,7 +3983,7 @@ a.topic-chip:hover {
     margin: 0 12px 12px;
 }
 
-/* Narrow-screen topbar (320-640px) with zero clipping */
+/* Narrow-screen topbar and Algorithm Guide RWD (320-640px) */
 @media (max-width: 640px) {
     .brand-text {
         display: none;
@@ -3951,6 +3997,86 @@ a.topic-chip:hover {
     .algo-tree-children {
         margin-left: 8px;
         padding-left: 10px;
+    }
+
+    .algo-hub-status {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .algo-shelf-bar {
+        justify-content: flex-start;
+    }
+
+    .algo-node-card {
+        padding: 10px 12px;
+    }
+
+    .algo-dag-wrap {
+        padding: 8px;
+    }
+
+    .algo-dag-links .badge-tag {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .algo-detail-header h1 {
+        overflow-wrap: break-word;
+    }
+
+    .algo-detail-summary {
+        font-size: 0.94rem;
+    }
+
+    .algo-rel-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .algo-rel-label {
+        min-width: 0;
+    }
+
+    .algo-section-heading {
+        font-size: 1.08rem;
+    }
+
+    .algo-section-card .markdown-body table {
+        font-size: 0.84rem;
+    }
+
+    .algo-section-card .markdown-body th,
+    .algo-section-card .markdown-body td {
+        padding: 6px 8px;
+    }
+
+    .algo-section-card .markdown-body details {
+        padding: 8px 10px;
+    }
+
+    .algo-section-card .markdown-body summary {
+        line-height: 1.45;
+    }
+
+    .mermaid-wrap {
+        padding: 10px;
+    }
+
+    .algo-dag-chart {
+        text-align: left;
+    }
+
+    .mermaid-wrap svg,
+    .algo-dag-chart svg {
+        width: var(--mermaid-w, auto);
+        max-width: none;
+        height: auto;
+    }
+
+    .algo-browse-btn {
+        width: 100%;
     }
 }
 
@@ -3972,6 +4098,17 @@ a.topic-chip:hover {
     .mode-link {
         padding: 3px 7px;
         font-size: 0.75rem;
+    }
+
+    .algo-tree-children {
+        margin-left: 4px;
+        padding-left: 8px;
+    }
+
+    .algo-node-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
     }
 }
 
