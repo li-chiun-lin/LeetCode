@@ -2,7 +2,7 @@
  * Individual problem detail view, related visualizations, and interactive demo mounting.
  */
 
-import { loadDemo } from "../demos/registry.js?v=1183f97a92";
+import { loadDemo } from "../demos/registry.js?v=764c901d58";
 import { resolveCanonicalSlug } from "./algo_manifest.js?v=dd24fa95d6";
 import { getFamiliesForTags } from "./families.js?v=45809f20bb";
 import { setTagFilter } from "./filters.js?v=4ed2c421da";

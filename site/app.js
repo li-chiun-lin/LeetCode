@@ -8,9 +8,9 @@ import { loadAlgoManifest } from "./algo_manifest.js?v=dd24fa95d6";
 import { initAlgoSidebar, renderAlgoSidebarTree } from "./algo_sidebar.js?v=64f9e71252";
 import { renderAlgoDetail, renderAlgoHub } from "./algo_view.js?v=4e357fc6c3";
 import { applyFilters, initFilters, populateTagFilter, updateDemoFilterButton } from "./filters.js?v=4ed2c421da";
-import { loadManifest } from "./manifest.js?v=a58649ed35";
+import { loadManifest } from "./manifest.js?v=b25eeb3cbd";
 import { refreshOverviewTopicsIfActive, renderOverview, updateOverviewDemos } from "./overview.js?v=a2e94154cf";
-import { refreshActiveProblemTags, renderProblem } from "./problem_view.js?v=249b736d2e";
+import { refreshActiveProblemTags, renderProblem } from "./problem_view.js?v=bdc101452e";
 import { initRouter, isAlgoHash, isProblemHash, parseRoute } from "./router.js?v=ed78b7a94f";
 import { closeMobileSidebarIfOpen, initSidebarDrawer } from "./sidebar.js?v=f376fd8e42";
 import {

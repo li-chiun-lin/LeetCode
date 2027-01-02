@@ -2,7 +2,7 @@
  * Compact solved-only manifest loader and versioned schema decoder.
  */
 
-export const MANIFEST_URL = "site/manifest.min.json?v=46eb070218";
+export const MANIFEST_URL = "site/manifest.min.json?v=2d0db1b395";
 
 const DIFF_CODE_MAP = {
     E: "Easy",
