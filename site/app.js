@@ -3,9 +3,9 @@
  */
 
 import { applyFilters, initFilters, populateTagFilter, updateDemoFilterButton } from "./filters.js?v=850283b526";
-import { loadManifest } from "./manifest.js?v=18f63119fa";
+import { loadManifest } from "./manifest.js?v=95a83ba952";
 import { renderOverview, updateOverviewDemos } from "./overview.js?v=50e328a68a";
-import { renderProblem } from "./problem_view.js?v=d958eeee65";
+import { renderProblem } from "./problem_view.js?v=87e094dd49";
 import { initRouter, isProblemHash } from "./router.js?v=9a9bf68196";
 import { initSidebarDrawer } from "./sidebar.js?v=4263e9ddbb";
 import { destroyActivePlayers, dom, setFooterVisible, state } from "./state.js?v=4bcbd31968";

@@ -62,6 +62,8 @@ OOP_PROBLEMS = {
     1157: "MajorityChecker", 1172: "DinnerPlates", 1195: "FizzBuzz",
     1206: "Skiplist", 1226: "DiningPhilosophers",
     1261: "FindElements", 1286: "CombinationIterator",
+    1348: "TweetCounts", 1352: "ProductOfNumbers", 1357: "Cashier",
+    1381: "CustomStack", 1396: "UndergroundSystem",
 }
 SPECIAL_HARNESS_PROBLEMS = {
     116, 117, 133, 138, 141, 142, 146, 155, 160, 173,
@@ -76,6 +78,8 @@ SPECIAL_HARNESS_PROBLEMS = {
     1095, 1115, 1116, 1117, 1146,
     1157, 1172, 1177, 1195, 1206, 1226, 1237,
     1261, 1286, 1315,
+    1348, 1349, 1352, 1357, 1360,
+    1379, 1381, 1396,
 }
 
 BROWSER_CANDIDATES = [
@@ -412,7 +416,7 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
     oop_cls = OOP_PROBLEMS.get(prob_id)
     for lang_raw, body in fences:
         lang = "c" if lang_raw.lower() == "c" else "cpp"
-        if prob_id == 1237 and "class Solution" not in body:
+        if prob_id in (1237, 1420) and "class Solution" not in body:
             continue
         if oop_cls and lang == "cpp" and re.search(rf"\bclass\s+{oop_cls}\b", body):
             if prob_id == 1115 and "public:" not in body:
@@ -508,6 +512,12 @@ def _extract_from_text(prob_id: int, text: str) -> list[SolutionSpec]:
                 spec.special_kind = "custom_function"
             elif prob_id == 1315:
                 spec.special_kind = "sum_even_grandparent"
+            elif prob_id == 1349:
+                spec.special_kind = "max_students"
+            elif prob_id == 1360:
+                spec.special_kind = "days_between_dates"
+            elif prob_id == 1379:
+                spec.special_kind = "cloned_tree_target"
             specs.append(spec)
         elif lang == "c" and prob_id == 622 and "myCircularQueueCreate" in body:
             specs.append(
@@ -1199,7 +1209,8 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         "oop_715", "oop_729", "oop_731", "oop_732",
         "oop_855", "oop_895", "oop_900",
         "oop_901", "oop_911", "oop_933", "oop_1032", "oop_1146",
-        "oop_1157", "oop_1172", "oop_1206", "oop_1261",
+        "oop_1157", "oop_1172", "oop_1206", "oop_1261", "oop_1352",
+        "oop_1381",
     ):
         return "oop_results"
     if spec.special_kind == "oop_919":
@@ -1220,6 +1231,16 @@ def effective_cmp_type(spec: SolutionSpec) -> str:
         return "oop_results_mixed"
     if spec.special_kind == "sum_even_grandparent":
         return "int"
+    if spec.special_kind == "oop_1348":
+        return "oop_results_nested"
+    if spec.special_kind in ("max_students", "days_between_dates"):
+        return "int"
+    if spec.special_kind == "oop_1357":
+        return "vector<double>"
+    if spec.special_kind == "cloned_tree_target":
+        return "nullable_int"
+    if spec.special_kind == "oop_1396":
+        return "oop_results_float"
     if spec.special_kind == "guess_word":
         return "vector<string>"
     if spec.special_kind == "distance_k_tree":
@@ -3785,6 +3806,211 @@ public:
 """
         return "", inv
 
+    if sk == "oop_1348":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            TweetCounts tc_obj;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "recordTweet") { tc_obj.recordTweet(j_str(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else if (name == "getTweetCountsPerFrequency") {
+                    out_j += to_json(tc_obj.getTweetCountsPerFrequency(j_str(op.arr[1]), j_str(op.arr[2]), j_int(op.arr[3]), j_int(op.arr[4])));
+                } else throw runtime_error("unknown TweetCounts op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "max_students":
+        hdr = "#ifdef _MSC_VER\n#include <intrin.h>\nstatic inline int __builtin_popcount(unsigned int x) { return (int)__popcnt(x); }\n#endif\n"
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            vector<vector<char>> seats = j_vvc(checked_arg(tc, 0));
+            Solution sol;
+            int res = sol.maxStudents(seats);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1352":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            ProductOfNumbers pon;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "add") { pon.add(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "getProduct") out_j += to_string(pon.getProduct(j_int(op.arr[1])));
+                else throw runtime_error("unknown ProductOfNumbers op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_1357":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 5) throw runtime_error("arity mismatch");
+            int n = j_int(checked_arg(tc, 0));
+            int discount = j_int(checked_arg(tc, 1));
+            vector<int> products = j_vi(checked_arg(tc, 2));
+            vector<int> prices = j_vi(checked_arg(tc, 3));
+            const JVal& bills = checked_arg(tc, 4);
+            if (bills.kind != JVal::Arr) throw runtime_error("expected bills array");
+            Cashier cashier(n, discount, products, prices);
+            vector<double> out;
+            out.reserve(bills.arr.size());
+            for (const auto& b : bills.arr) {
+                if (b.kind != JVal::Arr || b.arr.size() != 2) throw runtime_error("expected [product, amount]");
+                out.push_back(cashier.getBill(j_vi(b.arr[0]), j_vi(b.arr[1])));
+            }
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(out) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "days_between_dates":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            string d1 = j_str(checked_arg(tc, 0));
+            string d2 = j_str(checked_arg(tc, 1));
+            Solution sol;
+            int res = sol.daysBetweenDates(d1, d2);
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << to_json(res) << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "cloned_tree_target":
+        hdr = r"""
+static inline TreeNode* find_tree_node_val(TreeNode* root, int target) {
+    if (!root) return nullptr;
+    if (root->val == target) return root;
+    TreeNode* l = find_tree_node_val(root->left, target);
+    if (l) return l;
+    return find_tree_node_val(root->right, target);
+}
+static inline bool tree_contains_ptr(TreeNode* root, TreeNode* needle) {
+    if (!root) return false;
+    if (root == needle) return true;
+    return tree_contains_ptr(root->left, needle) || tree_contains_ptr(root->right, needle);
+}
+"""
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            TreeNode* orig = j_tree(checked_arg(tc, 0));
+            TreeNode* cloned = j_tree(checked_arg(tc, 0));
+            int targetVal = j_int(checked_arg(tc, 1));
+            TreeNode* target = find_tree_node_val(orig, targetVal);
+            if (!target) throw runtime_error("getTargetCopy target node not found in original tree");
+            Solution sol;
+            TreeNode* res = sol.getTargetCopy(orig, cloned, target);
+            if (res && !tree_contains_ptr(cloned, res))
+                throw runtime_error("returned pointer not in cloned tree");
+            string out_j = res ? to_string(res->val) : "null";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return hdr, inv
+
+    if sk == "oop_1381":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 2) throw runtime_error("arity mismatch");
+            int maxSize = j_int(checked_arg(tc, 0));
+            const JVal& ops = checked_arg(tc, 1);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            CustomStack cs(maxSize);
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "push") { cs.push(j_int(op.arr[1])); out_j += "null"; }
+                else if (name == "pop") out_j += to_string(cs.pop());
+                else if (name == "increment") { cs.increment(j_int(op.arr[1]), j_int(op.arr[2])); out_j += "null"; }
+                else throw runtime_error("unknown CustomStack op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
+    if sk == "oop_1396":
+        inv = """
+        try {
+            if (tc.kind != JVal::Arr || tc.arr.size() != 1) throw runtime_error("arity mismatch");
+            const JVal& ops = checked_arg(tc, 0);
+            if (ops.kind != JVal::Arr) throw runtime_error("expected ops array");
+            UndergroundSystem us;
+            string out_j = "[";
+            for (size_t i = 0; i < ops.arr.size(); i++) {
+                if (i) out_j += ",";
+                const JVal& op = ops.arr[i];
+                string name = j_str(op.arr[0]);
+                if (name == "checkIn") { us.checkIn(j_int(op.arr[1]), j_str(op.arr[2]), j_int(op.arr[3])); out_j += "null"; }
+                else if (name == "checkOut") { us.checkOut(j_int(op.arr[1]), j_str(op.arr[2]), j_int(op.arr[3])); out_j += "null"; }
+                else if (name == "getAverageTime") out_j += to_json(us.getAverageTime(j_str(op.arr[1]), j_str(op.arr[2])));
+                else throw runtime_error("unknown UndergroundSystem op: " + name);
+            }
+            out_j += "]";
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":true,\\"value\\":" << out_j << "}";
+        } catch (const exception& ex) {
+            if (ti) cout << ",";
+            cout << "{\\"ok\\":false,\\"error\\":" << j_escape(ex.what()) << "}";
+        }
+"""
+        return "", inv
+
     if sk == "employee_imp":
         hdr = r"""
 class Employee {
@@ -4912,6 +5138,88 @@ def parse_oop_ops(prob_id: int, ops_raw: str) -> list[Any]:
             else:
                 raise ValueError(f"Unrecognized CombinationIterator op: {tok!r}")
         return out
+    if prob_id == 1348:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_rec = re.fullmatch(r"recordTweet\s*\(\s*['\"]?([\w.-]+)['\"]?\s*,\s*(-?\d+)\s*\)", tok, re.I)
+            if m_rec:
+                out.append(["recordTweet", m_rec.group(1), int(m_rec.group(2))])
+                continue
+            m_get = re.fullmatch(
+                r"(?:getTweetCountsPerFrequency|get)\s*\(\s*['\"]?(\w+)['\"]?\s*,\s*['\"]?([\w.-]+)['\"]?\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)",
+                tok, re.I,
+            )
+            if m_get:
+                out.append(["getTweetCountsPerFrequency", m_get.group(1), m_get.group(2), int(m_get.group(3)), int(m_get.group(4))])
+                continue
+            raise ValueError(f"Unrecognized TweetCounts op: {tok!r}")
+        return out
+    if prob_id == 1352:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_add = re.fullmatch(r"add\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m_add:
+                out.append(["add", int(m_add.group(1))])
+                continue
+            m_gp = re.fullmatch(r"getProduct\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m_gp:
+                out.append(["getProduct", int(m_gp.group(1))])
+                continue
+            raise ValueError(f"Unrecognized ProductOfNumbers op: {tok!r}")
+        return out
+    if prob_id == 1381:
+        out = []
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_push = re.fullmatch(r"push\s*\(\s*(-?\d+)\s*\)", tok, re.I)
+            if m_push:
+                out.append(["push", int(m_push.group(1))])
+                continue
+            if re.fullmatch(r"pop\s*\(\s*\)", tok, re.I):
+                out.append(["pop"])
+                continue
+            m_inc = re.fullmatch(r"(?:increment|inc)\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)", tok, re.I)
+            if m_inc:
+                out.append(["increment", int(m_inc.group(1)), int(m_inc.group(2))])
+                continue
+            raise ValueError(f"Unrecognized CustomStack op: {tok!r}")
+        return out
+    if prob_id == 1396:
+        out = []
+        def _unquote(s: str) -> str:
+            s = s.strip()
+            if len(s) >= 2 and s[0] == s[-1] and s[0] in ("'", '"'):
+                return s[1:-1]
+            return s
+        for tok in re.split(r"[;\n]+", ops_raw):
+            tok = tok.strip()
+            if not tok:
+                continue
+            m_io = re.fullmatch(
+                r"(checkIn|checkOut)\s*\(\s*(-?\d+)\s*,\s*(['\"][^'\"]*['\"]|[^,)]+?)\s*,\s*(-?\d+)\s*\)",
+                tok, re.I,
+            )
+            if m_io:
+                canon = "checkIn" if m_io.group(1).lower() == "checkin" else "checkOut"
+                out.append([canon, int(m_io.group(2)), _unquote(m_io.group(3)), int(m_io.group(4))])
+                continue
+            m_avg = re.fullmatch(
+                r"getAverageTime\s*\(\s*(['\"][^'\"]*['\"]|[^,)]+?)\s*,\s*(['\"][^'\"]*['\"]|[^,)]+?)\s*\)",
+                tok, re.I,
+            )
+            if m_avg:
+                out.append(["getAverageTime", _unquote(m_avg.group(1)), _unquote(m_avg.group(2))])
+                continue
+            raise ValueError(f"Unrecognized UndergroundSystem op: {tok!r}")
+        return out
     raise ValueError(f"Unsupported OOP problem: {prob_id}")
 
 
@@ -5217,6 +5525,36 @@ def adapt_js_args(spec: SolutionSpec, raw_args: list[Any]) -> list[Any]:
         if len(raw_args) != 1:
             raise ValueError("expected [root] for #1315")
         return [parse_tree_str(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]]
+    if spec.special_kind in ("oop_1348", "oop_1352"):
+        if len(raw_args) != 1:
+            raise ValueError(f"expected [ops] for #{spec.prob_id}")
+        return [parse_oop_ops(spec.prob_id, str(raw_args[0]))]
+    if spec.special_kind == "max_students":
+        if len(raw_args) != 1:
+            raise ValueError("expected [seats] for #1349")
+        return [json.loads(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]]
+    if spec.special_kind == "oop_1357":
+        if len(raw_args) != 5:
+            raise ValueError("expected [n, discount, products, prices, bills] for #1357")
+        bills = json.loads(raw_args[4]) if isinstance(raw_args[4], str) else raw_args[4]
+        return [int(raw_args[0]), int(raw_args[1]), raw_args[2], raw_args[3], bills]
+    if spec.special_kind == "days_between_dates":
+        if len(raw_args) != 2:
+            raise ValueError("expected [date1, date2] for #1360")
+        return [str(raw_args[0]), str(raw_args[1])]
+    if spec.special_kind == "cloned_tree_target":
+        if len(raw_args) != 2:
+            raise ValueError("expected [root, targetVal] for #1379")
+        root_arr = parse_tree_str(raw_args[0]) if isinstance(raw_args[0], str) else raw_args[0]
+        return [root_arr, int(raw_args[1])]
+    if spec.special_kind == "oop_1381":
+        if len(raw_args) != 2:
+            raise ValueError("expected [maxSize, ops] for #1381")
+        return [int(raw_args[0]), parse_oop_ops(1381, str(raw_args[1]))]
+    if spec.special_kind == "oop_1396":
+        if len(raw_args) != 1:
+            raise ValueError("expected [ops] for #1396")
+        return [parse_oop_ops(1396, str(raw_args[0]))]
     if spec.special_kind == "employee_imp":
         if len(raw_args) != 2:
             raise ValueError("expected [employees, id] for #690")
@@ -5456,6 +5794,10 @@ def validate_explicit_result(val: Any, target_type: str) -> tuple[bool, Any, str
         if isinstance(val, list) and all(x is None or isinstance(x, str) for x in val):
             return True, list(val), ""
         return False, None, f"expected array of str|null, got {val!r}"
+    if t == "oop_results_float":
+        if isinstance(val, list) and all(x is None or is_finite_number(x) for x in val):
+            return True, [None if x is None else float(x) for x in val], ""
+        return False, None, f"expected array of number|null, got {val!r}"
     if t == "oop_results_mixed":
         if isinstance(val, list) and all(x is None or isinstance(x, (str, bool)) for x in val):
             return True, list(val), ""
@@ -5725,7 +6067,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
     if ret_type == "double":
         if not (is_finite_number(cpp_val) and is_finite_number(js_val)):
             return False
-        tol = 1e-6 if prob_id in (643, 688, 808, 812, 813, 837, 857, 963, 1227) else 1e-9
+        tol = 1e-6 if prob_id in (643, 688, 808, 812, 813, 837, 857, 963, 1227, 1344, 1377) else 1e-9
         return math.isclose(float(cpp_val), float(js_val), rel_tol=tol, abs_tol=tol)
 
     if prob_id == 5:
@@ -5839,7 +6181,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return c_tree == j_tree
 
-    if prob_id in (108, 109):
+    if prob_id in (108, 109, 1382):
         c_ok, c_tree, _ = validate_explicit_result(cpp_val, "TreeNode*")
         j_ok, j_tree, _ = validate_explicit_result(js_val, "TreeNode*")
         if not c_ok or not j_ok:
@@ -5914,11 +6256,49 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         622, 641, 676, 677,
         703, 705, 706, 707, 715, 729, 731, 732,
         855, 895, 900, 901, 911, 919, 933, 981, 1032, 1146,
-        1157, 1172, 1206, 1261, 1286,
+        1157, 1172, 1206, 1261, 1286, 1348, 1352, 1381,
     ):
         if not isinstance(cpp_val, list) or not isinstance(js_val, list) or len(cpp_val) != len(js_val):
             return False
         return all(type(a) is type(b) and a == b for a, b in zip(cpp_val, js_val))
+
+    if prob_id == 1396:
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "oop_results_float")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "oop_results_float")
+        if not c_ok or not j_ok or len(c_arr) != len(j_arr):
+            return False
+        for a, b in zip(c_arr, j_arr):
+            if a is None or b is None:
+                if a is not b:
+                    return False
+            elif not math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-6):
+                return False
+        return True
+
+    if prob_id == 1405:
+        a_lim, b_lim, c_lim = int(args[0]), int(args[1]), int(args[2])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if len(cpp_val) != len(js_val):
+            return False
+        def _valid_happy(t: str) -> bool:
+            if any(sub in t for sub in ("aaa", "bbb", "ccc")):
+                return False
+            cnt = Counter(t)
+            if any(ch not in ("a", "b", "c") for ch in cnt):
+                return False
+            return cnt["a"] <= a_lim and cnt["b"] <= b_lim and cnt["c"] <= c_lim
+        return _valid_happy(cpp_val) and _valid_happy(js_val)
+
+    if prob_id == 1417:
+        s = str(args[0])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        if cpp_val == "":
+            return js_val == ""
+        def _valid_reformat(t: str) -> bool:
+            return Counter(t) == Counter(s) and all(t[i].isalpha() != t[i + 1].isalpha() for i in range(len(t) - 1))
+        return _valid_reformat(cpp_val) and _valid_reformat(js_val)
 
     if prob_id == 710:
         n, blacklist, ops = args[0], set(args[1]), args[2]
@@ -5968,7 +6348,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return sorted(c_arr) == sorted(j_arr)
 
-    if prob_id in (811, 816):
+    if prob_id in (811, 816, 1408):
         c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<string>")
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<string>")
         if not c_ok or not j_ok:
@@ -6544,7 +6924,39 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             and len(j_arr) == n and len(set(j_arr)) == n and sum(j_arr) == 0
         )
 
-    if prob_id in (160, 235, 236):
+    if prob_id == 1317:
+        n = int(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        def _valid_pair(arr: list[int]) -> bool:
+            return (
+                len(arr) == 2 and arr[0] > 0 and arr[1] > 0
+                and arr[0] + arr[1] == n
+                and "0" not in str(arr[0]) and "0" not in str(arr[1])
+            )
+        return _valid_pair(c_arr) and _valid_pair(j_arr)
+
+    if prob_id == 1362:
+        num = int(args[0])
+        c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
+        j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
+        if not c_ok or not j_ok:
+            return False
+        def _valid_div(arr: list[int]) -> bool:
+            return len(arr) == 2 and arr[0] > 0 and arr[1] > 0 and arr[0] * arr[1] in (num + 1, num + 2)
+        return _valid_div(c_arr) and _valid_div(j_arr) and abs(c_arr[0] - c_arr[1]) == abs(j_arr[0] - j_arr[1])
+
+    if prob_id == 1374:
+        n = int(args[0])
+        if not (isinstance(cpp_val, str) and isinstance(js_val, str)):
+            return False
+        def _valid_odd(s: str) -> bool:
+            return len(s) == n and all("a" <= ch <= "z" for ch in s) and all(v % 2 == 1 for v in Counter(s).values())
+        return _valid_odd(cpp_val) and _valid_odd(js_val)
+
+    if prob_id in (160, 235, 236, 1379):
         if cpp_val is None or js_val is None:
             return cpp_val is js_val
         return is_exact_int(cpp_val) and is_exact_int(js_val) and cpp_val == js_val
@@ -6576,7 +6988,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
             return False
         return sorted(sorted(x) for x in c_arr) == sorted(sorted(x) for x in j_arr)
 
-    if prob_id in (229, 241, 260):
+    if prob_id in (229, 241, 260, 1380):
         c_ok, c_arr, _ = validate_explicit_result(cpp_val, "vector<int>")
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<int>")
         if not c_ok or not j_ok:
@@ -6588,7 +7000,7 @@ def compare_results(prob_id: int, ret_type: str, args: list[Any], cpp_val: Any, 
         j_ok, j_arr, _ = validate_explicit_result(js_val, "vector<double>")
         if not c_ok or not j_ok or len(c_arr) != len(j_arr):
             return False
-        tol = 1e-6 if prob_id in (399, 480, 637, 1093) else 1e-9
+        tol = 1e-6 if prob_id in (399, 480, 637, 1093, 1357) else 1e-9
         return all(math.isclose(a, b, rel_tol=tol, abs_tol=tol) for a, b in zip(c_arr, j_arr))
 
     if prob_id == 301:
@@ -7240,6 +7652,43 @@ def run_self_tests() -> int:
     assert compare_results(1282, "vector<vector<int>>", [[2, 1, 3, 3, 3, 2]], [[1], [0, 5], [2, 3, 4]], [[0, 1], [2, 3, 4], [5]]) is False
     assert compare_results(1304, "vector<int>", [5], [-7, -1, 1, 3, 4], [-2, -1, 0, 1, 2]) is True
     assert compare_results(1304, "vector<int>", [5], [-7, -1, 1, 3, 4], [0, 0, 0, 0, 0]) is False
+    # 26. #1317-#1376 extensions
+    assert parse_oop_ops(1348, "recordTweet(tweet3,0); getTweetCountsPerFrequency(minute,tweet3,0,59)") == [
+        ["recordTweet", "tweet3", 0], ["getTweetCountsPerFrequency", "minute", "tweet3", 0, 59],
+    ]
+    assert parse_oop_ops(1352, "add(3); add(0); getProduct(2)") == [["add", 3], ["add", 0], ["getProduct", 2]]
+    assert compare_results(1317, "vector<int>", [11], [2, 9], [3, 8]) is True
+    assert compare_results(1317, "vector<int>", [11], [2, 9], [1, 10]) is False
+    assert compare_results(1348, "oop_results_nested", [], [None, [2]], [None, [2]]) is True
+    assert compare_results(1352, "oop_results", [], [None, None, 0], [None, None, 0]) is True
+    assert compare_results(1357, "vector<double>", [], [100.0, 50.0], [100.0, 50.0000001]) is True
+    assert compare_results(1362, "vector<int>", [8], [3, 3], [3, 3]) is True
+    assert compare_results(1362, "vector<int>", [8], [3, 3], [1, 9]) is False
+    assert compare_results(1374, "string", [4], "aaab", "cccd") is True
+    assert compare_results(1374, "string", [4], "aaab", "aabb") is False
+    # 27. #1377-#1441 extensions
+    assert compare_results(1377, "double", [7, [[1, 2], [1, 3]], 2, 2], 1.0 / 3.0, 0.333333) is True
+    assert compare_results(1377, "double", [7, [[1, 2], [1, 3]], 2, 2], 1.0 / 3.0, 0.5) is False
+    assert compare_results(1379, "nullable_int", [[7, 4, 3, None, None, 6, 19], 3], 3, 3) is True
+    assert compare_results(1379, "nullable_int", [[7, 4, 3, None, None, 6, 19], 3], 3, 4) is False
+    assert compare_results(1380, "vector<int>", [[[1, 10, 4, 2], [9, 3, 8, 7], [15, 16, 17, 12]]], [12], [12]) is True
+    assert parse_oop_ops(1381, "push(1); inc(5,100); increment(2,10); pop()") == [
+        ["push", 1], ["increment", 5, 100], ["increment", 2, 10], ["pop"],
+    ]
+    assert compare_results(1381, "oop_results", [], [None, None, None, 111], [None, None, None, 111]) is True
+    assert compare_results(1382, "TreeNode*", [[1, None, 2, None, 3, None, 4]], [2, 1, 3, None, None, None, 4], [3, 2, 4, 1]) is True
+    assert compare_results(1382, "TreeNode*", [[1, None, 2, None, 3, None, 4]], [2, 1, 3, None, None, None, 4], [1, None, 2, None, 3, None, 4]) is False
+    assert parse_oop_ops(1396, "checkIn(45,'Leyton',3); checkOut(45, 'Waterloo', 15); getAverageTime(Leyton, Waterloo)") == [
+        ["checkIn", 45, "Leyton", 3], ["checkOut", 45, "Waterloo", 15], ["getAverageTime", "Leyton", "Waterloo"],
+    ]
+    assert compare_results(1396, "oop_results_float", [], [None, None, 12.0], [None, None, 12.0000001]) is True
+    assert compare_results(1396, "oop_results_float", [], [None, None, 12.0], [None, None, None]) is False
+    assert compare_results(1405, "string", [1, 1, 7], "ccaccbcc", "ccbccacc") is True
+    assert compare_results(1405, "string", [1, 1, 7], "ccaccbcc", "ccacccbc") is False
+    assert compare_results(1408, "vector<string>", [["mass", "as", "hero", "superhero"]], ["as", "hero"], ["hero", "as"]) is True
+    assert compare_results(1417, "string", ["a0b1c2"], "0a1b2c", "a0b1c2") is True
+    assert compare_results(1417, "string", ["a0b1c2"], "0a1b2c", "01ab2c") is False
+    assert compare_results(1417, "string", ["leetcode"], "", "") is True
     print("SELF-TEST OK: all negative & positive regression checks passed")
     return 0
 
