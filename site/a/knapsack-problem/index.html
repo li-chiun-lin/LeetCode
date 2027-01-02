@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knapsack Problem — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A classic family of resource-allocation models that choose items with weights and values under a fixed capacity to maximize total value.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/knapsack-problem/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Knapsack Problem — Algorithm Guide">
+<meta property="og:description" content="A classic family of resource-allocation models that choose items with weights and values under a fixed capacity to maximize total value.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/knapsack-problem/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Knapsack Problem — Algorithm Guide">
+<meta name="twitter:description" content="A classic family of resource-allocation models that choose items with weights and values under a fixed capacity to maximize total value.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Knapsack Problem","description":"A classic family of resource-allocation models that choose items with weights and values under a fixed capacity to maximize total value.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/knapsack-problem/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Knapsack Problem</span>
+  </nav>
+  <article class="card">
+    <h1>Knapsack Problem</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A classic family of resource-allocation models that choose items with weights and values under a fixed capacity to maximize total value.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../0-1-knapsack/">0-1 Knapsack</a><a class="badge badge-tag" href="../complete-knapsack/">Complete Knapsack</a><a class="badge badge-tag" href="../mixed-knapsack/">Mixed Knapsack</a><a class="badge badge-tag" href="../multiple-knapsack/">Multiple Knapsack</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../greedy/">Greedy</a><a class="badge badge-tag" href="../enumeration/">Enumeration</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine packing a hiking backpack with a strict weight limit (say <code>10 kg</code>). Each item on your table (camera, stove, tent, water filter) has a <strong>weight</strong> and a <strong>usefulness score</strong>. You want the highest total usefulness without ripping the backpack straps.</p>
+<p>The <strong>knapsack problem</strong> is a classic family of resource-allocation models solved via <strong>Dynamic Programming</strong>. The four main flavors differ only by <strong>how many copies</strong> of each item are allowed:</p>
+<ul><li><strong>0-1 Knapsack:</strong> at most <code>1</code> copy per item.</li><li><strong>Complete Knapsack:</strong> unlimited copies per item.</li><li><strong>Multiple Knapsack:</strong> up to <code>count[i]</code> copies per item.</li><li><strong>Mixed Knapsack:</strong> some items single-use, some unlimited, some bounded.</li></ul>
+<h2>Before You Start</h2>
+<p>Read <strong>Dynamic Programming</strong> and <strong>Array</strong> first so defining a capacity state <code>dp[cap]</code> and updating it step by step feels comfortable.</p>
+<h2>Worked Trace</h2>
+<p>Capacity <code>W = 6</code>, items <code>(weight, value)</code>: <code>A=(2, 5)</code>, <code>B=(3, 7)</code>, <code>C=(4, 10)</code> (take at most one of each):</p>
+<table><thead><tr><th>Item considered</th><th>Best value for <code>cap = 0..6</code></th></tr></thead><tbody>
+<tr><td>None</td><td><code>[0, 0, 0, 0, 0, 0, 0]</code></td></tr>
+<tr><td><code>A (2, 5)</code></td><td><code>[0, 0, 5, 5, 5, 5, 5]</code></td></tr>
+<tr><td><code>B (3, 7)</code></td><td><code>[0, 0, 5, 7, 7, 12, 12]</code></td></tr>
+<tr><td><code>C (4, 10)</code></td><td><code>[0, 0, 5, 7, 10, 12, 15]</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    K[&quot;Knapsack Family (capacity W)&quot;] --&gt; Z[&quot;0-1 Knapsack (&lt;=1 copy)&quot;]
+    K --&gt; C[&quot;Complete Knapsack (unlimited)&quot;]
+    K --&gt; M[&quot;Multiple Knapsack (&lt;=k_i copies)&quot;]
+    K --&gt; X[&quot;Mixed Knapsack (combined rules)&quot;]</code></pre></figure>
+<p>Picking <code>A (2, 5)</code> + <code>C (4, 10)</code> fills <code>2 + 4 = 6</code> for value <strong><code>15</code></strong>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Trying to solve integer knapsack <strong>greedily</strong> by sorting items by <code>value / weight</code> ratio fails! With capacity <code>W = 6</code> and items <code>(4, 10)</code> (ratio <code>2.5</code>), <code>(3, 7)</code> (ratio <code>2.33</code>), <code>(3, 7)</code> (ratio <code>2.33</code>), greedy grabs <code>(4, 10)</code> leaving useless gap <code>2</code> (total <code>10</code>), whereas taking both <code>(3, 7)</code> items yields <strong><code>14</code></strong>. (Ratio greedy works only for <em>fractional</em> knapsack where items can be sliced!)</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+
+struct KnapsackItem {
+    int weight;
+    long long value;
+};
+
+// Reference 0-1 knapsack overview solver (max value within capacity).
+long long knapsack_max_value(int capacity, const std::vector&lt;KnapsackItem&gt;&amp; items) {
+    if (capacity &lt;= 0) {
+        return 0;
+    }
+    std::vector&lt;long long&gt; dp(static_cast&lt;std::size_t&gt;(capacity) + 1, 0);
+    for (const auto&amp; item : items) {
+        if (item.weight &lt;= 0 || item.weight &gt; capacity) {
+            continue;
+        }
+        for (int w = capacity; w &gt;= item.weight; --w) {
+            dp[static_cast&lt;std::size_t&gt;(w)] = std::max(
+                dp[static_cast&lt;std::size_t&gt;(w)],
+                dp[static_cast&lt;std::size_t&gt;(w - item.weight)] + item.value
+            );
+        }
+    }
+    return dp[static_cast&lt;std::size_t&gt;(capacity)];
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Variant (<code>n</code> item types, capacity <code>W</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>0-1 / Complete DP</td><td><span class="math-inline">O(n \cdot W)</span></td><td><span class="math-inline">O(W)</span></td><td>Updates one row of <code>W + 1</code> capacities per item (pseudo-polynomial in <code>W</code>).</td></tr>
+</tbody></table>
+<p>Because runtime depends on the <em>numeric value</em> of <code>W</code>, knapsack DP is called <strong>pseudo-polynomial</strong>: if <code>W</code> is huge (say <code>10^9</code>), swap dimensions or use different methods!</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Using greedy <code>value / weight</code> ratios when items cannot be split into fractions.</li><li>Iterating capacity <strong>forward</strong> when you meant <strong>0-1</strong> (forward allows reusing the same item multiple times!).</li><li>Ignoring items with <code>weight == 0</code> (positive-value zero-weight items can be taken separately without affecting capacity).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why is <span class="math-inline">O(n \cdot W)</span> called pseudo-polynomial instead of strictly polynomial?</summary><p>Input size measures the <em>number of bits</em> needed to write <code>W</code> (<span class="math-inline">\log W</span>), whereas <span class="math-inline">W</span> itself grows exponentially with its bit length.</p></details>
+<details><summary>2. What separates the four knapsack variants?</summary><p>The allowed copy count per item: at most <code>1</code> (<strong>0-1</strong>), unlimited (<strong>Complete</strong>), per-item cap (<strong>Multiple</strong>), or a mixture of those rules (<strong>Mixed</strong>).</p></details></div>
+    <a class="cta" href="../../../#/algo/knapsack-problem" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (16 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/279/"><span class="dir-title">279. Perfect Squares</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/322/"><span class="dir-title">322. Coin Change</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/416/"><span class="dir-title">416. Partition Equal Subset Sum</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/474/"><span class="dir-title">474. Ones and Zeroes</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/494/"><span class="dir-title">494. Target Sum</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/518/"><span class="dir-title">518. Coin Change II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/638/"><span class="dir-title">638. Shopping Offers</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1049/"><span class="dir-title">1049. Last Stone Weight II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1774/"><span class="dir-title">1774. Closest Dessert Cost</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2915/"><span class="dir-title">2915. Length of the Longest Subsequence That Sums to Target</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/879/"><span class="dir-title">879. Profitable Schemes</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/956/"><span class="dir-title">956. Tallest Billboard</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/knapsack-problem" style="margin-top:16px">Browse all 16 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

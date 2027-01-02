@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combinatorics — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/combinatorics/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Combinatorics — Algorithm Guide">
+<meta property="og:description" content="Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/combinatorics/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Combinatorics — Algorithm Guide">
+<meta name="twitter:description" content="Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Combinatorics","description":"Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/combinatorics/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Combinatorics</span>
+  </nav>
+  <article class="card">
+    <h1>Combinatorics</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a><a class="badge badge-tag" href="../counting/">Counting</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../inclusion-exclusion-principle/">Inclusion-Exclusion Principle</a><a class="badge badge-tag" href="../pigeonhole-principle/">Pigeonhole Principle</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a><a class="badge badge-tag" href="../math/">Math</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine choosing <code>2</code> ice-cream scoops from <code>5</code> flavors (<code>vanilla, mango, mint, cocoa, berry</code>). If order matters (top scoop vs. bottom scoop), you have <code>5 × 4 = 20</code> <strong>permutations</strong>. If order does not matter (two scoops in a cup), each pair was counted <code>2! = 2</code> times, leaving <code>20 / 2 = 10</code> <strong>combinations</strong>, written <span class="math-inline">\binom{5}{2} = 10</span>.</p>
+<p><strong>Combinatorics</strong> counts structured arrangements and selections mathematically — saving you from enumerating billions of cases one by one!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Math</strong> and <strong>Counting</strong> first. <strong>Inclusion-Exclusion Principle</strong> and <strong>Pigeonhole Principle</strong> extend combinatorics to overlapping sets and existence proofs.</p>
+<h2>Worked Trace</h2>
+<p>Build <strong>Pascal&#x27;s Triangle</strong> rows <code>0..4</code> using <span class="math-inline">\binom{n}{k} = \binom{n - 1}{k - 1} + \binom{n - 1}{k}</span> (no division needed!):</p>
+<table><thead><tr><th><code>n</code></th><th><code>k=0</code></th><th><code>k=1</code></th><th><code>k=2</code></th><th><code>k=3</code></th><th><code>k=4</code></th></tr></thead><tbody>
+<tr><td><code>0</code></td><td><code>1</code></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td></td><td></td><td></td></tr>
+<tr><td><code>2</code></td><td><code>1</code></td><td><code>2</code></td><td><code>1</code></td><td></td><td></td></tr>
+<tr><td><code>3</code></td><td><code>1</code></td><td><code>3</code></td><td><code>3</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>4</code></td><td><code>1</code></td><td><code>4</code></td><td><strong><code>6</code></strong></td><td><code>4</code></td><td><code>1</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    A[&quot;C(3,1)=3&quot;] --&gt; C[&quot;C(4,2)=6&quot;]
+    B[&quot;C(3,2)=3&quot;] --&gt; C</code></pre></figure>
+<p>Check: choosing <code>2</code> out of <code>4</code> items = <code>4! / (2! 2!) = 6</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Computing <span class="math-inline">\binom{60}{30}</span> by multiplying <code>60!</code> first in 64-bit C++ <strong>immediately overflows</strong> (<code>21! &gt; 2^{64} - 1</code>), even though the final answer <code>118,264,581,564,861,424</code> fits comfortably inside <code>uint64_t</code>! Divide by <code>gcd</code> step by step, use Pascal&#x27;s triangle (with mod), or compute factorials + modular inverses modulo a prime.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstdint&gt;
+#include &lt;numeric&gt;
+
+// Exact binomial coefficient C(n, k) for inputs whose answer fits uint64_t
+// (uses step-by-step gcd cancellation to avoid premature overflow).
+std::uint64_t n_choose_k(unsigned int n, unsigned int k) {
+    if (k &gt; n) {
+        return 0;
+    }
+    k = std::min(k, n - k);
+    std::uint64_t result = 1;
+    for (unsigned int i = 1; i &lt;= k; ++i) {
+        std::uint64_t num = static_cast&lt;std::uint64_t&gt;(n - k + i);
+        std::uint64_t den = static_cast&lt;std::uint64_t&gt;(i);
+        std::uint64_t g1 = std::gcd(num, den);
+        num /= g1;
+        den /= g1;
+        std::uint64_t g2 = std::gcd(result, den);
+        result /= g2;
+        result *= num;
+    }
+    return result;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Single <code>n_choose_k(n, k)</code></td><td><span class="math-inline">O(\min(k, n - k))</span></td><td><span class="math-inline">O(1)</span></td><td>Uses symmetry <span class="math-inline">\binom{n}{k} = \binom{n}{n - k}</span>.</td></tr>
+<tr><td>Precomputed factorials mod prime <code>p</code></td><td><span class="math-inline">O(N)</span> build, <span class="math-inline">O(1)</span> query</td><td><span class="math-inline">O(N)</span></td><td>Fast when answering many queries modulo a prime.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Confusing <strong>permutations</strong> (order matters) with <strong>combinations</strong> (order ignored).</li><li>Computing <code>n!</code> directly before dividing in fixed-width integer languages.</li><li>Forgetting <code>k &gt; n</code> or <code>k &lt; 0</code> returns <code>0</code> cleanly.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does replacing <code>k</code> with <code>min(k, n - k)</code> never change <span class="math-inline">\binom{n}{k}</span>?</summary><p>Choosing <code>k</code> items to keep is identical to choosing the <code>n - k</code> items to leave behind, so both counts match while halving the worst-case loop count.</p></details>
+<details><summary>2. How many ways can <code>3</code> distinct books be placed in order vs. selected as an unordered bundle from <code>6</code> books?</summary><p>Ordered (permutations): <code>6 × 5 × 4 = 120</code>. Unordered (combinations): <code>120 / 3! = 20</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/combinatorics" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (49 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1863/"><span class="dir-title">1863. Sum of All Subset XOR Totals</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2928/"><span class="dir-title">2928. Distribute Candies Among Children I</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/3461/"><span class="dir-title">3461. Check If Digits Are Equal in String After Operations I</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/62/"><span class="dir-title">62. Unique Paths</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1201/"><span class="dir-title">1201. Ugly Number III</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1621/"><span class="dir-title">1621. Number of Sets of K Non-Overlapping Line Segments</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1641/"><span class="dir-title">1641. Count Sorted Vowel Strings</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2063/"><span class="dir-title">2063. Vowels of All Substrings</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2221/"><span class="dir-title">2221. Find Triangular Sum of an Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2400/"><span class="dir-title">2400. Number of Ways to Reach a Position After Exactly k Steps</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2597/"><span class="dir-title">2597. The Number of Beautiful Subsets</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2929/"><span class="dir-title">2929. Distribute Candies Among Children II</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/combinatorics" style="margin-top:16px">Browse all 49 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knuth–Morris–Pratt Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/knuthmorrispratt-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Knuth–Morris–Pratt Algorithm — Algorithm Guide">
+<meta property="og:description" content="Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/knuthmorrispratt-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Knuth–Morris–Pratt Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Knuth–Morris–Pratt Algorithm","description":"Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/knuthmorrispratt-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Knuth–Morris–Pratt Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Knuth–Morris–Pratt Algorithm</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../z-algorithm/">Z Algorithm</a><a class="badge badge-tag" href="../boyermoore-string-search-algorithm/">Boyer–Moore String-Search Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine searching for <code>&quot;ababc&quot;</code> inside a long string and matching <code>&quot;abab&quot;</code> before hitting <code>&#x27;d&#x27;</code> instead of <code>&#x27;c&#x27;</code>. A naive search throws everything away and backs up! <strong>Knuth–Morris–Pratt (KMP)</strong> notices that the ending <code>&quot;ab&quot;</code> of what we <em>already matched</em> is ALSO the beginning <code>&quot;ab&quot;</code> of the pattern — so the text pointer <strong>never moves backward</strong>!</p>
+<p>KMP precomputes a <strong>failure / LPS array</strong> (<code>lps[i]</code> = length of the longest <strong>proper prefix</strong> of <code>pattern[0..i]</code> that also equals a <strong>suffix</strong> of <code>pattern[0..i]</code>).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>String Matching</strong> first. (Note: KMP&#x27;s &quot;prefix function&quot; <code>lps</code> measures matching string borders — it is completely unrelated to numeric prefix sums!)</p>
+<h2>Worked Trace</h2>
+<p>Build <code>lps</code> for <code>pattern = &quot;ababc&quot;</code>:</p>
+<table><thead><tr><th><code>i</code></th><th><code>pattern[0..i]</code></th><th>Longest proper prefix == suffix</th><th><code>lps[i]</code></th></tr></thead><tbody>
+<tr><td><code>0</code></td><td><code>&quot;a&quot;</code></td><td><code>&quot;&quot;</code></td><td><code>0</code></td></tr>
+<tr><td><code>1</code></td><td><code>&quot;ab&quot;</code></td><td><code>&quot;&quot;</code></td><td><code>0</code></td></tr>
+<tr><td><code>2</code></td><td><code>&quot;aba&quot;</code></td><td><code>&quot;a&quot;</code></td><td><code>1</code></td></tr>
+<tr><td><code>3</code></td><td><code>&quot;abab&quot;</code></td><td><code>&quot;ab&quot;</code></td><td><code>2</code></td></tr>
+<tr><td><code>4</code></td><td><code>&quot;ababc&quot;</code></td><td><code>&quot;&quot;</code></td><td><code>0</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    M[&quot;Mismatch after &#x27;abab&#x27; (len=4)&quot;] --&gt; F[&quot;Fallback j = lps[3] = 2 (&#x27;ab&#x27;)&quot;] --&gt; C[&quot;Keep text cursor moving forward!&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Allowing a <strong>full</strong> prefix (<code>lps[i] == i + 1</code>) instead of a <strong>proper</strong> prefix causes <code>j = lps[j - 1]</code> to loop <strong>forever</strong> on mismatch! The <code>lps</code> table must always be strictly less than the prefix length (<code>lps[i] &lt;= i</code>).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;std::size_t&gt; build_lps(const std::string&amp; pattern) {
+    std::vector&lt;std::size_t&gt; lps(pattern.size(), 0);
+    std::size_t len = 0;
+    for (std::size_t i = 1; i &lt; pattern.size(); ++i) {
+        while (len &gt; 0 &amp;&amp; pattern[i] != pattern[len]) {
+            len = lps[len - 1];
+        }
+        if (pattern[i] == pattern[len]) {
+            ++len;
+            lps[i] = len;
+        }
+    }
+    return lps;
+}
+
+std::vector&lt;std::size_t&gt; kmp_search(const std::string&amp; text, const std::string&amp; pattern) {
+    if (pattern.empty() || pattern.size() &gt; text.size()) {
+        return {};
+    }
+    auto lps = build_lps(pattern);
+    std::vector&lt;std::size_t&gt; hits;
+    std::size_t j = 0;
+    for (std::size_t i = 0; i &lt; text.size(); ++i) {
+        while (j &gt; 0 &amp;&amp; text[i] != pattern[j]) {
+            j = lps[j - 1];
+        }
+        if (text[i] == pattern[j]) {
+            ++j;
+            if (j == pattern.size()) {
+                hits.push_back(i + 1 - pattern.size());
+                j = lps[j - 1]; // allow overlapping matches
+            }
+        }
+    }
+    return hits;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Phase (<code>n = len(text)</code>, <code>m = len(pattern)</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Build <code>lps</code></td><td><span class="math-inline">O(m)</span></td><td><span class="math-inline">O(m)</span></td><td><code>len</code> increases at most <code>m</code> times and strictly shrinks on each <code>while</code> step.</td></tr>
+<tr><td>Search scan</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span> (plus output)</td><td><code>i</code> never decrements; <code>j</code> drops at most as many times as it grew.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Resetting <code>j = 0</code> after a full match instead of <code>j = lps[j - 1]</code>, which misses overlapping matches (e.g., <code>&quot;aba&quot;</code> inside <code>&quot;ababa&quot;</code>).</li><li>Resetting <code>len = 0</code> instead of <code>len = lps[len - 1]</code> inside the <code>while</code> loop (loses shorter valid borders!).</li><li>Writing <code>i - pattern.size() + 1</code> in C++ with unsigned <code>size_t</code> before verifying match completion (<code>i + 1 &gt;= pattern.size()</code>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does KMP reset <code>j = lps[j - 1]</code> after finding a full match?</summary><p>So the longest proper suffix of the matched pattern that matches its own prefix stays aligned, allowing overlapping matches like <code>&quot;aba&quot;</code> at indices <code>0</code> and <code>2</code> of <code>&quot;ababa&quot;</code>.</p></details>
+<details><summary>2. Why is KMP guaranteed <span class="math-inline">O(n + m)</span> even though it has a <code>while</code> loop inside a <code>for</code> loop?</summary><p>Each loop iteration increments <code>j</code> by at most <code>1</code>, while each <code>while</code> fallback strictly decreases <code>j &gt;= 0</code>; therefore total fallbacks cannot exceed total increments!</p></details></div>
+    <a class="cta" href="../../../#/algo/knuthmorrispratt-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (10 total · showing first 10)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/459/"><span class="dir-title">459. Repeated Substring Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/28/"><span class="dir-title">28. Find the Index of the First Occurrence in a String</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/686/"><span class="dir-title">686. Repeated String Match</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1764/"><span class="dir-title">1764. Form Array by Concatenating Subarrays of Another Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3006/"><span class="dir-title">3006. Find Beautiful Indices in the Given Array I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/214/"><span class="dir-title">214. Shortest Palindrome</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1392/"><span class="dir-title">1392. Longest Happy Prefix</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/2223/"><span class="dir-title">2223. Sum of Scores of Built Strings</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3008/"><span class="dir-title">3008. Find Beautiful Indices in the Given Array II</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3303/"><span class="dir-title">3303. Find the Occurrence of First Almost Equal Substring</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/knuthmorrispratt-algorithm" style="margin-top:16px">Browse all 10 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

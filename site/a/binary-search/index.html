@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Search — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Repeatedly inspect the midpoint of an ordered or monotonic search space and discard the half that cannot hold the answer.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/binary-search/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Binary Search — Algorithm Guide">
+<meta property="og:description" content="Repeatedly inspect the midpoint of an ordered or monotonic search space and discard the half that cannot hold the answer.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/binary-search/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Binary Search — Algorithm Guide">
+<meta name="twitter:description" content="Repeatedly inspect the midpoint of an ordered or monotonic search space and discard the half that cannot hold the answer.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary Search","description":"Repeatedly inspect the midpoint of an ordered or monotonic search space and discard the half that cannot hold the answer.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/binary-search/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Search, Backtracking \u0026 Recursion","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Binary Search</span>
+  </nav>
+  <article class="card">
+    <h1>Binary Search</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Repeatedly inspect the midpoint of an ordered or monotonic search space and discard the half that cannot hold the answer.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../ternary-search/">Ternary Search</a><a class="badge badge-tag" href="../divide-and-conquer/">Divide and Conquer</a><a class="badge badge-tag" href="../binary-search-tree/">Binary Search Tree</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine looking up the word <code>&quot;maple&quot;</code> inside a thick printed dictionary. You do not read page 1, page 2, page 3... You flip open near the middle, see <code>&quot;light&quot;</code>, realize <code>&quot;maple&quot;</code> must live in the <strong>second half</strong>, and ignore the entire first half forever. Each flip cuts the remaining pages roughly in two.</p>
+<p>Even a million-entry sorted catalog needs at most <span class="math-inline">\lceil \log_2(1{,}000{,}000) \rceil = 20</span> checks!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> and <strong>Sorting</strong> first. Binary search requires <strong>random access</strong> (jumping straight to <code>mid</code>) and a <strong>monotonic</strong> condition (either sorted values, or a yes/no predicate that switches from <code>false</code> to <code>true</code> exactly once).</p>
+<h2>Worked Trace</h2>
+<p>Search for <code>target = 23</code> inside sorted array <code>[4, 9, 15, 23, 31, 42, 58]</code> using inclusive bounds <code>[lo, hi]</code>:</p>
+<table><thead><tr><th>Step</th><th><code>lo</code></th><th><code>hi</code></th><th><code>mid</code></th><th><code>values[mid]</code></th><th>Action</th></tr></thead><tbody>
+<tr><td>1</td><td><code>0</code></td><td><code>6</code></td><td><code>3</code></td><td><code>23</code></td><td>Exact match → return <code>3</code></td></tr>
+</tbody></table>
+<p>Now search for <code>target = 42</code> in the same array:</p>
+<table><thead><tr><th>Step</th><th><code>lo</code></th><th><code>hi</code></th><th><code>mid</code></th><th><code>values[mid]</code></th><th>Action</th></tr></thead><tbody>
+<tr><td>1</td><td><code>0</code></td><td><code>6</code></td><td><code>3</code></td><td><code>23</code></td><td><code>23 &lt; 42</code> → discard left half (<code>lo = 4</code>)</td></tr>
+<tr><td>2</td><td><code>4</code></td><td><code>6</code></td><td><code>5</code></td><td><code>42</code></td><td>Exact match → return <code>5</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    R[&quot;[4, 9, 15, 23, 31, 42, 58] mid=23&quot;] --&gt;|&quot;23 &lt; 42&quot;| R2[&quot;[31, 42, 58] mid=42 -&gt; Found idx 5&quot;]</code></pre></figure>
+<p>For duplicate keys, a <strong>lower-bound</strong> search returns the <strong>first</strong> index where <code>values[i] &gt;= target</code>, keeping <code>hi = mid</code> instead of stopping on the first match encountered.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Running binary search on an <strong>unsorted</strong> list <code>[19, 3, 27, 8, 12]</code> looking for <code>3</code>: <code>mid = 2</code> holds <code>27 &gt; 3</code>, which works once, yet on <code>[19, 27, 3, 8, 12]</code> looking for <code>27</code>, <code>mid = 2</code> holds <code>3 &lt; 27</code>, so the search discards the left half and <strong>misses <code>27</code> completely</strong>. Without sorted/monotonic order, discarding half is invalid.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+std::optional&lt;std::size_t&gt; binary_search_exact(const std::vector&lt;int&gt;&amp; sorted_vals, int target) {
+    std::size_t lo = 0;
+    std::size_t hi = sorted_vals.size(); // half-open [lo, hi)
+    while (lo &lt; hi) {
+        std::size_t mid = lo + (hi - lo) / 2;
+        if (sorted_vals[mid] == target) {
+            return mid;
+        }
+        if (sorted_vals[mid] &lt; target) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return std::nullopt;
+}
+
+// First index i in [0, n] such that sorted_vals[i] &gt;= target
+std::size_t lower_bound_index(const std::vector&lt;int&gt;&amp; sorted_vals, int target) {
+    std::size_t lo = 0;
+    std::size_t hi = sorted_vals.size();
+    while (lo &lt; hi) {
+        std::size_t mid = lo + (hi - lo) / 2;
+        if (sorted_vals[mid] &lt; target) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Exact / lower-bound search</td><td><span class="math-inline">O(\log n)</span></td><td><span class="math-inline">O(1)</span></td><td>Every step halves the remaining interval length <code>hi - lo</code>.</td></tr>
+</tbody></table>
+<p>Notice the half-open interval <code>[lo, hi)</code> never underflows <code>std::size_t</code> even when <code>sorted_vals</code> is empty (<code>lo = 0, hi = 0</code>), and <code>lo + (hi - lo) / 2</code> avoids signed integer overflow in fixed-width languages.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Infinite loops when <code>hi - lo == 1</code> and neither bound strictly shrinks (half-open <code>[lo, hi)</code> with <code>lo = mid + 1</code> and <code>hi = mid</code> guarantees progress because <code>lo &lt;= mid &lt; hi</code>).</li><li>Using <code>(lo + hi) / 2</code> in C++/Java where large indices could overflow.</li><li>Mixing up inclusive <code>[lo, hi]</code> with half-open <code>[lo, hi)</code> boundary rules mid-function.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does <code>lo = mid + 1</code> and <code>hi = mid</code> always terminate for half-open <code>[lo, hi)</code>?</summary><p>Whenever <code>lo &lt; hi</code>, integer division gives <code>lo &lt;= mid &lt; hi</code>. Setting <code>lo = mid + 1</code> strictly increases <code>lo</code>, and setting <code>hi = mid</code> strictly decreases <code>hi</code>, so <code>hi - lo</code> shrinks every iteration.</p></details>
+<details><summary>2. What does <code>lower_bound_index([2, 4, 4, 4, 9], 4)</code> return?</summary><p>It returns <code>1</code> — the first index whose value is at least <code>4</code> (even when <code>4</code> appears multiple times).</p></details></div>
+    <a class="cta" href="../../../#/algo/binary-search" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (282 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/35/"><span class="dir-title">35. Search Insert Position</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/69/"><span class="dir-title">69. Sqrt(x)</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/268/"><span class="dir-title">268. Missing Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/278/"><span class="dir-title">278. First Bad Version</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/349/"><span class="dir-title">349. Intersection of Two Arrays</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/350/"><span class="dir-title">350. Intersection of Two Arrays II</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/367/"><span class="dir-title">367. Valid Perfect Square</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/374/"><span class="dir-title">374. Guess Number Higher or Lower</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/441/"><span class="dir-title">441. Arranging Coins</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/704/"><span class="dir-title">704. Binary Search</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/744/"><span class="dir-title">744. Find Smallest Letter Greater Than Target</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/888/"><span class="dir-title">888. Fair Candy Swap</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/binary-search" style="margin-top:16px">Browse all 282 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

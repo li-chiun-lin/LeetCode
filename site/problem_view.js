@@ -3,12 +3,13 @@
  */
 
 import { loadDemo } from "../demos/registry.js?v=1183f97a92";
+import { resolveCanonicalSlug } from "./algo_manifest.js?v=4736871f6b";
 import { getFamiliesForTags } from "./families.js?v=45809f20bb";
-import { setTagFilter } from "./filters.js?v=850283b526";
-import { enhanceCodeAndDiagrams, renderMarkdownWithMath, splitProblemSections } from "./markdown.js?v=0316b4b63f";
-import { createDemoLinkCard } from "./overview.js?v=50e328a68a";
+import { setTagFilter } from "./filters.js?v=d3b1a8a2b8";
+import { enhanceCodeAndDiagrams, renderMarkdownWithMath, splitProblemSections } from "./markdown.js?v=06f9f4a78f";
+import { createDemoLinkCard } from "./overview.js?v=4b12606f62";
 import { mountPlayer } from "./player.js?v=7a7143a5cf";
-import { updateActiveSidebarItem } from "./sidebar.js?v=4263e9ddbb";
+import { updateActiveSidebarItem } from "./sidebar.js?v=93a2c10d48";
 import {
     destroyActivePlayers,
     diffBadgeClass,
@@ -17,7 +18,7 @@ import {
     escapeHtml,
     setFooterVisible,
     state,
-} from "./state.js?v=4bcbd31968";
+} from "./state.js?v=02cfe96363";
 
 function createDemoSection(kickerText = "Interactive Visualization", id = null) {
     const section = document.createElement("section");
@@ -80,6 +81,62 @@ function findRelatedVisualizations(problem, limit = 6) {
     return scored.slice(0, limit).map((x) => x.cand);
 }
 
+export function renderProblemTags(metaEl, problem) {
+    if (!metaEl || !problem) return;
+    metaEl.innerHTML = "";
+    const diffEl = document.createElement("span");
+    diffEl.className = diffBadgeClass(problem.diff);
+    diffEl.textContent = problem.diff;
+    metaEl.appendChild(diffEl);
+
+    for (const tag of problem.tags || []) {
+        const canonicalSlug = resolveCanonicalSlug(tag);
+        const node = canonicalSlug ? state.algo.nodesBySlug.get(canonicalSlug) : null;
+        if (canonicalSlug && node) {
+            const group = document.createElement("span");
+            group.className = "tag-badge-group";
+
+            const link = document.createElement("a");
+            link.className = `badge badge-tag${node.authored ? " is-authored-tag" : " is-pending-tag"}`;
+            link.href = `#/algo/${canonicalSlug}`;
+            link.textContent = tag;
+            link.title = node.authored
+                ? `Read guide: ${node.title}`
+                : `${node.title} (coming soon — view hierarchy & related problems)`;
+            group.appendChild(link);
+
+            const filterBtn = document.createElement("button");
+            filterBtn.type = "button";
+            filterBtn.className = "badge-filter-btn";
+            filterBtn.title = `Filter problems by ${tag}`;
+            filterBtn.setAttribute("aria-label", `Filter problems by ${tag}`);
+            filterBtn.innerHTML =
+                '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.5 2.5h13l-5 5.8V13l-3-1.5V8.3l-5-5.8z"/></svg>';
+            filterBtn.addEventListener("click", () => setTagFilter(tag));
+            group.appendChild(filterBtn);
+
+            metaEl.appendChild(group);
+        } else {
+            const tagBtn = document.createElement("button");
+            tagBtn.type = "button";
+            tagBtn.className = "badge badge-tag";
+            tagBtn.textContent = tag;
+            tagBtn.title = `Filter by ${tag}`;
+            tagBtn.addEventListener("click", () => setTagFilter(tag));
+            metaEl.appendChild(tagBtn);
+        }
+    }
+}
+
+export function refreshActiveProblemTags() {
+    if (state.mode !== "problems" || state.activeId == null) return;
+    const problem = state.problemsById.get(state.activeId);
+    const metaEl = dom.mainContent.querySelector(".problem-header .problem-meta");
+    if (problem && metaEl) {
+        renderProblemTags(metaEl, problem);
+    }
+}
+
 export async function renderProblem(probId, initialPlayerState = null) {
     const token = ++state.renderToken;
     setFooterVisible(false);
@@ -115,20 +172,7 @@ export async function renderProblem(probId, initialPlayerState = null) {
 
         const meta = document.createElement("div");
         meta.className = "problem-meta";
-        const diffEl = document.createElement("span");
-        diffEl.className = diffBadgeClass(problem.diff);
-        diffEl.textContent = problem.diff;
-        meta.appendChild(diffEl);
-
-        for (const tag of problem.tags || []) {
-            const tagBtn = document.createElement("button");
-            tagBtn.type = "button";
-            tagBtn.className = "badge badge-tag";
-            tagBtn.textContent = tag;
-            tagBtn.title = `Filter by ${tag}`;
-            tagBtn.addEventListener("click", () => setTagFilter(tag));
-            meta.appendChild(tagBtn);
-        }
+        renderProblemTags(meta, problem);
         left.appendChild(meta);
         header.appendChild(left);
         wrap.appendChild(header);

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extended Euclidean Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/extended-euclidean-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Extended Euclidean Algorithm — Algorithm Guide">
+<meta property="og:description" content="Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/extended-euclidean-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Extended Euclidean Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Extended Euclidean Algorithm","description":"Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/extended-euclidean-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Extended Euclidean Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Extended Euclidean Algorithm</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../euclidean-algorithm/">Euclidean Algorithm</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../euclidean-algorithm/">Euclidean Algorithm</a><a class="badge badge-tag" href="../bezouts-lemma/">Bézout&#x27;s Lemma</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../fermats-little-theorem/">Fermat&#x27;s Little Theorem</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>The plain <strong>Euclidean Algorithm</strong> tells you <em>what</em> <code>gcd(a, b)</code> equals. Its <strong>Extended</strong> version also hands you the <strong>recipe</strong> — two integers <code>x</code> and <code>y</code> satisfying <strong>Bézout&#x27;s identity</strong>:</p>
+<pre class="math-block">a x + b y = \gcd(a, b).</pre>
+<p>Whenever <code>gcd(a, m) == 1</code>, that equation becomes <span class="math-inline">a x + m y = 1</span>, which modulo <code>m</code> says <span class="math-inline">a x \equiv 1 \pmod m</span> — meaning <strong><code>x mod m</code> is the modular inverse of <code>a</code></strong> (even when <code>m</code> is NOT prime!).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Euclidean Algorithm</strong> and <strong>Bézout&#x27;s Lemma</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Find <code>(g, x, y)</code> for <code>a = 30, b = 12</code>:</p>
+<ul><li>Base step: <code>ext_gcd(6, 0) = (6, 1, 0)</code> since <code>6*1 + 0*0 = 6</code>.</li><li>Unwind <code>(12, 6)</code>: <code>q = 2</code> → <code>(6, y1, x1 - 2*y1) = (6, 0, 1)</code>. Check: <code>12*0 + 6*1 = 6</code>.</li><li>Unwind <code>(30, 12)</code>: <code>q = 2</code> → <code>(6, y1, x1 - 2*y1) = (6, 1, -2)</code>. Check: <code>30*1 + 12*(-2) = 6</code>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    D[&quot;Forward: (30,12) -&gt; (12,6) -&gt; (6,0)&quot;] --&gt; U[&quot;Unwind: (6,1,0) -&gt; (6,0,1) -&gt; (6,1,-2)&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Asking for a <strong>modular inverse of <code>6</code> modulo <code>9</code></strong>: <code>gcd(6, 9) = 3 != 1</code>, so <strong>no inverse exists</strong>! Never assume <code>x</code> returned by <code>ext_gcd(a, m)</code> is a modular inverse without verifying <code>g == 1</code> (and normalizing <code>x</code> into <code>[0, m - 1]</code>).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;optional&gt;
+#include &lt;tuple&gt;
+
+// Iterative extended Euclidean algorithm: returns {gcd(a, b), x, y} with a*x + b*y = g.
+std::tuple&lt;long long, long long, long long&gt; extended_gcd(long long a, long long b) {
+    long long old_r = a, r = b;
+    long long old_s = 1, s = 0;
+    long long old_t = 0, t = 1;
+    while (r != 0) {
+        long long q = old_r / r;
+        long long next_r = old_r - q * r;
+        old_r = r; r = next_r;
+        long long next_s = old_s - q * s;
+        old_s = s; s = next_s;
+        long long next_t = old_t - q * t;
+        old_t = t; t = next_t;
+    }
+    if (old_r &lt; 0) {
+        return {-old_r, -old_s, -old_t};
+    }
+    return {old_r, old_s, old_t};
+}
+
+// Returns x in [0, m-1] with (a * x) % m == 1, or std::nullopt if gcd(a, m) != 1.
+std::optional&lt;long long&gt; mod_inverse(long long a, long long m) {
+    if (m &lt;= 1) {
+        return std::nullopt;
+    }
+    auto [g, x, y] = extended_gcd(a, m);
+    (void)y;
+    if (g != 1) {
+        return std::nullopt;
+    }
+    long long res = x % m;
+    return res &lt; 0 ? res + m : res;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Iterative <code>extended_gcd</code> / <code>mod_inverse</code></td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Tracks Bézout coefficients alongside the Euclidean remainder loop.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Returning a negative <code>x</code> from <code>mod_inverse</code> without normalizing into <code>[0, m - 1]</code>.</li><li>Forgetting to verify <code>g == 1</code> before treating <code>x</code> as a modular inverse.</li><li>Using <strong>Fermat&#x27;s Little Theorem</strong> (<code>a^(m-2) mod m</code>) when <code>m</code> is composite — Extended GCD works for <strong>any</strong> modulus <code>m</code> coprime to <code>a</code>!</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. When does <code>a</code> have a modular inverse modulo <code>m</code> (<code>m &gt; 1</code>)?</summary><p>Precisely when <code>gcd(a, m) == 1</code> (i.e., <code>a</code> and <code>m</code> are coprime).</p></details>
+<details><summary>2. What is <code>mod_inverse(3, 10)</code>?</summary><p><code>7</code>, because <code>3 * 7 = 21 ≡ 1 (mod 10)</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/extended-euclidean-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/365/"><span class="dir-title">365. Water and Jug Problem</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1250/"><span class="dir-title">1250. Check If It Is a Good Array</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/extended-euclidean-algorithm" style="margin-top:16px">Browse all 2 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

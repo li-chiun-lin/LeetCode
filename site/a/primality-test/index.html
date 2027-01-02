@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primality Test — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Decide whether an integer has any nontrivial divisors, ranging from O(sqrt(n)) trial division to fast probabilistic checks for huge numbers.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/primality-test/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Primality Test — Algorithm Guide">
+<meta property="og:description" content="Decide whether an integer has any nontrivial divisors, ranging from O(sqrt(n)) trial division to fast probabilistic checks for huge numbers.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/primality-test/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Primality Test — Algorithm Guide">
+<meta name="twitter:description" content="Decide whether an integer has any nontrivial divisors, ranging from O(sqrt(n)) trial division to fast probabilistic checks for huge numbers.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Primality Test","description":"Decide whether an integer has any nontrivial divisors, ranging from O(sqrt(n)) trial division to fast probabilistic checks for huge numbers.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/primality-test/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Primality Test</span>
+  </nav>
+  <article class="card">
+    <h1>Primality Test</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Decide whether an integer has any nontrivial divisors, ranging from O(sqrt(n)) trial division to fast probabilistic checks for huge numbers.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../prime-factorization/">Prime Factorization</a><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a><a class="badge badge-tag" href="../fermats-little-theorem/">Fermat&#x27;s Little Theorem</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A <strong>prime number</strong> is an integer greater than <code>1</code> divisible evenly only by <code>1</code> and itself (<code>2, 3, 5, 7, 11, ...</code>). Notice that if <code>n</code> splits into two factors <code>a × b = n</code>, they cannot <strong>both</strong> exceed <span class="math-inline">\sqrt{n}</span> — otherwise <code>a × b &gt; n</code>!</p>
+<p>So checking trial divisors only up to <code>floor(sqrt(n))</code> (and skipping even numbers after <code>2</code>) decides primality cleanly in <span class="math-inline">O(\sqrt{n})</span>!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Number Theory</strong> first. Pair with <strong>Prime Factorization</strong> and <strong>Prime Number Sieve</strong> (when testing many numbers at once).</p>
+<h2>Worked Trace</h2>
+<p>Test <code>n = 29</code>:</p>
+<ul><li><code>29 &gt;= 2</code>, odd (<code>29 % 2 != 0</code>), not divisible by <code>3</code>.</li><li>Next candidates <code>6k ± 1</code> up to <code>d * d &lt;= 29</code>: check <code>d = 5</code> (<code>29 % 5 = 4</code>), next is <code>7</code> (<code>7 * 7 = 49 &gt; 29</code>, stop!).</li><li>No divisor found → <strong><code>29</code> is prime!</strong></li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    N[&quot;Input n&quot;] --&gt; C1{&quot;n &lt; 2?&quot;}
+    C1 --&gt;|Yes| F[&quot;Not prime&quot;]
+    C1 --&gt;|No| C2{&quot;Divisible by 2 or 3?&quot;}
+    C2 --&gt;|Yes| S[&quot;True iff n is 2 or 3&quot;]
+    C2 --&gt;|No| C3[&quot;Check 6k-1, 6k+1 while d &lt;= n/d&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two classic mistakes:</p>
+<ol><li>Returning <code>true</code> for <strong><code>n = 1</code> or <code>n = 0</code> or negative integers</strong> — by definition, primes are strictly <strong><code>&gt;= 2</code></strong>.</li><li>Stopping strictly <code>&lt; sqrt(n)</code> instead of <strong><code>&lt;= sqrt(n)</code></strong> misclassifies every square of a prime (<code>4, 9, 25, 49</code>) as prime!</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+
+bool is_prime(long long n) {
+    if (n &lt; 2) {
+        return false;
+    }
+    if (n == 2 || n == 3) {
+        return true;
+    }
+    if (n % 2 == 0 || n % 3 == 0) {
+        return false;
+    }
+    std::uint64_t un = static_cast&lt;std::uint64_t&gt;(n);
+    for (std::uint64_t d = 5; d &lt;= un / d; d += 6) {
+        if (un % d == 0 || un % (d + 2) == 0) {
+            return false;
+        }
+    }
+    return true;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Method</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>6k ± 1</code> trial division</td><td><span class="math-inline">O(\sqrt{n})</span></td><td><span class="math-inline">O(1)</span></td><td>Checks roughly one-third of candidates up to <span class="math-inline">\sqrt{n}</span>.</td></tr>
+</tbody></table>
+<p>For 64-bit numbers around <span class="math-inline">10^{18}</span>, probabilistic/deterministic <strong>Miller–Rabin</strong> runs in <span class="math-inline">O(k \log^3 n)</span> — much faster than <span class="math-inline">\sqrt{10^{18}} = 10^9</span> steps!</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Calling <code>1</code> a prime number.</li><li>Writing <code>d &lt; n / d</code> instead of <code>d &lt;= n / d</code> (misses prime squares like <code>25</code>).</li><li>Running trial division in a loop for <code>10^6</code> queries up to <code>10^6</code> instead of precomputing a <strong>Prime Number Sieve</strong>.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why do all primes greater than <code>3</code> take the form <code>6k - 1</code> or <code>6k + 1</code>?</summary><p>Every integer leaves remainder <code>0, 1, 2, 3, 4,</code> or <code>5</code> modulo <code>6</code>: remainders <code>0, 2, 4</code> are divisible by <code>2</code>, and remainder <code>3</code> is divisible by <code>3</code>, leaving only <code>1</code> and <code>5</code> (i.e., <code>6k ± 1</code>).</p></details>
+<details><summary>2. What does <code>is_prime(49)</code> return if the loop stops at <code>d &lt; n / d</code> instead of <code>d &lt;= n / d</code>?</summary><p>It mistakenly returns <code>True</code>, because <code>d = 7</code> equals <code>49 / 7 = 7</code> and gets skipped!</p></details></div>
+    <a class="cta" href="../../../#/algo/primality-test" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (10 total · showing first 10)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/762/"><span class="dir-title">762. Prime Number of Set Bits in Binary Representation</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1175/"><span class="dir-title">1175. Prime Arrangements</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/204/"><span class="dir-title">204. Count Primes</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/866/"><span class="dir-title">866. Prime Palindrome</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2507/"><span class="dir-title">2507. Smallest Value After Replacing With Sum of Prime Factors</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2521/"><span class="dir-title">2521. Distinct Prime Factors of Product of Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2523/"><span class="dir-title">2523. Closest Prime Numbers in Range</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3044/"><span class="dir-title">3044. Most Frequent Prime</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3115/"><span class="dir-title">3115. Maximum Prime Difference</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2867/"><span class="dir-title">2867. Count Valid Paths in a Tree</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/primality-test" style="margin-top:16px">Browse all 10 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

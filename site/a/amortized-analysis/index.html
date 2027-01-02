@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amortized Analysis — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/amortized-analysis/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Amortized Analysis — Algorithm Guide">
+<meta property="og:description" content="Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/amortized-analysis/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amortized Analysis — Algorithm Guide">
+<meta name="twitter:description" content="Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Amortized Analysis","description":"Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/amortized-analysis/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Amortized Analysis</span>
+  </nav>
+  <article class="card">
+    <h1>Amortized Analysis</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../time-and-space-complexity/">Time and Space Complexity (Big-O)</a><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../union-find/">Union-Find</a><a class="badge badge-tag" href="../monotonic-stack/">Monotonic Stack</a><a class="badge badge-tag" href="../queue/">Queue</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine paying for coffee with a punch card: every 9 cups cost 1 minute, and every 10th cup triggers a quick 10-minute bean-refill. If someone asks &quot;what&#x27;s the <em>worst</em> single cup?&quot; the answer is <code>11</code> minutes. If they ask &quot;what&#x27;s the <strong>average cost per cup over 100 cups</strong>?&quot; it is only <code>2</code> minutes!</p>
+<p><strong>Amortized analysis</strong> proves a tight guarantee on the <strong>average cost per operation over any worst-case sequence</strong> of <code>m</code> operations — even when a few individual steps spike sharply. Unlike &quot;average-case analysis,&quot; it makes <strong>no assumption about random input</strong>; the bound holds for <em>every</em> possible sequence!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Time and Space Complexity (Big-O)</strong> and <strong>Array</strong> first. Three classic proof styles give the same answer:</p>
+<ol><li><strong>Aggregate method:</strong> sum total cost of <code>m</code> operations, then divide by <code>m</code>.</li><li><strong>Accounting (coin) method:</strong> prepay a tiny extra credit on every cheap step to cover the occasional expensive step.</li><li><strong>Potential method:</strong> measure stored &quot;energy&quot; in the data structure (<code>Φ</code>); cheap steps raise <code>Φ</code>, expensive steps spend it.</li></ol>
+<h2>Worked Trace</h2>
+<p>Append <code>9</code> parcel IDs into a dynamic array that starts at capacity <code>1</code> and <strong>doubles</strong> whenever full:</p>
+<table><thead><tr><th>Push <code>#</code></th><th>Capacity before → after</th><th>Elements copied</th><th>Write new item</th><th>Step cost</th></tr></thead><tbody>
+<tr><td>1</td><td><code>1 → 1</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td>2</td><td><code>1 → 2</code></td><td><code>1</code></td><td><code>1</code></td><td><code>2</code></td></tr>
+<tr><td>3</td><td><code>2 → 4</code></td><td><code>2</code></td><td><code>1</code></td><td><code>3</code></td></tr>
+<tr><td>4</td><td><code>4 → 4</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td>5</td><td><code>4 → 8</code></td><td><code>4</code></td><td><code>1</code></td><td><code>5</code></td></tr>
+<tr><td>6–8</td><td><code>8 → 8</code></td><td><code>0</code> each</td><td><code>1</code> each</td><td><code>1</code> each (<code>3</code>)</td></tr>
+<tr><td>9</td><td><code>8 → 16</code></td><td><code>8</code></td><td><code>1</code></td><td><code>9</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    P1[&quot;Cap 1 (copy 0)&quot;] --&gt; P2[&quot;Cap 2 (copy 1)&quot;] --&gt; P4[&quot;Cap 4 (copy 2)&quot;] --&gt; P8[&quot;Cap 8 (copy 4)&quot;] --&gt; P16[&quot;Cap 16 (copy 8)&quot;]</code></pre></figure>
+<ul><li><strong>Total copies across all 9 pushes:</strong> <code>1 + 2 + 4 + 8 = 15</code>.</li><li><strong>Total work:</strong> <code>9</code> writes + <code>15</code> copies = <strong><code>24</code></strong> operations.</li><li><strong>Amortized cost per push:</strong> <code>24 / 9 ≈ 2.67</code> → always <strong>at most <code>3</code></strong>, i.e., <strong><code>O(1)</code> amortized</strong> (because the geometric copy sum <code>1 + 2 + 4 + ... &lt; 2n</code>)!</li></ul>
+<h2>Counterexample: When It Breaks</h2>
+<p>Grow the buffer by <strong><code>+1</code> slot</strong> (or any fixed constant like <code>+10</code>) instead of multiplying by a constant factor:</p>
+<ul><li>Pushing <code>n</code> items copies <code>1 + 2 + 3 + ... + (n - 1) = n(n - 1) / 2</code> items!</li><li>Amortized cost per push jumps from <code>O(1)</code> to <strong><code>Θ(n)</code></strong>!</li></ul>
+<p>Also, <strong>persistent / rollback</strong> workloads break simple amortized bounds if you repeatedly replay the single expensive step right at the boundary without doing the cheap steps in between.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+struct PushStats {
+    std::size_t size = 0;
+    std::size_t capacity = 0;
+    std::uint64_t total_writes = 0;
+    std::uint64_t total_copies = 0;
+    std::uint64_t max_single_cost = 0;
+};
+
+// Simulates n appends to a doubling dynamic array and records exact work.
+PushStats simulate_doubling_pushes(std::size_t n) {
+    PushStats stats;
+    std::vector&lt;int&gt; buf;
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        std::uint64_t step_cost = 1; // writing the new element
+        if (stats.size == stats.capacity) {
+            std::size_t new_cap = (stats.capacity == 0) ? 1 : stats.capacity * 2;
+            std::vector&lt;int&gt; next(new_cap);
+            for (std::size_t j = 0; j &lt; stats.size; ++j) {
+                next[j] = buf[j];
+            }
+            stats.total_copies += stats.size;
+            step_cost += stats.size;
+            buf.swap(next);
+            stats.capacity = new_cap;
+        }
+        buf[stats.size++] = static_cast&lt;int&gt;(i);
+        ++stats.total_writes;
+        if (step_cost &gt; stats.max_single_cost) {
+            stats.max_single_cost = step_cost;
+        }
+    }
+    return stats;
+}
+
+int main() {
+    PushStats s = simulate_doubling_pushes(9);
+    std::cout &lt;&lt; &quot;n=&quot; &lt;&lt; s.size
+              &lt;&lt; &quot;, final_cap=&quot; &lt;&lt; s.capacity
+              &lt;&lt; &quot;, writes=&quot; &lt;&lt; s.total_writes
+              &lt;&lt; &quot;, copies=&quot; &lt;&lt; s.total_copies
+              &lt;&lt; &quot;, total=&quot; &lt;&lt; (s.total_writes + s.total_copies)
+              &lt;&lt; &quot;, max_step=&quot; &lt;&lt; s.max_single_cost &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Single-step worst case</th><th>Amortized cost</th><th>Extra space</th></tr></thead><tbody>
+<tr><td><code>simulate_doubling_pushes(n)</code></td><td><code>O(n)</code> on a resize</td><td><code>O(1)</code> per push (<code>O(n)</code> total)</td><td><code>O(n)</code> (<code>capacity &lt; 2n</code> for <code>n ≥ 1</code>)</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Confusing <strong>amortized</strong> (worst-case over any sequence) with <strong>average-case</strong> (depends on random input probabilities).</li><li>Thinking <code>O(1)</code> amortized guarantees <em>every</em> individual call is fast — real-time systems still feel the occasional <code>O(n)</code> resize spike!</li><li>Forgetting that <strong>both</strong> doubling (<code>2×</code>) and shrinking at half-full can thrash if you shrink right at <code>size == capacity / 2</code> (shrink at <code>capacity / 4</code> instead!).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. In the accounting method, why does charging 3 coins per push pay for every doubling resize?</summary><p>Each new item spends 1 coin to write itself and banks 2 coins. When the array doubles from <code>k</code> to <code>2k</code>, the <code>k / 2</code> newest items carry <code>k</code> banked coins — enough to copy all <code>k</code> elements into the new buffer!</p></details>
+<details><summary>2. Why can shrinking at <code>size == capacity / 2</code> cause <code>O(n)</code> thrashing?</summary><p>Alternating one push and one pop right at the half-full boundary would double and halve the entire array on every single operation. Waiting until <code>size &lt;= capacity / 4</code> leaves a buffer gap that restores <code>O(1)</code> amortized cost.</p></details></div>
+    <a class="cta" href="../../../#/algo/amortized-analysis" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

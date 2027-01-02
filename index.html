@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
     <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css" disabled>
-    <link rel="stylesheet" href="site/styles.css?v=321465a59e">
+    <link rel="stylesheet" href="site/styles.css?v=1a63b0f14f">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
@@ -44,7 +44,7 @@
         }
     }
     </script>
-    <script type="module" src="site/app.js?v=42187b43b5"></script>
+    <script type="module" src="site/app.js?v=d9ff9db106"></script>
 </head>
 <body>
     <header class="topbar">
@@ -62,15 +62,19 @@
         </svg>
         <div class="topbar-left">
             <button id="menu-toggle" class="icon-btn" type="button" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="false" title="Toggle sidebar">☰</button>
-            <a class="brand-link" href="#/">
+            <a class="brand-link" href="#/" aria-label="LeetCode Practice Home">
                 <svg class="brand-emblem" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <circle cx="12" cy="12" r="8.6" fill="none" stroke="var(--brass)" stroke-width="1.3" opacity="0.85"/>
                     <path d="M12 3.8 L7.6 18.8 M12 3.8 L16.4 18.8" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
                     <path d="M8.8 14.2 A 4.8 4.8 0 0 0 15.2 14.2" fill="none" stroke="var(--brass)" stroke-width="1.15" stroke-linecap="round"/>
                     <circle cx="12" cy="12" r="2.1" fill="var(--crimson)"/>
                 </svg>
-                <span>LeetCode Practice</span>
+                <span class="brand-text">LeetCode Practice</span>
             </a>
+            <nav class="mode-switch" aria-label="Primary sections">
+                <a id="nav-problems" class="mode-link is-active" href="#/" aria-current="page">Problems</a>
+                <a id="nav-algorithms" class="mode-link" href="#/algo">Algorithms</a>
+            </nav>
             <span id="total-pill" class="count-pill">Loading…</span>
         </div>
         <div class="topbar-right">
@@ -82,31 +86,34 @@
     <div class="app-shell">
         <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
         <aside id="sidebar" class="sidebar is-collapsed" aria-label="Problem navigation">
-            <div class="sidebar-controls">
-                <label for="search-input" class="sr-only">Search problems by number or title</label>
-                <input id="search-input" class="search-input" type="search" placeholder="Search by # or title..." autocomplete="off">
+            <div id="sidebar-problems-panel" class="sidebar-panel">
+                <div class="sidebar-controls">
+                    <label for="search-input" class="sr-only">Search problems by number or title</label>
+                    <input id="search-input" class="search-input" type="search" placeholder="Search by # or title..." autocomplete="off">
 
-                <div class="filter-group" role="group" aria-label="Filter by difficulty">
-                    <button class="filter-btn is-active" type="button" data-filter="diff" data-value="all" aria-pressed="true">All</button>
-                    <button class="filter-btn" type="button" data-filter="diff" data-value="Easy" aria-pressed="false">Easy</button>
-                    <button class="filter-btn" type="button" data-filter="diff" data-value="Medium" aria-pressed="false">Medium</button>
-                    <button class="filter-btn" type="button" data-filter="diff" data-value="Hard" aria-pressed="false">Hard</button>
+                    <div class="filter-group" role="group" aria-label="Filter by difficulty">
+                        <button class="filter-btn is-active" type="button" data-filter="diff" data-value="all" aria-pressed="true">All</button>
+                        <button class="filter-btn" type="button" data-filter="diff" data-value="Easy" aria-pressed="false">Easy</button>
+                        <button class="filter-btn" type="button" data-filter="diff" data-value="Medium" aria-pressed="false">Medium</button>
+                        <button class="filter-btn" type="button" data-filter="diff" data-value="Hard" aria-pressed="false">Hard</button>
+                    </div>
+
+                    <button id="demo-filter-btn" class="filter-btn filter-btn-viz" type="button" aria-pressed="false">
+                        <span class="filter-btn-dot" aria-hidden="true"></span>
+                        <span>Has visualization</span>
+                    </button>
+
+                    <select id="tag-filter" class="tag-select" aria-label="Filter by topic tag">
+                        <option value="all">All Topics</option>
+                    </select>
+
+                    <div id="result-count" class="result-count">Loading problems…</div>
+                    <div id="filter-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
                 </div>
 
-                <button id="demo-filter-btn" class="filter-btn filter-btn-viz" type="button" aria-pressed="false">
-                    <span class="filter-btn-dot" aria-hidden="true"></span>
-                    <span>Has visualization</span>
-                </button>
-
-                <select id="tag-filter" class="tag-select" aria-label="Filter by topic tag">
-                    <option value="all">All Topics</option>
-                </select>
-
-                <div id="result-count" class="result-count">Loading problems…</div>
-                <div id="filter-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+                <div id="problem-list" class="problem-list"></div>
             </div>
-
-            <div id="problem-list" class="problem-list"></div>
+            <div id="sidebar-algorithms-panel" class="sidebar-panel hidden"></div>
         </aside>
 
         <div id="main-pane" class="main-pane">
@@ -129,7 +136,7 @@
                     <div class="demo-section-header">
                       <div class="demo-section-title-group">
                         <h2>Browse Static Problem Pages</h2>
-                        <div class="result-count"><a href="site/p/">Open full crawlable directory (3,013 problems)</a></div>
+                        <div class="result-count"><a href="site/p/">Open full crawlable directory (3,013 problems)</a> · <a href="site/a/">Algorithm Guides (177 written)</a></div>
                       </div>
                     </div>
                     <div class="demo-grid">

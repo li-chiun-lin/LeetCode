@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimum Cut — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Find the cheapest set of edges whose removal separates source from sink; its total capacity always equals the maximum flow.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/minimum-cut/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Minimum Cut — Algorithm Guide">
+<meta property="og:description" content="Find the cheapest set of edges whose removal separates source from sink; its total capacity always equals the maximum flow.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/minimum-cut/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Minimum Cut — Algorithm Guide">
+<meta name="twitter:description" content="Find the cheapest set of edges whose removal separates source from sink; its total capacity always equals the maximum flow.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Minimum Cut","description":"Find the cheapest set of edges whose removal separates source from sink; its total capacity always equals the maximum flow.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/minimum-cut/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Graphs \u0026 Network Flow","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Minimum Cut</span>
+  </nav>
+  <article class="card">
+    <h1>Minimum Cut</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Find the cheapest set of edges whose removal separates source from sink; its total capacity always equals the maximum flow.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../flow-network/">Flow Network</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../flow-network/">Flow Network</a><a class="badge badge-tag" href="../maximum-flow/">Maximum Flow</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../maximum-flow/">Maximum Flow</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A building manager wants to shut off the water supply to a room with the least total pipe capacity closed.</p>
+<p>A cut puts the source on one side and the sink on the other. Its price sums original capacities pointing across from the source side. After maximizing flow, follow positive residual edges from the source to identify that side.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Flow Network</strong>, <strong>Maximum Flow</strong>. Rows give outgoing integer capacities from vertex 0 through the last vertex, the sink. Zero means no pipe. The examples limit matrices to 2–500 vertices with no loops. Residual capacity is the amount we can still send. Sending x subtracts x forward and adds x backward so later work can undo that choice.</p>
+<h2>Worked Trace</h2>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S[Source 0] --&gt;|3| A[1]
+    S --&gt;|2| B[2]
+    A --&gt;|1| B
+    A --&gt;|2| T[Sink 3]
+    B --&gt;|4| T</code></pre></figure>
+<p>A queue starting at 0 discovers 1 and 2, then reaches 3 through 1.</p>
+<table><thead><tr><th>Route</th><th>Spare capacities</th><th>Added</th><th>Delivered</th></tr></thead><tbody>
+<tr><td>0 → 1 → 3</td><td>3, 2</td><td>2</td><td>2</td></tr>
+<tr><td>0 → 2 → 3</td><td>2, 4</td><td>2</td><td>4</td></tr>
+<tr><td>0 → 1 → 2 → 3</td><td>1, 1, 2</td><td>1</td><td>5</td></tr>
+</tbody></table>
+<p>Only 0 remains reachable. Closing 0 → 1 and 0 → 2 costs 3 + 2 = 5. Every cut must carry the five units already delivered, so none costs less. In general, all outgoing cut edges are full and any incoming flow would create a reverse exit.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>On a chain with capacities 8 then 2, cutting next to the source costs 8. After sending 2 the middle vertex remains reachable, placing the cheaper cut just before the sink.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;functional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+using namespace std;
+using Matrix = vector&lt;vector&lt;int&gt;&gt;;
+
+using Row = vector&lt;long long&gt;;
+
+long long solve(const Matrix&amp; cap) {
+    if (cap.size() &lt; 2 || cap.size() &gt; 500) throw invalid_argument(&quot;size&quot;);
+    int n = cap.size(), t = n - 1;
+    vector&lt;Row&gt; r(n, Row(n));
+    for (int u = 0; u &lt; n; ++u) {
+        if (cap[u].size() != cap.size()) throw invalid_argument(&quot;shape&quot;);
+        for (int v = 0; v &lt; n; ++v) {
+            if (cap[u][v] &lt; 0 || (u == v &amp;&amp; cap[u][v])) throw invalid_argument(&quot;capacity&quot;);
+            r[u][v] = cap[u][v];
+        }
+    }
+    long long total = 0;
+    while (true) {
+        vector&lt;int&gt; parent(n, -1);
+        parent[0] = 0;
+        queue&lt;int&gt; q;
+        q.push(0);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            for (int v = 0; v &lt; n; ++v)
+                if (parent[v] &lt; 0 &amp;&amp; r[u][v] &gt; 0) {
+                    parent[v] = u;
+                    q.push(v);
+                }
+        }
+        if (parent[t] &lt; 0) {
+            for (int u = 0; u &lt; n; ++u)
+                if (parent[u] &gt;= 0)
+                    for (int v = 0; v &lt; n; ++v)
+                        if (parent[v] &lt; 0) total += cap[u][v];
+            break;
+        }
+        long long x = r[parent[t]][t];
+        for (int v = t; v; v = parent[v])
+            x = min(x, r[parent[v]][v]);
+        for (int v = t; v; v = parent[v]) {
+            int u = parent[v];
+            r[u][v] -= x;
+            r[v][u] += x;
+        }
+    }
+    return total;
+}
+
+int main() {
+    cout &lt;&lt; solve({{0,3,2,0},{0,0,1,2},{0,0,0,4},{0,0,0,0}});
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Worst case</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>O((VE + 1)V²)</td><td>O(V²)</td></tr>
+</tbody></table>
+<p>With V vertices and E original pipes, each queue search scans at most V² cells. The <strong>Edmonds–Karp Algorithm</strong> uses O(VE) augmentations because a saturated directed edge must move at least two layers farther from the source before becoming critical again. One final search confirms completion. The residual matrix dominates storage.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Sum original capacities. Residual exits have value zero by construction.</li><li>Count only edges leaving the reachable side.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>What if the sink is unreachable at first?</summary><p>The reachable side already has a cut of cost zero.</p></details>
+<details><summary>Is the cheapest cut unique?</summary><p>No. Either edge of a chain with equal capacities gives the same price.</p></details></div>
+    <a class="cta" href="../../../#/algo/minimum-cut" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/minimum-cut" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

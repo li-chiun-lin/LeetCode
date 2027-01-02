@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suffix Array — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Store the starting indices of all suffixes of a string in alphabetical order, supporting fast substring search in compact memory.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/suffix-array/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Suffix Array — Algorithm Guide">
+<meta property="og:description" content="Store the starting indices of all suffixes of a string in alphabetical order, supporting fast substring search in compact memory.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/suffix-array/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Suffix Array — Algorithm Guide">
+<meta name="twitter:description" content="Store the starting indices of all suffixes of a string in alphabetical order, supporting fast substring search in compact memory.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Suffix Array","description":"Store the starting indices of all suffixes of a string in alphabetical order, supporting fast substring search in compact memory.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/suffix-array/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Suffix Array</span>
+  </nav>
+  <article class="card">
+    <h1>Suffix Array</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Store the starting indices of all suffixes of a string in alphabetical order, supporting fast substring search in compact memory.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string/">String</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../sorting/">Sorting</a><a class="badge badge-tag" href="../binary-search/">Binary Search</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../suffix-tree/">Suffix Tree</a><a class="badge badge-tag" href="../suffix-automaton/">Suffix Automaton</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine writing down every possible <strong>suffix</strong> (ending slice) of a word like <code>&quot;banana&quot;</code> on index cards and sorting those cards alphabetically. Now you don&#x27;t need to store all the cards — just store each suffix&#x27;s <strong>starting index</strong> in an integer array!</p>
+<p>That sorted list of starting indices is a <strong>suffix array</strong>. Because every substring is a <strong>prefix of some suffix</strong>, <strong>Binary Search</strong> over a suffix array finds any pattern of length <code>m</code> inside text of length <code>n</code> in <strong><span class="math-inline">O(m \log n)</span></strong> using compact memory!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>String</strong>, <strong>Sorting</strong>, and <strong>Binary Search</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Build the suffix array of <code>&quot;banana&quot;</code> (<code>n = 6</code>):</p>
+<table><thead><tr><th>Rank</th><th>Starting index</th><th>Suffix</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td><code>5</code></td><td><code>&quot;a&quot;</code></td></tr>
+<tr><td><code>1</code></td><td><code>3</code></td><td><code>&quot;ana&quot;</code></td></tr>
+<tr><td><code>2</code></td><td><code>1</code></td><td><code>&quot;anana&quot;</code></td></tr>
+<tr><td><code>3</code></td><td><code>0</code></td><td><code>&quot;banana&quot;</code></td></tr>
+<tr><td><code>4</code></td><td><code>4</code></td><td><code>&quot;na&quot;</code></td></tr>
+<tr><td><code>5</code></td><td><code>2</code></td><td><code>&quot;nana&quot;</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    SA[&quot;Suffix Array: [5, 3, 1, 0, 4, 2]&quot;] --&gt; BS[&quot;Binary search for prefix &#x27;ana&#x27; -&gt; ranks 1..2!&quot;]</code></pre></figure>
+<p>Suffix array: <strong><code>[5, 3, 1, 0, 4, 2]</code></strong>. Notice all suffixes starting with <code>&quot;ana&quot;</code> sit <strong>right next to each other</strong>!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Building a suffix array by calling <code>sort</code> directly on string slices <code>s[i:]</code> compares up to <span class="math-inline">O(n)</span> characters per comparison and allocates <span class="math-inline">O(n^2)</span> memory — turning into <strong><span class="math-inline">O(n^2 \log n)</span></strong> on <code>&quot;aaaa...a&quot;</code>! Prefix-doubling (comparing ranks of lengths <code>1, 2, 4, 8, ...</code>) builds it in <strong><span class="math-inline">O(n \log n)</span></strong> (or <span class="math-inline">O(n \log^2 n)</span> with comparison sort) and <strong><span class="math-inline">O(n)</span></strong> space.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;numeric&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// Prefix-doubling suffix array builder in O(n log^2 n) time and O(n) space.
+std::vector&lt;std::size_t&gt; build_suffix_array(const std::string&amp; s) {
+    std::size_t n = s.size();
+    if (n == 0) {
+        return {};
+    }
+    std::vector&lt;std::size_t&gt; sa(n);
+    std::iota(sa.begin(), sa.end(), 0);
+    std::vector&lt;int&gt; rank(n);
+    std::vector&lt;int&gt; tmp(n);
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        rank[i] = static_cast&lt;unsigned char&gt;(s[i]);
+    }
+    for (std::size_t k = 1; k &lt; n; k &lt;&lt;= 1) {
+        auto cmp = [&amp;](std::size_t a, std::size_t b) {
+            if (rank[a] != rank[b]) return rank[a] &lt; rank[b];
+            int ra = (a + k &lt; n) ? rank[a + k] : -1;
+            int rb = (b + k &lt; n) ? rank[b + k] : -1;
+            return ra &lt; rb;
+        };
+        std::sort(sa.begin(), sa.end(), cmp);
+        tmp[sa[0]] = 0;
+        for (std::size_t i = 1; i &lt; n; ++i) {
+            tmp[sa[i]] = tmp[sa[i - 1]] + (cmp(sa[i - 1], sa[i]) ? 1 : 0);
+        }
+        rank.swap(tmp);
+        if (rank[sa[n - 1]] == static_cast&lt;int&gt;(n - 1)) {
+            break;
+        }
+    }
+    return sa;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Construction Method</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Prefix doubling + comparison sort (above)</td><td><span class="math-inline">O(n \log^2 n)</span></td><td><span class="math-inline">O(n)</span></td><td><code>log n</code> rounds sorting <code>n</code> integer-pair keys.</td></tr>
+<tr><td>Prefix doubling + radix sort</td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n)</span></td><td>Linear-time counting sort per round.</td></tr>
+<tr><td>SA-IS (advanced)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Induced sorting in linear time.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Assigning out-of-bounds second half rank <code>0</code> instead of <code>-1</code> (breaks ordering of shorter suffixes like <code>&quot;a&quot;</code> vs <code>&quot;aa&quot;</code>!).</li><li>Stopping without early-exit when all <code>n</code> ranks are distinct (wasting extra rounds).</li><li>Comparing full slices <code>s[a:] &lt; s[b:]</code> inside the sort comparator (<span class="math-inline">O(n^2)</span> memory/time!).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why must out-of-bounds <code>rank[i + k]</code> be <code>-1</code> (smaller than every real rank)?</summary><p>In alphabetical order, a shorter suffix that ends early (<code>&quot;a&quot;</code>) must sort <strong>strictly before</strong> any longer suffix sharing the same prefix (<code>&quot;ana&quot;</code>).</p></details>
+<details><summary>2. How can you search for any pattern <code>p</code> of length <code>m</code> once <code>sa</code> is built?</summary><p>Binary search <code>sa</code> for the first and last suffixes whose <code>m</code>-character prefix matches <code>p</code>, in <span class="math-inline">O(m \log n)</span> total time.</p></details></div>
+    <a class="cta" href="../../../#/algo/suffix-array" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1316/"><span class="dir-title">1316. Distinct Echo Substrings</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1923/"><span class="dir-title">1923. Longest Common Subpath</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2223/"><span class="dir-title">2223. Sum of Scores of Built Strings</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3213/"><span class="dir-title">3213. Construct String with Minimum Cost</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3934/"><span class="dir-title">3934. Smallest Unique Subarray</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/suffix-array" style="margin-top:16px">Browse all 6 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

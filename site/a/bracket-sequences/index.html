@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bracket Sequences — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Study balanced nested pairs of opening and closing symbols, tracking running depth or matching pairs with a stack.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/bracket-sequences/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Bracket Sequences — Algorithm Guide">
+<meta property="og:description" content="Study balanced nested pairs of opening and closing symbols, tracking running depth or matching pairs with a stack.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/bracket-sequences/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bracket Sequences — Algorithm Guide">
+<meta name="twitter:description" content="Study balanced nested pairs of opening and closing symbols, tracking running depth or matching pairs with a stack.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Bracket Sequences","description":"Study balanced nested pairs of opening and closing symbols, tracking running depth or matching pairs with a stack.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/bracket-sequences/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Bracket Sequences</span>
+  </nav>
+  <article class="card">
+    <h1>Bracket Sequences</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Study balanced nested pairs of opening and closing symbols, tracking running depth or matching pairs with a stack.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string/">String</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../stack/">Stack</a><a class="badge badge-tag" href="../string/">String</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../combinatorics/">Combinatorics</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine writing nested chapters and sub-notes using pairs of opening <code>&lt;</code> and closing <code>&gt;</code> folders. Every folder opened must eventually close — and you can never close a folder when zero folders are currently open!</p>
+<p>For a <strong>single bracket type</strong>, one integer <code>balance</code> tracks everything: <code>+1</code> on open, <code>-1</code> on close. It is balanced iff:</p>
+<ol><li><code>balance</code> <strong>never drops below <code>0</code></strong> at any prefix, AND</li><li><code>balance</code> finishes at <strong><code>0</code></strong> at the very end!</li></ol>
+<p>For <strong>multiple bracket types</strong> (<code>()</code>, <code>[]</code>, <code>{}</code>), order of nesting matters too — so replace the counter with a <strong>Stack</strong> pushing expected closing symbols.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Stack</strong> and <strong>String</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Trace running <code>balance</code> on <code>&quot;(()())&quot;</code>:</p>
+<table><thead><tr><th>Char</th><th><code>(</code></th><th><code>(</code></th><th><code>)</code></th><th><code>(</code></th><th><code>)</code></th><th><code>)</code></th></tr></thead><tbody>
+<tr><td><code>balance</code></td><td><code>1</code></td><td><code>2</code></td><td><code>1</code></td><td><code>2</code></td><td><code>1</code></td><td><strong><code>0</code></strong></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    B0[&quot;0&quot;] --&gt;|(| B1[&quot;1&quot;] --&gt;|(| B2[&quot;2&quot;] --&gt;|)| B1b[&quot;1&quot;] --&gt;|(| B2b[&quot;2&quot;] --&gt;|)| B1c[&quot;1&quot;] --&gt;|)| B0b[&quot;0 (balanced!)&quot;]</code></pre></figure>
+<p>Never negative, ends at <code>0</code> → <strong>balanced</strong>!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two classic failures:</p>
+<ol><li>Checking only the <strong>final count</strong> fails on <code>&quot;)(&quot;</code>: total opens (<code>1</code>) equals total closes (<code>1</code>), yet prefix <code>&quot;)&quot;</code> drops <code>balance</code> to <strong><code>-1</code></strong>!</li><li>Using a <strong>single counter</strong> for <strong>multiple</strong> bracket types fails on <code>&quot;([)]&quot;</code>: both counts balance to <code>0</code>, yet <code>&#x27;[&#x27;</code> is still open when <code>&#x27;)&#x27;</code> arrives! Use a <strong>Stack</strong>.</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+
+bool is_balanced_nested(const std::string&amp; expr) {
+    std::vector&lt;char&gt; expected_close;
+    for (char ch : expr) {
+        if (ch == &#x27;(&#x27;) expected_close.push_back(&#x27;)&#x27;);
+        else if (ch == &#x27;[&#x27;) expected_close.push_back(&#x27;]&#x27;);
+        else if (ch == &#x27;{&#x27;) expected_close.push_back(&#x27;}&#x27;);
+        else if (ch == &#x27;)&#x27; || ch == &#x27;]&#x27; || ch == &#x27;}&#x27;) {
+            if (expected_close.empty() || expected_close.back() != ch) {
+                return false;
+            }
+            expected_close.pop_back();
+        }
+    }
+    return expected_close.empty();
+}
+
+// Single-type balance check returning maximum nesting depth, or -1 if unbalanced.
+int max_nesting_depth(const std::string&amp; parens) {
+    int depth = 0;
+    int best = 0;
+    for (char ch : parens) {
+        if (ch == &#x27;(&#x27;) {
+            ++depth;
+            if (depth &gt; best) best = depth;
+        } else if (ch == &#x27;)&#x27;) {
+            --depth;
+            if (depth &lt; 0) return -1;
+        }
+    }
+    return depth == 0 ? best : -1;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>n = len(expr)</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Multi-type stack check</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each opener is pushed once and popped at most once.</td></tr>
+<tr><td>Single-type depth counter</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Tracks only <code>depth</code> and <code>best</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Returning <code>true</code> for leftover unclosed openers (e.g., <code>&quot;(((&quot;</code>) by forgetting <code>expected_close.empty()</code>.</li><li>Popping from an empty stack on an unmatched closing symbol.</li><li>Using a single counter for mixed bracket types.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does pushing the <em>expected closing</em> character simplify the stack check?</summary><p>On any closing bracket you simply compare <code>stack.pop() == ch</code> directly instead of maintaining a second lookup table to match openers against closers.</p></details>
+<details><summary>2. What two rules characterize every balanced single-type bracket string?</summary><p>Prefix balance never drops below <code>0</code>, and total final balance equals <code>0</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/bracket-sequences" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (14 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/20/"><span class="dir-title">20. Valid Parentheses</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1021/"><span class="dir-title">1021. Remove Outermost Parentheses</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1614/"><span class="dir-title">1614. Maximum Nesting Depth of the Parentheses</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/22/"><span class="dir-title">22. Generate Parentheses</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/241/"><span class="dir-title">241. Different Ways to Add Parentheses</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/678/"><span class="dir-title">678. Valid Parenthesis String</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/921/"><span class="dir-title">921. Minimum Add to Make Parentheses Valid</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1111/"><span class="dir-title">1111. Maximum Nesting Depth of Two Valid Parentheses Strings</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1190/"><span class="dir-title">1190. Reverse Substrings Between Each Pair of Parentheses</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1541/"><span class="dir-title">1541. Minimum Insertions to Balance a Parentheses String</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1963/"><span class="dir-title">1963. Minimum Number of Swaps to Make the String Balanced</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2116/"><span class="dir-title">2116. Check if a Parentheses String Can Be Valid</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/bracket-sequences" style="margin-top:16px">Browse all 14 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

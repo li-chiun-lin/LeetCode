@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulation — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Model a clearly specified process step by step in code, keeping state transitions faithful to the rules.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/simulation/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Simulation — Algorithm Guide">
+<meta property="og:description" content="Model a clearly specified process step by step in code, keeping state transitions faithful to the rules.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/simulation/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simulation — Algorithm Guide">
+<meta name="twitter:description" content="Model a clearly specified process step by step in code, keeping state transitions faithful to the rules.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Simulation","description":"Model a clearly specified process step by step in code, keeping state transitions faithful to the rules.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/simulation/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Simulation</span>
+  </nav>
+  <article class="card">
+    <h1>Simulation</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Model a clearly specified process step by step in code, keeping state transitions faithful to the rules.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../design/">Design</a><a class="badge badge-tag" href="../queue/">Queue</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine rehearsing a board game on a kitchen table before anyone plays for real. You read the rulebook carefully, keep track of the current state (whose turn it is, where each token sits, what score each player has), and apply each rule <strong>literally step by step</strong>.</p>
+<p><strong>Simulation</strong> translates a clearly stated process directly into code. Its goal is rarely a clever mathematical shortcut — it is <strong>faithfulness, clarity, and bug-free state transitions</strong>.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> first to represent simple state tables cleanly. Simulation also pairs well with <strong>Queue</strong> (event arrival order) and <strong>Design</strong> (clean state encapsulation).</p>
+<h2>Worked Trace</h2>
+<p>Simulate a small sidewalk delivery robot starting at <code>(0, 0)</code> facing <strong>North</strong> on commands <code>&quot;FFRFL&quot;</code>:</p>
+<ul><li><code>&#x27;F&#x27;</code>: step 1 unit forward in current heading.</li><li><code>&#x27;L&#x27;</code>: turn 90° counterclockwise.</li><li><code>&#x27;R&#x27;</code>: turn 90° clockwise.</li></ul>
+<table><thead><tr><th>Step</th><th>Command</th><th>Heading after</th><th>Position <code>(x, y)</code></th></tr></thead><tbody>
+<tr><td>Start</td><td>—</td><td>North <code>(0, 1)</code></td><td><code>(0, 0)</code></td></tr>
+<tr><td>1</td><td><code>&#x27;F&#x27;</code></td><td>North <code>(0, 1)</code></td><td><code>(0, 1)</code></td></tr>
+<tr><td>2</td><td><code>&#x27;F&#x27;</code></td><td>North <code>(0, 1)</code></td><td><code>(0, 2)</code></td></tr>
+<tr><td>3</td><td><code>&#x27;R&#x27;</code></td><td>East <code>(1, 0)</code></td><td><code>(0, 2)</code></td></tr>
+<tr><td>4</td><td><code>&#x27;F&#x27;</code></td><td>East <code>(1, 0)</code></td><td><code>(1, 2)</code></td></tr>
+<tr><td>5</td><td><code>&#x27;L&#x27;</code></td><td>North <code>(0, 1)</code></td><td><code>(1, 2)</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    P0[&quot;(0,0) N&quot;] --&gt;|F| P1[&quot;(0,1) N&quot;] --&gt;|F| P2[&quot;(0,2) N&quot;] --&gt;|R| P3[&quot;(0,2) E&quot;] --&gt;|F| P4[&quot;(1,2) E&quot;] --&gt;|L| P5[&quot;(1,2) N&quot;]</code></pre></figure>
+<p>Using a clockwise direction table <code>DIRS = [(0, 1), (1, 0), (0, -1), (-1, 0)]</code> turns right-turns into <code>(dir + 1) % 4</code> and left-turns into <code>(dir + 3) % 4</code> — zero messy <code>if/else</code> chains!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose the robot runs <code>&quot;F&quot;</code> repeated <strong><span class="math-inline">10^{12}</span> times</strong> (or cycles back and forth on a giant grid). Naive step-by-step simulation times out! Whenever the step count is astronomically huge, look for <strong>cycle detection</strong>, <strong>mathematical formulas</strong>, or <strong>batching</strong> identical steps instead of simulating tick by tick.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+std::pair&lt;long long, long long&gt; trace_robot(const std::string&amp; commands) {
+    // Clockwise order: North, East, South, West
+    constexpr std::array&lt;int, 4&gt; DX{0, 1, 0, -1};
+    constexpr std::array&lt;int, 4&gt; DY{1, 0, -1, 0};
+    long long x = 0;
+    long long y = 0;
+    int dir = 0;
+
+    for (char cmd : commands) {
+        if (cmd == &#x27;F&#x27;) {
+            x += DX[dir];
+            y += DY[dir];
+        } else if (cmd == &#x27;R&#x27;) {
+            dir = (dir + 1) % 4;
+        } else if (cmd == &#x27;L&#x27;) {
+            dir = (dir + 3) % 4;
+        }
+    }
+    return {x, y};
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure (<code>c</code> commands)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Command replay</td><td><span class="math-inline">O(c)</span></td><td><span class="math-inline">O(1)</span></td><td>Applies each command in constant time using a tiny direction table.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Updating state <strong>halfway through</strong> a simultaneous round so later entities see <em>new</em> values instead of <em>start-of-round</em> values (use a snapshot buffer when updates happen simultaneously!).</li><li>Writing <code>(dir - 1) % 4</code> in C++, where <code>-1 % 4</code> evaluates to <code>-1</code> instead of <code>3</code>! Always write <code>(dir + 3) % 4</code>.</li><li>Writing huge brittle <code>if/else</code> ladders instead of compact direction/transition lookup tables.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does C++ use <code>(dir + 3) % 4</code> instead of <code>(dir - 1) % 4</code> for a left turn?</summary><p>In C++, the remainder operator keeps the dividend&#x27;s sign, so <code>(0 - 1) % 4</code> yields <code>-1</code>, which would index out of bounds. Adding <code>3</code> keeps the dividend non-negative and produces <code>3</code>.</p></details>
+<details><summary>2. When should you double-buffer state during a simulation?</summary><p>Whenever all cells or agents are defined to update <strong>simultaneously</strong> based on the state at the start of the round.</p></details></div>
+    <a class="cta" href="../../../#/algo/simulation" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (199 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/67/"><span class="dir-title">67. Add Binary</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/258/"><span class="dir-title">258. Add Digits</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/412/"><span class="dir-title">412. Fizz Buzz</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/415/"><span class="dir-title">415. Add Strings</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/495/"><span class="dir-title">495. Teemo Attacking</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/566/"><span class="dir-title">566. Reshape the Matrix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/657/"><span class="dir-title">657. Robot Return to Origin</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/682/"><span class="dir-title">682. Baseball Game</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/832/"><span class="dir-title">832. Flipping an Image</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/844/"><span class="dir-title">844. Backspace String Compare</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/867/"><span class="dir-title">867. Transpose Matrix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/999/"><span class="dir-title">999. Available Captures for Rook</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/simulation" style="margin-top:16px">Browse all 199 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

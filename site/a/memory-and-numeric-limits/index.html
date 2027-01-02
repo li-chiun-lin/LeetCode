@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Layout, Call Stack &amp; Integer Limits — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Understand stack vs. heap memory, cache-friendly contiguous storage, 32-bit/64-bit integer overflow, unsigned underflow, and floating-point precision.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/memory-and-numeric-limits/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Memory Layout, Call Stack &amp; Integer Limits — Algorithm Guide">
+<meta property="og:description" content="Understand stack vs. heap memory, cache-friendly contiguous storage, 32-bit/64-bit integer overflow, unsigned underflow, and floating-point precision.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/memory-and-numeric-limits/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Memory Layout, Call Stack &amp; Integer Limits — Algorithm Guide">
+<meta name="twitter:description" content="Understand stack vs. heap memory, cache-friendly contiguous storage, 32-bit/64-bit integer overflow, unsigned underflow, and floating-point precision.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Memory Layout, Call Stack \u0026 Integer Limits","description":"Understand stack vs. heap memory, cache-friendly contiguous storage, 32-bit/64-bit integer overflow, unsigned underflow, and floating-point precision.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/memory-and-numeric-limits/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Memory Layout, Call Stack &amp; Integer Limits</span>
+  </nav>
+  <article class="card">
+    <h1>Memory Layout, Call Stack &amp; Integer Limits</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Understand stack vs. heap memory, cache-friendly contiguous storage, 32-bit/64-bit integer overflow, unsigned underflow, and floating-point precision.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../time-and-space-complexity/">Time and Space Complexity (Big-O)</a><a class="badge badge-tag" href="../bit-manipulation/">Bit Manipulation</a><a class="badge badge-tag" href="../math/">Math</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of your computer&#x27;s memory like a workshop with two storage zones and fixed-size labeled bins:</p>
+<ul><li><strong>Call stack:</strong> a small, super-fast workbench holding active function calls and local variables. Stack too many trays (deep recursion or giant local arrays) and it tips over (<strong>stack overflow</strong>).</li><li><strong>Heap:</strong> a large warehouse (<code>std::vector</code>, <code>std::string</code>, dynamic nodes). Slower to allocate, plenty of room.</li><li><strong>Fixed-width integer bins:</strong> a 32-bit bin holds only ~4 billion values. Pour more into it and the counter breaks (<strong>overflow</strong> / <strong>undefined behavior</strong> for signed C++ ints!).</li></ul>
+<p>CPU <strong>cache lines</strong> also pull nearby bytes together in chunks (commonly 64 bytes), which is why scanning a side-by-side <code>std::vector</code> is often dramatically faster than chasing scattered heap pointers.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> and <strong>Recursion</strong> first. Keep these standard C++ sizes memorized:</p>
+<table><thead><tr><th>Type</th><th>Width</th><th>Safe range</th><th>Common trap</th></tr></thead><tbody>
+<tr><td><code>int</code> (signed 32-bit)</td><td><code>4 bytes</code></td><td><code>-2,147,483,648</code> to <code>2,147,483,647</code> (<code>~2.1 × 10⁹</code>)</td><td>Multiplying two <code>10⁵</code> values overflows <code>int</code></td></tr>
+<tr><td><code>long long</code> (signed 64-bit)</td><td><code>8 bytes</code></td><td><code>≈ -9.22 × 10¹⁸</code> to <code>9.22 × 10¹⁸</code></td><td>Adding two <code>5 × 10¹⁸</code> values overflows</td></tr>
+<tr><td><code>std::size_t</code> (unsigned)</td><td><code>8 bytes</code> (64-bit)</td><td><code>0</code> to <code>≈ 1.84 × 10¹⁹</code></td><td>Subtracting <code>1</code> from <code>0</code> wraps to <code>SIZE_MAX</code>!</td></tr>
+<tr><td><code>double</code> (IEEE-754)</td><td><code>8 bytes</code></td><td>Exact integers up to <code>2⁵³</code> (<code>≈ 9 × 10¹⁵</code>)</td><td><code>0.1 + 0.2</code> does not equal <code>0.3</code> exactly!</td></tr>
+</tbody></table>
+<h2>Worked Trace</h2>
+<p>Trace three classic bugs on small values:</p>
+<ol><li><strong>Midpoint overflow:</strong> <code>lo = 2,000,000,000</code>, <code>hi = 2,000,000,010</code> in signed 32-bit <code>int</code>. Writing <code>(lo + hi) / 2</code> computes <code>4,000,000,010</code> first — <strong>overflows <code>int</code></strong>! Writing <code>lo + (hi - lo) / 2</code> computes <code>hi - lo = 10</code>, halves to <code>5</code>, adds to <code>lo</code> → exact <code>2,000,000,005</code>.</li><li><strong>Unsigned underflow:</strong> <code>std::vector&lt;int&gt; v;</code> has <code>v.size() == 0</code>. Writing <code>for (std::size_t i = 0; i &lt; v.size() - 1; ++i)</code> computes <code>0u - 1u = 18,446,744,073,709,551,615</code> and crashes out of bounds!</li><li><strong>Floating-point rounding:</strong> binary floating point cannot represent <code>0.1</code> or <code>0.2</code> exactly, so <code>0.1 + 0.2 == 0.3</code> evaluates to <code>false</code> (<code>0.30000000000000004</code>).</li></ol>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S[&quot;Call Stack (small, fast, LIFO frames)&quot;] --- C[&quot;Cache-friendly Vector (contiguous heap)&quot;]
+    C --- P[&quot;Pointer Nodes (scattered heap jumps)&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Writing <code>long long total = a * b;</code> when <code>a = 100,000</code> and <code>b = 100,000</code> are both <code>int</code> still **overflows in 32-bit <code>int</code> <em>before</em> assigning to <code>long long</code>!** Always widen an operand <em>first</em>: <code>static_cast&lt;long long&gt;(a) * b</code>.</p>
+<p>Similarly, comparing two computed <code>double</code> prices with <code>x == y</code> fails after repeated additions of <code>0.1</code>; store cents as exact integers (or compare <code>std::abs(x - y) &lt;= eps</code> when floats are genuinely required).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;vector&gt;
+
+// Overflow-safe midpoint between lo and hi (requires lo &lt;= hi and hi - lo &lt;= INT_MAX;
+// for arbitrary opposite-sign ints, widen: lo + (static_cast&lt;long long&gt;(hi) - lo) / 2).
+int safe_midpoint(int lo, int hi) {
+    return lo + (hi - lo) / 2;
+}
+
+// Guarded widening multiplication: detects signed 64-bit overflow before multiplying.
+bool safe_mul_ll(long long a, long long b, long long&amp; out) {
+    if (a == 0 || b == 0) {
+        out = 0;
+        return true;
+    }
+    if (a &gt; 0 &amp;&amp; b &gt; 0 &amp;&amp; a &gt; std::numeric_limits&lt;long long&gt;::max() / b) return false;
+    if (a &gt; 0 &amp;&amp; b &lt; 0 &amp;&amp; b &lt; std::numeric_limits&lt;long long&gt;::min() / a) return false;
+    if (a &lt; 0 &amp;&amp; b &gt; 0 &amp;&amp; a &lt; std::numeric_limits&lt;long long&gt;::min() / b) return false;
+    if (a &lt; 0 &amp;&amp; b &lt; 0 &amp;&amp; a &lt; std::numeric_limits&lt;long long&gt;::max() / b) return false;
+    out = a * b;
+    return true;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;safe_mid=&quot; &lt;&lt; safe_midpoint(2&#x27;000&#x27;000&#x27;000, 2&#x27;000&#x27;000&#x27;010) &lt;&lt; &#x27;\n&#x27;;
+
+    long long prod = 0;
+    std::cout &lt;&lt; &quot;1e5*1e5=&quot; &lt;&lt; (safe_mul_ll(100&#x27;000, 100&#x27;000, prod) ? prod : -1) &lt;&lt; &#x27;\n&#x27;;
+
+    std::vector&lt;int&gt; empty;
+    if (empty.size() &gt;= 2) {
+        std::cout &lt;&lt; &quot;Has neighbor pairs\n&quot;;
+    } else {
+        std::cout &lt;&lt; &quot;empty guarded (no size_t underflow)\n&quot;;
+    }
+
+    double sum = 0.1 + 0.2;
+    std::cout &lt;&lt; &quot;0.1+0.2 == 0.3? &quot; &lt;&lt; std::boolalpha &lt;&lt; (sum == 0.3)
+              &lt;&lt; &quot; | within 1e-9? &quot; &lt;&lt; (std::fabs(sum - 0.3) &lt; 1e-9) &lt;&lt; &#x27;\n&#x27;;
+    return 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>safe_midpoint</code> / <code>safe_mul_ll</code></td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Constant number of arithmetic checks and comparisons.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Writing <code>v.size() - 1</code> or <code>i - 1</code> on <code>std::size_t</code> without checking <code>v.size() &gt;= 1</code> / <code>i &gt;= 1</code>.</li><li>Casting the <em>result</em> <code>static_cast&lt;long long&gt;(a * b)</code> instead of casting an <em>operand</em> <code>static_cast&lt;long long&gt;(a) * b</code>.</li><li>Putting huge arrays like <code>int buf[5&#x27;000&#x27;000]</code> on the stack instead of <code>std::vector&lt;int&gt; buf(5&#x27;000&#x27;000)</code> (heap).</li><li>Using <code>==</code> directly on <code>double</code> values computed from sums/divisions.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What happens in <code>long long p = a * b;</code> if <code>a = 50000</code> and <code>b = 50000</code> are 32-bit <code>int</code>s?</summary><p><code>a * b</code> (<code>2,500,000,000</code>) is evaluated as 32-bit signed <code>int</code> first and <strong>overflows</strong> (undefined behavior) before being converted to <code>long long</code>. Cast at least one operand to <code>long long</code> before multiplying.</p></details>
+<details><summary>2. Why does <code>for (std::size_t i = n; i-- &gt; 0; )</code> safely count down from <code>n - 1</code> to <code>0</code>?</summary><p>It tests <code>i &gt; 0</code> <em>before</em> decrementing, so when <code>i</code> is <code>0</code> the loop exits immediately without entering the body on a wrapped <code>SIZE_MAX</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/memory-and-numeric-limits" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

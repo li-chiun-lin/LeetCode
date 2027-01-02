@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurrence Relations &amp; Master Theorem — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Translate recursive functions into cost equations, unroll recursion trees, and apply the three cases of the Master Theorem.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/recurrence-relations/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Recurrence Relations &amp; Master Theorem — Algorithm Guide">
+<meta property="og:description" content="Translate recursive functions into cost equations, unroll recursion trees, and apply the three cases of the Master Theorem.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/recurrence-relations/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recurrence Relations &amp; Master Theorem — Algorithm Guide">
+<meta name="twitter:description" content="Translate recursive functions into cost equations, unroll recursion trees, and apply the three cases of the Master Theorem.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Recurrence Relations \u0026 Master Theorem","description":"Translate recursive functions into cost equations, unroll recursion trees, and apply the three cases of the Master Theorem.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/recurrence-relations/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Recurrence Relations &amp; Master Theorem</span>
+  </nav>
+  <article class="card">
+    <h1>Recurrence Relations &amp; Master Theorem</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Translate recursive functions into cost equations, unroll recursion trees, and apply the three cases of the Master Theorem.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../time-and-space-complexity/">Time and Space Complexity (Big-O)</a><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../divide-and-conquer/">Divide and Conquer</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine estimating how long it takes a team of managers to inspect a warehouse of <code>n</code> boxes. Each manager opens a few boxes themselves (<code>f(n)</code> work) and delegates smaller halves of the remaining boxes to <code>a</code> assistants, each handling size <code>n / b</code>. Total time equals:</p>
+<pre class="math-block">T(n) = a \cdot T(n / b) + f(n).</pre>
+<p>That self-referencing cost equation is a <strong>recurrence relation</strong>. Because recursive functions call themselves on smaller inputs, writing down their recurrence is the cleanest way to calculate their exact Big-O growth.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Time and Space Complexity (Big-O)</strong> and <strong>Recursion</strong> first. Remember the <strong>Master Theorem</strong> compares two forces:</p>
+<ul><li><strong>Leaf work</strong> (how fast subproblems multiply): <span class="math-inline">n^{\log_b a}</span>.</li><li><strong>Root work</strong> (non-recursive work done at the top call): <span class="math-inline">f(n)</span>.</li></ul>
+<p>Whichever force grows faster wins; when they tie, multiply by <span class="math-inline">\log n</span> (one factor per recursion level)!</p>
+<h3>The Three Cases (for <span class="math-inline">a \ge 1, b &gt; 1</span>)</h3>
+<table><thead><tr><th>Case</th><th>Condition</th><th>Result <span class="math-inline">T(n)</span></th><th>Intuition</th></tr></thead><tbody>
+<tr><td>Case 1 (Leaves win)</td><td><span class="math-inline">f(n) = O(n^{\log_b a - \varepsilon})</span> for some <span class="math-inline">\varepsilon &gt; 0</span></td><td><span class="math-inline">\Theta(n^{\log_b a})</span></td><td>Bottom level dominates total work</td></tr>
+<tr><td>Case 2 (Tie)</td><td><span class="math-inline">f(n) = \Theta(n^{\log_b a})</span></td><td><span class="math-inline">\Theta(n^{\log_b a} \log n)</span></td><td>Every level does the same work</td></tr>
+<tr><td>Case 3 (Root wins)</td><td><span class="math-inline">f(n) = \Omega(n^{\log_b a + \varepsilon})</span> (regularity holds)</td><td><span class="math-inline">\Theta(f(n))</span></td><td>Top level dominates total work</td></tr>
+</tbody></table>
+<p>For <strong>subtraction recurrences</strong> (not division), unroll a recursion tree instead:</p>
+<ul><li><span class="math-inline">T(n) = T(n - 1) + O(1) \implies \Theta(n)</span>.</li><li><span class="math-inline">T(n) = T(n - 1) + O(n) \implies \Theta(n^2)</span>.</li><li><span class="math-inline">T(n) = 2T(n - 1) + O(1) \implies \Theta(2^n)</span>.</li></ul>
+<h2>Worked Trace</h2>
+<p>Analyze <strong>Merge Sort</strong> on <code>n = 8</code> parcels: <code>T(n) = 2T(n / 2) + n</code>, with base case <code>T(1) = 1</code>:</p>
+<ul><li>Parameters: <code>a = 2</code>, <code>b = 2</code>, <code>f(n) = n</code>.</li><li>Compute leaf exponent: <span class="math-inline">\log_2 2 = 1 \implies n^{\log_2 2} = n^1 = n</span>.</li><li>Compare <code>f(n) = n</code> with <code>n^1 = n</code>: <strong>exact tie (Case 2)</strong>!</li><li>Check by unrolling the tree for <code>n = 8</code>:</li><li>Level <code>0</code>: <code>1</code> call of size <code>8</code> → work <code>8</code>.</li><li>Level <code>1</code>: <code>2</code> calls of size <code>4</code> → work <code>2 × 4 = 8</code>.</li><li>Level <code>2</code>: <code>4</code> calls of size <code>2</code> → work <code>4 × 2 = 8</code>.</li><li>Level <code>3</code> (base): <code>8</code> calls of size <code>1</code> → work <code>8 × 1 = 8</code>.</li><li>Total: <code>4</code> levels × <code>8</code> = <code>32 = 8 · (log₂ 8 + 1)</code> → <strong><code>Θ(n log n)</code></strong>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    R[&quot;n=8 (work 8)&quot;] --&gt; L1[&quot;n=4 (work 4)&quot;]
+    R --&gt; R1[&quot;n=4 (work 4)&quot;]
+    L1 --&gt; A[&quot;2&quot;]
+    L1 --&gt; B[&quot;2&quot;]
+    R1 --&gt; C[&quot;2&quot;]
+    R1 --&gt; D[&quot;2&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>The Master Theorem cannot be applied blindly to <strong>unequal splits</strong> like <code>T(n) = T(n / 3) + T(2n / 3) + n</code> (different subproblem sizes — draw an asymmetric tree instead; here every level still sums to <code>n</code> and max depth is <span class="math-inline">\log_{3/2} n</span>, giving <code>O(n log n)</code>), nor to <strong>subtraction recurrences</strong> like <code>T(n) = T(n - 1) + n</code>, nor when <code>a &lt; 1</code> or <code>b &lt;= 1</code>. When in doubt, sketch the first 3 levels of the recursion tree and sum each level!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+// Evaluates T(n) = a * T(n / b) + n via exact integer recursion-tree summation.
+std::uint64_t eval_divide_recurrence(std::uint64_t n, std::uint64_t a, std::uint64_t b) {
+    if (b &lt; 2 || a == 0) {
+        throw std::invalid_argument(&quot;Require a &gt;= 1 and b &gt;= 2&quot;);
+    }
+    if (n &lt;= 1) {
+        return 1;
+    }
+    std::uint64_t total = 0;
+    std::uint64_t subproblems = 1;
+    std::uint64_t size = n;
+    while (size &gt; 1) {
+        total += subproblems * size;
+        subproblems *= a;
+        size /= b;
+    }
+    return total + subproblems; // base-case leaf calls (each costs 1)
+}
+
+int main() {
+    for (std::uint64_t n : {std::uint64_t{8}, std::uint64_t{16}, std::uint64_t{64}}) {
+        std::cout &lt;&lt; &quot;n=&quot; &lt;&lt; n
+                  &lt;&lt; &quot; | Linear root (a=1,b=2): &quot;
+                  &lt;&lt; eval_divide_recurrence(n, 1, 2)
+                  &lt;&lt; &quot; | Merge sort (a=2,b=2): &quot;
+                  &lt;&lt; eval_divide_recurrence(n, 2, 2)
+                  &lt;&lt; &quot; | Leaf-heavy (a=4,b=2): &quot;
+                  &lt;&lt; eval_divide_recurrence(n, 4, 2) &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>eval_divide_recurrence(n, a, b)</code></td><td><code>O(log_b n)</code></td><td><code>O(1)</code></td><td>Divides <code>size</code> by <code>b</code> once per iteration (watch overflow on large <code>a</code> and <code>n</code>).</td></tr>
+</tbody></table>
+<p>Note the three textbook outputs printed by <code>main()</code>:</p>
+<ul><li><code>a = 1, b = 2, f(n) = n</code>: Case 3 (root wins) → <code>Θ(n)</code> (<code>8 + 4 + 2 + 1 = 15</code>).</li><li><code>a = 2, b = 2, f(n) = n</code>: Case 2 (tie) → <code>Θ(n log n)</code> (<code>8 + 8 + 8 + 8 = 32</code>).</li><li><code>a = 4, b = 2, f(n) = n</code>: Case 1 (leaves win) → <code>Θ(n²)</code> (<code>8 + 16 + 32 + 64 = 120</code>).</li></ul>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Comparing <code>f(n)</code> against <code>log_b(a)</code> instead of <code>n^(log_b a)</code>.</li><li>Calling <code>T(n) = 2T(n / 2) + 1</code> quadratic — <code>n^(log_2 2) = n^1</code>, so Case 1 gives <code>Θ(n)</code>!</li><li>Treating subtraction <code>T(n) = T(n - 2) + 1</code> as logarithmic (<code>n - 2</code> shrinks linearly, taking <code>n / 2</code> steps → <code>Θ(n)</code>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Apply the Master Theorem to <code>T(n) = 2T(n / 2) + 1</code>.</summary><p><code>a = 2, b = 2</code>, so <code>n^(log_2 2) = n</code>. Since <code>f(n) = 1</code> grows polynomially slower than <code>n</code>, Case 1 applies: <code>Θ(n)</code>.</p></details>
+<details><summary>2. What is the complexity of <code>T(n) = 2T(n - 1) + 1</code>?</summary><p><code>Θ(2ⁿ)</code>. The Master Theorem does not apply (it subtracts <code>1</code>, not divides). Each level doubles the number of calls over <code>n</code> levels.</p></details></div>
+    <a class="cta" href="../../../#/algo/recurrence-relations" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

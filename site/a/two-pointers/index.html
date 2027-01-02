@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Pointers — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/two-pointers/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Two Pointers — Algorithm Guide">
+<meta property="og:description" content="Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/two-pointers/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Two Pointers — Algorithm Guide">
+<meta name="twitter:description" content="Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Two Pointers","description":"Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/two-pointers/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Two Pointers</span>
+  </nav>
+  <article class="card">
+    <h1>Two Pointers</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../sliding-window/">Sliding Window</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../sliding-window/">Sliding Window</a><a class="badge badge-tag" href="../sorting/">Sorting</a><a class="badge badge-tag" href="../floyds-cycle-finding-algorithm/">Floyd&#x27;s Cycle Finding Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine two friends trying to check whether a long word reads the same forward and backward. One puts a finger on the <strong>first</strong> letter, the other puts a finger on the <strong>last</strong> letter, and both move inward one letter at a time, stopping immediately if their letters disagree.</p>
+<p><strong>Two pointers</strong> simply maintains two coordinated indices (<code>left</code> and <code>right</code>, or <code>i</code> and <code>j</code>) so each element is visited at most once instead of pairing every element with every other element in nested loops.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> first for zero-based indexing. Two pointers applies broadly to <strong>Array</strong>, <strong>String</strong>, and <strong>Linked List</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Check whether <code>&quot;radar&quot;</code> is a palindrome with opposite-end pointers:</p>
+<table><thead><tr><th>Step</th><th><code>left</code></th><th><code>right</code></th><th>Comparison</th><th>Move</th></tr></thead><tbody>
+<tr><td>1</td><td><code>0</code> (<code>&#x27;r&#x27;</code>)</td><td><code>4</code> (<code>&#x27;r&#x27;</code>)</td><td>Match</td><td><code>left = 1</code>, <code>right = 3</code></td></tr>
+<tr><td>2</td><td><code>1</code> (<code>&#x27;a&#x27;</code>)</td><td><code>3</code> (<code>&#x27;a&#x27;</code>)</td><td>Match</td><td><code>left = 2</code>, <code>right = 2</code></td></tr>
+<tr><td>3</td><td><code>2</code></td><td><code>2</code></td><td><code>left &gt;= right</code></td><td>Stop → <strong>true</strong></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    C0[&quot;[0] r&quot;] --- C1[&quot;[1] a&quot;] --- C2[&quot;[2] d&quot;] --- C3[&quot;[3] a&quot;] --- C4[&quot;[4] r&quot;]
+    L[&quot;left -&gt;&quot;] --&gt; C0
+    R[&quot;&lt;- right&quot;] --&gt; C4</code></pre></figure>
+<p>Another classic flavor uses <strong>same-direction pointers across two sorted sequences</strong>: merge two sorted visitor ticket lists <code>[102, 108, 115]</code> and <code>[104, 108, 120]</code> by advancing whichever pointer currently sees the smaller ID, producing <code>[102, 104, 108, 108, 115, 120]</code> in one linear pass (this exact merge step powers <strong>Merge Sort</strong>!).</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you try merging two <strong>unsorted</strong> lists <code>[115, 102]</code> and <code>[120, 104]</code> by picking the smaller front element at each step. Picking <code>115</code> over <code>120</code> locks <code>115</code> permanently before <code>102</code> and <code>104</code>, yielding <code>[115, 102, 120, 104]</code> — completely unsorted! <strong>Pointer-elimination rules only hold when the input obeys the assumed monotonic (sorted) order.</strong></p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+bool is_palindrome(const std::string&amp; text) {
+    if (text.empty()) {
+        return true;
+    }
+    std::size_t left = 0;
+    std::size_t right = text.size() - 1;
+    while (left &lt; right) {
+        if (text[left] != text[right]) {
+            return false;
+        }
+        ++left;
+        --right;
+    }
+    return true;
+}
+
+std::vector&lt;int&gt; merge_sorted_lists(const std::vector&lt;int&gt;&amp; first, const std::vector&lt;int&gt;&amp; second) {
+    std::vector&lt;int&gt; merged;
+    merged.reserve(first.size() + second.size());
+    std::size_t i = 0;
+    std::size_t j = 0;
+    while (i &lt; first.size() &amp;&amp; j &lt; second.size()) {
+        if (first[i] &lt;= second[j]) {
+            merged.push_back(first[i++]);
+        } else {
+            merged.push_back(second[j++]);
+        }
+    }
+    while (i &lt; first.size()) merged.push_back(first[i++]);
+    while (j &lt; second.size()) merged.push_back(second[j++]);
+    return merged;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Variant</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Opposite-end scan</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Each iteration moves <code>left</code> right or <code>right</code> left; distance shrinks by at least 1 per step.</td></tr>
+<tr><td>Merging two sorted lists</td><td><span class="math-inline">O(n + m)</span></td><td><span class="math-inline">O(n + m)</span> output</td><td>Every element from <code>first</code> and <code>second</code> is appended exactly once to the result list.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Underflowing an unsigned index (<code>std::size_t right = text.size() - 1</code>) when the string is empty.</li><li>Forgetting the leftover tail elements after one of the two sorted lists finishes first in a merge loop.</li><li>Applying two-pointer elimination when the input is <strong>not</strong> sorted.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. In <code>merge_sorted_lists</code>, why do we use <code>&lt;=</code> (instead of <code>&lt;</code>) when comparing <code>first[i]</code> and <code>second[j]</code>?</summary><p>Using <code>&lt;=</code> takes tied items from <code>first</code> before <code>second</code>, making the merge <strong>stable</strong> — preserving original relative order when equal keys come from earlier halves.</p></details>
+<details><summary>2. What guarantees the <code>is_palindrome</code> loop always terminates cleanly?</summary><p>Every iteration either returns early or strictly decreases <code>right - left</code> (by 2), ensuring termination in at most <span class="math-inline">\lfloor n / 2 \rfloor</span> steps.</p></details></div>
+    <a class="cta" href="../../../#/algo/two-pointers" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (214 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/26/"><span class="dir-title">26. Remove Duplicates from Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/27/"><span class="dir-title">27. Remove Element</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/88/"><span class="dir-title">88. Merge Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/125/"><span class="dir-title">125. Valid Palindrome</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/141/"><span class="dir-title">141. Linked List Cycle</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/160/"><span class="dir-title">160. Intersection of Two Linked Lists</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/202/"><span class="dir-title">202. Happy Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/234/"><span class="dir-title">234. Palindrome Linked List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/283/"><span class="dir-title">283. Move Zeroes</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/344/"><span class="dir-title">344. Reverse String</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/345/"><span class="dir-title">345. Reverse Vowels of a String</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/349/"><span class="dir-title">349. Intersection of Two Arrays</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/two-pointers" style="margin-top:16px">Browse all 214 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

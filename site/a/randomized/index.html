@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Randomized — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Use controlled randomness to avoid worst-case input traps, estimate quantities, or sample fairly from large collections.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/randomized/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Randomized — Algorithm Guide">
+<meta property="og:description" content="Use controlled randomness to avoid worst-case input traps, estimate quantities, or sample fairly from large collections.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/randomized/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Randomized — Algorithm Guide">
+<meta name="twitter:description" content="Use controlled randomness to avoid worst-case input traps, estimate quantities, or sample fairly from large collections.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Randomized","description":"Use controlled randomness to avoid worst-case input traps, estimate quantities, or sample fairly from large collections.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/randomized/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Greedy, Game Theory \u0026 Randomized","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Randomized</span>
+  </nav>
+  <article class="card">
+    <h1>Randomized</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Greedy, Game Theory &amp; Randomized</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Use controlled randomness to avoid worst-case input traps, estimate quantities, or sample fairly from large collections.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../rejection-sampling/">Rejection Sampling</a><a class="badge badge-tag" href="../reservoir-sampling/">Reservoir Sampling</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../probability-and-statistics/">Probability and Statistics</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../rejection-sampling/">Rejection Sampling</a><a class="badge badge-tag" href="../reservoir-sampling/">Reservoir Sampling</a><a class="badge badge-tag" href="../quicksort/">Quicksort</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A librarian wants a fresh order for three reading cards. A randomized algorithm uses random choices during execution. The Fisher–Yates shuffle makes each possible ordering equally likely by filling one final slot at a time.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Probability and Statistics</strong>. Assume each draw is uniform over its current range and independent of earlier draws. Indices start at zero.</p>
+<h2>Worked Trace</h2>
+<p>Start with A, B, C. Here is one possible run.</p>
+<table><thead><tr><th>Active length</th><th>Drawn index</th><th>After swapping with last active slot</th></tr></thead><tbody>
+<tr><td>3</td><td>0</td><td>C, B, A</td></tr>
+<tr><td>2</td><td>1</td><td>C, B, A</td></tr>
+</tbody></table>
+<p>A is fixed first. B then stays in place. C is forced. Each target order needs exactly one sequence of draws, with probability (1/3)(1/2) = 1/6.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+A[Three candidates] --&gt;|Choose A| B[Two candidates]
+B --&gt;|Choose B| C[Only C remains]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Swapping each of three positions with a random position from the entire list gives 27 equally likely draw sequences. Six orders cannot share 27 sequences equally, so this tempting shuffle is biased.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;random&gt;
+#include &lt;vector&gt;
+
+void mix(std::vector&lt;char&gt;&amp; cards, std::mt19937&amp; rng) {
+    for (auto n = cards.size(); n &gt; 1; --n) {
+        std::uniform_int_distribution&lt;std::size_t&gt; draw(0, n - 1);
+        std::swap(cards[n - 1], cards[draw(rng)]);
+    }
+}
+
+int main() {
+    std::mt19937 rng(std::random_device{}());
+    std::vector&lt;char&gt; cards{&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;};
+    mix(cards, rng);
+    for (char c : cards) std::cout &lt;&lt; c;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Language</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>Expected O(n)</td><td>O(1)</td></tr>
+</tbody></table>
+<p>For n cards there are at most n − 1 swaps when n is positive. Each bounded draw takes expected constant time. The shuffle edits the list in place and the generator has fixed state.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Allow a card to swap with itself.</li><li>Leave the fixed suffix alone. Empty and single-card lists need no draws.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Can a fair shuffle leave three cards unchanged?</summary><p>Yes, with probability 1/6 for distinct cards.</p></details>
+<details><summary>Why stop at one candidate?</summary><p>The last slot has only one possible occupant.</p></details></div>
+    <a class="cta" href="../../../#/algo/randomized" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (12 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/380/"><span class="dir-title">380. Insert Delete GetRandom O(1)</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/382/"><span class="dir-title">382. Linked List Random Node</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/384/"><span class="dir-title">384. Shuffle an Array</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/398/"><span class="dir-title">398. Random Pick Index</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/470/"><span class="dir-title">470. Implement Rand10() Using Rand7()</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/478/"><span class="dir-title">478. Generate Random Point in a Circle</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/497/"><span class="dir-title">497. Random Point in Non-overlapping Rectangles</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/519/"><span class="dir-title">519. Random Flip Matrix</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/528/"><span class="dir-title">528. Random Pick with Weight</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/381/"><span class="dir-title">381. Insert Delete GetRandom O(1) - Duplicates allowed</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/710/"><span class="dir-title">710. Random Pick with Blacklist</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1515/"><span class="dir-title">1515. Best Position for a Service Centre</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/randomized" style="margin-top:16px">Browse all 12 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

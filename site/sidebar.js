@@ -2,7 +2,7 @@
  * Sidebar drawer behavior, responsive inert/focus handling, and paginated problem list rendering.
  */
 
-import { MOBILE_MQ, diffBadgeClass, dom, isMobileViewport, state } from "./state.js?v=4bcbd31968";
+import { MOBILE_MQ, diffBadgeClass, dom, isMobileViewport, state } from "./state.js?v=02cfe96363";
 
 const PAGE_SIZE = 150;
 
@@ -23,7 +23,8 @@ export function setSidebarOpen(open, { restoreFocus = false } = {}) {
         (dom.mainPane || dom.mainContent).inert = open;
         dom.menuToggle.setAttribute("aria-expanded", String(open));
         if (open) {
-            dom.searchInput?.focus();
+            const activeSearch = state.mode === "algorithms" ? dom.algoSearchInput : dom.searchInput;
+            activeSearch?.focus();
         } else if (restoreFocus) {
             dom.menuToggle?.focus();
         }
@@ -38,6 +39,12 @@ export function setSidebarOpen(open, { restoreFocus = false } = {}) {
         if (!open && restoreFocus) {
             dom.menuToggle?.focus();
         }
+    }
+}
+
+export function closeMobileSidebarIfOpen({ restoreFocus = false } = {}) {
+    if (isMobileViewport() && dom.sidebar.classList.contains("is-open")) {
+        setSidebarOpen(false, { restoreFocus });
     }
 }
 

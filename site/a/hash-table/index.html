@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash Table — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/hash-table/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Hash Table — Algorithm Guide">
+<meta property="og:description" content="Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/hash-table/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hash Table — Algorithm Guide">
+<meta name="twitter:description" content="Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Hash Table","description":"Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/hash-table/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Linear Structures \u0026 Design","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Hash Table</span>
+  </nav>
+  <article class="card">
+    <h1>Hash Table</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average.</p>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../hash-function/">Hash Function</a><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../ordered-set/">Ordered Set</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine a library coatroom with 10 numbered hooks (<code>0</code> through <code>9</code>). Instead of hanging every coat on hook <code>0</code> and digging through the whole pile when someone returns, the attendant uses a quick rule (a <strong>hash function</strong>) to convert a visitor&#x27;s last name into a hook number. When the ticket comes back, the attendant walks straight to that single hook.</p>
+<p>A <strong>hash table</strong> turns arbitrary keys (words, numbers, pairs) into array indices so lookup, insertion, and deletion usually finish in just a step or two.</p>
+<h2>Before You Start</h2>
+<p>Understanding <strong>Array</strong> indexing helps explain why jumping straight to a bucket is fast. You do not need advanced math to use a hash table effectively — only the idea that a deterministic rule maps each key to a bucket index, and <strong>collisions</strong> (two different keys mapping to the same bucket) must be handled cleanly.</p>
+<h2>Worked Trace</h2>
+<p>Store 4 fruit inventory counts in a table with <code>5</code> buckets using the simple hash <code>sum(ord(ch)) % 5</code>:</p>
+<table><thead><tr><th>Key</th><th>Value</th><th>Bucket (<code>hash % 5</code>)</th><th>Table state at bucket</th></tr></thead><tbody>
+<tr><td><code>&quot;pear&quot;</code></td><td><code>14</code></td><td><code>424 % 5 = 4</code></td><td><code>[(&quot;pear&quot;, 14)]</code></td></tr>
+<tr><td><code>&quot;date&quot;</code></td><td><code>9</code></td><td><code>414 % 5 = 4</code></td><td><code>[(&quot;pear&quot;, 14), (&quot;date&quot;, 9)]</code> <em>(collision!)</em></td></tr>
+<tr><td><code>&quot;kiwi&quot;</code></td><td><code>22</code></td><td><code>436 % 5 = 1</code></td><td><code>[(&quot;kiwi&quot;, 22)]</code></td></tr>
+<tr><td><code>&quot;fig&quot;</code></td><td><code>6</code></td><td><code>310 % 5 = 0</code></td><td><code>[(&quot;fig&quot;, 6)]</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    K[&quot;Keys&quot;] --&gt; H[&quot;hash(key) % 5&quot;]
+    H --&gt; B0[&quot;Bucket 0: (fig, 6)&quot;]
+    H --&gt; B1[&quot;Bucket 1: (kiwi, 22)&quot;]
+    H --&gt; B2[&quot;Bucket 2: empty&quot;]
+    H --&gt; B3[&quot;Bucket 3: empty&quot;]
+    H --&gt; B4[&quot;Bucket 4: (pear, 14) -&gt; (date, 9)&quot;]</code></pre></figure>
+<p>With <strong>separate chaining</strong>, each bucket holds a tiny list of colliding entries. Looking up <code>&quot;date&quot;</code> jumps to bucket <code>4</code> and scans only the 2 items sitting there.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>If a weak hash function maps every single key to the same bucket (for example, <code>hash(x) = x % 10</code> when all keys end in <code>0</code>), every entry piles into bucket <code>0</code>. Lookup silently degrades from <span class="math-inline">O(1)</span> average time to a linear <span class="math-inline">O(n)</span> scan. Real hash tables also <strong>resize</strong> (rehash into a bigger bucket array) whenever the load factor <code>entries / buckets</code> grows too high.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+
+std::unordered_map&lt;std::string, int&gt; count_words(const std::vector&lt;std::string&gt;&amp; words) {
+    std::unordered_map&lt;std::string, int&gt; counts;
+    for (const std::string&amp; w : words) {
+        counts[w] += 1;
+    }
+    return counts;
+}
+
+// Fixed-bucket educational map (does not auto-resize; production maps like
+// std::unordered_map rehash when the load factor grows too high to keep O(1) avg).
+class SimpleHashMap {
+    struct Entry {
+        int key;
+        int value;
+    };
+    std::vector&lt;std::vector&lt;Entry&gt;&gt; buckets_;
+
+    std::size_t bucket_index(int key) const {
+        long long h = static_cast&lt;long long&gt;(key);
+        long long m = static_cast&lt;long long&gt;(buckets_.size());
+        return static_cast&lt;std::size_t&gt;(((h % m) + m) % m);
+    }
+
+public:
+    explicit SimpleHashMap(std::size_t num_buckets = 16) : buckets_(num_buckets) {
+        if (num_buckets == 0) {
+            throw std::invalid_argument(&quot;num_buckets must be positive&quot;);
+        }
+    }
+
+    void put(int key, int value) {
+        auto&amp; chain = buckets_[bucket_index(key)];
+        for (Entry&amp; e : chain) {
+            if (e.key == key) {
+                e.value = value;
+                return;
+            }
+        }
+        chain.push_back({key, value});
+    }
+
+    bool get(int key, int&amp; out_value) const {
+        const auto&amp; chain = buckets_[bucket_index(key)];
+        for (const Entry&amp; e : chain) {
+            if (e.key == key) {
+                out_value = e.value;
+                return true;
+            }
+        }
+        return false;
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Average Time</th><th>Worst Case</th><th>Why</th></tr></thead><tbody>
+<tr><td>Lookup / Insert / Delete</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(n)</span></td><td>Good hashing + resizing keeps each bucket near constant length; adversarial collisions pile keys in one bucket.</td></tr>
+<tr><td>Space</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Stores all entries plus some empty bucket overhead.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Expecting keys in a hash table to stay sorted (use an <strong>Ordered Set</strong> or sorted map when order matters).</li><li>Mutating an object after using it as a key — its hash changes, leaving the entry &quot;lost&quot; in the wrong bucket.</li><li>Accidentally inserting a default entry in C++ by reading <code>counts[missing]</code> instead of calling <code>counts.find(missing)</code> or <code>counts.count(missing)</code>.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does separate chaining still give <span class="math-inline">O(1)</span> average lookup even though collisions happen?</summary><p>With a well-spread hash function and periodic resizing keeping <code>entries / buckets</code> bounded by a small constant (the load factor), the expected length of any single bucket stays constant.</p></details>
+<details><summary>2. What is the difference between a hash table and an ordered set/map?</summary><p>A hash table prioritizes <span class="math-inline">O(1)</span> average lookup with no key ordering, whereas an ordered set/map keeps keys sorted for range and predecessor/successor queries at <span class="math-inline">O(\log n)</span> per operation.</p></details></div>
+    <a class="cta" href="../../../#/algo/hash-table" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (694 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1/"><span class="dir-title">1. Two Sum</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/13/"><span class="dir-title">13. Roman to Integer</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/141/"><span class="dir-title">141. Linked List Cycle</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/160/"><span class="dir-title">160. Intersection of Two Linked Lists</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/169/"><span class="dir-title">169. Majority Element</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/202/"><span class="dir-title">202. Happy Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/205/"><span class="dir-title">205. Isomorphic Strings</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/217/"><span class="dir-title">217. Contains Duplicate</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/219/"><span class="dir-title">219. Contains Duplicate II</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/242/"><span class="dir-title">242. Valid Anagram</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/268/"><span class="dir-title">268. Missing Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/290/"><span class="dir-title">290. Word Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/hash-table" style="margin-top:16px">Browse all 694 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

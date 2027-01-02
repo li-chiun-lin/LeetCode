@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semi-Eulerian Graph — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A graph that contains a trail crossing every edge exactly once, though it starts and ends at two different vertices.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/semi-eulerian-graph/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Semi-Eulerian Graph — Algorithm Guide">
+<meta property="og:description" content="A graph that contains a trail crossing every edge exactly once, though it starts and ends at two different vertices.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/semi-eulerian-graph/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Semi-Eulerian Graph — Algorithm Guide">
+<meta name="twitter:description" content="A graph that contains a trail crossing every edge exactly once, though it starts and ends at two different vertices.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Semi-Eulerian Graph","description":"A graph that contains a trail crossing every edge exactly once, though it starts and ends at two different vertices.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/semi-eulerian-graph/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Graphs \u0026 Network Flow","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Semi-Eulerian Graph</span>
+  </nav>
+  <article class="card">
+    <h1>Semi-Eulerian Graph</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A graph that contains a trail crossing every edge exactly once, though it starts and ends at two different vertices.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../eulerian-graph/">Eulerian Graph</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../eulerian-path/">Eulerian Path</a><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A museum guide must use every passage once and finish at a different door.</p>
+<p>An undirected edge joins two vertices. Degree counts the ends of edges touching a vertex. Every arrival pairs with a departure except at the ends of an open trail (a walk without repeated edges). Here semi-Eulerian means exactly two odd vertices and a single connected group of vertices touching edges. Adding a temporary edge between the odd ends closes the route.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Eulerian Graph</strong>. Use undirected edges with endpoints numbered from zero. Parallel edges have separate identities and a loop contributes two ends. A stack explores neighbors from one active vertex. Ignore isolated vertices when testing reachability. With no edges we require distinct endpoints, so the test fails.</p>
+<h2>Worked Trace</h2>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[0] --- B[1] --- C[2] --- A
+    A --- D[3]</code></pre></figure>
+<p>Degrees in numerical order are 3, 2, 2, 1. From 0 mark 1, 2 and 3. Every active vertex is reached. Exactly 0 and 3 are odd, so the test passes. One witness is 3 → 0 → 1 → 2 → 0.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>A lone edge beside a disconnected triangle has exactly two odd endpoints. No continuous walk can jump between the pieces. This is why the degree test alone is insufficient.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;functional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+using namespace std;
+using Matrix = vector&lt;vector&lt;int&gt;&gt;;
+
+bool check(int n, const vector&lt;pair&lt;int,int&gt;&gt;&amp; edges) {
+    if (n &lt;= 0) return {};
+    vector&lt;vector&lt;pair&lt;int,size_t&gt;&gt;&gt; g(n);
+    for (size_t id = 0; id &lt; edges.size(); ++id) {
+        auto [u,v] = edges[id];
+        if (min(u,v) &lt; 0 || max(u,v) &gt;= n) return {};
+        g[u].push_back({v,id});
+        g[v].push_back({u,id});
+    }
+    int start = 0;
+    vector&lt;int&gt; odd;
+    for (int u = 0; u &lt; n; ++u) {
+        if (!g[u].empty()) start = u;
+        if (g[u].size() % 2) odd.push_back(u);
+    }
+    if (odd.size() != 2) return {};
+    if (!odd.empty()) start = odd.front();
+    vector&lt;int&gt; st{start};
+    vector&lt;bool&gt; seen(n);
+    seen[start] = true;
+    while (!st.empty()) {
+        int u = st.back();
+        st.pop_back();
+        for (auto [v,id] : g[u]) {
+            if (!seen[v]) {
+                seen[v] = true;
+                st.push_back(v);
+            }
+        }
+    }
+    for (int u = 0; u &lt; n; ++u)
+        if (!g[u].empty() &amp;&amp; !seen[u]) return false;
+    return true;
+}
+
+int main() {
+    cout &lt;&lt; check(4, {{0,1}, {1,2}, {2,0}, {0,3}});
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Worst case</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+</tbody></table>
+<p>For V vertices and E edges, building the neighbor lists stores two entries per edge. Each entry is examined once at most. Marking on insertion limits the stack to V entries.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Start at an odd vertex when there are two. An even start would leave the wrong endpoints.</li><li>An isolated vertex contributes no edges to cover.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Can a vertex occur twice?</summary><p>Yes. Only edge reuse is forbidden.</p></details>
+<details><summary>What happens with one edge between distinct vertices?</summary><p>The edge itself gives an open trail.</p></details></div>
+    <a class="cta" href="../../../#/algo/semi-eulerian-graph" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/332/"><span class="dir-title">332. Reconstruct Itinerary</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/2097/"><span class="dir-title">2097. Valid Arrangement of Pairs</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/semi-eulerian-graph" style="margin-top:16px">Browse all 2 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

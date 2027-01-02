@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timsort — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A hybrid stable sort that detects already-sorted runs in real-world data and merges them intelligently, combining insertion sort and merge sort.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/timsort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Timsort — Algorithm Guide">
+<meta property="og:description" content="A hybrid stable sort that detects already-sorted runs in real-world data and merges them intelligently, combining insertion sort and merge sort.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/timsort/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Timsort — Algorithm Guide">
+<meta name="twitter:description" content="A hybrid stable sort that detects already-sorted runs in real-world data and merges them intelligently, combining insertion sort and merge sort.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Timsort","description":"A hybrid stable sort that detects already-sorted runs in real-world data and merges them intelligently, combining insertion sort and merge sort.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/timsort/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Sorting, Selection \u0026 Heaps","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Timsort</span>
+  </nav>
+  <article class="card">
+    <h1>Timsort</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Sorting, Selection &amp; Heaps</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A hybrid stable sort that detects already-sorted runs in real-world data and merges them intelligently, combining insertion sort and merge sort.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../merge-sort/">Merge Sort</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A clerk combines receipt batches. Many receipts already appear in time order. Timsort finds runs (consecutive ordered stretches), extends short ones with insertion sort and merges neighboring runs. An already sorted batch needs only a scan.</p>
+<h2>Before You Start</h2>
+<p>Review stable merge sort on arrays. Stability keeps equal keys in their original order. Insertion sort grows an ordered prefix by sliding larger entries right. The teaching version below uses a minimum run length of three and pairwise merge rounds. Full Timsort chooses a minimum based on input size, schedules merges more carefully and can copy winning stretches in bulk (galloping).</p>
+<h2>Worked Trace</h2>
+<p>Scan [2, 6, 4, 9, 7, 5, 8]. The ascending run [2, 6] is short, so insert 4 to make [2, 4, 6]. Reverse the strictly descending run [9, 7, 5] to obtain [5, 7, 9]. Carry [8] through the first round. Merge [2, 4, 5, 6, 7, 9] with [8] to finish.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;2 4 6&quot;] --&gt; C[&quot;2 4 5 6 7 9&quot;]
+    B[&quot;5 7 9&quot;] --&gt; C
+    C --&gt; D[&quot;2 4 5 6 7 8 9&quot;]
+    E[&quot;8&quot;] --&gt; D</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Reversing a descending stretch that allows ties can break stability. For times [7A, 7B, 4], reversal produces [4, 7B, 7A]. Only reverse strictly decreasing runs so equal receipts keep their order.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+
+using Row = std::vector&lt;int&gt;;
+
+Row merge_rows(const Row&amp; a, const Row&amp; b) {
+    Row out;
+    std::size_t i = 0, j = 0;
+    while (i &lt; a.size() || j &lt; b.size()) {
+        if (j == b.size() || (i &lt; a.size() &amp;&amp; a[i] &lt;= b[j]))
+            out.push_back(a[i++]);
+        else
+            out.push_back(b[j++]);
+    }
+    return out;
+}
+
+Row timsort_demo(const Row&amp; a) {
+    std::vector&lt;Row&gt; runs;
+    std::size_t i = 0;
+    while (i &lt; a.size()) {
+        Row run{a[i++]};
+        bool down = i &lt; a.size() &amp;&amp; a[i] &lt; run.back();
+        while (i &lt; a.size() &amp;&amp; (a[i] &lt; run.back()) == down)
+            run.push_back(a[i++]);
+        if (down) std::reverse(run.begin(), run.end());
+        while (i &lt; a.size() &amp;&amp; run.size() &lt; 3) {
+            int x = a[i++];
+            run.insert(std::upper_bound(run.begin(), run.end(), x), x);
+        }
+        runs.push_back(std::move(run));
+    }
+    while (runs.size() &gt; 1) {
+        std::vector&lt;Row&gt; next;
+        for (std::size_t j = 0; j &lt; runs.size(); j += 2) {
+            if (j + 1 == runs.size()) next.push_back(std::move(runs[j]));
+            else next.push_back(merge_rows(runs[j], runs[j + 1]));
+        }
+        runs = std::move(next);
+    }
+    if (runs.empty()) return {};
+    return std::move(runs.front());
+}
+
+int main() {
+    auto a = timsort_demo({2, 6, 4, 9, 7, 5, 8});
+    for (int x : a) std::cout &lt;&lt; x &lt;&lt; &#x27; &#x27;;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<p>Finding runs and extending to a constant minimum takes O(n) time for n receipts. With r runs, each round roughly halves r and costs O(n) at most. Time is O(n) for one run and O(n log n) worst case. Current and next rounds together need O(n) extra space.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Insert after equal keys to keep the new receipt behind older ones.</li><li>Carry an unpaired final run into the next round or its items disappear.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Why stop a descending run at a tie?</summary><p>Reversing it would exchange equal receipts.</p></details>
+<details><summary>How many merge rounds do five runs need here?</summary><p>Three. The run counts go from five to three to two to one.</p></details></div>
+    <a class="cta" href="../../../#/algo/timsort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/881/"><span class="dir-title">881. Boats to Save People</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/timsort" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

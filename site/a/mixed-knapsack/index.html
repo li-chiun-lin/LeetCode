@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mixed Knapsack — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/mixed-knapsack/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Mixed Knapsack — Algorithm Guide">
+<meta property="og:description" content="A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/mixed-knapsack/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mixed Knapsack — Algorithm Guide">
+<meta name="twitter:description" content="A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mixed Knapsack","description":"A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/mixed-knapsack/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Mixed Knapsack</span>
+  </nav>
+  <article class="card">
+    <h1>Mixed Knapsack</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../knapsack-problem/">Knapsack Problem</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../0-1-knapsack/">0-1 Knapsack</a><a class="badge badge-tag" href="../complete-knapsack/">Complete Knapsack</a><a class="badge badge-tag" href="../multiple-knapsack/">Multiple Knapsack</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine packing a picnic basket where:</p>
+<ul><li>a single artisan cheese wheel is unique (<strong>0-1 Knapsack</strong>: <code>count = 1</code>),</li><li>apples are available in unlimited supply (<strong>Complete Knapsack</strong>: <code>count = ∞</code>), and</li><li>sparkling juice bottles come in a 4-pack (<strong>Multiple Knapsack</strong>: <code>count = 4</code>).</li></ul>
+<p><strong>Mixed Knapsack</strong> simply combines all three update rules inside <strong>one shared <code>dp[0..W]</code> array</strong>, dispatching each item type to its matching rule!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>0-1 Knapsack</strong>, <strong>Complete Knapsack</strong>, and <strong>Multiple Knapsack</strong> first — mixed knapsack introduces zero new DP formulas, just clean rule dispatch.</p>
+<h2>Worked Trace</h2>
+<p>Capacity <code>W = 6</code> with three items <code>(weight, value, kind)</code>:</p>
+<ul><li>Cheese <code>(3, 8, single)</code> → backward 0-1 loop</li><li>Apple <code>(2, 4, unlimited)</code> → forward complete loop</li><li>Juice <code>(1, 2, limit=2)</code> → binary split <code>1 + 1</code> backward 0-1 loops</li></ul>
+<table><thead><tr><th>After item</th><th><code>dp[0]</code></th><th><code>dp[1]</code></th><th><code>dp[2]</code></th><th><code>dp[3]</code></th><th><code>dp[4]</code></th><th><code>dp[5]</code></th><th><code>dp[6]</code></th></tr></thead><tbody>
+<tr><td>Start</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td></tr>
+<tr><td>Cheese <code>(3, 8, 1)</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>8</code></td><td><code>8</code></td><td><code>8</code></td><td><code>8</code></td></tr>
+<tr><td>Apple <code>(2, 4, inf)</code></td><td><code>0</code></td><td><code>0</code></td><td><code>4</code></td><td><code>8</code></td><td><code>8</code></td><td><code>12</code></td><td><code>12</code></td></tr>
+<tr><td>Juice <code>(1, 2, 2)</code></td><td><code>0</code></td><td><code>2</code></td><td><code>4</code></td><td><code>8</code></td><td><code>10</code></td><td><code>12</code></td><td><code>14</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    I[&quot;Item type (weight, value, mode)&quot;] --&gt;|single| Z[&quot;0-1 backward loop&quot;]
+    I --&gt;|unlimited| C[&quot;Complete forward loop&quot;]
+    I --&gt;|bounded k| M[&quot;Binary split -&gt; 0-1 loops&quot;]
+    Z --&gt; DP[&quot;Shared dp[0..W]&quot;]
+    C --&gt; DP
+    M --&gt; DP</code></pre></figure>
+<p>Best value at <code>W = 6</code>: <strong><code>14</code></strong> (cheese <code>3</code> + apple <code>2</code> + juice <code>1</code>, value <code>8 + 4 + 2 = 14</code>).</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Dispatching an item with <code>count == -1</code> (our sentinel for unlimited) into the bounded branch skips it completely, while dispatching a single-use item into the forward loop reuses it multiple times. Always model item kinds explicitly (an enum or clear sentinel convention) and reject unknown modes!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+struct MixedItem {
+    int weight;
+    long long value;
+    int count; // -1 = unlimited, 1 = 0-1, &gt;1 = bounded count
+};
+
+// Returns std::nullopt if an unlimited positive-value zero-weight item makes value unbounded.
+std::optional&lt;long long&gt; mixed_knapsack(int capacity, const std::vector&lt;MixedItem&gt;&amp; items) {
+    if (capacity &lt; 0) {
+        return 0;
+    }
+    long long bonus = 0;
+    std::vector&lt;long long&gt; dp(static_cast&lt;std::size_t&gt;(capacity) + 1, 0);
+
+    auto run_zero_one = [&amp;](long long cost_ll, long long val) {
+        if (cost_ll &gt; capacity) {
+            return;
+        }
+        int cost = static_cast&lt;int&gt;(cost_ll);
+        for (int w = capacity; w &gt;= cost; --w) {
+            dp[static_cast&lt;std::size_t&gt;(w)] = std::max(
+                dp[static_cast&lt;std::size_t&gt;(w)],
+                dp[static_cast&lt;std::size_t&gt;(w - cost)] + val
+            );
+        }
+    };
+
+    for (const auto&amp; item : items) {
+        if (item.weight &lt; 0 || item.value &lt;= 0 || item.count == 0 || item.count &lt; -1) {
+            continue;
+        }
+        if (item.count == -1) {
+            if (item.weight == 0) {
+                return std::nullopt;
+            }
+            if (item.weight &gt; capacity) {
+                continue;
+            }
+            for (int w = item.weight; w &lt;= capacity; ++w) {
+                dp[static_cast&lt;std::size_t&gt;(w)] = std::max(
+                    dp[static_cast&lt;std::size_t&gt;(w)],
+                    dp[static_cast&lt;std::size_t&gt;(w - item.weight)] + item.value
+                );
+            }
+        } else if (item.weight == 0) {
+            bonus += static_cast&lt;long long&gt;(item.count) * item.value;
+        } else {
+            int rem = std::min(item.count, capacity / item.weight);
+            for (int take = 1; rem &gt; 0; take &lt;&lt;= 1) {
+                int bundle = std::min(take, rem);
+                run_zero_one(static_cast&lt;long long&gt;(bundle) * item.weight,
+                             static_cast&lt;long long&gt;(bundle) * item.value);
+                rem -= bundle;
+            }
+        }
+    }
+    return bonus + dp[static_cast&lt;std::size_t&gt;(capacity)];
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Item Type</th><th>Cost per Type (capacity <code>W</code>)</th></tr></thead><tbody>
+<tr><td>Single (<code>0-1</code>)</td><td><span class="math-inline">O(W)</span></td></tr>
+<tr><td>Unlimited (<code>complete</code>)</td><td><span class="math-inline">O(W)</span></td></tr>
+<tr><td>Bounded (<code>count = c_i</code>, binary split)</td><td><span class="math-inline">O(W \log(c_i + 1))</span></td></tr>
+</tbody></table>
+<p>Space complexity stays <span class="math-inline">O(W)</span> regardless of the mix!</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Thinking item order changes the maximum value — knapsack DP over a shared <code>dp[0..W]</code> array is commutative across item types.</li><li>Forgetting to handle the unbounded <code>weight == 0</code> case when <code>count == -1</code>.</li><li>Accidentally writing <code>for w in range(weight, capacity + 1)</code> inside the bounded branch.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Does the order in which you process single, unlimited, and bounded items affect the final <code>dp[W]</code>?</summary><p>No — each item type transitions <code>dp</code> from &quot;best using previous items&quot; to &quot;best including this item type&#x27;s allowed copies,&quot; so all valid combinations are explored regardless of item order.</p></details>
+<details><summary>2. How many 0-1 updates happen for a bounded item with <code>count = 1</code>?</summary><p>Just <code>1</code> (the <code>while rem &gt; 0</code> loop runs a single iteration with <code>bundle = 1</code>), matching standard 0-1 knapsack cleanly.</p></details></div>
+    <a class="cta" href="../../../#/algo/mixed-knapsack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1774/"><span class="dir-title">1774. Closest Dessert Cost</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/mixed-knapsack" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

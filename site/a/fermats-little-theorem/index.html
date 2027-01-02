@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fermat&#x27;s Little Theorem — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/fermats-little-theorem/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Fermat&#x27;s Little Theorem — Algorithm Guide">
+<meta property="og:description" content="For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/fermats-little-theorem/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fermat&#x27;s Little Theorem — Algorithm Guide">
+<meta name="twitter:description" content="For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Fermat's Little Theorem","description":"For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/fermats-little-theorem/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Fermat&#x27;s Little Theorem</span>
+  </nav>
+  <article class="card">
+    <h1>Fermat&#x27;s Little Theorem</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../eulers-theorem/">Euler&#x27;s Theorem</a><a class="badge badge-tag" href="../extended-euclidean-algorithm/">Extended Euclidean Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine multiplying a nonzero number by itself repeatedly around a <strong>prime-sized clock</strong> (say <code>p = 7</code> hours). Because <code>7</code> is prime, the powers of any integer <code>a</code> not divisible by <code>7</code> cycle smoothly and always land back on <strong><code>1</code> at step <code>p - 1</code></strong>:</p>
+<pre class="math-block">a^{p - 1} \equiv 1 \pmod p \quad (p \text{ prime}, \; p \nmid a).</pre>
+<p>Dividing both sides by <code>a</code> gives a super handy shortcut for <strong>modular inverses modulo a prime</strong>:</p>
+<pre class="math-block">a^{-1} \equiv a^{p - 2} \pmod p.</pre>
+<h2>Before You Start</h2>
+<p>Read <strong>Number Theory</strong> first (especially modular exponentiation <code>mod_pow</code>). For <strong>composite</strong> moduli, switch to <strong>Euler&#x27;s Theorem</strong> or <strong>Extended Euclidean Algorithm</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Find the modular inverse of <code>a = 3</code> modulo prime <code>p = 7</code>:</p>
+<ul><li>Formula: <span class="math-inline">3^{7 - 2} \bmod 7 = 3^5 \bmod 7</span>.</li><li><code>3^1 = 3</code>, <code>3^2 = 9 ≡ 2</code>, <code>3^4 ≡ 4</code>, <code>3^5 ≡ 4 * 3 = 12 ≡ 5 (mod 7)</code>.</li><li>Check: <code>3 * 5 = 15 ≡ 1 (mod 7)</code>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;a=3, prime p=7&quot;] --&gt; P[&quot;Compute 3^(7-2) mod 7 = 5&quot;] --&gt; V[&quot;Verify: 3 * 5 mod 7 = 1&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Applying <code>a^(m - 2) mod m</code> when <strong><code>m</code> is NOT prime</strong> fails! For <code>a = 3, m = 10</code> (composite), <code>3^(10 - 2) = 3^8 = 6561 ≡ 1 (mod 10)</code>, yet <code>3 * 1 = 3 ≠ 1 (mod 10)</code> — so <code>1</code> is NOT the modular inverse of <code>3</code> modulo <code>10</code>! Also, if <strong><code>a % p == 0</code></strong>, <code>a</code> has zero inverse (returns <code>0^5 = 0</code> — never a valid inverse!).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+#include &lt;optional&gt;
+
+std::uint64_t mul_mod_u64(std::uint64_t a, std::uint64_t b, std::uint64_t mod) {
+    a %= mod;
+    b %= mod;
+    if (b == 0 || a &lt;= std::numeric_limits&lt;std::uint64_t&gt;::max() / b) {
+        return (a * b) % mod;
+    }
+    std::uint64_t res = 0;
+    while (b &gt; 0) {
+        if (b &amp; 1ULL) {
+            res = (res &gt;= mod - a) ? res - (mod - a) : res + a;
+        }
+        a = (a &gt;= mod - a) ? a - (mod - a) : a + a;
+        b &gt;&gt;= 1;
+    }
+    return res;
+}
+
+std::uint64_t mod_pow_u64(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) {
+    std::uint64_t res = 1;
+    base %= mod;
+    while (exp &gt; 0) {
+        if (exp &amp; 1ULL) {
+            res = mul_mod_u64(res, base, mod);
+        }
+        base = mul_mod_u64(base, base, mod);
+        exp &gt;&gt;= 1;
+    }
+    return res;
+}
+
+// Modular inverse assuming p is prime (p &gt;= 2) and p does not divide a.
+std::optional&lt;std::uint64_t&gt; prime_mod_inverse(long long a, std::uint64_t p) {
+    if (p &lt; 2) {
+        return std::nullopt;
+    }
+    long long rem = a % static_cast&lt;long long&gt;(p);
+    if (rem &lt; 0) rem += static_cast&lt;long long&gt;(p);
+    if (rem == 0) {
+        return std::nullopt;
+    }
+    return mod_pow_u64(static_cast&lt;std::uint64_t&gt;(rem), p - 2, p);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>prime_mod_inverse(a, p)</code></td><td><span class="math-inline">O(\log p)</span> (extra <span class="math-inline">\log p</span> factor in C++ when <span class="math-inline">p &gt; 2^{32}</span>)</td><td><span class="math-inline">O(1)</span></td><td>Single binary exponentiation of <code>a^(p - 2) mod p</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Using <code>p - 2</code> when <code>p</code> is <strong>composite</strong> (must verify <code>p</code> is prime, or use <strong>Extended Euclidean Algorithm</strong>!).</li><li>Forgetting to reject <code>a % p == 0</code> (zero has no multiplicative inverse).</li><li>Computing <code>pow(a, p - 2)</code> first and taking <code>% p</code> afterward instead of modular exponentiation.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. When is <code>a^(p - 2) mod p</code> guaranteed to equal the modular inverse of <code>a</code>?</summary><p>When <code>p</code> is <strong>prime</strong> and <code>a</code> is <strong>not</strong> divisible by <code>p</code>.</p></details>
+<details><summary>2. What is the inverse of <code>2</code> modulo <code>1,000,000,007</code> (a prime)?</summary><p><code>500,000,004</code>, since <code>2 × 500,000,004 = 1,000,000,008 ≡ 1 (mod 1,000,000,007)</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/fermats-little-theorem" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (9 total · showing first 9)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1569/"><span class="dir-title">1569. Number of Ways to Reorder Array to Get Same BST</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1622/"><span class="dir-title">1622. Fancy Sequence</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1735/"><span class="dir-title">1735. Count Ways to Make Array With Product</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1830/"><span class="dir-title">1830. Minimum Number of Operations to Make String Sorted</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1916/"><span class="dir-title">1916. Count Ways to Build Rooms in an Ant Colony</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2338/"><span class="dir-title">2338. Count the Number of Ideal Arrays</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2514/"><span class="dir-title">2514. Count Anagrams</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2842/"><span class="dir-title">2842. Count K-Subsequences of a String With Maximum Beauty</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3405/"><span class="dir-title">3405. Count the Number of Arrays with K Matching Adjacent Elements</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/fermats-little-theorem" style="margin-top:16px">Browse all 9 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Algebraic identities, arithmetic shortcuts, and clean reasoning that turn slow step-by-step loops into direct formulas.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/math/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Math — Algorithm Guide">
+<meta property="og:description" content="Algebraic identities, arithmetic shortcuts, and clean reasoning that turn slow step-by-step loops into direct formulas.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/math/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Math — Algorithm Guide">
+<meta name="twitter:description" content="Algebraic identities, arithmetic shortcuts, and clean reasoning that turn slow step-by-step loops into direct formulas.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Math","description":"Algebraic identities, arithmetic shortcuts, and clean reasoning that turn slow step-by-step loops into direct formulas.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/math/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Math</span>
+  </nav>
+  <article class="card">
+    <h1>Math</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Algebraic identities, arithmetic shortcuts, and clean reasoning that turn slow step-by-step loops into direct formulas.</p>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a><a class="badge badge-tag" href="../combinatorics/">Combinatorics</a><a class="badge badge-tag" href="../geometry/">Geometry</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine counting how many tiles cover a rectangular patio. You could lay down pebbles one by one and count <code>1, 2, 3, ..., 120</code>, or multiply <code>10 × 12 = 120</code> in a single instant!</p>
+<p>In algorithm design, <strong>Math</strong> replaces slow repeated simulation with clean arithmetic formulas, modular arithmetic, algebraic identities, and symmetry — often turning <span class="math-inline">O(n)</span> loops into <span class="math-inline">O(1)</span> or <span class="math-inline">O(\log n)</span> steps.</p>
+<h2>Before You Start</h2>
+<p>No prior data structures are required. Math connects directly to <strong>Number Theory</strong>, <strong>Combinatorics</strong>, <strong>Geometry</strong>, <strong>Linear Algebra</strong>, and <strong>Probability and Statistics</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Sum the integers from <code>1</code> to <code>n</code> for <code>n = 10</code> using Gauss&#x27;s pairing identity: Pair ends inward: <code>(1 + 10) + (2 + 9) + ... + (5 + 6) = 5 × 11 = 55</code>. In general:</p>
+<pre class="math-block">\sum_{i=1}^{n} i = \frac{n(n + 1)}{2}.</pre>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    P1[&quot;1 + 10 = 11&quot;] --- P2[&quot;2 + 9 = 11&quot;] --- P3[&quot;... 5 pairs ...&quot;] --&gt; S[&quot;5 x 11 = 55&quot;]</code></pre></figure>
+<p>To avoid intermediate overflow in fixed-width languages, divide the <strong>even</strong> factor by <code>2</code> <em>before</em> multiplying!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Computing <code>n * (n + 1) / 2</code> in 32-bit signed <code>int</code> for <code>n = 100,000</code> multiplies <code>100,000 × 100,001 = 10,000,100,000</code>, which <strong>overflows 32-bit <code>int</code></strong> even though the final sum <code>5,000,050,000</code> fits 64-bit <code>long long</code>! Also, the formula only holds for <code>n &gt;= 0</code> starting from <code>1</code> (check negative inputs explicitly).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;limits&gt;
+#include &lt;optional&gt;
+
+// Exact sum 1 + 2 + ... + n using overflow-safe divide-before-multiply (for valid n).
+std::optional&lt;std::uint64_t&gt; triangular_sum(long long n) {
+    if (n &lt; 0 || n &gt; 6000000000LL) { // safe bound for uint64_t
+        return std::nullopt;
+    }
+    std::uint64_t un = static_cast&lt;std::uint64_t&gt;(n);
+    if (un % 2 == 0) {
+        return (un / 2) * (un + 1);
+    }
+    return un * ((un + 1) / 2);
+}
+
+static std::uint64_t mul_mod_safe(std::uint64_t a, std::uint64_t b, std::uint64_t mod) {
+    a %= mod;
+    b %= mod;
+    if (b == 0 || a &lt;= std::numeric_limits&lt;std::uint64_t&gt;::max() / b) {
+        return (a * b) % mod;
+    }
+    std::uint64_t res = 0;
+    while (b &gt; 0) {
+        if (b &amp; 1ULL) res = (res &gt;= mod - a) ? res - (mod - a) : res + a;
+        a = (a &gt;= mod - a) ? a - (mod - a) : a + a;
+        b &gt;&gt;= 1;
+    }
+    return res;
+}
+
+// Binary exponentiation: (base^exp) % mod in O(log exp) steps (portable standard C++17).
+std::uint64_t mod_pow(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) {
+    if (mod &lt;= 1) {
+        return 0;
+    }
+    std::uint64_t result = 1;
+    base %= mod;
+    while (exp &gt; 0) {
+        if (exp &amp; 1ULL) {
+            result = mul_mod_safe(result, base, mod);
+        }
+        base = mul_mod_safe(base, base, mod);
+        exp &gt;&gt;= 1;
+    }
+    return result;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Triangular sum formula</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Constant number of arithmetic steps.</td></tr>
+<tr><td>Binary exponentiation (<code>mod_pow</code>)</td><td><span class="math-inline">O(\log \text{exp})</span> (extra <span class="math-inline">\log(\text{mod})</span> in C++ when <span class="math-inline">\text{mod} &gt; 2^{32}</span>)</td><td><span class="math-inline">O(1)</span></td><td>Halves exponent each loop iteration.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Using floating-point <code>n * (n + 1) / 2.0</code> for huge integers (loses exact precision past <span class="math-inline">2^{53}</span>!).</li><li>Forgetting <code>mod == 1</code> (<code>result</code> must be <code>0</code>, not <code>1</code>!).</li><li>Writing C++ <code>(a * b) % mod</code> without overflow protection when <code>mod &gt; 2^32</code> (use an overflow-safe <code>mul_mod</code> helper in portable C++).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does dividing the even factor of <code>n * (n + 1)</code> before multiplying help in C++?</summary><p>Because one of two consecutive integers is always even, dividing it first shrinks the intermediate product by half and avoids unnecessary overflow.</p></details>
+<details><summary>2. What should <code>mod_pow(7, 0, 1)</code> return?</summary><p><code>0</code>, because every integer modulo <code>1</code> equals <code>0</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/math" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (588 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/9/"><span class="dir-title">9. Palindrome Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/13/"><span class="dir-title">13. Roman to Integer</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/66/"><span class="dir-title">66. Plus One</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/67/"><span class="dir-title">67. Add Binary</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/69/"><span class="dir-title">69. Sqrt(x)</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/70/"><span class="dir-title">70. Climbing Stairs</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/168/"><span class="dir-title">168. Excel Sheet Column Title</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/171/"><span class="dir-title">171. Excel Sheet Column Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/202/"><span class="dir-title">202. Happy Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/231/"><span class="dir-title">231. Power of Two</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/258/"><span class="dir-title">258. Add Digits</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/263/"><span class="dir-title">263. Ugly Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/math" style="margin-top:16px">Browse all 588 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

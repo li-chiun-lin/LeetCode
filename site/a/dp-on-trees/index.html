@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP on Trees — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A dynamic programming specialization that computes answers for smaller subtrees first and merges them at each parent node.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/dp-on-trees/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="DP on Trees — Algorithm Guide">
+<meta property="og:description" content="A dynamic programming specialization that computes answers for smaller subtrees first and merges them at each parent node.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/dp-on-trees/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DP on Trees — Algorithm Guide">
+<meta name="twitter:description" content="A dynamic programming specialization that computes answers for smaller subtrees first and merges them at each parent node.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"DP on Trees","description":"A dynamic programming specialization that computes answers for smaller subtrees first and merges them at each parent node.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/dp-on-trees/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>DP on Trees</span>
+  </nav>
+  <article class="card">
+    <h1>DP on Trees</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A dynamic programming specialization that computes answers for smaller subtrees first and merges them at each parent node.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../tree/">Tree</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../memoization/">Memoization</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine an organization estimating how many chairs each department needs, or picking a subset of non-conflicting team members for a committee where <strong>no manager and direct report can both join</strong>. Each manager only needs two numbers from every direct report below them:</p>
+<ul><li>the best total if that report <strong>joins</strong>, and</li><li>the best total if that report <strong>skips</strong>.</li></ul>
+<p><strong>DP on Trees</strong> is a <strong>Dynamic Programming</strong> specialization applied to a <strong>Tree</strong>. Because a tree has no cycles, solving children completely first (postorder <strong>Depth-First Search</strong>) guarantees every sub-answer is ready by the time we compute its parent!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Dynamic Programming</strong> (state + transition thinking), <strong>Tree</strong> (subtrees and roots), and <strong>Depth-First Search</strong> (postorder traversal where children return before parents).</p>
+<h2>Worked Trace</h2>
+<p><strong>Original example — Maximum-weight independent set on a committee tree:</strong> Each node has a score; pick nodes with maximum total score such that no parent-child pair is both chosen.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    R[&quot;Root (10)&quot;] --&gt; A[&quot;A (6)&quot;]
+    R --&gt; B[&quot;B (3)&quot;]
+    A --&gt; C[&quot;C (4)&quot;]
+    A --&gt; D[&quot;D (5)&quot;]</code></pre></figure>
+<p>For each node <code>u</code>, compute <code>(skip[u], take[u])</code>:</p>
+<ul><li><code>take[u] = weight[u] + sum(skip[child])</code> (if <code>u</code> joins, every child must skip).</li><li><code>skip[u] = sum(max(skip[child], take[child]))</code> (if <code>u</code> skips, each child chooses freely).</li></ul>
+<table><thead><tr><th>Node (postorder)</th><th><code>skip[u]</code></th><th><code>take[u]</code></th></tr></thead><tbody>
+<tr><td><code>C (4)</code></td><td><code>0</code></td><td><code>4</code></td></tr>
+<tr><td><code>D (5)</code></td><td><code>0</code></td><td><code>5</code></td></tr>
+<tr><td><code>A (6)</code></td><td><code>max(0,4) + max(0,5) = 9</code></td><td><code>6 + 0 + 0 = 6</code></td></tr>
+<tr><td><code>B (3)</code></td><td><code>0</code></td><td><code>3</code></td></tr>
+<tr><td><code>Root (10)</code></td><td><code>max(9,6) + max(0,3) = 12</code></td><td><code>10 + 9 + 0 = 19</code></td></tr>
+</tbody></table>
+<p>Best total at the root: <code>max(12, 19) = 19</code> (choose <code>Root</code>, <code>C</code>, and <code>D</code> → <code>10 + 4 + 5 = 19</code>).</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Trying to solve the exact same committee choice <strong>greedily</strong> by always picking the highest-weight node first fails on the 3-node path <code>A(7) - B(8) - C(7)</code> (rooted at <code>A</code>): picking <code>B(8)</code> blocks both <code>A(7)</code> and <code>C(7)</code>, yielding total <code>8</code>, whereas skipping <code>B</code> and picking <code>A + C</code> achieves <code>14</code>. Tree DP considers both local options (<code>skip</code> and <code>take</code>) cleanly in linear time.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+struct WeightedNode {
+    int weight;
+    std::vector&lt;WeightedNode*&gt; children;
+};
+
+// Returns {best_skip, best_take} for the subtree rooted at node
+std::pair&lt;long long, long long&gt; solve_subtree(const WeightedNode* node) {
+    if (node == nullptr) {
+        return {0, 0};
+    }
+    long long skip = 0;
+    long long take = node-&gt;weight;
+    for (const WeightedNode* child : node-&gt;children) {
+        auto [child_skip, child_take] = solve_subtree(child);
+        skip += std::max(child_skip, child_take);
+        take += child_skip;
+    }
+    return {skip, take};
+}
+
+long long max_independent_score(const WeightedNode* root) {
+    auto [skip, take] = solve_subtree(root);
+    return std::max(skip, take);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Postorder tree DP (<code>2</code> states per node)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(h)</span></td><td>Every node and parent-child edge is combined once; recursion stack depth is height <span class="math-inline">h</span>.</td></tr>
+</tbody></table>
+<p>Notice that unlike a general graph (where picking non-adjacent vertices is NP-hard!), <strong>tree structure</strong> makes it linear!</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Returning only one scalar from the recursive helper when the parent needs to know whether the child was taken or skipped.</li><li>Forgetting to pass <code>parent</code> (to avoid bouncing back up) when the tree is given as an <strong>undirected adjacency list</strong> rather than downward <code>children</code> pointers.</li><li>Computing <code>take</code> using <code>max(child_skip, child_take)</code> instead of strictly <code>child_skip</code>.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does postorder traversal guarantee every dependency is ready in Tree DP?</summary><p>In postorder DFS, every child subtree finishes returning its DP state before the parent combines those states.</p></details>
+<details><summary>2. What extra parameter is needed if the tree is stored as an undirected adjacency list?</summary><p>Pass the <code>parent</code> vertex ID and skip <code>neighbor == parent</code> so DFS travels strictly downward and never loops back up to the parent.</p></details></div>
+    <a class="cta" href="../../../#/algo/dp-on-trees" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (23 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/543/"><span class="dir-title">543. Diameter of Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/563/"><span class="dir-title">563. Binary Tree Tilt</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/337/"><span class="dir-title">337. House Robber III</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/508/"><span class="dir-title">508. Most Frequent Subtree Sum</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/687/"><span class="dir-title">687. Longest Univalue Path</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/865/"><span class="dir-title">865. Smallest Subtree with all the Deepest Nodes</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/979/"><span class="dir-title">979. Distribute Coins in Binary Tree</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1123/"><span class="dir-title">1123. Lowest Common Ancestor of Deepest Leaves</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1372/"><span class="dir-title">1372. Longest ZigZag Path in a Binary Tree</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1443/"><span class="dir-title">1443. Minimum Time to Collect All Apples in a Tree</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1519/"><span class="dir-title">1519. Number of Nodes in the Sub-Tree With the Same Label</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1530/"><span class="dir-title">1530. Number of Good Leaf Nodes Pairs</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/dp-on-trees" style="margin-top:16px">Browse all 23 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

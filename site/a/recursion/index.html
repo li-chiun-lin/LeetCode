@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recursion — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/recursion/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Recursion — Algorithm Guide">
+<meta property="og:description" content="Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/recursion/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recursion — Algorithm Guide">
+<meta name="twitter:description" content="Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Recursion","description":"Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/recursion/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Search, Backtracking \u0026 Recursion","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Recursion</span>
+  </nav>
+  <article class="card">
+    <h1>Recursion</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../stack/">Stack</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../divide-and-conquer/">Divide and Conquer</a><a class="badge badge-tag" href="../memoization/">Memoization</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine opening a set of nested wooden Russian dolls. To count how many dolls sit inside the outermost shell, you open one doll: if nothing is inside, the count is <code>1</code>; otherwise, the count is <code>1</code> plus the count inside the smaller doll.</p>
+<p><strong>Recursion</strong> expresses a solution in terms of a strictly smaller copy of itself. Every sound recursive function needs two ingredients:</p>
+<ol><li>A <strong>base case</strong> that answers the tiniest input directly without recursing further.</li><li>A <strong>recursive step</strong> that shrinks the input toward the base case and combines the sub-answer.</li></ol>
+<h2>Before You Start</h2>
+<p>Read <strong>Stack</strong> first — every recursive call pauses the caller and pushes a small frame (local variables + return address) onto the program&#x27;s <strong>call stack</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Compute <code>factorial(4) = 4 × 3 × 2 × 1</code> (with base case <code>0! = 1</code>):</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TB
+    F4[&quot;factorial(4)&quot;] --&gt; F3[&quot;factorial(3)&quot;]
+    F3 --&gt; F2[&quot;factorial(2)&quot;]
+    F2 --&gt; F1[&quot;factorial(1)&quot;]
+    F1 --&gt; F0[&quot;factorial(0) = 1&quot;]
+    F0 -. &quot;returns 1&quot; .-&gt; F1
+    F1 -. &quot;returns 1&quot; .-&gt; F2
+    F2 -. &quot;returns 2&quot; .-&gt; F3
+    F3 -. &quot;returns 6&quot; .-&gt; F4</code></pre></figure>
+<ul><li><strong>Going down (pushing frames):</strong> <code>4 -&gt; 3 -&gt; 2 -&gt; 1 -&gt; 0</code>.</li><li><strong>Coming back up (popping frames):</strong> <code>1 -&gt; 1*1=1 -&gt; 2*1=2 -&gt; 3*2=6 -&gt; 4*6=24</code>.</li></ul>
+<p>Each paused call waits patiently for its smaller call to return before finishing its own multiplication.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two classic failures break recursion immediately:</p>
+<ol><li><strong>Missing or unreachable base case:</strong> <code>factorial(n)</code> called with <code>n = -1</code> when the base case checks only <code>n == 0</code> counts down <code>-1, -2, -3, ...</code> until the call stack overflows!</li><li><strong>Repeated overlapping subproblems:</strong> naive recursive Fibonacci calls <code>fib(k)</code> exponentially many times (<span class="math-inline">O(2^n)</span>), recomputing <code>fib(2)</code> millions of times for <code>n = 40</code>. Adding caching (<strong>Memoization</strong> / <strong>Dynamic Programming</strong>) fixes that immediately.</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+std::optional&lt;std::uint64_t&gt; factorial(int n) {
+    if (n &lt; 0 || n &gt; 20) { // 21! overflows 64-bit unsigned int
+        return std::nullopt;
+    }
+    if (n == 0) {
+        return 1;
+    }
+    return static_cast&lt;std::uint64_t&gt;(n) * (*factorial(n - 1));
+}
+
+long long sum_slice(const std::vector&lt;int&gt;&amp; values, std::size_t idx = 0) {
+    if (idx &gt;= values.size()) {
+        return 0;
+    }
+    return static_cast&lt;long long&gt;(values[idx]) + sum_slice(values, idx + 1);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure</th><th>Linear Recursion (<code>factorial(n)</code>)</th><th>Branching Recursion (naive <code>fib(n)</code>)</th><th>Why</th></tr></thead><tbody>
+<tr><td>Time</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(\varphi^n) \approx O(1.618^n)</span></td><td>Total number of calls made in the recursion tree.</td></tr>
+<tr><td>Call-stack Space</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Maximum simultaneous depth of paused stack frames.</td></tr>
+</tbody></table>
+<p>Remember: <strong>recursion depth equals extra stack memory</strong>, even when you allocate zero arrays yourself! Python also enforces a default recursion limit (often ~1,000 frames), so very deep linear chains are safer written as loops.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Checking <code>n == 0</code> without guarding negative inputs or empty containers.</li><li>Failing to shrink the problem strictly on every branch (infinite recursion / stack overflow).</li><li>Recomputing identical subcalls repeatedly instead of noticing overlapping subproblems (<strong>Memoization</strong>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does naive recursive Fibonacci still use only <span class="math-inline">O(n)</span> space even though it takes exponential time?</summary><p>Because calls run one branch at a time depth-first; once a branch returns, its stack frames are popped and reused, so at most <span class="math-inline">n</span> frames sit on the call stack simultaneously.</p></details>
+<details><summary>2. What is the difference between a base case and a recursive step?</summary><p>A base case terminates recursion directly for the smallest input(s); a recursive step reduces the current input strictly toward a base case and combines the returned result.</p></details></div>
+    <a class="cta" href="../../../#/algo/recursion" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (42 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/21/"><span class="dir-title">21. Merge Two Sorted Lists</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/203/"><span class="dir-title">203. Remove Linked List Elements</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/206/"><span class="dir-title">206. Reverse Linked List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/231/"><span class="dir-title">231. Power of Two</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/234/"><span class="dir-title">234. Palindrome Linked List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/326/"><span class="dir-title">326. Power of Three</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/342/"><span class="dir-title">342. Power of Four</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/509/"><span class="dir-title">509. Fibonacci Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/2094/"><span class="dir-title">2094. Finding 3-Digit Even Numbers</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/3304/"><span class="dir-title">3304. Find the K-th Character in String Game I</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/3483/"><span class="dir-title">3483. Unique 3-Digit Even Numbers</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2/"><span class="dir-title">2. Add Two Numbers</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/recursion" style="margin-top:16px">Browse all 42 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

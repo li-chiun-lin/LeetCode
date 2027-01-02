@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memoization — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Cache the output of a recursive function by its inputs so repeated calls with identical arguments return instantly instead of recomputing.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/memoization/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Memoization — Algorithm Guide">
+<meta property="og:description" content="Cache the output of a recursive function by its inputs so repeated calls with identical arguments return instantly instead of recomputing.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/memoization/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Memoization — Algorithm Guide">
+<meta name="twitter:description" content="Cache the output of a recursive function by its inputs so repeated calls with identical arguments return instantly instead of recomputing.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Memoization","description":"Cache the output of a recursive function by its inputs so repeated calls with identical arguments return instantly instead of recomputing.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/memoization/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Memoization</span>
+  </nav>
+  <article class="card">
+    <h1>Memoization</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Cache the output of a recursive function by its inputs so repeated calls with identical arguments return instantly instead of recomputing.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../hash-table/">Hash Table</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine writing a small sticky note on your desk the first time you calculate a tricky tax rate, so the next time someone asks about the exact same income bracket, you read the sticky note in one second instead of redoing the arithmetic.</p>
+<p><strong>Memoization</strong> keeps a cache (usually a <strong>Hash Table</strong> or array) inside a recursive function: before computing <code>f(state)</code>, check whether <code>state</code> is already cached; if so, return immediately; otherwise compute, store, and return.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Recursion</strong> and <strong>Hash Table</strong> first. Memoization is the top-down style of <strong>Dynamic Programming</strong> — ideal when only a subset of states are reachable or when recursive transitions feel more natural than table loop order.</p>
+<h2>Worked Trace</h2>
+<p>Count paths across a <code>3 × 3</code> grid moving only <strong>right</strong> or <strong>down</strong> from <code>(0, 0)</code> to <code>(2, 2)</code>: <code>paths(r, c) = paths(r + 1, c) + paths(r, c + 1)</code>, base <code>paths(2, 2) = 1</code>.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    S[&quot;(0,0)&quot;] --&gt; A[&quot;(1,0)&quot;]
+    S --&gt; B[&quot;(0,1)&quot;]
+    A --&gt; C[&quot;(1,1) computed once!&quot;]
+    B -. &quot;cache hit&quot; .-&gt; C
+    A --&gt; D[&quot;(2,0)&quot;]
+    C --&gt; E[&quot;(2,1)&quot;]
+    C --&gt; F[&quot;(1,2)&quot;]</code></pre></figure>
+<p>Without caching, <code>(1, 1)</code> is recomputed from both <code>(1, 0)</code> and <code>(0, 1)</code>. With memoization, <code>(1, 1)</code> is calculated once (<code>paths(1, 1) = 2</code>) and returned instantly on every subsequent visit. Total paths to <code>(2, 2)</code>: <code>6</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Memoizing a function with <strong>hidden mutable state or side effects</strong> (such as reading a global counter or depending on a mutable list passed by reference that changes between calls) returns <strong>stale wrong answers</strong> from the cache! Memoization requires <strong>pure functions</strong> where the output depends strictly on the cache key.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;unordered_map&gt;
+
+// Memoized count of right/down paths on a rows x cols grid (returns 0 if invalid).
+class GridPathCounter {
+    int rows_;
+    int cols_;
+    std::unordered_map&lt;long long, std::uint64_t&gt; cache_;
+
+    long long pack(int r, int c) const {
+        return (static_cast&lt;long long&gt;(r) &lt;&lt; 32) | static_cast&lt;unsigned int&gt;(c);
+    }
+
+    std::uint64_t dfs(int r, int c) {
+        if (r &gt;= rows_ || c &gt;= cols_) {
+            return 0;
+        }
+        if (r == rows_ - 1 &amp;&amp; c == cols_ - 1) {
+            return 1;
+        }
+        long long key = pack(r, c);
+        auto it = cache_.find(key);
+        if (it != cache_.end()) {
+            return it-&gt;second;
+        }
+        std::uint64_t ans = dfs(r + 1, c) + dfs(r, c + 1);
+        cache_[key] = ans;
+        return ans;
+    }
+
+public:
+    std::uint64_t count(int rows, int cols) {
+        if (rows &lt;= 0 || cols &lt;= 0) {
+            return 0;
+        }
+        rows_ = rows;
+        cols_ = cols;
+        cache_.clear();
+        return dfs(0, 0);
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure (<code>m × n</code> grid)</th><th>Naive Recursion</th><th>Memoized Recursion</th><th>Why</th></tr></thead><tbody>
+<tr><td>Time</td><td>Exponential</td><td><span class="math-inline">O(m \cdot n)</span></td><td>Each <code>(r, c)</code> state is computed once and cached.</td></tr>
+<tr><td>Extra Space</td><td><span class="math-inline">O(m + n)</span> stack</td><td><span class="math-inline">O(m \cdot n)</span> cache + <span class="math-inline">O(m + n)</span> stack</td><td>Stores one entry per visited state plus active call frames.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Caching <strong>mutable objects</strong> or omitting a parameter that affects the return value from the cache key.</li><li>Reusing a stale cache across two different grid dimensions without clearing it first.</li><li>Hitting recursion-depth limits on very long paths (switch to bottom-up tabulation when depth grows huge).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why must a memoized function be pure with respect to its cache key?</summary><p>If two calls pass the same key yet produce different results because of external mutable state, returning the stored answer from the first call silently corrupts the second call.</p></details>
+<details><summary>2. When can bottom-up tabulation outperform memoization?</summary><p>When every state must be visited anyway and deep recursion risks call-stack overflow or hash-lookup overhead.</p></details></div>
+    <a class="cta" href="../../../#/algo/memoization" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (42 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/70/"><span class="dir-title">70. Climbing Stairs</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/509/"><span class="dir-title">509. Fibonacci Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1137/"><span class="dir-title">1137. N-th Tribonacci Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/139/"><span class="dir-title">139. Word Break</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/241/"><span class="dir-title">241. Different Ways to Add Parentheses</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/397/"><span class="dir-title">397. Integer Replacement</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/464/"><span class="dir-title">464. Can I Win</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/638/"><span class="dir-title">638. Shopping Offers</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/698/"><span class="dir-title">698. Partition to K Equal Sum Subsets</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/894/"><span class="dir-title">894. All Possible Full Binary Trees</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1387/"><span class="dir-title">1387. Sort Integers by The Power Value</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2311/"><span class="dir-title">2311. Longest Binary Subsequence Less Than or Equal to K</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/memoization" style="margin-top:16px">Browse all 42 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

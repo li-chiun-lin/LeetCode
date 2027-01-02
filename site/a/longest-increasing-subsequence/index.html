@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longest Increasing Subsequence — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n).">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/longest-increasing-subsequence/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Longest Increasing Subsequence — Algorithm Guide">
+<meta property="og:description" content="Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n).">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/longest-increasing-subsequence/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Longest Increasing Subsequence — Algorithm Guide">
+<meta name="twitter:description" content="Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n).">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Longest Increasing Subsequence","description":"Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n).","url":"https://li-chiun-lin.github.io/LeetCode/site/a/longest-increasing-subsequence/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Longest Increasing Subsequence</span>
+  </nav>
+  <article class="card">
+    <h1>Longest Increasing Subsequence</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n).</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../longest-common-subsequence/">Longest Common Subsequence</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine reading yearly record temperatures from a chart and picking the longest sequence of years that gets <strong>strictly warmer</strong> every step — you may skip cooler years in between, as long as you keep chronological order.</p>
+<p>That longest strictly rising chain is a <strong>Longest Increasing Subsequence (LIS)</strong>. Two classic solutions showcase algorithmic growth beautifully:</p>
+<ol><li>Simple <strong>Dynamic Programming</strong> in <span class="math-inline">O(n^2)</span>: <code>dp[i]</code> = longest rising chain ending at index <code>i</code>.</li><li><strong>Patience-sorting tails + Binary Search</strong> in <span class="math-inline">O(n \log n)</span>: <code>tails[k]</code> = smallest possible ending value of any strictly rising chain of length <code>k + 1</code>.</li></ol>
+<h2>Before You Start</h2>
+<p>Read <strong>Dynamic Programming</strong> and <strong>Binary Search</strong> first (especially <code>lower_bound</code>, finding the first entry <code>&gt;= target</code>).</p>
+<h2>Worked Trace</h2>
+<p>Trace <code>tails</code> on <code>[12, 5, 8, 3, 10, 7, 15]</code>:</p>
+<table><thead><tr><th>Value <code>x</code></th><th>Action (<code>lower_bound</code> in <code>tails</code>)</th><th><code>tails</code> afterward</th></tr></thead><tbody>
+<tr><td><code>12</code></td><td>Append</td><td><code>[12]</code></td></tr>
+<tr><td><code>5</code></td><td>Replace <code>12</code> (idx <code>0</code>)</td><td><code>[5]</code></td></tr>
+<tr><td><code>8</code></td><td>Append</td><td><code>[5, 8]</code></td></tr>
+<tr><td><code>3</code></td><td>Replace <code>5</code> (idx <code>0</code>)</td><td><code>[3, 8]</code></td></tr>
+<tr><td><code>10</code></td><td>Append</td><td><code>[3, 8, 10]</code></td></tr>
+<tr><td><code>7</code></td><td>Replace <code>8</code> (idx <code>1</code>)</td><td><code>[3, 7, 10]</code></td></tr>
+<tr><td><code>15</code></td><td>Append</td><td><code>[3, 7, 10, 15]</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    T[&quot;tails = [3, 7, 10, 15]&quot;] --&gt; L[&quot;Length = 4 (e.g., 5 -&gt; 8 -&gt; 10 -&gt; 15)&quot;]</code></pre></figure>
+<p>Notice <code>tails</code> stays <strong>strictly sorted</strong>, allowing binary search! Its <strong>length</strong> (<code>4</code>) is exact, even though <code>tails</code> itself is not always a valid subsequence in original order!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two subtle errors:</p>
+<ol><li>Printing <code>tails</code> directly as &quot;the LIS&quot; fails on <code>[5, 8, 1]</code>: <code>tails</code> ends up <code>[1, 8]</code>, which is <strong>not</strong> a subsequence of <code>[5, 8, 1]</code> (index of <code>1</code> came <em>after</em> <code>8</code>!). Track predecessor pointers if you need the actual subsequence.</li><li>Using <code>upper_bound</code> (<code>&gt; x</code>) instead of <code>lower_bound</code> (<code>&gt;= x</code>) breaks <strong>strictly</strong> increasing rules by turning <code>[4, 4]</code> into length <code>2</code> instead of <code>1</code>!</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+
+// Strictly increasing LIS length in O(n log n) via tails + lower_bound.
+std::size_t lis_length(const std::vector&lt;int&gt;&amp; values) {
+    std::vector&lt;int&gt; tails;
+    for (int x : values) {
+        auto it = std::lower_bound(tails.begin(), tails.end(), x);
+        if (it == tails.end()) {
+            tails.push_back(x);
+        } else {
+            *it = x;
+        }
+    }
+    return tails.size();
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Method</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Quadratic DP</td><td><span class="math-inline">O(n^2)</span></td><td><span class="math-inline">O(n)</span></td><td>Each index <code>i</code> scans all earlier indices <code>j &lt; i</code>.</td></tr>
+<tr><td>Patience tails + binary search</td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n)</span></td><td>One <code>lower_bound</code> search per element on a sorted <code>tails</code> list.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Returning <code>tails</code> directly instead of <code>len(tails)</code> (only the length is guaranteed, not the sequence itself).</li><li>Mixing up <strong>strictly increasing</strong> (<code>lower_bound</code> / <code>bisect_left</code>) with <strong>non-decreasing</strong> (<code>upper_bound</code> / <code>bisect_right</code>).</li><li>Forgetting the empty-list case (returns <code>0</code> naturally here).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why is replacing a larger tail with a smaller value <code>x</code> always safe?</summary><p>A smaller ending value for a chain of the exact same length can only make it <strong>easier</strong> for future elements to extend that chain, never harder.</p></details>
+<details><summary>2. What changes if equal elements are allowed (non-decreasing subsequence)?</summary><p>Replace <code>lower_bound</code> / <code>bisect_left</code> with <code>upper_bound</code> / <code>bisect_right</code> so equal values append after identical tails instead of overwriting them.</p></details></div>
+    <a class="cta" href="../../../#/algo/longest-increasing-subsequence" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (12 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/944/"><span class="dir-title">944. Delete Columns to Make Sorted</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/300/"><span class="dir-title">300. Longest Increasing Subsequence</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/334/"><span class="dir-title">334. Increasing Triplet Subsequence</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/646/"><span class="dir-title">646. Maximum Length of Pair Chain</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/673/"><span class="dir-title">673. Number of Longest Increasing Subsequence</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1626/"><span class="dir-title">1626. Best Team With No Conflicts</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/354/"><span class="dir-title">354. Russian Doll Envelopes</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1187/"><span class="dir-title">1187. Make Array Strictly Increasing</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1713/"><span class="dir-title">1713. Minimum Operations to Make a Subsequence</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1964/"><span class="dir-title">1964. Find the Longest Valid Obstacle Course at Each Position</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2111/"><span class="dir-title">2111. Minimum Operations to Make the Array K-Increasing</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3288/"><span class="dir-title">3288. Length of the Longest Increasing Path</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/longest-increasing-subsequence" style="margin-top:16px">Browse all 12 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

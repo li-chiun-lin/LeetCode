@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Tree — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A rooted tree in which every node has at most two children, conventionally labeled left and right.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/binary-tree/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Binary Tree — Algorithm Guide">
+<meta property="og:description" content="A rooted tree in which every node has at most two children, conventionally labeled left and right.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/binary-tree/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Binary Tree — Algorithm Guide">
+<meta name="twitter:description" content="A rooted tree in which every node has at most two children, conventionally labeled left and right.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary Tree","description":"A rooted tree in which every node has at most two children, conventionally labeled left and right.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/binary-tree/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Trees \u0026 Range Queries","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Binary Tree</span>
+  </nav>
+  <article class="card">
+    <h1>Binary Tree</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A rooted tree in which every node has at most two children, conventionally labeled left and right.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../tree/">Tree</a></div>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../binary-search-tree/">Binary Search Tree</a><a class="badge badge-tag" href="../cartesian-tree/">Cartesian Tree</a><a class="badge badge-tag" href="../k-d-tree/">K-D Tree</a><a class="badge badge-tag" href="../segment-tree/">Segment Tree</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../tree/">Tree</a><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../binary-search-tree/">Binary Search Tree</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a><a class="badge badge-tag" href="../breadth-first-search/">Breadth-First Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine a yes/no decision chart where every question splits into at most two branches: <strong>left</strong> and <strong>right</strong>. A <strong>binary tree</strong> is a rooted <strong>Tree</strong> where every node has <strong>at most two children</strong>, conventionally named <code>left</code> and <code>right</code> (either or both may be empty).</p>
+<p>Several important structures specialize binary trees by adding extra rules — for example, <strong>Binary Search Tree</strong> (ordering left &lt; node &lt; right) and <strong>Heap (Priority Queue)</strong> (parent priority dominates children).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Tree</strong> and <strong>Recursion</strong> first. Because every binary tree node simply holds <code>(value, left, right)</code>, recursive helpers read almost like plain English.</p>
+<h2>Worked Trace</h2>
+<p>Consider this 5-node binary tree:</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    N1[&quot;M&quot;] --&gt; N2[&quot;G&quot;]
+    N1 --&gt; N3[&quot;T&quot;]
+    N2 --&gt; N4[&quot;C&quot;]
+    N2 --&gt; N5[&quot;K&quot;]</code></pre></figure>
+<p>Three standard depth-first <strong>traversal orders</strong> visit the exact same nodes in different sequences, depending only on <em>when</em> you record the current node:</p>
+<table><thead><tr><th>Traversal</th><th>Visit order</th><th>Result on tree above</th></tr></thead><tbody>
+<tr><td><strong>Preorder</strong></td><td>Node, Left, Right</td><td><code>M, G, C, K, T</code></td></tr>
+<tr><td><strong>Inorder</strong></td><td>Left, Node, Right</td><td><code>C, G, K, M, T</code></td></tr>
+<tr><td><strong>Postorder</strong></td><td>Left, Right, Node</td><td><code>C, K, G, T, M</code></td></tr>
+</tbody></table>
+<p>A fourth order (<strong>Level-order</strong>, via <strong>Breadth-First Search</strong>) visits row by row: <code>M, G, T, C, K</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you try to reconstruct a <strong>unique</strong> binary tree from <strong>only</strong> its preorder output <code>A, B, C</code>. At least five distinct shapes share that exact preorder (e.g., <code>A -&gt; left B -&gt; left C</code>, <code>A -&gt; right B -&gt; right C</code>, <code>A</code> with left <code>B</code> and right <code>C</code>, etc.). A single traversal without null markers omits shape information!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct BinaryNode {
+    std::string label;
+    BinaryNode* left = nullptr;
+    BinaryNode* right = nullptr;
+};
+
+void inorder(const BinaryNode* node, std::vector&lt;std::string&gt;&amp; out) {
+    if (node == nullptr) {
+        return;
+    }
+    inorder(node-&gt;left, out);
+    out.push_back(node-&gt;label);
+    inorder(node-&gt;right, out);
+}
+
+void postorder(const BinaryNode* node, std::vector&lt;std::string&gt;&amp; out) {
+    if (node == nullptr) {
+        return;
+    }
+    postorder(node-&gt;left, out);
+    postorder(node-&gt;right, out);
+    out.push_back(node-&gt;label);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Preorder / Inorder / Postorder</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(h)</span></td><td>Each node is visited once; stack depth equals tree height <span class="math-inline">h</span> (<span class="math-inline">\approx \log_2 n</span> balanced, <span class="math-inline">n</span> skewed).</td></tr>
+<tr><td>Level-order (BFS)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(w)</span></td><td>Queue holds up to one full level of width <span class="math-inline">w</span> (<span class="math-inline">\le n/2 + 1</span>), and temporarily remnants of two adjacent levels during transitions.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Confusing <strong>full</strong> (0 or 2 children per node), <strong>complete</strong> (levels filled top-to-bottom, left-to-right), and <strong>perfect</strong> (every internal node has exactly 2 children and all leaves share the exact same depth) binary trees.</li><li>Assuming every binary tree is automatically sorted like a <strong>Binary Search Tree</strong>.</li><li>Treating <code>left</code> and <code>right</code> as interchangeable — in a binary tree, a single left child is structurally distinct from a single right child.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Which traversal visits children completely before their parent (useful for freeing memory or computing subtree totals)?</summary><p><strong>Postorder</strong> (Left, Right, Node), because both subtrees finish before the current node runs.</p></details>
+<details><summary>2. What is the maximum number of nodes at depth <code>d</code> (root at depth <code>0</code>) in a binary tree?</summary><p><span class="math-inline">2^d</span> nodes (<code>1</code> at depth <code>0</code>, <code>2</code> at depth <code>1</code>, <code>4</code> at depth <code>2</code>, and so on).</p></details></div>
+    <a class="cta" href="../../../#/algo/binary-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (131 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/94/"><span class="dir-title">94. Binary Tree Inorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/100/"><span class="dir-title">100. Same Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/101/"><span class="dir-title">101. Symmetric Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/104/"><span class="dir-title">104. Maximum Depth of Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/108/"><span class="dir-title">108. Convert Sorted Array to Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/110/"><span class="dir-title">110. Balanced Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/111/"><span class="dir-title">111. Minimum Depth of Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/112/"><span class="dir-title">112. Path Sum</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/144/"><span class="dir-title">144. Binary Tree Preorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/145/"><span class="dir-title">145. Binary Tree Postorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/226/"><span class="dir-title">226. Invert Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/235/"><span class="dir-title">235. Lowest Common Ancestor of a Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/binary-tree" style="margin-top:16px">Browse all 131 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

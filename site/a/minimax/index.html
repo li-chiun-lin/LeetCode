@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimax — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Assume the active player maximizes the outcome while the opponent minimizes it, propagating optimal play backward from ending positions.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/minimax/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Minimax — Algorithm Guide">
+<meta property="og:description" content="Assume the active player maximizes the outcome while the opponent minimizes it, propagating optimal play backward from ending positions.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/minimax/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Minimax — Algorithm Guide">
+<meta name="twitter:description" content="Assume the active player maximizes the outcome while the opponent minimizes it, propagating optimal play backward from ending positions.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Minimax","description":"Assume the active player maximizes the outcome while the opponent minimizes it, propagating optimal play backward from ending positions.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/minimax/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Greedy, Game Theory \u0026 Randomized","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Minimax</span>
+  </nav>
+  <article class="card">
+    <h1>Minimax</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Greedy, Game Theory &amp; Randomized</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Assume the active player maximizes the outcome while the opponent minimizes it, propagating optimal play backward from ending positions.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../game-theory/">Game Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a><a class="badge badge-tag" href="../game-theory/">Game Theory</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../zero-sum-game/">Zero-Sum Game</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>At a festival, you choose a gate and a rival chooses the lane behind it. Your score depends on the lane. <strong>Minimax</strong> evaluates alternating decisions using the largest score on your turns and the smallest on your rival&#x27;s.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Recursion</strong>, <strong>Depth-First Search</strong> and <strong>Game Theory</strong>. This game has visible moves, opposing goals and no chance events. A leaf is an ending with a known score from your perspective.</p>
+<h2>Worked Trace</h2>
+<p>The four leaves in left-to-right order are 8, 2, 4, 5. Search the entire west branch before entering east.</p>
+<ul><li>West returns min(8, 2) = 2.</li><li>East returns min(4, 5) = 4.</li><li>The root, your opening decision, returns max(2, 4) = 4. Choose east.</li></ul>
+<p>The code splits a range into equal halves. Its upper index is excluded. A power of two leaves gives every decision exactly two children at the same level.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+A[Max: 4] --&gt; B[West min: 2]
+A --&gt; C[East min: 4]
+B --&gt; D[8]
+B --&gt; E[2]
+C --&gt; F[4]
+C --&gt; G[5]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>If a fair spinner picks the lane, west averages (8 + 2) / 2 = 5 and east averages 4.5. A chance decision needs a weighted average, which changes the preferred gate.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+
+int minimax(const std::vector&lt;int&gt;&amp; scores) {
+    auto n = scores.size();
+    if (!n || (n &amp; (n - 1)) != 0)
+        throw std::invalid_argument(&quot;need a power of two leaves&quot;);
+    auto visit = [&amp;](auto&amp;&amp; self, std::size_t lo, std::size_t hi, bool high) -&gt; int {
+        if (hi - lo == 1) return scores[lo];
+        auto mid = lo + (hi - lo) / 2;
+        int a = self(self, lo, mid, !high);
+        int b = self(self, mid, hi, !high);
+        return high ? std::max(a, b) : std::min(a, b);
+    };
+    return visit(visit, 0, n, true);
+}
+
+int main() {
+    std::cout &lt;&lt; minimax({8,2,4,5});
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Language</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>O(n)</td><td>O(log n)</td></tr>
+</tbody></table>
+<p>For n leaves the full tree has n − 1 decisions. Only one path of recursive calls is active at once. Indices avoid copying ranges. The bit test rejects positive lengths with more than one set bit.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Alternate the decision rule at every level.</li><li>Keep scores in the same player&#x27;s units even on minimizing turns.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Why ignore the chance of scoring 8?</summary><p>The rival can force 2 on that branch.</p></details>
+<details><summary>How many nodes does this trace visit?</summary><p>Seven, including four leaves and three decisions.</p></details></div>
+    <a class="cta" href="../../../#/algo/minimax" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (14 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/292/"><span class="dir-title">292. Nim Game</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/375/"><span class="dir-title">375. Guess Number Higher or Lower II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/486/"><span class="dir-title">486. Predict the Winner</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/877/"><span class="dir-title">877. Stone Game</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1140/"><span class="dir-title">1140. Stone Game II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1686/"><span class="dir-title">1686. Stone Game VI</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1690/"><span class="dir-title">1690. Stone Game VII</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2029/"><span class="dir-title">2029. Stone Game IX</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/778/"><span class="dir-title">778. Swim in Rising Water</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/843/"><span class="dir-title">843. Guess the Word</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/913/"><span class="dir-title">913. Cat and Mouse</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1510/"><span class="dir-title">1510. Stone Game IV</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/minimax" style="margin-top:16px">Browse all 14 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

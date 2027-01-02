@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newton&#x27;s Method — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits…">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/newtons-method/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Newton&#x27;s Method — Algorithm Guide">
+<meta property="og:description" content="Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits…">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/newtons-method/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Newton&#x27;s Method — Algorithm Guide">
+<meta name="twitter:description" content="Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits…">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Newton's Method","description":"Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits…","url":"https://li-chiun-lin.github.io/LeetCode/site/a/newtons-method/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Newton&#x27;s Method</span>
+  </nav>
+  <article class="card">
+    <h1>Newton&#x27;s Method</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits roughly double per step.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../math/">Math</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a><a class="badge badge-tag" href="../ternary-search/">Ternary Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine standing on a foggy curved hillside looking for sea level (<code>f(x) = 0</code>). Instead of guessing blindly, you check your current height <code>f(x)</code> and the steepness (<code>f&#x27;(x)</code>), follow that <strong>straight tangent line</strong> straight down to <code>y = 0</code>, and repeat from where it lands!</p>
+<p>For finding <span class="math-inline">\sqrt{S}</span> (<code>f(x) = x^2 - S</code>), that update simplifies to the ancient <strong>Babylonian averaging rule</strong>:</p>
+<pre class="math-block">x_{k+1} = \frac{1}{2}\left(x_k + \frac{S}{x_k}\right).</pre>
+<p>Near a <strong>simple root</strong> of a smooth function with a good starting guess, Newton&#x27;s method converges <strong>quadratically</strong> — the number of accurate digits roughly <strong>doubles every iteration</strong>!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Math</strong> first, and contrast with <strong>Binary Search</strong> / <strong>Ternary Search</strong> (slower linear convergence, yet guaranteed never to jump away!).</p>
+<h2>Worked Trace</h2>
+<p>Approximate <span class="math-inline">\sqrt{25}</span> starting from <code>x = 10.0</code>:</p>
+<table><thead><tr><th>Iteration</th><th><code>x</code></th><th><code>(x + 25 / x) / 2</code></th></tr></thead><tbody>
+<tr><td>0</td><td><code>10.000000</code></td><td><code>6.250000</code></td></tr>
+<tr><td>1</td><td><code>6.250000</code></td><td><code>5.125000</code></td></tr>
+<tr><td>2</td><td><code>5.125000</code></td><td><code>5.001524</code></td></tr>
+<tr><td>3</td><td><code>5.001524</code></td><td><code>5.000000</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    X0[&quot;x0 = 10.0&quot;] --&gt; X1[&quot;6.25&quot;] --&gt; X2[&quot;5.125&quot;] --&gt; X3[&quot;5.001524&quot;] --&gt; X4[&quot;5.000000&quot;]</code></pre></figure>
+<p>Just <code>4</code> steps reach 6+ digits of accuracy!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two real failures when assumptions fail:</p>
+<ol><li><strong>Zero derivative (<code>f&#x27;(x) == 0</code>):</strong> a flat tangent line never crosses <code>y = 0</code> → <strong>division by zero</strong>!</li><li><strong>Bad initial guess or oscillating curve:</strong> functions like <code>f(x) = x^3 - 2x + 2</code> starting at <code>x = 0</code> bounce forever between <code>0</code> and <code>1</code> without converging. Always cap maximum iterations and handle <code>S &lt; 0</code> explicitly!</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;optional&gt;
+
+// Computes sqrt(s) via Newton&#x27;s method; returns std::nullopt for negative input.
+std::optional&lt;double&gt; newton_sqrt(double s, double eps = 1e-12, int max_iters = 100) {
+    if (s &lt; 0.0) {
+        return std::nullopt;
+    }
+    if (s == 0.0) {
+        return 0.0;
+    }
+    double x = (s &gt;= 1.0) ? s : 1.0;
+    for (int i = 0; i &lt; max_iters; ++i) {
+        double next = 0.5 * (x + s / x);
+        if (std::fabs(next - x) &lt;= eps * std::max(1.0, next)) {
+            return next;
+        }
+        x = next;
+    }
+    return x;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Method (tolerance <code>eps</code>)</th><th>Typical Iterations</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Newton&#x27;s method (simple root, good start)</td><td><span class="math-inline">O(\log \log(1/\text{eps}))</span></td><td><span class="math-inline">O(1)</span></td><td>Accurate digits roughly double each step.</td></tr>
+<tr><td>Binary search on real interval</td><td><span class="math-inline">O(\log(1/\text{eps}))</span></td><td><span class="math-inline">O(1)</span></td><td>One bit of accuracy gained per step, always safe.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Starting at <code>x = 0.0</code> for <code>newton_sqrt</code> (immediate division by zero!).</li><li>Omitting <code>max_iters</code> (risks an infinite loop on oscillating functions or overly tight <code>eps</code> below float precision).</li><li>Comparing absolute step difference <code>|next - x| &lt;= eps</code> on huge <code>s</code> where ULP spacing exceeds <code>eps</code> (scaling by <code>max(1.0, next)</code> prevents hanging!).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does the convergence check multiply <code>eps</code> by <code>max(1.0, next)</code>?</summary><p>IEEE-754 floating-point numbers have relative precision (~<code>1e-16</code>), so for very large <code>s</code>, adjacent floats can be farther apart than an unscaled absolute <code>eps</code>.</p></details>
+<details><summary>2. What conditions allow Newton&#x27;s method to converge quadratically?</summary><p>A smooth function near a <strong>simple root</strong> (<code>f&#x27;(root) != 0</code>) with a sufficiently close initial guess.</p></details></div>
+    <a class="cta" href="../../../#/algo/newtons-method" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/69/"><span class="dir-title">69. Sqrt(x)</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/newtons-method" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

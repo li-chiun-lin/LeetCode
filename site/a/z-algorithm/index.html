@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Compute in linear time how many characters starting at each index match the prefix of the entire string.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/z-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Z Algorithm — Algorithm Guide">
+<meta property="og:description" content="Compute in linear time how many characters starting at each index match the prefix of the entire string.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/z-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Z Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Compute in linear time how many characters starting at each index match the prefix of the entire string.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Z Algorithm","description":"Compute in linear time how many characters starting at each index match the prefix of the entire string.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/z-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Z Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Z Algorithm</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Compute in linear time how many characters starting at each index match the prefix of the entire string.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../knuthmorrispratt-algorithm/">Knuth–Morris–Pratt Algorithm</a><a class="badge badge-tag" href="../manacher/">Manacher</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>For every position <code>i</code> inside a string <code>s</code>, ask: <strong>&quot;How many characters starting at <code>i</code> match the very beginning (<code>prefix</code>) of <code>s</code>?&quot;</strong> That array of match lengths is called the <strong>Z-array</strong> (<code>z[i]</code>).</p>
+<p>Instead of comparing from scratch at every <code>i</code>, the <strong>Z Algorithm</strong> remembers the rightmost matched box <code>[l, r]</code> (a copy of <code>s[0 .. r - l]</code>). Whenever <code>i &lt;= r</code>, we <strong>copy a mirrored hint</strong> <code>z[i - l]</code> capped at <code>r - i + 1</code> and only compare characters past <code>r</code> — keeping total work strictly <strong><span class="math-inline">O(n)</span></strong>!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>String Matching</strong> first. To search <code>pattern</code> inside <code>text</code>, simply run the Z Algorithm on <code>pattern + sentinel + text</code> and collect every position where <code>z[i] == len(pattern)</code>!</p>
+<h2>Worked Trace</h2>
+<p>Compute <code>z</code> for <code>s = &quot;aabxaab&quot;</code>:</p>
+<ul><li><code>z[0] = 0</code> (by convention; some texts define <code>z[0] = n</code>).</li><li><code>i = 1</code>: <code>s[1]=&#x27;a&#x27; == s[0]=&#x27;a&#x27;</code>, <code>s[2]=&#x27;b&#x27; != s[1]=&#x27;a&#x27;</code> → <code>z[1] = 1</code>, box <code>[1, 1]</code>.</li><li><code>i = 2</code>: <code>&#x27;b&#x27; != &#x27;a&#x27;</code> → <code>z[2] = 0</code>.</li><li><code>i = 3</code>: <code>&#x27;x&#x27; != &#x27;a&#x27;</code> → <code>z[3] = 0</code>.</li><li><code>i = 4</code>: matches <code>s[0..2] = &quot;aab&quot;</code> → <code>z[4] = 3</code>, box <code>[4, 6]</code>.</li><li><code>i = 5</code>: inside <code>[4, 6]</code>! Mirrors <code>z[5 - 4] = z[1] = 1</code>, cap <code>6 - 5 + 1 = 2</code> → <code>z[5] = 1</code>.</li><li><code>i = 6</code>: inside <code>[4, 6]</code>! Mirrors <code>z[2] = 0</code> → <code>z[6] = 0</code>.</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    B[&quot;Rightmost Z-box [l=4, r=6] matches s[0..2]&quot;] --&gt; M[&quot;i=5 mirrors z[5-4]=z[1]=1&quot;]</code></pre></figure>
+<p>Result: <code>[0, 1, 0, 0, 3, 1, 0]</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Concatenating <code>pattern + text</code> <strong>without a unique sentinel</strong> (e.g., <code>&#x27;\0&#x27;</code> or a character guaranteed absent from both strings) allows a match to <strong>bleed across the boundary</strong>! For <code>pattern = &quot;aa&quot;</code> and <code>text = &quot;ab&quot;</code>, <code>&quot;aaab&quot;</code> gives <code>z[1] = 2 == len(pattern)</code> even though <code>&quot;aa&quot;</code> does not sit inside <code>&quot;ab&quot;</code> at all!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;std::size_t&gt; compute_z(const std::string&amp; s) {
+    std::size_t n = s.size();
+    std::vector&lt;std::size_t&gt; z(n, 0);
+    std::size_t l = 0;
+    std::size_t r = 0;
+    for (std::size_t i = 1; i &lt; n; ++i) {
+        if (i &lt;= r) {
+            z[i] = std::min(r - i + 1, z[i - l]);
+        }
+        while (i + z[i] &lt; n &amp;&amp; s[z[i]] == s[i + z[i]]) {
+            ++z[i];
+        }
+        if (i + z[i] &gt; 0 &amp;&amp; i + z[i] - 1 &gt; r) {
+            l = i;
+            r = i + z[i] - 1;
+        }
+    }
+    return z;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>n = len(s)</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>compute_z</code></td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span> output</td><td>Every character comparison inside the <code>while</code> either mismatches (once per <code>i</code>) or pushes <code>r</code> strictly right (at most <code>n</code> times total).</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Omitting <code>min(r - i + 1, z[i - l])</code> — reading past the known Z-box <code>[l, r]</code> assumes unverified characters match!</li><li>Updating <code>r = i + z[i] - 1</code> when <code>z[i] == 0</code> in C++ with unsigned <code>std::size_t</code> (underflows if <code>i == 0</code>, guarded safely here since <code>i &gt;= 1</code>).</li><li>Forgetting the sentinel character when combining <code>pattern + sentinel + text</code>.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does the inner <code>while</code> loop execute only <span class="math-inline">O(n)</span> times across all <code>i</code>?</summary><p>Whenever <code>s[z[i]] == s[i + z[i]]</code> succeeds past <code>r</code>, the right boundary <code>r</code> strictly increases. Since <code>r &lt; n</code> always, total successful extensions cannot exceed <code>n</code>.</p></details>
+<details><summary>2. How does the sentinel prevent false matches in <code>pattern + sentinel + text</code>?</summary><p>Because the sentinel never matches any character of <code>pattern</code> or <code>text</code>, <code>z[i]</code> can never cross the boundary separating the pattern copy from the text.</p></details></div>
+    <a class="cta" href="../../../#/algo/z-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (11 total · showing first 11)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/459/"><span class="dir-title">459. Repeated Substring Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/28/"><span class="dir-title">28. Find the Index of the First Occurrence in a String</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/187/"><span class="dir-title">187. Repeated DNA Sequences</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/686/"><span class="dir-title">686. Repeated String Match</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/3006/"><span class="dir-title">3006. Find Beautiful Indices in the Given Array I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/214/"><span class="dir-title">214. Shortest Palindrome</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1392/"><span class="dir-title">1392. Longest Happy Prefix</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/2223/"><span class="dir-title">2223. Sum of Scores of Built Strings</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3008/"><span class="dir-title">3008. Find Beautiful Indices in the Given Array II</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3045/"><span class="dir-title">3045. Count Prefix and Suffix Pairs II</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/z-algorithm" style="margin-top:16px">Browse all 11 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

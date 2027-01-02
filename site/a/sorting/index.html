@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Arrange elements into a predictable order so patterns, duplicates, neighbors, and searches become dramatically simpler.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/sorting/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Sorting — Algorithm Guide">
+<meta property="og:description" content="Arrange elements into a predictable order so patterns, duplicates, neighbors, and searches become dramatically simpler.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/sorting/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sorting — Algorithm Guide">
+<meta name="twitter:description" content="Arrange elements into a predictable order so patterns, duplicates, neighbors, and searches become dramatically simpler.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sorting","description":"Arrange elements into a predictable order so patterns, duplicates, neighbors, and searches become dramatically simpler.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/sorting/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Sorting, Selection \u0026 Heaps","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Sorting</span>
+  </nav>
+  <article class="card">
+    <h1>Sorting</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Sorting, Selection &amp; Heaps</span><span class="badge badge-viz">3 min read</span><span class="badge badge-tag">Also: Sort</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Arrange elements into a predictable order so patterns, duplicates, neighbors, and searches become dramatically simpler.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../bubble-sort/">Bubble Sort</a><a class="badge badge-tag" href="../bucket-sort/">Bucket Sort</a><a class="badge badge-tag" href="../counting-sort/">Counting Sort</a><a class="badge badge-tag" href="../merge-sort/">Merge Sort</a><a class="badge badge-tag" href="../quicksort/">Quicksort</a><a class="badge badge-tag" href="../radix-sort/">Radix Sort</a><a class="badge badge-tag" href="../timsort/">Timsort</a><a class="badge badge-tag" href="../tournament-sort/">Tournament Sort</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a><a class="badge badge-tag" href="../two-pointers/">Two Pointers</a><a class="badge badge-tag" href="../merge-sort/">Merge Sort</a><a class="badge badge-tag" href="../quicksort/">Quicksort</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine holding a messy handful of playing cards or organizing books on a shelf by height. Once items sit in order, tasks that felt exhausting suddenly become effortless: equal items sit side by side, extremes sit at both ends, and you can jump straight to a target with <strong>Binary Search</strong>.</p>
+<p><strong>Sorting</strong> rearranges a sequence according to a comparison rule (or numeric key) so <code>items[0] &lt;= items[1] &lt;= ... &lt;= items[n - 1]</code>. A sort is called <strong>stable</strong> when items with equal keys keep their original relative order (useful when sorting a spreadsheet first by name and then by department).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> first for indexing and swapping. <strong>Sorting</strong> applies directly to arrays and feeds into <strong>Binary Search</strong>, <strong>Two Pointers</strong>, and <strong>Greedy</strong> strategies.</p>
+<h2>Worked Trace</h2>
+<p>Sort parcel weights <code>[18, 7, 12, 5, 14]</code> using <strong>Insertion Sort</strong> (great for tiny or nearly sorted lists):</p>
+<table><thead><tr><th>Pass</th><th>Element placed (<code>key</code>)</th><th>Sorted prefix after pass</th></tr></thead><tbody>
+<tr><td>Start</td><td>—</td><td><code>[18] | 7, 12, 5, 14</code></td></tr>
+<tr><td>1</td><td><code>7</code></td><td><code>[7, 18] | 12, 5, 14</code></td></tr>
+<tr><td>2</td><td><code>12</code></td><td><code>[7, 12, 18] | 5, 14</code></td></tr>
+<tr><td>3</td><td><code>5</code></td><td><code>[5, 7, 12, 18] | 14</code></td></tr>
+<tr><td>4</td><td><code>14</code></td><td><code>[5, 7, 12, 14, 18]</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    U[&quot;[18, 7, 12, 5, 14]&quot;] --&gt; P1[&quot;[7, 18] | 12, 5, 14&quot;]
+    P1 --&gt; P2[&quot;[7, 12, 18] | 5, 14&quot;]
+    P2 --&gt; P3[&quot;[5, 7, 12, 18] | 14&quot;]
+    P3 --&gt; P4[&quot;[5, 7, 12, 14, 18]&quot;]</code></pre></figure>
+<p>For large inputs, divide-and-conquer sorts (<strong>Merge Sort</strong>, <strong>Quicksort</strong>, or Python&#x27;s <strong>Timsort</strong>) scale far better than insertion sort.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Running insertion sort on a strictly <strong>reversed</strong> array <code>[100, 99, 98, ..., 1]</code> forces every new element to shift across the entire sorted prefix, performing roughly <span class="math-inline">n(n - 1)/2 = O(n^2)</span> shifts. Meanwhile, using an <strong>unstable</strong> sort on multi-column records (like sorting orders by date and then re-sorting by status) can scramble equal-status entries out of date order.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+
+void insertion_sort(std::vector&lt;int&gt;&amp; items) {
+    for (std::size_t i = 1; i &lt; items.size(); ++i) {
+        int key = items[i];
+        std::size_t j = i;
+        while (j &gt; 0 &amp;&amp; items[j - 1] &gt; key) {
+            items[j] = items[j - 1];
+            --j;
+        }
+        items[j] = key;
+    }
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Algorithm</th><th>Best Case</th><th>Average</th><th>Worst Case</th><th>Extra Space</th><th>Stable?</th></tr></thead><tbody>
+<tr><td>Insertion Sort</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n^2)</span></td><td><span class="math-inline">O(n^2)</span></td><td><span class="math-inline">O(1)</span></td><td>Yes</td></tr>
+<tr><td>Merge Sort</td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n)</span></td><td>Yes</td></tr>
+<tr><td>Quicksort</td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n^2)</span></td><td><span class="math-inline">O(\log n)</span> avg stack</td><td>No</td></tr>
+<tr><td>Timsort (Python built-in)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n)</span></td><td>Yes</td></tr>
+</tbody></table>
+<p>Any general comparison-based sort needs <span class="math-inline">\Omega(n \log n)</span> comparisons in the worst case because there are <span class="math-inline">n!</span> possible orderings to distinguish.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Writing a custom comparator that is not transitive or returns <code>true</code> for equal items (<code>a &lt;= b</code> instead of strict weak ordering <code>a &lt; b</code> in C++ <code>std::sort</code>).</li><li>Sorting unnecessarily when a single <span class="math-inline">O(n)</span> scan or <strong>Counting Sort</strong> over a tiny key range is cleaner and faster.</li><li>Forgetting that sorting mutates the input in place unless you copy it first (and loses original element indices unless you store <code>(value, index)</code> pairs).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What does it mean for a sorting algorithm to be stable?</summary><p>Whenever two elements compare equal according to the sort key, the element that appeared earlier in the original input still appears earlier in the sorted output.</p></details>
+<details><summary>2. Why does insertion sort finish in <span class="math-inline">O(n)</span> when the input is already sorted?</summary><p>The inner <code>while</code> condition (<code>result[j - 1] &gt; key</code>) fails immediately on the first check for every item, so only <code>n - 1</code> comparisons occur and zero shifts happen.</p></details></div>
+    <a class="cta" href="../../../#/algo/sorting" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (451 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/88/"><span class="dir-title">88. Merge Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/169/"><span class="dir-title">169. Majority Element</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/217/"><span class="dir-title">217. Contains Duplicate</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/242/"><span class="dir-title">242. Valid Anagram</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/268/"><span class="dir-title">268. Missing Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/349/"><span class="dir-title">349. Intersection of Two Arrays</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/350/"><span class="dir-title">350. Intersection of Two Arrays II</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/389/"><span class="dir-title">389. Find the Difference</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/414/"><span class="dir-title">414. Third Maximum Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/455/"><span class="dir-title">455. Assign Cookies</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/506/"><span class="dir-title">506. Relative Ranks</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/561/"><span class="dir-title">561. Array Partition</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/sorting" style="margin-top:16px">Browse all 451 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

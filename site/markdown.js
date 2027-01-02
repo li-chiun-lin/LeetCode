@@ -1,8 +1,10 @@
 /**
  * Markdown, KaTeX math, section splitting, syntax highlighting, and Mermaid rendering.
+ * Note: authored problem and algorithm Markdown files are trusted repository content
+ * (static build lint rejects executable HTML, inline event handlers, and javascript: URLs).
  */
 
-import { encodePath, escapeHtml } from "./state.js?v=4bcbd31968";
+import { encodePath, escapeHtml } from "./state.js?v=02cfe96363";
 
 const PURE_IDENT_RE = /^(?:[A-Za-z][A-Za-z0-9]{1,}|[A-Za-z]{2,}(?:_[A-Za-z]{2,})+)$/;
 const SIMPLE_ACCESS_RE = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[[A-Za-z0-9_.,+\-\s]+\])+$/;
@@ -330,6 +332,42 @@ export function splitProblemSections(parsedContainer) {
     };
 }
 
+let mermaidObserverStarted = false;
+
+export async function renderMermaidInto(host, source, idPrefix = "mermaid-svg") {
+    host.dataset.mermaidSource = source;
+    host.dataset.mermaidPrefix = idPrefix;
+    const { default: mermaid } = await import(
+        "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
+    );
+    mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "default",
+    });
+    const { svg } = await mermaid.render(`${idPrefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, source);
+    if (host.isConnected) {
+        host.innerHTML = svg;
+    }
+    ensureMermaidThemeObserver();
+}
+
+function ensureMermaidThemeObserver() {
+    if (mermaidObserverStarted || typeof MutationObserver === "undefined") return;
+    mermaidObserverStarted = true;
+    const observer = new MutationObserver(() => {
+        const nodes = document.querySelectorAll("[data-mermaid-source]");
+        nodes.forEach((node) => {
+            if (!node.isConnected) return;
+            const src = node.dataset.mermaidSource;
+            const prefix = node.dataset.mermaidPrefix || "mermaid-svg";
+            if (!src) return;
+            renderMermaidInto(node, src, prefix).catch(() => {});
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+
 export async function enhanceCodeAndDiagrams(root) {
     if (!root) return;
     const mermaidNodes = [];
@@ -406,24 +444,22 @@ export async function enhanceCodeAndDiagrams(root) {
     });
 
     if (mermaidNodes.length > 0) {
-        try {
-            const { default: mermaid } = await import(
-                "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
-            );
-            mermaid.initialize({
-                startOnLoad: false,
-                theme: document.documentElement.dataset.theme === "dark" ? "dark" : "default",
-            });
-            for (let i = 0; i < mermaidNodes.length; i += 1) {
-                const { pre, source } = mermaidNodes[i];
-                const wrap = document.createElement("div");
-                wrap.className = "mermaid-wrap";
-                const { svg } = await mermaid.render(`mermaid-svg-${Date.now()}-${i}`, source);
-                wrap.innerHTML = svg;
-                pre.replaceWith(wrap);
+        for (let i = 0; i < mermaidNodes.length; i += 1) {
+            const { pre, source } = mermaidNodes[i];
+            const wrap = document.createElement("div");
+            wrap.className = "mermaid-wrap";
+            // Keep readable source intact until Mermaid succeeds; on failure, preserve fallback per diagram.
+            const fallbackPre = pre.cloneNode(true);
+            wrap.appendChild(fallbackPre);
+            // Mount wrapper with readable fallback intact before rendering so host.isConnected is true
+            // and theme changes / race guards work seamlessly.
+            pre.replaceWith(wrap);
+            try {
+                await renderMermaidInto(wrap, source, `mermaid-svg-${i}`);
+            } catch (err) {
+                delete wrap.dataset.mermaidSource;
+                console.warn(`Mermaid diagram ${i} rendering failed; preserving source fallback:`, err);
             }
-        } catch (err) {
-            console.warn("Mermaid rendering failed:", err);
         }
     }
 }

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euler&#x27;s Totient Function — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Count how many integers between 1 and n share no common factor greater than 1 with n.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/eulers-totient-function/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Euler&#x27;s Totient Function — Algorithm Guide">
+<meta property="og:description" content="Count how many integers between 1 and n share no common factor greater than 1 with n.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/eulers-totient-function/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Euler&#x27;s Totient Function — Algorithm Guide">
+<meta name="twitter:description" content="Count how many integers between 1 and n share no common factor greater than 1 with n.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Euler's Totient Function","description":"Count how many integers between 1 and n share no common factor greater than 1 with n.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/eulers-totient-function/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Euler&#x27;s Totient Function</span>
+  </nav>
+  <article class="card">
+    <h1>Euler&#x27;s Totient Function</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Count how many integers between 1 and n share no common factor greater than 1 with n.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../prime-factorization/">Prime Factorization</a><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../eulers-theorem/">Euler&#x27;s Theorem</a><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine arranging <code>12</code> seats around a circular table (<code>0</code> through <code>11</code>). Starting at seat <code>0</code>, if you jump by step size <code>k</code> repeatedly, which step sizes visit <strong>every single seat</strong> before returning to <code>0</code>? Precisely the integers <code>k</code> sharing <strong>no common factor</strong> with <code>12</code>: <code>{1, 5, 7, 11}</code> — count = <strong><code>4</code></strong>!</p>
+<p><strong>Euler&#x27;s Totient Function</strong>, written <span class="math-inline">\varphi(n)</span>, counts how many integers in <code>1..n</code> are coprime to <code>n</code> (<code>gcd(k, n) == 1</code>). By multiplying <code>(1 - 1/p)</code> for each distinct prime factor <code>p</code> of <code>n</code>, we compute it cleanly in <span class="math-inline">O(\sqrt{n})</span>:</p>
+<pre class="math-block">\varphi(n) = n \prod_{p \mid n} \left(1 - \frac{1}{p}\right).</pre>
+<h2>Before You Start</h2>
+<p>Read <strong>Prime Factorization</strong> and <strong>Greatest Common Divisor</strong> first. Pair with <strong>Euler&#x27;s Theorem</strong> for modular exponent reduction.</p>
+<h2>Worked Trace</h2>
+<p>Compute <span class="math-inline">\varphi(12)</span> (prime factors of <code>12</code> are <code>2</code> and <code>3</code>):</p>
+<ul><li>Start: <code>result = 12</code>.</li><li>Distinct prime <code>p = 2</code>: <code>result = 12 - 12/2 = 6</code> (removes multiples of <code>2</code>).</li><li>Distinct prime <code>p = 3</code>: <code>result = 6 - 6/3 = 4</code> (removes remaining multiples of <code>3</code>).</li><li>Matches <code>{1, 5, 7, 11}</code> → <strong><code>4</code></strong>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    N[&quot;result = 12&quot;] --&gt; P2[&quot;p=2: 12 - 6 = 6&quot;] --&gt; P3[&quot;p=3: 6 - 2 = 4&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Applying <code>result -= result / p</code> for <strong>repeated</strong> powers of <code>p</code> (e.g., twice for <code>2^2</code> in <code>12</code>) wrongly produces <code>12 -&gt; 6 -&gt; 3 -&gt; 2</code> instead of <strong><code>4</code></strong>! Each <strong>distinct</strong> prime factor <code>p</code> must apply only <strong>once</strong>. Also note <code>phi(1) = 1</code> (since <code>gcd(1, 1) == 1</code>).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+
+// Returns phi(n) for n &gt;= 1 (0 if n == 0).
+std::uint64_t euler_totient(std::uint64_t n) {
+    if (n == 0) {
+        return 0;
+    }
+    std::uint64_t result = n;
+    for (std::uint64_t p = 2; p &lt;= n / p; ++p) {
+        if (n % p == 0) {
+            while (n % p == 0) {
+                n /= p;
+            }
+            result -= result / p;
+        }
+    }
+    if (n &gt; 1) {
+        result -= result / n;
+    }
+    return result;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Method</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Single value <code>euler_totient(n)</code></td><td><span class="math-inline">O(\sqrt{n})</span></td><td><span class="math-inline">O(1)</span></td><td>Trial factorization extracts distinct prime factors.</td></tr>
+<tr><td>Sieve <code>phi[0..N]</code></td><td><span class="math-inline">O(N \log \log N)</span></td><td><span class="math-inline">O(N)</span></td><td>Applies <code>phi[m] -= phi[m] / p</code> across multiples of every prime <code>p</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Writing <code>result * (1 - 1 / p)</code> in floating point (inaccurate for large integers!) instead of exact integer <code>result -= result / p</code>.</li><li>Forgetting the final <code>if (n &gt; 1)</code> check for a large prime factor.</li><li>Applying the update per prime <em>exponent</em> instead of once per <em>distinct</em> prime.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why is <code>result -= result / p</code> guaranteed to be an exact integer division?</summary><p>Because <code>result</code> starts as <code>n</code> (divisible by all its distinct primes) and dividing by <code>p</code> removes only the factor <code>p</code> once, leaving all other prime factors untouched.</p></details>
+<details><summary>2. What is <code>phi(1)</code> and <code>phi(p)</code> for a prime <code>p</code>?</summary><p><code>phi(1) = 1</code>, and <code>phi(p) = p - 1</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/eulers-totient-function" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/372/"><span class="dir-title">372. Super Pow</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/eulers-totient-function" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

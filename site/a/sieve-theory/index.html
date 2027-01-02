@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sieve Theory — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/sieve-theory/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Sieve Theory — Algorithm Guide">
+<meta property="og:description" content="Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/sieve-theory/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sieve Theory — Algorithm Guide">
+<meta name="twitter:description" content="Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sieve Theory","description":"Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/sieve-theory/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Sieve Theory</span>
+  </nav>
+  <article class="card">
+    <h1>Sieve Theory</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a><a class="badge badge-tag" href="../inclusion-exclusion-principle/">Inclusion-Exclusion Principle</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine inspecting a list of integers <code>1..N</code> not by asking each number individually &quot;are you special?&quot;, but by <strong>crossing out unwanted patterns in waves</strong> — first multiples of <code>2</code>, then multiples of <code>3</code>, then multiples of <code>5</code>, and so on. Whatever survives untouched carries the property you wanted!</p>
+<p><strong>Sieve Theory</strong> is that bulk-filtering strategy over integer ranges, powering both the <strong>Prime Number Sieve</strong> and <strong>smallest-prime-factor (SPF)</strong> tables for fast arithmetic queries.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Prime Number Sieve</strong> and <strong>Inclusion-Exclusion Principle</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Build a <strong>Smallest Prime Factor (<code>spf</code>)</strong> sieve for <code>0..12</code>:</p>
+<ul><li>Initialize <code>spf[i] = i</code>.</li><li>For each <code>p &gt;= 2</code> while <code>p * p &lt;= 12</code>: if <code>spf[p] == p</code> (still prime!), stamp <code>spf[m] = p</code> on every unmarked multiple <code>m = p*p, p*p + p, ...</code>!</li></ul>
+<table><thead><tr><th><code>i</code></th><th><code>2</code></th><th><code>3</code></th><th><code>4</code></th><th><code>5</code></th><th><code>6</code></th><th><code>7</code></th><th><code>8</code></th><th><code>9</code></th><th><code>10</code></th><th><code>11</code></th><th><code>12</code></th></tr></thead><tbody>
+<tr><td><code>spf[i]</code></td><td><code>2</code></td><td><code>3</code></td><td><code>2</code></td><td><code>5</code></td><td><code>2</code></td><td><code>7</code></td><td><code>2</code></td><td><code>3</code></td><td><code>2</code></td><td><code>11</code></td><td><code>2</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    Q[&quot;Factor 12&quot;] --&gt; S1[&quot;spf[12]=2 -&gt; 6&quot;] --&gt; S2[&quot;spf[6]=2 -&gt; 3&quot;] --&gt; S3[&quot;spf[3]=3 -&gt; 1&quot;]</code></pre></figure>
+<p>Result: <code>12 = 2 × 2 × 3</code> in just <code>3</code> array lookups!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Overwriting <code>spf[m] = p</code> unconditionally (without checking <code>if spf[m] == m</code>) replaces <code>spf[6] = 2</code> with <code>spf[6] = 3</code>! Keeping the <em>first</em> prime factor guarantees <code>spf</code> stays the <strong>smallest</strong> prime factor.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+
+// Builds smallest-prime-factor table spf[0..limit].
+std::vector&lt;int&gt; build_spf_sieve(int limit) {
+    if (limit &lt; 0) {
+        return {};
+    }
+    std::vector&lt;int&gt; spf(static_cast&lt;std::size_t&gt;(limit) + 1);
+    for (int i = 0; i &lt;= limit; ++i) {
+        spf[static_cast&lt;std::size_t&gt;(i)] = i;
+    }
+    for (int p = 2; static_cast&lt;long long&gt;(p) * p &lt;= limit; ++p) {
+        if (spf[static_cast&lt;std::size_t&gt;(p)] == p) {
+            for (long long m = static_cast&lt;long long&gt;(p) * p; m &lt;= limit; m += p) {
+                if (spf[static_cast&lt;std::size_t&gt;(m)] == m) {
+                    spf[static_cast&lt;std::size_t&gt;(m)] = p;
+                }
+            }
+        }
+    }
+    return spf;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>limit = N</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Build SPF sieve</td><td><span class="math-inline">O(N \log \log N)</span></td><td><span class="math-inline">O(N)</span></td><td>Harmonic sum over primes <span class="math-inline">\sum_{p \le N} N/p = O(N \log \log N)</span>.</td></tr>
+<tr><td>Factor one query <code>x &lt;= N</code></td><td><span class="math-inline">O(\log x)</span></td><td><span class="math-inline">O(1)</span></td><td>Divides <code>x</code> by <code>spf[x]</code> until <code>x == 1</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Overflowing <code>p * p</code> in 32-bit <code>int</code> when <code>limit</code> nears <code>10^8</code> (<code>static_cast&lt;long long&gt;(p) * p</code> fixes it).</li><li>Overwriting <code>spf[m]</code> even when a smaller prime already claimed <code>m</code>.</li><li>Using a sieve when <code>N = 10^9</code> (memory limit exceeded — use segmented sieve or trial division / Miller–Rabin instead).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why can the inner marking loop start at <code>p * p</code> instead of <code>2 * p</code>?</summary><p>Every multiple <code>k * p</code> with <code>k &lt; p</code> has a prime factor strictly smaller than <code>p</code>, so an earlier pass already marked it!</p></details>
+<details><summary>2. How fast can you factor <code>100,000</code> numbers each <code>&lt;= 1,000,000</code> once <code>spf</code> is built?</summary><p>In <span class="math-inline">O(\log x)</span> per number — roughly 20 array lookups each at most!</p></details></div>
+    <a class="cta" href="../../../#/algo/sieve-theory" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (10 total · showing first 10)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1175/"><span class="dir-title">1175. Prime Arrangements</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1952/"><span class="dir-title">1952. Three Divisors</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/204/"><span class="dir-title">204. Count Primes</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1390/"><span class="dir-title">1390. Four Divisors</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2507/"><span class="dir-title">2507. Smallest Value After Replacing With Sum of Prime Factors</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2521/"><span class="dir-title">2521. Distinct Prime Factors of Product of Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2523/"><span class="dir-title">2523. Closest Prime Numbers in Range</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3044/"><span class="dir-title">3044. Most Frequent Prime</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1994/"><span class="dir-title">1994. The Number of Good Subsets</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2867/"><span class="dir-title">2867. Count Valid Paths in a Tree</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/sieve-theory" style="margin-top:16px">Browse all 10 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

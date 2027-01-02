@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depth-First Search — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/depth-first-search/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Depth-First Search — Algorithm Guide">
+<meta property="og:description" content="Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/depth-first-search/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Depth-First Search — Algorithm Guide">
+<meta name="twitter:description" content="Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Depth-First Search","description":"Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/depth-first-search/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Search, Backtracking \u0026 Recursion","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Depth-First Search</span>
+  </nav>
+  <article class="card">
+    <h1>Depth-First Search</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../backtracking/">Backtracking</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../tree/">Tree</a><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../stack/">Stack</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../breadth-first-search/">Breadth-First Search</a><a class="badge badge-tag" href="../backtracking/">Backtracking</a><a class="badge badge-tag" href="../topological-sort/">Topological Sort</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine exploring a hedge maze by always taking the first unvisited corridor straight ahead until you hit a dead end, stepping back only to the most recent fork with an untried passage, and repeating.</p>
+<p><strong>Depth-First Search (DFS)</strong> plunges deeply along one branch before backtracking to explore sibling branches. It can be written cleanly using <strong>Recursion</strong> (which borrows the call stack) or iteratively using an explicit <strong>Stack</strong>.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Recursion</strong> and <strong>Stack</strong> first. DFS applies directly to <strong>Tree</strong>, <strong>Graph Theory</strong>, and <strong>Matrix</strong> grids.</p>
+<h2>Worked Trace</h2>
+<p>Run DFS starting at <code>A</code> on this small tree (visiting left-to-right neighbors):</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    A[&quot;1: A&quot;] --&gt; B[&quot;2: B&quot;]
+    A --&gt; E[&quot;5: E&quot;]
+    B --&gt; C[&quot;3: C&quot;]
+    B --&gt; D[&quot;4: D&quot;]</code></pre></figure>
+<p>Order of discovery: <strong><code>A → B → C → D → E</code></strong>. Notice how DFS finishes the entire left subtree (<code>B, C, D</code>) completely before even touching <code>E</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two traps break a naive DFS:</p>
+<ol><li><strong>Cycles in a graph:</strong> without tracking a <code>visited</code> set, DFS loops around a triangle <code>A -&gt; B -&gt; C -&gt; A</code> forever until the stack overflows.</li><li><strong>Shortest path in unweighted graphs:</strong> if <code>Goal</code> sits 1 hop from <code>Start</code> via the <em>second</em> branch while the <em>first</em> branch wanders 500 hops before reaching <code>Goal</code>, DFS reports the 500-hop route first. Use <strong>Breadth-First Search</strong> whenever minimum step count matters!</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;unordered_map&gt;
+#include &lt;unordered_set&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;int&gt; dfs_iterative(
+    const std::unordered_map&lt;int, std::vector&lt;int&gt;&gt;&amp; adj,
+    int start
+) {
+    std::vector&lt;int&gt; order;
+    std::unordered_set&lt;int&gt; visited;
+    std::vector&lt;int&gt; stack{start};
+
+    while (!stack.empty()) {
+        int node = stack.back();
+        stack.pop_back();
+        if (!visited.insert(node).second) {
+            continue;
+        }
+        order.push_back(node);
+        auto it = adj.find(node);
+        if (it != adj.end()) {
+            // Push in reverse so first neighbor is popped first
+            for (auto rit = it-&gt;second.rbegin(); rit != it-&gt;second.rend(); ++rit) {
+                if (!visited.count(*rit)) {
+                    stack.push_back(*rit);
+                }
+            }
+        }
+    }
+    return order;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Structure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Graph (<span class="math-inline">V</span> vertices, <span class="math-inline">E</span> edges)</td><td><span class="math-inline">O(V + E)</span></td><td><span class="math-inline">O(V + E)</span> worst case</td><td>Marks visited on pop, so dense graphs may push duplicate references onto the stack before popping them.</td></tr>
+<tr><td>Tree (<span class="math-inline">n</span> nodes, height <span class="math-inline">h</span>)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(h)</span> recursive (<span class="math-inline">O(n)</span> worst case)</td><td>No <code>visited</code> set needed when descending strictly parent-to-child.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Forgetting <code>visited</code> on general graphs (or forgetting to handle disconnected graphs with an outer loop over all vertices).</li><li>Hitting recursion-depth limits on deep graphs or long chains (switch to the iterative explicit stack above).</li><li>Using DFS when you actually need the shortest path by hop count (<strong>Breadth-First Search</strong>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does <code>dfs_iterative</code> iterate neighbors in <code>reversed(...)</code> order?</summary><p>Because a stack is LIFO: pushing the first neighbor last puts it on top so it gets popped and explored first, matching natural recursive left-to-right order.</p></details>
+<details><summary>2. Does checking <code>visited</code> on pop (instead of only on push) still prevent infinite loops?</summary><p>Yes — each node is processed and expanded at most once, though duplicate unvisited entries can accumulate on the stack (<span class="math-inline">O(V + E)</span> worst-case stack memory rather than <span class="math-inline">O(V)</span>).</p></details></div>
+    <a class="cta" href="../../../#/algo/depth-first-search" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (261 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/94/"><span class="dir-title">94. Binary Tree Inorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/100/"><span class="dir-title">100. Same Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/101/"><span class="dir-title">101. Symmetric Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/104/"><span class="dir-title">104. Maximum Depth of Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/110/"><span class="dir-title">110. Balanced Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/111/"><span class="dir-title">111. Minimum Depth of Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/112/"><span class="dir-title">112. Path Sum</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/144/"><span class="dir-title">144. Binary Tree Preorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/145/"><span class="dir-title">145. Binary Tree Postorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/226/"><span class="dir-title">226. Invert Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/235/"><span class="dir-title">235. Lowest Common Ancestor of a Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/257/"><span class="dir-title">257. Binary Tree Paths</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/depth-first-search" style="margin-top:16px">Browse all 261 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

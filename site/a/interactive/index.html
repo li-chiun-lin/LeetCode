@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/interactive/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Interactive — Algorithm Guide">
+<meta property="og:description" content="Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/interactive/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Interactive — Algorithm Guide">
+<meta name="twitter:description" content="Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Interactive","description":"Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/interactive/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Interactive</span>
+  </nav>
+  <article class="card">
+    <h1>Interactive</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../randomized/">Randomized</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine playing &quot;higher or lower&quot; against a referee who holds a secret integer in <code>[1, 100]</code>. You do not receive the whole input up front — instead you ask a question (<code>guess(x)</code>), receive feedback (<code>&quot;too low&quot;</code>, <code>&quot;too high&quot;</code>, <code>&quot;correct&quot;</code>), and choose your next query based on the answer!</p>
+<p><strong>Interactive</strong> strategies optimize <strong>how few queries</strong> you need to pin down hidden information. The classic mental model is <strong>information theory</strong>: each yes/no answer reveals at most <code>1</code> bit, so distinguishing <code>N</code> possibilities always needs at least <span class="math-inline">\lceil \log_2 N \rceil</span> yes/no queries — which <strong>Binary Search</strong> achieves!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Binary Search</strong> first (querying the midpoint splits the remaining candidate range in half every turn!).</p>
+<h2>Worked Trace</h2>
+<p>Locate secret <code>x = 63</code> in <code>[1, 100]</code> using at most <code>7</code> queries (<span class="math-inline">\lceil \log_2 100 \rceil = 7</span>):</p>
+<table><thead><tr><th>Query</th><th><code>[lo, hi]</code></th><th><code>mid</code></th><th>Oracle reply</th><th>Next range</th></tr></thead><tbody>
+<tr><td>1</td><td><code>[1, 100]</code></td><td><code>50</code></td><td><code>too low</code></td><td><code>[51, 100]</code></td></tr>
+<tr><td>2</td><td><code>[51, 100]</code></td><td><code>75</code></td><td><code>too high</code></td><td><code>[51, 74]</code></td></tr>
+<tr><td>3</td><td><code>[51, 74]</code></td><td><code>62</code></td><td><code>too low</code></td><td><code>[63, 74]</code></td></tr>
+<tr><td>4</td><td><code>[63, 74]</code></td><td><code>68</code></td><td><code>too high</code></td><td><code>[63, 67]</code></td></tr>
+<tr><td>5</td><td><code>[63, 67]</code></td><td><code>65</code></td><td><code>too high</code></td><td><code>[63, 64]</code></td></tr>
+<tr><td>6</td><td><code>[63, 64]</code></td><td><code>63</code></td><td><strong><code>correct!</code></strong></td><td>Done in <code>6</code> queries!</td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    Q[&quot;Choose mid query&quot;] --&gt; O[&quot;Oracle replies: -1 / 0 / +1&quot;] --&gt; S[&quot;Halve [lo, hi]&quot;] --&gt; Q</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Asking queries linearly (<code>1, 2, 3, ...</code>) uses up to <strong><code>N</code> queries</strong> instead of <strong><code>log2(N)</code></strong> — failing query budgets on <code>N = 10^9</code> (<code>10^9</code> vs <code>30</code> queries!). In real interactive protocols over stdio, forgetting to <strong>flush stdout</strong> after every query deadlocks both sides waiting for each other forever.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;functional&gt;
+#include &lt;optional&gt;
+
+// Oracle returns -1 if guess &lt; secret, +1 if guess &gt; secret, 0 if equal.
+std::optional&lt;long long&gt; find_secret(
+    long long lo,
+    long long hi,
+    const std::function&lt;int(long long)&gt;&amp; ask
+) {
+    while (lo &lt;= hi) {
+        long long mid = lo + (hi - lo) / 2;
+        int reply = ask(mid);
+        if (reply == 0) {
+            return mid;
+        }
+        if (reply &lt; 0) {
+            lo = mid + 1;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    return std::nullopt;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Strategy (<code>N = hi - lo + 1</code>)</th><th>Worst-Case Queries</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Linear scan</td><td><span class="math-inline">N</span></td><td><span class="math-inline">O(1)</span></td><td>Rules out only <code>1</code> value per query.</td></tr>
+<tr><td>Midpoint binary query</td><td><span class="math-inline">\lceil \log_2(N + 1) \rceil</span></td><td><span class="math-inline">O(1)</span></td><td>Cuts candidate range roughly in half every turn.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Forgetting to flush output buffers (<code>std::flush</code> / <code>flush=True</code>) when talking to an external interactive process.</li><li>Ignoring the possibility of an inconsistent oracle (returning <code>std::nullopt</code> / <code>None</code> cleanly once <code>lo &gt; hi</code>).</li><li>Writing <code>(lo + hi) / 2</code> in C++ when <code>lo</code> and <code>hi</code> are large.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. At most how many yes/no comparison queries find any secret integer in <code>[1, 1,000,000]</code>?</summary><p><code>20</code> queries, because <span class="math-inline">2^{20} = 1{,}048{,}576 \ge 1{,}000{,}000</span>.</p></details>
+<details><summary>2. Why can interactive stdio programs hang even when the algorithm logic is right?</summary><p>Buffered stdout holds the query in memory instead of sending it to the oracle, so both processes wait indefinitely for input.</p></details></div>
+    <a class="cta" href="../../../#/algo/interactive" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/278/"><span class="dir-title">278. First Bad Version</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/374/"><span class="dir-title">374. Guess Number Higher or Lower</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1237/"><span class="dir-title">1237. Find Positive Integer Solution for a Given Equation</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/843/"><span class="dir-title">843. Guess the Word</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1095/"><span class="dir-title">1095. Find in Mountain Array</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/interactive" style="margin-top:16px">Browse all 5 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

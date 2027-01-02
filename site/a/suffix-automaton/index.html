@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suffix Automaton — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="The smallest deterministic finite automaton accepting every suffix of a string, encoding all distinct substrings in linear size.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/suffix-automaton/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Suffix Automaton — Algorithm Guide">
+<meta property="og:description" content="The smallest deterministic finite automaton accepting every suffix of a string, encoding all distinct substrings in linear size.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/suffix-automaton/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Suffix Automaton — Algorithm Guide">
+<meta name="twitter:description" content="The smallest deterministic finite automaton accepting every suffix of a string, encoding all distinct substrings in linear size.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Suffix Automaton","description":"The smallest deterministic finite automaton accepting every suffix of a string, encoding all distinct substrings in linear size.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/suffix-automaton/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Suffix Automaton</span>
+  </nav>
+  <article class="card">
+    <h1>Suffix Automaton</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">The smallest deterministic finite automaton accepting every suffix of a string, encoding all distinct substrings in linear size.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string/">String</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../directed-acyclic-graph/">Directed Acyclic Graph</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../suffix-array/">Suffix Array</a><a class="badge badge-tag" href="../suffix-tree/">Suffix Tree</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A string of length <code>n</code> can have up to <span class="math-inline">n(n + 1)/2</span> distinct substrings — too many to store one by one! A <strong>Suffix Automaton (SAM)</strong> is the <strong>smallest deterministic finite automaton (DFA)</strong> that accepts every <strong>suffix</strong> of a string <code>s</code> (and therefore every <strong>substring</strong> corresponds to a path from the start state!).</p>
+<p>Remarkably, it always has at most <strong><code>2n - 1</code> states</strong> and <strong><code>3n - 4</code> transitions</strong> (for <code>n &gt;= 2</code>), built online character by character in <strong><span class="math-inline">O(n)</span></strong> time!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>String</strong> and <strong>Directed Acyclic Graph</strong> first (transitions form a DAG; <strong>suffix links</strong> point to the state of the longest strictly shorter suffix belonging to a different ending-position class).</p>
+<h2>Worked Trace</h2>
+<p>Build a SAM incrementally for <code>&quot;abb&quot;</code>:</p>
+<ul><li>Start: state <code>0</code> (<code>len = 0, link = -1</code>).</li><li>Add <code>&#x27;a&#x27;</code>: state <code>1</code> (<code>len = 1, link = 0</code>), transition <code>0 -a-&gt; 1</code>.</li><li>Add <code>&#x27;b&#x27;</code>: state <code>2</code> (<code>len = 2, link = 0</code>), transitions <code>0 -b-&gt; 2</code>, <code>1 -b-&gt; 2</code>.</li><li>Add <code>&#x27;b&#x27;</code>: state <code>3</code> (<code>len = 3</code>). Following suffix links from <code>2 -&gt; 0</code> reaches state <code>0</code>, which already has transition <code>0 -b-&gt; 2</code> with <code>len[2] = 2 != len[0] + 1 = 1</code>! <strong>Clone</strong> state <code>2</code> into <code>4</code> (<code>len = 1, link = 0</code>, copying <code>2</code>&#x27;s transitions), redirect <code>link[2] = 4</code>, <code>link[3] = 4</code>, and update <code>0 -b-&gt; 4</code>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S0[&quot;0 (len 0)&quot;] --&gt;|a| S1[&quot;1 (len 1)&quot;]
+    S0 --&gt;|b| S4[&quot;4 (len 1, clone)&quot;]
+    S1 --&gt;|b| S2[&quot;2 (len 2)&quot;]
+    S4 --&gt;|b| S3[&quot;3 (len 3)&quot;]
+    S2 --&gt;|b| S3</code></pre></figure>
+<p>Count distinct non-empty substrings directly from <code>sum(len[u] - len[link[u]])</code>: <code>(1-0) + (2-1) + (3-1) + (1-0) = 5</code> (<code>&quot;a&quot;, &quot;b&quot;, &quot;ab&quot;, &quot;bb&quot;, &quot;abb&quot;</code>)!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Updating <code>p -c-&gt; q</code> <strong>without cloning</strong> when <code>len[q] &gt; len[p] + 1</code> merges unrelated longer substrings into the wrong equivalence class, overcounting or corrupting substring transitions! Whenever <code>len[p] + 1 != len[q]</code>, cloning <code>q</code> is mandatory.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class SuffixAutomaton {
+    struct State {
+        std::size_t len = 0;
+        int link = -1;
+        std::map&lt;char, int&gt; next;
+    };
+    std::vector&lt;State&gt; st_;
+    int last_ = 0;
+
+public:
+    SuffixAutomaton() {
+        st_.push_back(State{0, -1, {}});
+    }
+
+    void extend(char ch) {
+        int cur = static_cast&lt;int&gt;(st_.size());
+        st_.push_back(State{st_[last_].len + 1, 0, {}});
+        int p = last_;
+        while (p != -1 &amp;&amp; !st_[p].next.count(ch)) {
+            st_[p].next[ch] = cur;
+            p = st_[p].link;
+        }
+        if (p == -1) {
+            st_[cur].link = 0;
+        } else {
+            int q = st_[p].next[ch];
+            if (st_[p].len + 1 == st_[q].len) {
+                st_[cur].link = q;
+            } else {
+                int clone = static_cast&lt;int&gt;(st_.size());
+                st_.push_back(State{st_[p].len + 1, st_[q].link, st_[q].next});
+                while (p != -1 &amp;&amp; st_[p].next[ch] == q) {
+                    st_[p].next[ch] = clone;
+                    p = st_[p].link;
+                }
+                st_[q].link = clone;
+                st_[cur].link = clone;
+            }
+        }
+        last_ = cur;
+    }
+
+    long long count_distinct_substrings() const {
+        long long total = 0;
+        for (std::size_t i = 1; i &lt; st_.size(); ++i) {
+            total += static_cast&lt;long long&gt;(st_[i].len - st_[st_[i].link].len);
+        }
+        return total;
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure (<code>n = len(s)</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Build SAM (dict/map transitions)</td><td><span class="math-inline">O(n \log \lvert\Sigma\rvert)</span> (<span class="math-inline">O(n)</span> fixed array)</td><td><span class="math-inline">O(n)</span> states</td><td>At most <code>2n - 1</code> states and <code>3n - 4</code> edges.</td></tr>
+<tr><td>Count distinct substrings</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Sums <code>len[i] - len[link[i]]</code> across states.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Assigning a reference/pointer to <code>q</code>&#x27;s transition map instead of cloning it when splitting a state (sharing transitions corrupts both states!).</li><li>Skipping the <code>clone</code> branch when <code>len[p] + 1 != len[q]</code>.</li><li>Treating suffix-link jumps as regular forward character transitions.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does <code>count_distinct_substrings</code> sum <code>len[i] - len[link[i]]</code>?</summary><p>Each non-root state <code>i</code> owns a contiguous range of substring lengths <code>(len[link[i]], len[i]]</code> sharing the same ending-position set, and those sets partition all distinct non-empty substrings cleanly!</p></details>
+<details><summary>2. What is the maximum number of states in a SAM for a string of length <code>n &gt;= 2</code>?</summary><p>At most <code>2n - 1</code> states — linear, even though there are quadratically many substrings.</p></details></div>
+    <a class="cta" href="../../../#/algo/suffix-automaton" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1316/"><span class="dir-title">1316. Distinct Echo Substrings</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1923/"><span class="dir-title">1923. Longest Common Subpath</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/suffix-automaton" style="margin-top:16px">Browse all 3 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

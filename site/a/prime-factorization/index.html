@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prime Factorization — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Decompose any positive integer greater than 1 into its unique product of prime numbers.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/prime-factorization/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Prime Factorization — Algorithm Guide">
+<meta property="og:description" content="Decompose any positive integer greater than 1 into its unique product of prime numbers.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/prime-factorization/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prime Factorization — Algorithm Guide">
+<meta name="twitter:description" content="Decompose any positive integer greater than 1 into its unique product of prime numbers.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prime Factorization","description":"Decompose any positive integer greater than 1 into its unique product of prime numbers.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/prime-factorization/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Prime Factorization</span>
+  </nav>
+  <article class="card">
+    <h1>Prime Factorization</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Decompose any positive integer greater than 1 into its unique product of prime numbers.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../primality-test/">Primality Test</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a><a class="badge badge-tag" href="../eulers-totient-function/">Euler&#x27;s Totient Function</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of primes as the <strong>atoms</strong> of whole numbers. Every integer greater than <code>1</code> breaks down uniquely into a product of prime factors — like <code>84 = 2² × 3 × 7</code>. That guarantee is the <strong>Fundamental Theorem of Arithmetic</strong>.</p>
+<p>To factor <code>n</code>, divide out factor <code>2</code> completely, then divide out odd candidates <code>d = 3, 5, 7, ...</code> up to <code>d &lt;= n / d</code>. Once the loop ends, if anything <strong><code>&gt; 1</code></strong> remains in <code>n</code>, that leftover <strong>must</strong> itself be prime!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Primality Test</strong> and <strong>Number Theory</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Factor <code>n = 84</code>:</p>
+<table><thead><tr><th>Step</th><th>Candidate <code>d</code></th><th>Action</th><th>Remaining <code>n</code></th><th>Collected factors</th></tr></thead><tbody>
+<tr><td>1</td><td><code>2</code></td><td>Divides twice (<code>84 -&gt; 42 -&gt; 21</code>)</td><td><code>21</code></td><td><code>[(2, 2)]</code></td></tr>
+<tr><td>2</td><td><code>3</code></td><td>Divides once (<code>21 -&gt; 7</code>)</td><td><code>7</code></td><td><code>[(2, 2), (3, 1)]</code></td></tr>
+<tr><td>3</td><td><code>5</code></td><td><code>5 &gt; 7 / 5</code> → stop loop</td><td><code>7</code></td><td><code>[(2, 2), (3, 1)]</code></td></tr>
+<tr><td>Tail</td><td>—</td><td>Leftover <code>7 &gt; 1</code> is prime!</td><td><code>1</code></td><td><code>[(2, 2), (3, 1), (7, 1)]</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    N84[&quot;84&quot;] --&gt; F2[&quot;2&quot;]
+    N84 --&gt; N42[&quot;42&quot;]
+    N42 --&gt; F2b[&quot;2&quot;]
+    N42 --&gt; N21[&quot;21&quot;]
+    N21 --&gt; F3[&quot;3&quot;]
+    N21 --&gt; F7[&quot;7 (prime tail)&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Forgetting the final <strong><code>if n &gt; 1:</code></strong> check drops the largest prime factor whenever it exceeds <span class="math-inline">\sqrt{n_{\text{original}}}</span>! Factoring <code>n = 14</code> divides out <code>2</code>, leaving <code>n = 7</code>. Then <code>d = 3</code> gives <code>3 &gt; 7 / 3</code>, the loop exits, and forgetting <code>if n &gt; 1</code> wrongly returns just <code>[(2, 1)]</code> instead of <code>[(2, 1), (7, 1)]</code>!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// Returns (prime, exponent) pairs for n &gt;= 2 in ascending prime order.
+std::vector&lt;std::pair&lt;std::uint64_t, int&gt;&gt; prime_factorize(std::uint64_t n) {
+    std::vector&lt;std::pair&lt;std::uint64_t, int&gt;&gt; factors;
+    if (n &lt; 2) {
+        return factors;
+    }
+    int exp2 = 0;
+    while ((n &amp; 1ULL) == 0) {
+        n &gt;&gt;= 1;
+        ++exp2;
+    }
+    if (exp2 &gt; 0) {
+        factors.push_back({2, exp2});
+    }
+    for (std::uint64_t d = 3; d &lt;= n / d; d += 2) {
+        if (n % d == 0) {
+            int exp = 0;
+            while (n % d == 0) {
+                n /= d;
+                ++exp;
+            }
+            factors.push_back({d, exp});
+        }
+    }
+    if (n &gt; 1) {
+        factors.push_back({n, 1});
+    }
+    return factors;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Trial-division factorization</td><td><span class="math-inline">O(\sqrt{n})</span> worst case</td><td><span class="math-inline">O(\log n)</span> output</td><td>Shrinking <code>n</code> speeds up composite inputs immediately; primes still scan to <span class="math-inline">\sqrt{n}</span>.</td></tr>
+</tbody></table>
+<p>If factoring many integers <code>&lt;= N</code> (say <code>N = 10^6</code>), precompute a <strong>smallest prime factor (SPF)</strong> sieve once in <span class="math-inline">O(N \log \log N)</span>, then factor each query in <span class="math-inline">O(\log n)</span>!</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Forgetting <code>if n &gt; 1: factors.append((n, 1))</code> after the loop.</li><li>Checking divisibility with <code>if</code> instead of <code>while</code> (misses repeated prime powers like <code>2^3</code>).</li><li>Passing <code>n &lt;= 1</code> without returning an empty factor list.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why can a leftover <code>n &gt; 1</code> after the loop never be composite?</summary><p>Any composite number has at least one prime factor <code>&lt;= sqrt(n)</code>, which the loop would already have divided out before exiting.</p></details>
+<details><summary>2. How many prime factors (with multiplicity) can <code>n</code> have at most?</summary><p>At most <span class="math-inline">\lfloor \log_2 n \rfloor</span>, because the smallest prime is <code>2</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/prime-factorization" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (12 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1952/"><span class="dir-title">1952. Three Divisors</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1362/"><span class="dir-title">1362. Closest Divisors</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1390/"><span class="dir-title">1390. Four Divisors</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1492/"><span class="dir-title">1492. The kth Factor of n</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2507/"><span class="dir-title">2507. Smallest Value After Replacing With Sum of Prime Factors</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2521/"><span class="dir-title">2521. Distinct Prime Factors of Product of Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/952/"><span class="dir-title">952. Largest Component Size by Common Factor</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1735/"><span class="dir-title">1735. Count Ways to Make Array With Product</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1998/"><span class="dir-title">1998. GCD Sort of an Array</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2338/"><span class="dir-title">2338. Count the Number of Ideal Arrays</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2584/"><span class="dir-title">2584. Split the Array to Make Coprime Products</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2709/"><span class="dir-title">2709. Greatest Common Divisor Traversal</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/prime-factorization" style="margin-top:16px">Browse all 12 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

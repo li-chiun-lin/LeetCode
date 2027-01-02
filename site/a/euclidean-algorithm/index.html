@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euclidean Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Repeatedly replace (a, b) with (b, a mod b) until the remainder hits zero to find the greatest common divisor in logarithmic steps.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/euclidean-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Euclidean Algorithm — Algorithm Guide">
+<meta property="og:description" content="Repeatedly replace (a, b) with (b, a mod b) until the remainder hits zero to find the greatest common divisor in logarithmic steps.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/euclidean-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Euclidean Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Repeatedly replace (a, b) with (b, a mod b) until the remainder hits zero to find the greatest common divisor in logarithmic steps.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Euclidean Algorithm","description":"Repeatedly replace (a, b) with (b, a mod b) until the remainder hits zero to find the greatest common divisor in logarithmic steps.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/euclidean-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Euclidean Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Euclidean Algorithm</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Repeatedly replace (a, b) with (b, a mod b) until the remainder hits zero to find the greatest common divisor in logarithmic steps.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../extended-euclidean-algorithm/">Extended Euclidean Algorithm</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../extended-euclidean-algorithm/">Extended Euclidean Algorithm</a><a class="badge badge-tag" href="../bezouts-lemma/">Bézout&#x27;s Lemma</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine tiling a <code>21 × 15</code> rectangle using the <strong>largest possible identical square tiles</strong>. First you fit one <code>15 × 15</code> square, leaving a <code>15 × 6</code> strip. Next you fit two <code>6 × 6</code> squares, leaving a <code>6 × 3</code> strip. Finally, two <code>3 × 3</code> squares fill it perfectly — so <code>3</code> is the greatest common divisor!</p>
+<p>The <strong>Euclidean Algorithm</strong> computes <span class="math-inline">\gcd(a, b)</span> using one timeless identity:</p>
+<pre class="math-block">\gcd(a, b) = \gcd(b, a \bmod b), \qquad \gcd(a, 0) = |a|.</pre>
+<h2>Before You Start</h2>
+<p>Read <strong>Greatest Common Divisor</strong> first. Its extension (<strong>Extended Euclidean Algorithm</strong>) traces these exact same remainders backward to solve linear equations and modular inverses!</p>
+<h2>Worked Trace</h2>
+<p>Compute <code>gcd(252, 105)</code>:</p>
+<table><thead><tr><th>Step</th><th><code>a</code></th><th><code>b</code></th><th><code>a % b</code></th></tr></thead><tbody>
+<tr><td>1</td><td><code>252</code></td><td><code>105</code></td><td><code>42</code></td></tr>
+<tr><td>2</td><td><code>105</code></td><td><code>42</code></td><td><code>21</code></td></tr>
+<tr><td>3</td><td><code>42</code></td><td><code>21</code></td><td><code>0</code></td></tr>
+<tr><td>Done</td><td><strong><code>21</code></strong></td><td><code>0</code></td><td>—</td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S1[&quot;(252, 105)&quot;] --&gt; S2[&quot;(105, 42)&quot;] --&gt; S3[&quot;(42, 21)&quot;] --&gt; S4[&quot;(21, 0) -&gt; 21&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Using <strong>repeated subtraction</strong> (<code>a = a - b</code>) instead of modulo (<code>a % b</code>) produces the same answer, yet slows to <strong><span class="math-inline">O(\max(a, b))</span></strong> on skewed pairs like <code>(10^9, 1)</code> — taking a billion steps instead of <strong>one</strong> modulo step!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">// Iterative Euclidean algorithm for non-negative gcd(|a|, |b|).
+unsigned long long euclidean_gcd(long long a, long long b) {
+    unsigned long long x = a &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(a) : static_cast&lt;unsigned long long&gt;(a);
+    unsigned long long y = b &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(b) : static_cast&lt;unsigned long long&gt;(b);
+    while (y != 0) {
+        unsigned long long rem = x % y;
+        x = y;
+        y = rem;
+    }
+    return x;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Iterative modulo form</td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Every two iterations reduce the smaller operand by more than half (worst case: consecutive Fibonacci numbers!).</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Checking <code>a &lt; b</code> unnecessarily (if <code>a &lt; b</code>, the very first step computes <code>a % b == a</code>, swapping them automatically!).</li><li>Using repeated subtraction on huge unbalanced inputs.</li><li>Forgetting <code>abs</code> on negative integers.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What happens on the very first iteration of <code>euclidean_gcd(15, 21)</code> when <code>x &lt; y</code>?</summary><p><code>15 % 21 == 15</code>, so <code>(x, y)</code> becomes <code>(21, 15)</code> automatically — no manual swap needed.</p></details>
+<details><summary>2. Which input pairs trigger the maximum number of iterations for a fixed magnitude?</summary><p>Consecutive <strong>Fibonacci numbers</strong> (e.g., <code>(89, 55)</code>), because every remainder step makes the smallest possible shrinkage.</p></details></div>
+    <a class="cta" href="../../../#/algo/euclidean-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (22 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/914/"><span class="dir-title">914. X of a Kind in a Deck of Cards</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1071/"><span class="dir-title">1071. Greatest Common Divisor of Strings</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1979/"><span class="dir-title">1979. Find Greatest Common Divisor of Array</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2427/"><span class="dir-title">2427. Number of Common Factors</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/365/"><span class="dir-title">365. Water and Jug Problem</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/592/"><span class="dir-title">592. Fraction Addition and Subtraction</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1201/"><span class="dir-title">1201. Ugly Number III</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1447/"><span class="dir-title">1447. Simplified Fractions</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2521/"><span class="dir-title">2521. Distinct Prime Factors of Product of Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2654/"><span class="dir-title">2654. Minimum Number of Operations to Make All Array Elements Equal to 1</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/149/"><span class="dir-title">149. Max Points on a Line</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/780/"><span class="dir-title">780. Reaching Points</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/euclidean-algorithm" style="margin-top:16px">Browse all 22 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

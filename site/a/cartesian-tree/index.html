@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartesian Tree — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A binary tree built from a sequence whose inorder matches the array order while node values satisfy the heap property.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/cartesian-tree/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Cartesian Tree — Algorithm Guide">
+<meta property="og:description" content="A binary tree built from a sequence whose inorder matches the array order while node values satisfy the heap property.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/cartesian-tree/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cartesian Tree — Algorithm Guide">
+<meta name="twitter:description" content="A binary tree built from a sequence whose inorder matches the array order while node values satisfy the heap property.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cartesian Tree","description":"A binary tree built from a sequence whose inorder matches the array order while node values satisfy the heap property.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/cartesian-tree/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Trees \u0026 Range Queries","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Cartesian Tree</span>
+  </nav>
+  <article class="card">
+    <h1>Cartesian Tree</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A binary tree built from a sequence whose inorder matches the array order while node values satisfy the heap property.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../binary-tree/">Binary Tree</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-tree/">Binary Tree</a><a class="badge badge-tag" href="../heap-priority-queue/">Heap (Priority Queue)</a><a class="badge badge-tag" href="../monotonic-stack/">Monotonic Stack</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../treap/">Treap</a><a class="badge badge-tag" href="../range-minimum-maximum-query/">Range Minimum/Maximum Query</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A row of stalls lists prices. Choose the cheapest stall as root, then do the same on each side. A Cartesian tree keeps stalls in street order while giving cheaper stalls priority.</p>
+<h2>Before You Start</h2>
+<p>Review binary trees, heaps and monotonic stacks. Inorder traversal visits left subtree, node, then right subtree. A min-heap requires each parent to cost at most as much as its children. A monotonic stack keeps indices in nondecreasing price order.</p>
+<h2>Worked Trace</h2>
+<p>Prices [5, 2, 6, 3] start with index 0 on the stack. Index 1 pops 0 and takes it as a left child. Index 2 becomes the right child of 1. Index 3 pops 2, puts 2 on its left and replaces the right child of 1. The final stack [1, 3] traces the right edge of the tree. Parent indices are [1, −1, 3, 1].</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    A[&quot;1 • price 2&quot;] --&gt;|left| B[&quot;0 • price 5&quot;]
+    A --&gt;|right| C[&quot;3 • price 3&quot;]
+    C --&gt;|left| D[&quot;2 • price 6&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Heap order alone permits swapping the root’s children. That would put index 3 before index 1 in an inorder walk, losing the street order.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+#include &lt;climits&gt;
+
+std::vector&lt;int&gt; parents(const std::vector&lt;int&gt;&amp; a) {
+    if (a.size() &gt; INT_MAX) throw std::length_error(&quot;index&quot;);
+    std::vector&lt;int&gt; p(a.size(), -1), stack;
+    for (int i = 0; i &lt; int(a.size()); ++i) {
+        int last = -1;
+        while (!stack.empty() &amp;&amp; a[stack.back()] &gt; a[i]) {
+            last = stack.back();
+            stack.pop_back();
+        }
+        if (!stack.empty()) p[i] = stack.back();
+        if (last != -1) p[last] = i;
+        stack.push_back(i);
+    }
+    return p;
+}
+
+int main() {
+    for (int p : parents({5,2,6,3})) std::cout &lt;&lt; p &lt;&lt; &quot; &quot;;
+    std::cout &lt;&lt; &#x27;\n&#x27;;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>Build n nodes</td><td>O(n)</td><td>O(n)</td></tr>
+</tbody></table>
+<p>Each index enters once and leaves at most once. The result and stack each need at most n entries. Empty input returns an empty array.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Reparent only the last popped node. Earlier pops already belong inside its subtree.</li><li>Strict comparison keeps the earlier equal minimum above the later one.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Which index is the root?</summary><p>Index 1, the only entry with parent −1.</p></details>
+<details><summary>What shape do increasing prices give?</summary><p>A chain of right children because nothing is popped.</p></details></div>
+    <a class="cta" href="../../../#/algo/cartesian-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (4 total · showing first 4)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/654/"><span class="dir-title">654. Maximum Binary Tree</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1130/"><span class="dir-title">1130. Minimum Cost Tree From Leaf Values</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1856/"><span class="dir-title">1856. Maximum Subarray Min-Product</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1793/"><span class="dir-title">1793. Maximum Score of a Good Subarray</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/cartesian-tree" style="margin-top:16px">Browse all 4 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

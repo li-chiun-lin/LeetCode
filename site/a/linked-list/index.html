@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linked List — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A chain of separate nodes where each node stores a value and a link to the next node, allowing fast rewiring without shifting neighbors.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/linked-list/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Linked List — Algorithm Guide">
+<meta property="og:description" content="A chain of separate nodes where each node stores a value and a link to the next node, allowing fast rewiring without shifting neighbors.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/linked-list/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Linked List — Algorithm Guide">
+<meta name="twitter:description" content="A chain of separate nodes where each node stores a value and a link to the next node, allowing fast rewiring without shifting neighbors.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Linked List","description":"A chain of separate nodes where each node stores a value and a link to the next node, allowing fast rewiring without shifting neighbors.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/linked-list/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Linear Structures \u0026 Design","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Linked List</span>
+  </nav>
+  <article class="card">
+    <h1>Linked List</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A chain of separate nodes where each node stores a value and a link to the next node, allowing fast rewiring without shifting neighbors.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../doubly-linked-list/">Doubly-Linked List</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../doubly-linked-list/">Doubly-Linked List</a><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../stack/">Stack</a><a class="badge badge-tag" href="../queue/">Queue</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of a scavenger hunt. Each clue card holds two things: a small piece of treasure (the <strong>value</strong>) and directions to where the <strong>next</strong> card is hidden (the <strong>pointer</strong>). You never need all cards parked on adjacent shelves — cards can sit anywhere in memory as long as each points to the next.</p>
+<p>That makes splicing a new card into the middle effortless once you hold the preceding card, at the cost of walking clue-by-clue from the start whenever you want card number <code>5</code>.</p>
+<h2>Before You Start</h2>
+<p>No prior data structures are required, though contrasting <strong>Linked List</strong> with <strong>Array</strong> makes the trade-off between pointer-chasing and contiguous indexing immediately clear.</p>
+<h2>Worked Trace</h2>
+<p>Start with the chain <code>10 -&gt; 20 -&gt; 30 -&gt; null</code>, and insert <code>15</code> right after <code>10</code>:</p>
+<ol><li>Create a new node <code>N(15)</code>.</li><li>Point <code>N.next</code> to <code>20</code> (the old <code>head.next</code>).</li><li>Redirect <code>head.next</code> to <code>N</code>.</li></ol>
+<p>Result: <code>10 -&gt; 15 -&gt; 20 -&gt; 30 -&gt; null</code>. Not a single existing value moved in memory.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    H[&quot;10&quot;] -. &quot;new link&quot; .-&gt; N[&quot;15&quot;]
+    N --&gt; M[&quot;20&quot;] --&gt; T[&quot;30&quot;] --&gt; Z[&quot;null&quot;]</code></pre></figure>
+<p>Order matters! If you overwrote <code>head.next = N</code> <strong>before</strong> saving <code>20</code> into <code>N.next</code>, the rest of the chain (<code>20 -&gt; 30</code>) would be orphaned and lost.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you try to run <strong>Binary Search</strong> on a singly linked list of length <span class="math-inline">n</span>. Even though the values are sorted, jumping to the middle node requires walking <span class="math-inline">n/2</span> pointers sequentially, then <span class="math-inline">n/4</span>, then <span class="math-inline">n/8</span> — totaling <span class="math-inline">O(n)</span> steps instead of <span class="math-inline">O(\log n)</span>. Random access is an array strength, not a linked-list strength.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">// Generic singly linked node
+struct ChainNode {
+    int data;
+    ChainNode* next = nullptr;
+};
+
+ChainNode* reverse_chain(ChainNode* head) {
+    ChainNode* prev = nullptr;
+    ChainNode* curr = head;
+    while (curr != nullptr) {
+        ChainNode* saved_next = curr-&gt;next;
+        curr-&gt;next = prev;
+        prev = curr;
+        curr = saved_next;
+    }
+    return prev;
+}
+
+bool insert_after(ChainNode* node, int value) {
+    if (node == nullptr) {
+        return false;
+    }
+    ChainNode* fresh = new ChainNode{value, node-&gt;next};
+    node-&gt;next = fresh;
+    return true;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Prepend at head / insert after known node</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Updates only 1–2 pointers.</td></tr>
+<tr><td>Access <code>k</code>-th node from head</td><td><span class="math-inline">O(k)</span></td><td><span class="math-inline">O(1)</span></td><td>Must follow <code>next</code> links one by one.</td></tr>
+<tr><td>Search by value</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Linear walk from <code>head</code>.</td></tr>
+<tr><td>Reverse full chain in place</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Rewires every <code>next</code> link once using 3 pointers.</td></tr>
+</tbody></table>
+<p>Each node spends extra memory storing its <code>next</code> pointer alongside <code>data</code>.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Dereferencing <code>node.next</code> without checking whether <code>node</code> itself is <code>null</code> / <code>None</code>.</li><li>Forgetting to save <code>saved_next = curr.next</code> before reversing a pointer, dropping the tail of the list.</li><li>Forgetting special handling when updating or deleting the very first node (<code>head</code>) — a temporary dummy sentinel node often eliminates separate head-case branches cleanly.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does reversing a linked list require three pointer variables (<code>prev</code>, <code>curr</code>, <code>saved_next</code>)?</summary><p>Redirecting <code>curr.next</code> to <code>prev</code> breaks the only link to the unvisited tail, so <code>saved_next</code> must hold that link before the reversal happens.</p></details>
+<details><summary>2. When is a linked list weaker than an array even for insertions?</summary><p>When you must first <strong>search</strong> for the insertion index by position <code>k</code>, finding it takes <span class="math-inline">O(k)</span> pointer hops, and pointer chasing has poorer CPU cache locality than contiguous array memory.</p></details></div>
+    <a class="cta" href="../../../#/algo/linked-list" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (65 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/21/"><span class="dir-title">21. Merge Two Sorted Lists</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/83/"><span class="dir-title">83. Remove Duplicates from Sorted List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/141/"><span class="dir-title">141. Linked List Cycle</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/160/"><span class="dir-title">160. Intersection of Two Linked Lists</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/203/"><span class="dir-title">203. Remove Linked List Elements</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/206/"><span class="dir-title">206. Reverse Linked List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/234/"><span class="dir-title">234. Palindrome Linked List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/705/"><span class="dir-title">705. Design HashSet</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/706/"><span class="dir-title">706. Design HashMap</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/876/"><span class="dir-title">876. Middle of the Linked List</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1290/"><span class="dir-title">1290. Convert Binary Number in a Linked List to Integer</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/3507/"><span class="dir-title">3507. Minimum Pair Removal to Sort Array I</span><span class="badge badge-easy">E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/linked-list" style="margin-top:16px">Browse all 65 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

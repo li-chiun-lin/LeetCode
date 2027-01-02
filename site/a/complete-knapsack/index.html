@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Knapsack — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/complete-knapsack/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Complete Knapsack — Algorithm Guide">
+<meta property="og:description" content="The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/complete-knapsack/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Complete Knapsack — Algorithm Guide">
+<meta name="twitter:description" content="The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Complete Knapsack","description":"The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/complete-knapsack/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Complete Knapsack</span>
+  </nav>
+  <article class="card">
+    <h1>Complete Knapsack</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../knapsack-problem/">Knapsack Problem</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../0-1-knapsack/">0-1 Knapsack</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../multiple-knapsack/">Multiple Knapsack</a><a class="badge badge-tag" href="../mixed-knapsack/">Mixed Knapsack</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine stocking a pantry shelf with jars of spices, bags of rice, and bottles of oil where the store has <strong>unlimited stock</strong> of every item type. You can put two, three, or ten bags of rice inside a bag of capacity <code>W</code> as long as total weight stays within <code>W</code>.</p>
+<p><strong>Complete Knapsack</strong> (also called <strong>unbounded knapsack</strong>) differs from <strong>0-1 Knapsack</strong> in just one line of the 1D DP loop: capacity <code>w</code> iterates <strong>forward</strong> from <code>weight</code> up to <code>W</code>, intentionally allowing the current item to be chosen again!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>0-1 Knapsack</strong> and <strong>Knapsack Problem</strong> first so the contrast between backward (<code>0-1</code>) and forward (unbounded) updates clicks immediately.</p>
+<h2>Worked Trace</h2>
+<p>Capacity <code>W = 7</code>, item types <code>(weight, value)</code>: <code>A=(2, 5)</code>, <code>B=(3, 8)</code> (unlimited copies allowed):</p>
+<table><thead><tr><th>After item</th><th><code>dp[0]</code></th><th><code>dp[1]</code></th><th><code>dp[2]</code></th><th><code>dp[3]</code></th><th><code>dp[4]</code></th><th><code>dp[5]</code></th><th><code>dp[6]</code></th><th><code>dp[7]</code></th></tr></thead><tbody>
+<tr><td>Start</td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td></tr>
+<tr><td><code>A (2, 5)</code> forward</td><td><code>0</code></td><td><code>0</code></td><td><code>5</code></td><td><code>5</code></td><td><code>10</code></td><td><code>10</code></td><td><code>15</code></td><td><code>15</code></td></tr>
+<tr><td><code>B (3, 8)</code> forward</td><td><code>0</code></td><td><code>0</code></td><td><code>5</code></td><td><code>8</code></td><td><code>10</code></td><td><code>13</code></td><td><code>16</code></td><td><code>18</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    U[&quot;Update w from weight UP to W&quot;] --&gt; R[&quot;dp[w - weight] may already include this item!&quot;]
+    R --&gt; A[&quot;Allows 0, 1, 2, ... copies cleanly&quot;]</code></pre></figure>
+<p>Best value at <code>W = 7</code>: <strong><code>18</code></strong> (<code>A + A + B</code> → weight <code>2 + 2 + 3 = 7</code>, value <code>5 + 5 + 8 = 18</code>).</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Running the exact same <strong>forward</strong> loop with an item of <strong><code>weight == 0</code> and positive <code>value</code></strong> breaks immediately if you naively allow unlimited copies: total value diverges to <span class="math-inline">+\infty</span>! Check <code>weight &lt;= 0</code> explicitly before updating <code>dp</code>.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+struct StockItem {
+    int weight;
+    long long value;
+};
+
+// Returns max value with unlimited copies of each positive-weight item,
+// or std::nullopt if an unbounded positive-value zero-weight item makes it infinite.
+std::optional&lt;long long&gt; complete_knapsack(int capacity, const std::vector&lt;StockItem&gt;&amp; items) {
+    if (capacity &lt; 0) {
+        return 0;
+    }
+    std::vector&lt;long long&gt; dp(static_cast&lt;std::size_t&gt;(capacity) + 1, 0);
+    for (const auto&amp; item : items) {
+        if (item.value &lt;= 0 || item.weight &lt; 0) {
+            continue;
+        }
+        if (item.weight == 0) {
+            return std::nullopt; // unbounded gain
+        }
+        if (item.weight &gt; capacity) {
+            continue;
+        }
+        for (int w = item.weight; w &lt;= capacity; ++w) {
+            dp[static_cast&lt;std::size_t&gt;(w)] = std::max(
+                dp[static_cast&lt;std::size_t&gt;(w)],
+                dp[static_cast&lt;std::size_t&gt;(w - item.weight)] + item.value
+            );
+        }
+    }
+    return dp[static_cast&lt;std::size_t&gt;(capacity)];
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure (<code>n</code> item types, capacity <code>W</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>1D forward DP</td><td><span class="math-inline">O(n \cdot W)</span></td><td><span class="math-inline">O(W)</span></td><td>Each item type updates <code>dp[weight..W]</code> once in ascending order.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Mixing up forward (complete) vs. backward (0-1) loop direction.</li><li>Forgetting to guard against <code>weight == 0</code> with <code>value &gt; 0</code> (infinite score).</li><li>Forgetting that <code>dp[w]</code> already represents &quot;best using items seen so far up to capacity <code>w</code>,&quot; so dominated items (heavier with smaller/equal value) never improve the answer.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does scanning <code>w</code> upward from <code>weight</code> to <code>W</code> allow unlimited copies of one item?</summary><p>By the time the loop reaches <code>w</code>, <code>dp[w - weight]</code> has already been updated during the same item&#x27;s pass, so it may contain one or more copies of that item already.</p></details>
+<details><summary>2. How does the answer behave if an item has <code>weight = 0</code> and <code>value = 5</code>?</summary><p>Taking it infinitely many times adds unbounded value while consuming zero capacity, so there is no finite maximum.</p></details></div>
+    <a class="cta" href="../../../#/algo/complete-knapsack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/279/"><span class="dir-title">279. Perfect Squares</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/322/"><span class="dir-title">322. Coin Change</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/518/"><span class="dir-title">518. Coin Change II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/638/"><span class="dir-title">638. Shopping Offers</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1449/"><span class="dir-title">1449. Form Largest Integer With Digits That Add up to Target</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/complete-knapsack" style="margin-top:16px">Browse all 5 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

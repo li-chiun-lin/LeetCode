@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prefix Sum — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/prefix-sum/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Prefix Sum — Algorithm Guide">
+<meta property="og:description" content="Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/prefix-sum/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prefix Sum — Algorithm Guide">
+<meta name="twitter:description" content="Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Prefix Sum","description":"Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/prefix-sum/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Prefix Sum</span>
+  </nav>
+  <article class="card">
+    <h1>Prefix Sum</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../sliding-window/">Sliding Window</a><a class="badge badge-tag" href="../binary-indexed-tree/">Binary Indexed Tree</a><a class="badge badge-tag" href="../segment-tree/">Segment Tree</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of a car&#x27;s odometer. If the odometer reads <code>120 km</code> when you pass town A and <code>310 km</code> when you pass town B, you immediately know the distance between A and B is <code>310 - 120 = 190 km</code> — no need to re-measure every kilometer along the highway!</p>
+<p>A <strong>prefix sum</strong> array stores running totals from index <code>0</code> up to each position. Once built in one linear pass, <strong>any</strong> contiguous range sum <code>[l, r]</code> comes back in a single subtraction.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> first. Prefix sums operate directly on <strong>Array</strong> (and 2D <strong>Matrix</strong>) data.</p>
+<h2>Worked Trace</h2>
+<p>Suppose daily ticket sales are <code>sales = [6, 3, 9, 4, 7]</code>. Build a length <code>(n + 1)</code> prefix array starting with <code>prefix[0] = 0</code>:</p>
+<table><thead><tr><th>Index <code>i</code></th><th><code>sales[i - 1]</code></th><th><code>prefix[i]</code> (sum of first <code>i</code> items)</th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>—</td><td><code>0</code></td></tr>
+<tr><td><code>1</code></td><td><code>6</code></td><td><code>6</code></td></tr>
+<tr><td><code>2</code></td><td><code>3</code></td><td><code>9</code></td></tr>
+<tr><td><code>3</code></td><td><code>9</code></td><td><code>18</code></td></tr>
+<tr><td><code>4</code></td><td><code>4</code></td><td><code>22</code></td></tr>
+<tr><td><code>5</code></td><td><code>7</code></td><td><code>29</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    P0[&quot;prefix[0]=0&quot;] --&gt; P1[&quot;prefix[1]=6&quot;] --&gt; P2[&quot;prefix[2]=9&quot;] --&gt; P3[&quot;prefix[3]=18&quot;] --&gt; P4[&quot;prefix[4]=22&quot;] --&gt; P5[&quot;prefix[5]=29&quot;]</code></pre></figure>
+<p>Using <code>prefix[r + 1] - prefix[l]</code> answers inclusive queries <code>[l, r]</code> cleanly with zero special case for <code>l == 0</code>:</p>
+<ul><li>Sum of <code>[1, 3]</code> (<code>3 + 9 + 4</code>): <code>prefix[4] - prefix[1] = 22 - 6 = 16</code>.</li><li>Sum of <code>[0, 2]</code> (<code>6 + 3 + 9</code>): <code>prefix[3] - prefix[0] = 18 - 0 = 18</code>.</li></ul>
+<h2>Counterexample: When It Breaks</h2>
+<p>If values <strong>change frequently</strong> between queries (say, alternating updates and range-sum queries on 100,000 items), updating one element at index <code>0</code> forces rebuilding the entire prefix array (<span class="math-inline">O(n)</span> per update). For dynamic updates plus range queries, switch to a <strong>Binary Indexed Tree</strong> or <strong>Segment Tree</strong> (<span class="math-inline">O(\log n)</span> for both).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+class PrefixSumTable {
+    std::vector&lt;long long&gt; prefix_;
+
+public:
+    explicit PrefixSumTable(const std::vector&lt;int&gt;&amp; values) : prefix_(values.size() + 1, 0) {
+        for (std::size_t i = 0; i &lt; values.size(); ++i) {
+            prefix_[i + 1] = prefix_[i] + values[i];
+        }
+    }
+
+    // Returns sum of inclusive range [left, right]
+    std::optional&lt;long long&gt; range_sum(std::size_t left, std::size_t right) const {
+        if (left &gt; right || right &gt;= prefix_.size() - 1) {
+            return std::nullopt;
+        }
+        return prefix_[right + 1] - prefix_[left];
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Build table</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>One pass accumulates running totals into <code>n + 1</code> slots.</td></tr>
+<tr><td>Range-sum query <code>[l, r]</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Single subtraction <code>prefix[r + 1] - prefix[l]</code>.</td></tr>
+<tr><td>Single element update</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Every prefix entry from <code>i + 1</code> onward shifts by the delta.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Mixing up inclusive <code>[l, r]</code> (<code>prefix[r + 1] - prefix[l]</code>) vs. half-open <code>[l, r)</code> (<code>prefix[r] - prefix[l]</code>). Putting a leading <code>0</code> in <code>prefix[0]</code> prevents <code>l - 1 == -1</code> bugs.</li><li>Integer overflow in C++ when summing many large <code>int</code> values — store prefixes in <code>long long</code>.</li><li>Trying to use subtraction for operations without an inverse (such as <code>min</code> or <code>max</code> — use <strong>Sparse Table</strong> or <strong>Segment Tree</strong> instead).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why do most implementations allocate <code>n + 1</code> slots with <code>prefix[0] = 0</code>?</summary><p>It represents the empty prefix sum, so querying any inclusive range <code>[l, r]</code> — including <code>[0, r]</code> — uses one identical formula <code>prefix[r + 1] - prefix[l]</code> with no <code>if (l == 0)</code> branch.</p></details>
+<details><summary>2. Why can&#x27;t you answer range-minimum queries by subtracting two prefix minimums?</summary><p>Addition has an inverse (subtraction), whereas <code>min</code> does not: knowing <code>min(0..r)</code> and <code>min(0..l-1)</code> cannot recover <code>min(l..r)</code> if the overall minimum occurred before <code>l</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/prefix-sum" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (221 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/303/"><span class="dir-title">303. Range Sum Query - Immutable</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/724/"><span class="dir-title">724. Find Pivot Index</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1413/"><span class="dir-title">1413. Minimum Value to Get Positive Step by Step Sum</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1422/"><span class="dir-title">1422. Maximum Score After Splitting a String</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1480/"><span class="dir-title">1480. Running Sum of 1d Array</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1588/"><span class="dir-title">1588. Sum of All Odd Length Subarrays</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1732/"><span class="dir-title">1732. Find the Highest Altitude</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1854/"><span class="dir-title">1854. Maximum Population Year</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1893/"><span class="dir-title">1893. Check if All the Integers in a Range Are Covered</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1991/"><span class="dir-title">1991. Find the Middle Index in Array</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2389/"><span class="dir-title">2389. Longest Subsequence With Limited Sum</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2485/"><span class="dir-title">2485. Find the Pivot Integer</span><span class="badge badge-easy">E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/prefix-sum" style="margin-top:16px">Browse all 221 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

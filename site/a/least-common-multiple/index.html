@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Least Common Multiple — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="The smallest positive integer divisible by both inputs, computed safely via (a / gcd(a, b)) * b to reduce overflow risk.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/least-common-multiple/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Least Common Multiple — Algorithm Guide">
+<meta property="og:description" content="The smallest positive integer divisible by both inputs, computed safely via (a / gcd(a, b)) * b to reduce overflow risk.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/least-common-multiple/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Least Common Multiple — Algorithm Guide">
+<meta name="twitter:description" content="The smallest positive integer divisible by both inputs, computed safely via (a / gcd(a, b)) * b to reduce overflow risk.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Least Common Multiple","description":"The smallest positive integer divisible by both inputs, computed safely via (a / gcd(a, b)) * b to reduce overflow risk.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/least-common-multiple/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Least Common Multiple</span>
+  </nav>
+  <article class="card">
+    <h1>Least Common Multiple</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">The smallest positive integer divisible by both inputs, computed safely via (a / gcd(a, b)) * b to reduce overflow risk.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a><a class="badge badge-tag" href="../euclidean-algorithm/">Euclidean Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine two lighthouse beacons: one flashes every <code>4</code> seconds, the other flashes every <code>6</code> seconds. If both flash together right now (<code>t = 0</code>), when do they flash together again?</p>
+<ul><li>Beacon A: <code>4, 8, 12, 16, ...</code></li><li>Beacon B: <code>6, 12, 18, ...</code></li></ul>
+<p>First shared time: <strong><code>12</code> seconds</strong>!</p>
+<p>That smallest positive common multiple is the <strong>Least Common Multiple (LCM)</strong>, linked directly to <strong>Greatest Common Divisor (GCD)</strong> by:</p>
+<pre class="math-block">\operatorname{lcm}(a, b) = \frac{|a|}{\gcd(a, b)} \cdot |b| \quad (a, b \ne 0).</pre>
+<h2>Before You Start</h2>
+<p>Read <strong>Greatest Common Divisor</strong> first. Always compute <code>gcd</code> first so you can <strong>divide before multiplying</strong> to prevent integer overflow.</p>
+<h2>Worked Trace</h2>
+<p>Compute <code>lcm(12, 18)</code>:</p>
+<ol><li><code>gcd(12, 18) = 6</code>.</li><li>Divide first: <code>12 / 6 = 2</code>.</li><li>Multiply: <code>2 * 18 = 36</code>.</li></ol>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;(12, 18)&quot;] --&gt; G[&quot;gcd = 6&quot;] --&gt; D[&quot;(12 / 6) * 18&quot;] --&gt; R[&quot;lcm = 36&quot;]</code></pre></figure>
+<p>Check: <code>36 = 12 × 3 = 18 × 2</code>, and no smaller positive number divides by both! If either input is <code>0</code>, <code>lcm(a, b) = 0</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Writing <code>(a * b) / gcd(a, b)</code> in C++ fails on large coprime or near-limit inputs where <code>a * b</code> overflows even though the final <code>lcm</code> fits inside <code>unsigned long long</code>! Dividing <code>a / gcd(a, b)</code> <strong>before</strong> multiplying by <code>b</code> eliminates that needless overflow whenever the final result itself fits.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;limits&gt;
+#include &lt;optional&gt;
+
+unsigned long long gcd_u64(unsigned long long a, unsigned long long b) {
+    while (b != 0) {
+        unsigned long long r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+// Returns lcm(|a|, |b|), or std::nullopt if the exact result overflows uint64_t.
+std::optional&lt;unsigned long long&gt; compute_lcm(long long a, long long b) {
+    if (a == 0 || b == 0) {
+        return 0ULL;
+    }
+    unsigned long long x = a &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(a) : static_cast&lt;unsigned long long&gt;(a);
+    unsigned long long y = b &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(b) : static_cast&lt;unsigned long long&gt;(b);
+    unsigned long long part = x / gcd_u64(x, y);
+    if (part &gt; std::numeric_limits&lt;unsigned long long&gt;::max() / y) {
+        return std::nullopt;
+    }
+    return part * y;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>compute_lcm</code></td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Dominated by one Euclidean GCD call.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Dividing by <code>gcd(0, 0) == 0</code> when forgetting the <code>a == 0 || b == 0</code> guard.</li><li>Computing <code>a * b</code> before dividing by <code>gcd(a, b)</code> in C++/Java.</li><li>Assuming <code>lcm(a, b, c)</code> equals <code>(a * b * c) / gcd(a, b, c)</code> — <strong>FALSE</strong>! Always fold pairwise: <code>lcm(lcm(a, b), c)</code>.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Does <code>lcm(4, 6, 8)</code> equal <code>(4 * 6 * 8) / gcd(4, 6, 8)</code>?</summary><p>No! <code>(192) / 2 = 96</code>, whereas the true <code>lcm(4, 6, 8)</code> is <strong><code>24</code></strong> (<code>lcm(lcm(4, 6), 8) = lcm(12, 8) = 24</code>).</p></details>
+<details><summary>2. Why do we check <code>part &gt; MAX / y</code> before computing <code>part * y</code> in C++?</summary><p>Checking the quotient before multiplying detects overflow cleanly without triggering wrap-around.</p></details></div>
+    <a class="cta" href="../../../#/algo/least-common-multiple" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (7 total · showing first 7)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/858/"><span class="dir-title">858. Mirror Reflection</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1201/"><span class="dir-title">1201. Ugly Number III</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2513/"><span class="dir-title">2513. Minimize the Maximum of Two Arrays</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3334/"><span class="dir-title">3334. Find the Maximum Factor Score of Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/878/"><span class="dir-title">878. Nth Magical Number</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/2197/"><span class="dir-title">2197. Replace Non-Coprime Numbers in Array</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/3378/"><span class="dir-title">3378. Count Connected Components in LCM Graph</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/least-common-multiple" style="margin-top:16px">Browse all 7 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

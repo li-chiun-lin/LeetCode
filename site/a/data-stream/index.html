@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Stream — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Process items arriving one at a time without seeing the full sequence up front, often keeping only a small running summary.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/data-stream/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Data Stream — Algorithm Guide">
+<meta property="og:description" content="Process items arriving one at a time without seeing the full sequence up front, often keeping only a small running summary.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/data-stream/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Data Stream — Algorithm Guide">
+<meta name="twitter:description" content="Process items arriving one at a time without seeing the full sequence up front, often keeping only a small running summary.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Data Stream","description":"Process items arriving one at a time without seeing the full sequence up front, often keeping only a small running summary.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/data-stream/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Linear Structures \u0026 Design","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Data Stream</span>
+  </nav>
+  <article class="card">
+    <h1>Data Stream</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Process items arriving one at a time without seeing the full sequence up front, often keeping only a small running summary.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../queue/">Queue</a><a class="badge badge-tag" href="../heap-priority-queue/">Heap (Priority Queue)</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../reservoir-sampling/">Reservoir Sampling</a><a class="badge badge-tag" href="../design/">Design</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of watching rainfall pour through a gauge rather than inspecting a static jar sitting on a table. You do not get to see tomorrow&#x27;s drops before reporting today&#x27;s average, and storing every drop forever would overflow your bucket.</p>
+<p>A <strong>data stream</strong> algorithm processes values <strong>one at a time as they arrive</strong>, updating compact running summaries (mean, variance, sliding window count, top-<span class="math-inline">k</span>, or random sample) without keeping the entire history in memory.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Queue</strong> first (for fixed-horizon buffers). Advanced stream tasks often combine <strong>Heap (Priority Queue)</strong> (running median / top-<span class="math-inline">k</span>) or <strong>Reservoir Sampling</strong> (fair sampling of unknown length).</p>
+<h2>Worked Trace</h2>
+<p>Track a <strong>running average over the last <code>3</code> readings</strong> (fixed memory <code>O(k)</code>) as sensor readings <code>[10, 20, 30, 40, 20]</code> arrive:</p>
+<table><thead><tr><th>Incoming</th><th>Buffer (max <code>3</code>)</th><th>Dropped</th><th>Running sum</th><th>Average</th></tr></thead><tbody>
+<tr><td><code>10</code></td><td><code>[10]</code></td><td>—</td><td><code>10</code></td><td><code>10.0</code></td></tr>
+<tr><td><code>20</code></td><td><code>[10, 20]</code></td><td>—</td><td><code>30</code></td><td><code>15.0</code></td></tr>
+<tr><td><code>30</code></td><td><code>[10, 20, 30]</code></td><td>—</td><td><code>60</code></td><td><code>20.0</code></td></tr>
+<tr><td><code>40</code></td><td><code>[20, 30, 40]</code></td><td><code>10</code></td><td><code>90</code></td><td><code>30.0</code></td></tr>
+<tr><td><code>20</code></td><td><code>[30, 40, 20]</code></td><td><code>20</code></td><td><code>90</code></td><td><code>30.0</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S[&quot;Incoming item&quot;] --&gt; U[&quot;Update O(k) state&quot;]
+    U --&gt; E[&quot;Evict expired item&quot;]
+    E --&gt; Q[&quot;Answer current query immediately&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Computing the <strong>exact median</strong> of an unbounded stream using only <code>sum</code> and <code>count</code> fails — averages throw away ordering! Even keeping a growing list and re-sorting after every arrival costs <span class="math-inline">O(n^2 \log n)</span>. You need two <strong>Heaps</strong> (max-heap lower half, min-heap upper half) for exact streaming medians in <span class="math-inline">O(\log n)</span> per arrival.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;queue&gt;
+
+class MovingAverage {
+    std::size_t capacity_;
+    std::queue&lt;double&gt; window_;
+    double sum_ = 0.0;
+
+public:
+    explicit MovingAverage(std::size_t window_size) : capacity_(window_size) {}
+
+    std::optional&lt;double&gt; push(double value) {
+        if (capacity_ == 0) {
+            return std::nullopt;
+        }
+        window_.push(value);
+        sum_ += value;
+        if (window_.size() &gt; capacity_) {
+            sum_ -= window_.front();
+            window_.pop();
+        }
+        return sum_ / static_cast&lt;double&gt;(window_.size());
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>k</code> window size)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>push</code> (moving average)</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(k)</span></td><td>One enqueue, at most one dequeue, and one sum update.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Dividing by <code>capacity_</code> instead of <code>window_.size()</code> before the first <code>k</code> readings arrive (warm-up period!).</li><li>Floating-point drift over millions of <code>+=</code> / <code>-=</code> updates on wildly varying scales (periodically recomputing <code>sum_</code> fixes accumulated rounding error).</li><li>Buffering the whole stream into memory when only a fixed summary is required.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why must <code>MovingAverage</code> divide by <code>len(self._window)</code> rather than <code>self._capacity</code> on early items?</summary><p>Until <code>k</code> items have arrived, fewer than <code>k</code> values sit in the sum; dividing by <code>k</code> would understate the true average of the observed prefix.</p></details>
+<details><summary>2. What risk arises if a huge outlier enters and later leaves a floating-point running sum?</summary><p>Subtracting a huge value after adding small values can leave noticeable rounding error (catastrophic cancellation) inside <code>sum_</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/data-stream" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (16 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/703/"><span class="dir-title">703. Kth Largest Element in a Stream</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/933/"><span class="dir-title">933. Number of Recent Calls</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1656/"><span class="dir-title">1656. Design an Ordered Stream</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/901/"><span class="dir-title">901. Online Stock Span</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1352/"><span class="dir-title">1352. Product of the Last K Numbers</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1472/"><span class="dir-title">1472. Design Browser History</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1670/"><span class="dir-title">1670. Design Front Middle Back Queue</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2013/"><span class="dir-title">2013. Detect Squares</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2034/"><span class="dir-title">2034. Stock Price Fluctuation</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2526/"><span class="dir-title">2526. Find Consecutive Integers from a Data Stream</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3829/"><span class="dir-title">3829. Design Ride Sharing System</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/295/"><span class="dir-title">295. Find Median from Data Stream</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/data-stream" style="margin-top:16px">Browse all 16 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

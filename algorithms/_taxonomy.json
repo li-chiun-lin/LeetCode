@@ -1,0 +1,3300 @@
+{
+  "dynamic-programming": {
+    "title": "Dynamic Programming",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "recursion"
+    ],
+    "related": [
+      "memoization",
+      "greedy",
+      "divide-and-conquer"
+    ],
+    "aliases": [],
+    "summary": "Solve large optimization or counting tasks by breaking them into overlapping subproblems, storing each sub-answer once, and reusing it."
+  },
+  "memoization": {
+    "title": "Memoization",
+    "family": "dp",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "recursion",
+      "hash-table"
+    ],
+    "related": [
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Cache the output of a recursive function by its inputs so repeated calls with identical arguments return instantly instead of recomputing."
+  },
+  "knapsack-problem": {
+    "title": "Knapsack Problem",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "array",
+      "dynamic-programming"
+    ],
+    "related": [
+      "greedy",
+      "enumeration",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "A classic family of resource-allocation models that choose items with weights and values under a fixed capacity to maximize total value."
+  },
+  "0-1-knapsack": {
+    "title": "0-1 Knapsack",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [
+      "knapsack-problem"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "knapsack-problem"
+    ],
+    "related": [
+      "complete-knapsack",
+      "multiple-knapsack"
+    ],
+    "aliases": [],
+    "summary": "The knapsack variant where each available item may either be taken once or left behind entirely."
+  },
+  "complete-knapsack": {
+    "title": "Complete Knapsack",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [
+      "knapsack-problem"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "0-1-knapsack"
+    ],
+    "related": [
+      "multiple-knapsack",
+      "mixed-knapsack"
+    ],
+    "aliases": [],
+    "summary": "The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows."
+  },
+  "multiple-knapsack": {
+    "title": "Multiple Knapsack",
+    "family": "dp",
+    "level": "advanced",
+    "parents": [
+      "knapsack-problem"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "0-1-knapsack"
+    ],
+    "related": [
+      "complete-knapsack",
+      "mixed-knapsack",
+      "monotonic-queue"
+    ],
+    "aliases": [],
+    "summary": "The bounded knapsack variant where each item type has its own finite stock count restricting how many copies may be taken."
+  },
+  "mixed-knapsack": {
+    "title": "Mixed Knapsack",
+    "family": "dp",
+    "level": "advanced",
+    "parents": [
+      "knapsack-problem"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "0-1-knapsack",
+      "complete-knapsack",
+      "multiple-knapsack"
+    ],
+    "related": [],
+    "aliases": [],
+    "summary": "A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count."
+  },
+  "dp-on-trees": {
+    "title": "DP on Trees",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [
+      "dynamic-programming"
+    ],
+    "appliesTo": [
+      "tree"
+    ],
+    "learnFirst": [
+      "depth-first-search"
+    ],
+    "related": [
+      "recursion",
+      "memoization"
+    ],
+    "aliases": [],
+    "summary": "A dynamic programming specialization that computes answers for smaller subtrees first and merges them at each parent node."
+  },
+  "longest-common-subsequence": {
+    "title": "Longest Common Subsequence",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "string",
+      "array"
+    ],
+    "learnFirst": [
+      "matrix",
+      "dynamic-programming"
+    ],
+    "related": [
+      "longest-increasing-subsequence",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Measure how much two sequences share in the same relative order without requiring matched positions to be adjacent."
+  },
+  "longest-increasing-subsequence": {
+    "title": "Longest Increasing Subsequence",
+    "family": "dp",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "binary-search",
+      "dynamic-programming"
+    ],
+    "related": [
+      "longest-common-subsequence",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n)."
+  },
+  "array": {
+    "title": "Array",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "string",
+      "matrix",
+      "linked-list"
+    ],
+    "aliases": [],
+    "summary": "An ordered row of elements stored side by side so any position can be read or updated immediately by its index."
+  },
+  "matrix": {
+    "title": "Matrix",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [
+      "array"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "linear-algebra",
+      "breadth-first-search",
+      "depth-first-search"
+    ],
+    "aliases": [],
+    "summary": "A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps."
+  },
+  "two-pointers": {
+    "title": "Two Pointers",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "array",
+      "string",
+      "linked-list"
+    ],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "sliding-window",
+      "sorting",
+      "floyds-cycle-finding-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass."
+  },
+  "sliding-window": {
+    "title": "Sliding Window",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [
+      "two-pointers"
+    ],
+    "appliesTo": [
+      "array",
+      "string"
+    ],
+    "learnFirst": [
+      "two-pointers",
+      "hash-table"
+    ],
+    "related": [
+      "monotonic-queue",
+      "prefix-sum"
+    ],
+    "aliases": [],
+    "summary": "Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance."
+  },
+  "prefix-sum": {
+    "title": "Prefix Sum",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "array",
+      "matrix"
+    ],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "sliding-window",
+      "binary-indexed-tree",
+      "segment-tree"
+    ],
+    "aliases": [],
+    "summary": "Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals."
+  },
+  "sweep-line": {
+    "title": "Sweep Line",
+    "family": "arrays-windows",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "geometry",
+      "array"
+    ],
+    "learnFirst": [
+      "sorting"
+    ],
+    "related": [
+      "prefix-sum",
+      "heap-priority-queue",
+      "segment-tree"
+    ],
+    "aliases": [],
+    "summary": "Slide an imaginary line across sorted event endpoints, tracking only the intervals or shapes currently intersecting it."
+  },
+  "counting": {
+    "title": "Counting",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "array",
+      "string"
+    ],
+    "learnFirst": [
+      "array",
+      "hash-table"
+    ],
+    "related": [
+      "counting-sort",
+      "combinatorics"
+    ],
+    "aliases": [],
+    "summary": "Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries."
+  },
+  "simulation": {
+    "title": "Simulation",
+    "family": "arrays-windows",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "design",
+      "queue"
+    ],
+    "aliases": [],
+    "summary": "Model a clearly specified process step by step in code, keeping state transitions faithful to the rules."
+  },
+  "boyermoore-majority-vote-algorithm": {
+    "title": "Boyer–Moore Majority Vote Algorithm",
+    "family": "arrays-windows",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "array",
+      "counting"
+    ],
+    "related": [
+      "hash-table"
+    ],
+    "aliases": [],
+    "summary": "Cancel out differing elements in pairs during one pass with constant extra memory to isolate a candidate that appears over half the time."
+  },
+  "binary-search": {
+    "title": "Binary Search",
+    "family": "search-backtracking",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "array",
+      "sorting"
+    ],
+    "related": [
+      "ternary-search",
+      "divide-and-conquer",
+      "binary-search-tree"
+    ],
+    "aliases": [],
+    "summary": "Repeatedly inspect the midpoint of an ordered or monotonic search space and discard the half that cannot hold the answer."
+  },
+  "ternary-search": {
+    "title": "Ternary Search",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "binary-search"
+    ],
+    "related": [
+      "newtons-method"
+    ],
+    "aliases": [],
+    "summary": "Evaluate two interior split points to narrow down the peak or valley of a unimodal function that rises once and falls once."
+  },
+  "depth-first-search": {
+    "title": "Depth-First Search",
+    "family": "search-backtracking",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "tree",
+      "graph-theory",
+      "matrix"
+    ],
+    "learnFirst": [
+      "recursion",
+      "stack"
+    ],
+    "related": [
+      "breadth-first-search",
+      "backtracking",
+      "topological-sort"
+    ],
+    "aliases": [],
+    "summary": "Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack."
+  },
+  "breadth-first-search": {
+    "title": "Breadth-First Search",
+    "family": "search-backtracking",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "tree",
+      "graph-theory",
+      "matrix"
+    ],
+    "learnFirst": [
+      "queue"
+    ],
+    "related": [
+      "depth-first-search",
+      "0-1-bfs",
+      "shortest-path"
+    ],
+    "aliases": [],
+    "summary": "Visit reachable states outward in expanding rings of equal step count using a queue, finding shortest paths when every move has equal cost."
+  },
+  "0-1-bfs": {
+    "title": "0-1 BFS",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory",
+      "shortest-path"
+    ],
+    "learnFirst": [
+      "breadth-first-search",
+      "queue"
+    ],
+    "related": [
+      "dijkstras-algorithm",
+      "breadth-first-search"
+    ],
+    "aliases": [],
+    "summary": "Find shortest paths in graphs with edge weights of only 0 or 1 in linear time using a double-ended queue instead of a heap."
+  },
+  "bidirectional-search": {
+    "title": "Bidirectional Search",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "breadth-first-search",
+      "hash-table"
+    ],
+    "related": [
+      "meet-in-the-middle",
+      "a-star-search",
+      "breadth-first-search"
+    ],
+    "aliases": [],
+    "summary": "Launch two searches simultaneously — one forward from the start and one backward from the goal — stopping when their frontiers meet."
+  },
+  "heuristic-search": {
+    "title": "Heuristic Search",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "breadth-first-search",
+      "heap-priority-queue"
+    ],
+    "related": [
+      "a-star-search",
+      "dijkstras-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Guide exploration with an estimated distance-to-goal score so promising states are examined before less likely detours."
+  },
+  "a-star-search": {
+    "title": "A* Search",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [
+      "heuristic-search"
+    ],
+    "appliesTo": [
+      "graph-theory",
+      "matrix",
+      "shortest-path"
+    ],
+    "learnFirst": [
+      "dijkstras-algorithm",
+      "heuristic-search"
+    ],
+    "related": [
+      "breadth-first-search",
+      "bidirectional-search"
+    ],
+    "aliases": [],
+    "summary": "Prioritize states by actual cost spent plus an admissible estimate of remaining cost to reach the goal with fewer explored nodes."
+  },
+  "backtracking": {
+    "title": "Backtracking",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [
+      "depth-first-search"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "recursion",
+      "depth-first-search"
+    ],
+    "related": [
+      "enumeration",
+      "brute-force-search",
+      "algorithm-x"
+    ],
+    "aliases": [],
+    "summary": "Build candidate solutions incrementally, undoing the latest choice whenever a branch violates constraints or completes exploration."
+  },
+  "recursion": {
+    "title": "Recursion",
+    "family": "search-backtracking",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "stack"
+    ],
+    "related": [
+      "divide-and-conquer",
+      "memoization",
+      "depth-first-search"
+    ],
+    "aliases": [],
+    "summary": "Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls."
+  },
+  "divide-and-conquer": {
+    "title": "Divide and Conquer",
+    "family": "search-backtracking",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "recursion"
+    ],
+    "related": [
+      "merge-sort",
+      "quicksort",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Split a task into independent smaller parts, solve each part recursively, and merge the partial results into the final answer."
+  },
+  "meet-in-the-middle": {
+    "title": "Meet in the Middle",
+    "family": "search-backtracking",
+    "level": "advanced",
+    "parents": [
+      "divide-and-conquer"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "enumeration",
+      "binary-search",
+      "hash-table"
+    ],
+    "related": [
+      "bidirectional-search"
+    ],
+    "aliases": [],
+    "summary": "Partition an exponential search into two halves, enumerate each side separately, and match complementary halves to turn O(2^n) into O(2^(n/2))."
+  },
+  "brute-force-search": {
+    "title": "Brute-Force Search",
+    "family": "search-backtracking",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "enumeration",
+      "backtracking"
+    ],
+    "aliases": [],
+    "summary": "Systematically check every possible candidate directly to establish a clear, exact baseline before optimizing."
+  },
+  "enumeration": {
+    "title": "Enumeration",
+    "family": "search-backtracking",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "brute-force-search",
+      "backtracking",
+      "combinatorics"
+    ],
+    "aliases": [],
+    "summary": "Organize all candidate cases into a clean, non-overlapping list so every possibility is counted or inspected exactly once."
+  },
+  "algorithm-x": {
+    "title": "Algorithm X",
+    "family": "search-backtracking",
+    "level": "advanced",
+    "parents": [
+      "backtracking"
+    ],
+    "appliesTo": [
+      "matrix"
+    ],
+    "learnFirst": [
+      "backtracking",
+      "doubly-linked-list"
+    ],
+    "related": [
+      "dancing-links"
+    ],
+    "aliases": [],
+    "summary": "A recursive exact-cover solver that picks rows to cover every column of a binary matrix exactly once, pruning conflicting options early."
+  },
+  "dancing-links": {
+    "title": "Dancing Links",
+    "family": "search-backtracking",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "algorithm-x"
+    ],
+    "learnFirst": [
+      "doubly-linked-list",
+      "algorithm-x"
+    ],
+    "related": [
+      "backtracking"
+    ],
+    "aliases": [],
+    "summary": "A pointer technique on circular doubly-linked lists that removes and restores sparse-matrix nodes in constant time during backtracking."
+  },
+  "tree": {
+    "title": "Tree",
+    "family": "trees-ranges",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "binary-tree",
+      "graph-theory",
+      "recursion"
+    ],
+    "aliases": [],
+    "summary": "A connected hierarchy with no cycles where one root branches downward into parent-child relationships, like a folder system."
+  },
+  "binary-tree": {
+    "title": "Binary Tree",
+    "family": "trees-ranges",
+    "level": "beginner",
+    "parents": [
+      "tree"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "tree",
+      "recursion"
+    ],
+    "related": [
+      "binary-search-tree",
+      "depth-first-search",
+      "breadth-first-search"
+    ],
+    "aliases": [],
+    "summary": "A rooted tree in which every node has at most two children, conventionally labeled left and right."
+  },
+  "binary-search-tree": {
+    "title": "Binary Search Tree",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [
+      "binary-tree"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "binary-search",
+      "recursion"
+    ],
+    "related": [
+      "ordered-set",
+      "treap",
+      "depth-first-search"
+    ],
+    "aliases": [],
+    "summary": "A binary tree whose ordering rule lets each comparison discard one subtree, giving O(h) lookup, insert, and delete — O(log n) when balanced, O(n) in the worst case."
+  },
+  "trie": {
+    "title": "Trie",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [
+      "tree"
+    ],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "tree",
+      "string",
+      "hash-table"
+    ],
+    "related": [
+      "ahocorasick-algorithm",
+      "suffix-tree"
+    ],
+    "aliases": [],
+    "summary": "A prefix tree that stores keys character by character so shared prefixes share one path, making prefix lookups proportional to word length."
+  },
+  "segment-tree": {
+    "title": "Segment Tree",
+    "family": "trees-ranges",
+    "level": "advanced",
+    "parents": [
+      "binary-tree"
+    ],
+    "appliesTo": [
+      "array",
+      "range-minimum-maximum-query"
+    ],
+    "learnFirst": [
+      "binary-tree",
+      "divide-and-conquer",
+      "prefix-sum"
+    ],
+    "related": [
+      "binary-indexed-tree",
+      "sparse-table",
+      "li-chao-tree"
+    ],
+    "aliases": [],
+    "summary": "A binary tree where each node summarizes a slice of an array, supporting both range queries and point or range updates in O(log n)."
+  },
+  "binary-indexed-tree": {
+    "title": "Binary Indexed Tree",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "prefix-sum",
+      "bit-manipulation"
+    ],
+    "related": [
+      "segment-tree"
+    ],
+    "aliases": [],
+    "summary": "A compact array-backed structure using bit jumps to support prefix-sum queries and single-element updates in O(log n) time."
+  },
+  "cartesian-tree": {
+    "title": "Cartesian Tree",
+    "family": "trees-ranges",
+    "level": "advanced",
+    "parents": [
+      "binary-tree"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "binary-tree",
+      "heap-priority-queue",
+      "monotonic-stack"
+    ],
+    "related": [
+      "treap",
+      "range-minimum-maximum-query"
+    ],
+    "aliases": [],
+    "summary": "A binary tree built from a sequence whose inorder matches the array order while node values satisfy the heap property."
+  },
+  "treap": {
+    "title": "Treap",
+    "family": "trees-ranges",
+    "level": "advanced",
+    "parents": [
+      "binary-search-tree"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "binary-search-tree",
+      "heap-priority-queue",
+      "randomized"
+    ],
+    "related": [
+      "cartesian-tree",
+      "ordered-set"
+    ],
+    "aliases": [],
+    "summary": "A randomized binary search tree that pairs each key with a random heap priority to keep height logarithmic with high probability."
+  },
+  "sparse-table": {
+    "title": "Sparse Table",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array",
+      "range-minimum-maximum-query"
+    ],
+    "learnFirst": [
+      "array",
+      "bit-manipulation"
+    ],
+    "related": [
+      "segment-tree",
+      "binary-lifting"
+    ],
+    "aliases": [],
+    "summary": "Precompute answers over power-of-two blocks so idempotent static range queries like min, max, or gcd finish in O(1) time."
+  },
+  "range-minimum-maximum-query": {
+    "title": "Range Minimum/Maximum Query",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "sparse-table",
+      "segment-tree",
+      "sqrt-decomposition"
+    ],
+    "aliases": [],
+    "summary": "The query task of reporting the smallest or largest element inside any chosen subarray [l, r], often sped up with preprocessing."
+  },
+  "sqrt-decomposition": {
+    "title": "Sqrt Decomposition",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "array",
+      "prefix-sum"
+    ],
+    "related": [
+      "segment-tree",
+      "binary-indexed-tree"
+    ],
+    "aliases": [],
+    "summary": "Group an array into blocks of size roughly sqrt(n) so updates touch one block and range queries scan at most O(sqrt(n)) pieces."
+  },
+  "binary-lifting": {
+    "title": "Binary Lifting",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "tree",
+      "directed-acyclic-graph"
+    ],
+    "learnFirst": [
+      "bit-manipulation",
+      "depth-first-search"
+    ],
+    "related": [
+      "lowest-common-ancestor",
+      "sparse-table"
+    ],
+    "aliases": [],
+    "summary": "Store jumps of length 1, 2, 4, 8, ... so moving k steps up a tree or along a functional graph takes only O(log k) hops."
+  },
+  "lowest-common-ancestor": {
+    "title": "Lowest Common Ancestor",
+    "family": "trees-ranges",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "tree"
+    ],
+    "learnFirst": [
+      "tree",
+      "depth-first-search"
+    ],
+    "related": [
+      "binary-lifting",
+      "sparse-table"
+    ],
+    "aliases": [],
+    "summary": "For two nodes in a rooted tree, find the deepest node that sits on the path from the root to both of them."
+  },
+  "li-chao-tree": {
+    "title": "Li Chao Tree",
+    "family": "trees-ranges",
+    "level": "advanced",
+    "parents": [
+      "segment-tree"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "segment-tree",
+      "geometry"
+    ],
+    "related": [
+      "convex-hull",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "A segment-tree specialization storing linear functions per interval so inserting a line and querying the minimum or maximum at x both run in O(log X)."
+  },
+  "persistent-data-structure": {
+    "title": "Persistent Data Structure",
+    "family": "trees-ranges",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "tree",
+      "segment-tree",
+      "array"
+    ],
+    "learnFirst": [
+      "linked-list",
+      "segment-tree"
+    ],
+    "related": [
+      "trie"
+    ],
+    "aliases": [],
+    "summary": "Preserve earlier versions whenever an update occurs by copying only the modified path while sharing untouched subtrees."
+  },
+  "k-d-tree": {
+    "title": "K-D Tree",
+    "family": "trees-ranges",
+    "level": "advanced",
+    "parents": [
+      "binary-tree"
+    ],
+    "appliesTo": [
+      "geometry"
+    ],
+    "learnFirst": [
+      "binary-search-tree",
+      "geometry"
+    ],
+    "related": [
+      "divide-and-conquer"
+    ],
+    "aliases": [],
+    "summary": "A binary tree that partitions k-dimensional space by alternating split axes at each depth, accelerating spatial range and nearest-neighbor queries."
+  },
+  "graph-theory": {
+    "title": "Graph Theory",
+    "family": "graphs-flow",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "tree",
+      "depth-first-search",
+      "breadth-first-search"
+    ],
+    "aliases": [],
+    "summary": "Model objects as vertices and relationships as edges to reason about connectivity, routes, cycles, networks, and dependencies."
+  },
+  "directed-acyclic-graph": {
+    "title": "Directed Acyclic Graph",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "graph-theory"
+    ],
+    "related": [
+      "topological-sort",
+      "dynamic-programming",
+      "tree",
+      "graph-theory"
+    ],
+    "aliases": [],
+    "summary": "A directed graph with no cycles, ideal for representing tasks, prerequisites, and version histories that flow forward without circular dependencies."
+  },
+  "topological-sort": {
+    "title": "Topological Sort",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "directed-acyclic-graph"
+    ],
+    "learnFirst": [
+      "directed-acyclic-graph",
+      "queue",
+      "depth-first-search"
+    ],
+    "related": [
+      "strongly-connected-component"
+    ],
+    "aliases": [],
+    "summary": "Order the vertices of a directed acyclic graph into a line so every directed edge points from an earlier item to a later one."
+  },
+  "union-find": {
+    "title": "Union-Find",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "array",
+      "tree"
+    ],
+    "related": [
+      "kruskals-algorithm",
+      "bipartite-graph"
+    ],
+    "aliases": [],
+    "summary": "Maintain disjoint groups that support merging two groups and testing whether two items share a group in near-constant amortized time."
+  },
+  "shortest-path": {
+    "title": "Shortest Path",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "graph-theory",
+      "breadth-first-search"
+    ],
+    "related": [
+      "dijkstras-algorithm",
+      "bellmanford-algorithm",
+      "floydwarshall-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Determine a path between vertices whose total edge count or edge weight is as small as possible."
+  },
+  "dijkstras-algorithm": {
+    "title": "Dijkstra's Algorithm",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory",
+      "shortest-path"
+    ],
+    "learnFirst": [
+      "breadth-first-search",
+      "heap-priority-queue"
+    ],
+    "related": [
+      "bellmanford-algorithm",
+      "a-star-search",
+      "prims-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Compute minimum distances from one source vertex to all others in a graph with non-negative edge weights by always settling the closest unsettled vertex."
+  },
+  "bellmanford-algorithm": {
+    "title": "Bellman–Ford Algorithm",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory",
+      "shortest-path"
+    ],
+    "learnFirst": [
+      "shortest-path"
+    ],
+    "related": [
+      "dijkstras-algorithm",
+      "floydwarshall-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Repeatedly relax every edge to handle negative edge weights and detect reachable negative-weight cycles."
+  },
+  "floydwarshall-algorithm": {
+    "title": "Floyd–Warshall Algorithm",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory",
+      "matrix",
+      "shortest-path"
+    ],
+    "learnFirst": [
+      "dynamic-programming",
+      "matrix"
+    ],
+    "related": [
+      "dijkstras-algorithm",
+      "bellmanford-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Compute shortest paths between every pair of vertices using a clean triple loop that gradually allows more intermediate stops."
+  },
+  "k-shortest-path": {
+    "title": "K Shortest Path",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory",
+      "shortest-path"
+    ],
+    "learnFirst": [
+      "dijkstras-algorithm",
+      "a-star-search"
+    ],
+    "related": [],
+    "aliases": [],
+    "summary": "Find not only the single shortest route from start to destination, but the best k distinct paths ordered by total cost."
+  },
+  "minimum-spanning-tree": {
+    "title": "Minimum Spanning Tree",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [
+      "tree"
+    ],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "graph-theory",
+      "tree"
+    ],
+    "related": [
+      "kruskals-algorithm",
+      "prims-algorithm",
+      "boruvkas-algorithm"
+    ],
+    "aliases": [],
+    "summary": "A cycle-free subset of edges connecting every vertex of an undirected weighted graph with the smallest possible sum of edge weights."
+  },
+  "kruskals-algorithm": {
+    "title": "Kruskal's Algorithm",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "minimum-spanning-tree"
+    ],
+    "learnFirst": [
+      "sorting",
+      "union-find"
+    ],
+    "related": [
+      "prims-algorithm",
+      "boruvkas-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Build a minimum spanning tree by sorting all edges by weight and greedily adding each edge that connects two separate components."
+  },
+  "prims-algorithm": {
+    "title": "Prim's Algorithm",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "minimum-spanning-tree"
+    ],
+    "learnFirst": [
+      "heap-priority-queue",
+      "graph-theory"
+    ],
+    "related": [
+      "kruskals-algorithm",
+      "dijkstras-algorithm",
+      "boruvkas-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Grow a minimum spanning tree outward from one starting vertex, repeatedly attaching the cheapest edge leading to an unvisited vertex."
+  },
+  "boruvkas-algorithm": {
+    "title": "Borůvka's Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "minimum-spanning-tree"
+    ],
+    "learnFirst": [
+      "union-find",
+      "minimum-spanning-tree"
+    ],
+    "related": [
+      "kruskals-algorithm",
+      "prims-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Construct a minimum spanning tree in parallel rounds where every component simultaneously selects its cheapest outgoing edge to merge."
+  },
+  "strongly-connected-component": {
+    "title": "Strongly Connected Component",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "depth-first-search",
+      "directed-acyclic-graph"
+    ],
+    "related": [
+      "tarjans-scc-algorithm",
+      "kosarajus-algorithm",
+      "topological-sort"
+    ],
+    "aliases": [],
+    "summary": "A maximal group of vertices in a directed graph where every vertex can reach every other vertex; collapsing SCCs produces a DAG."
+  },
+  "tarjans-scc-algorithm": {
+    "title": "Tarjan's SCC Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "strongly-connected-component"
+    ],
+    "learnFirst": [
+      "depth-first-search",
+      "stack"
+    ],
+    "related": [
+      "kosarajus-algorithm",
+      "articulation-point"
+    ],
+    "aliases": [],
+    "summary": "Identify all strongly connected components in a single depth-first pass using discovery timestamps and low-link values."
+  },
+  "kosarajus-algorithm": {
+    "title": "Kosaraju's Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "strongly-connected-component"
+    ],
+    "learnFirst": [
+      "depth-first-search",
+      "strongly-connected-component"
+    ],
+    "related": [
+      "tarjans-scc-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Find strongly connected components in two straightforward depth-first passes: one by finish order, and a second on the reversed graph."
+  },
+  "biconnected-component": {
+    "title": "Biconnected Component",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "depth-first-search",
+      "articulation-point"
+    ],
+    "related": [
+      "bridge-graph",
+      "tarjans-scc-algorithm"
+    ],
+    "aliases": [],
+    "summary": "A maximal subgraph that stays connected even after removing any single vertex, highlighting fault-tolerant clusters inside a network."
+  },
+  "articulation-point": {
+    "title": "Articulation Point",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "depth-first-search"
+    ],
+    "related": [
+      "bridge-graph",
+      "biconnected-component"
+    ],
+    "aliases": [],
+    "summary": "A single vertex whose removal splits an undirected graph into more connected pieces than before — a critical point of failure."
+  },
+  "bridge-graph": {
+    "title": "Bridge (Graph)",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "depth-first-search"
+    ],
+    "related": [
+      "articulation-point",
+      "biconnected-component"
+    ],
+    "aliases": [],
+    "summary": "A single edge whose removal disconnects part of an undirected graph because no alternate cycle routes around it."
+  },
+  "bipartite-graph": {
+    "title": "Bipartite Graph",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "breadth-first-search",
+      "graph-coloring"
+    ],
+    "related": [
+      "matching-graph",
+      "union-find",
+      "graph-theory"
+    ],
+    "aliases": [],
+    "summary": "A graph whose vertices divide cleanly into two sets so every edge runs across between sets, equivalent to having no odd-length cycles."
+  },
+  "graph-coloring": {
+    "title": "Graph Coloring",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "graph-theory",
+      "breadth-first-search"
+    ],
+    "related": [
+      "bipartite-graph",
+      "backtracking"
+    ],
+    "aliases": [],
+    "summary": "Assign labels (colors) to vertices or edges so no two adjacent items share the same label, useful for scheduling and conflict checks."
+  },
+  "eulerian-graph": {
+    "title": "Eulerian Graph",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "graph-theory"
+    ],
+    "related": [
+      "eulerian-circuit",
+      "semi-eulerian-graph",
+      "graph-theory"
+    ],
+    "aliases": [],
+    "summary": "A graph that admits a closed tour traversing every edge exactly once and returning to its starting vertex."
+  },
+  "semi-eulerian-graph": {
+    "title": "Semi-Eulerian Graph",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "eulerian-graph"
+    ],
+    "related": [
+      "eulerian-path",
+      "graph-theory"
+    ],
+    "aliases": [],
+    "summary": "A graph that contains a trail crossing every edge exactly once, though it starts and ends at two different vertices."
+  },
+  "eulerian-path": {
+    "title": "Eulerian Path",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "depth-first-search",
+      "graph-theory"
+    ],
+    "related": [
+      "eulerian-circuit",
+      "semi-eulerian-graph",
+      "hamiltonian-path"
+    ],
+    "aliases": [],
+    "summary": "A walk that traverses every edge of a graph exactly once; existence requires both degree-parity conditions and that all vertices with nonzero degree lie in one connected component (for directed graphs, weak connectivity plus in/out-degree balance)."
+  },
+  "eulerian-circuit": {
+    "title": "Eulerian Circuit",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [
+      "eulerian-path"
+    ],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "eulerian-path"
+    ],
+    "related": [
+      "eulerian-graph"
+    ],
+    "aliases": [],
+    "summary": "An Eulerian path that finishes at the exact same vertex where it began, closing the tour into a loop."
+  },
+  "hamiltonian-path": {
+    "title": "Hamiltonian Path",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "backtracking",
+      "bitmask"
+    ],
+    "related": [
+      "eulerian-path",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "A route that visits every vertex of a graph exactly once, typically far harder to test than visiting every edge once."
+  },
+  "planar-graph": {
+    "title": "Planar Graph",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "graph-theory"
+    ],
+    "related": [
+      "triangulation",
+      "graph-coloring",
+      "graph-theory"
+    ],
+    "aliases": [],
+    "summary": "A graph that can be drawn flat on a sheet of paper with zero crossing edges, obeying strict edge-count bounds."
+  },
+  "flow-network": {
+    "title": "Flow Network",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "directed-acyclic-graph",
+      "breadth-first-search"
+    ],
+    "related": [
+      "maximum-flow",
+      "minimum-cut",
+      "minimum-cost-flow",
+      "graph-theory"
+    ],
+    "aliases": [],
+    "summary": "A directed graph where each edge acts like a pipe with a capacity limit, carrying flow from a source toward a sink."
+  },
+  "maximum-flow": {
+    "title": "Maximum Flow",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "flow-network"
+    ],
+    "learnFirst": [
+      "flow-network",
+      "breadth-first-search"
+    ],
+    "related": [
+      "minimum-cut",
+      "dinics-algorithm",
+      "edmondskarp-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Compute the highest total rate that can travel from source to sink through a capacity-limited network without overflowing any edge."
+  },
+  "minimum-cut": {
+    "title": "Minimum Cut",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "flow-network"
+    ],
+    "learnFirst": [
+      "flow-network",
+      "maximum-flow"
+    ],
+    "related": [
+      "maximum-flow"
+    ],
+    "aliases": [],
+    "summary": "Find the cheapest set of edges whose removal separates source from sink; its total capacity always equals the maximum flow."
+  },
+  "minimum-cost-flow": {
+    "title": "Minimum-Cost Flow",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "flow-network"
+    ],
+    "learnFirst": [
+      "maximum-flow",
+      "shortest-path"
+    ],
+    "related": [
+      "successive-shortest-path-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Send a target amount of flow through a network where edges carry both capacities and per-unit costs, minimizing total shipping expense."
+  },
+  "dinics-algorithm": {
+    "title": "Dinic's Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "maximum-flow"
+    ],
+    "learnFirst": [
+      "maximum-flow",
+      "breadth-first-search",
+      "depth-first-search"
+    ],
+    "related": [
+      "edmondskarp-algorithm",
+      "push-relabel-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Accelerate maximum flow by layering the residual network with BFS and pushing blocking flows across each layer with DFS."
+  },
+  "edmondskarp-algorithm": {
+    "title": "Edmonds–Karp Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "maximum-flow"
+    ],
+    "learnFirst": [
+      "maximum-flow",
+      "breadth-first-search"
+    ],
+    "related": [
+      "dinics-algorithm"
+    ],
+    "aliases": [],
+    "summary": "A concrete Ford–Fulkerson strategy that always picks the shortest augmenting path (in edge count) via BFS for polynomial runtime."
+  },
+  "push-relabel-algorithm": {
+    "title": "Push-Relabel Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "maximum-flow"
+    ],
+    "learnFirst": [
+      "maximum-flow"
+    ],
+    "related": [
+      "dinics-algorithm",
+      "mpm-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Solve maximum flow locally by maintaining excess flow at vertices and pushing it downhill along estimated vertex heights."
+  },
+  "mpm-algorithm": {
+    "title": "MPM Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "maximum-flow"
+    ],
+    "learnFirst": [
+      "dinics-algorithm"
+    ],
+    "related": [
+      "push-relabel-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Find a blocking flow in a layered network in O(V^2) time by repeatedly pushing through the node with the smallest flow potential."
+  },
+  "successive-shortest-path-algorithm": {
+    "title": "Successive Shortest Path Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "minimum-cost-flow"
+    ],
+    "learnFirst": [
+      "minimum-cost-flow",
+      "bellmanford-algorithm"
+    ],
+    "related": [
+      "dijkstras-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Repeatedly send flow along the cheapest augmenting path in the residual network until the required flow volume is reached."
+  },
+  "matching-graph": {
+    "title": "Matching (Graph)",
+    "family": "graphs-flow",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "graph-theory",
+      "bipartite-graph"
+    ],
+    "related": [
+      "maximum-matching",
+      "perfect-matching"
+    ],
+    "aliases": [],
+    "summary": "A subset of edges sharing no common endpoints — pairing items together so no item is matched twice."
+  },
+  "maximum-matching": {
+    "title": "Maximum Matching",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [
+      "matching-graph"
+    ],
+    "appliesTo": [
+      "bipartite-graph",
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "matching-graph",
+      "bipartite-graph"
+    ],
+    "related": [
+      "maximum-flow",
+      "hungarian-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Find a matching containing as many disjoint pairs of vertices as the graph allows."
+  },
+  "perfect-matching": {
+    "title": "Perfect Matching",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [
+      "matching-graph"
+    ],
+    "appliesTo": [
+      "bipartite-graph",
+      "graph-theory"
+    ],
+    "learnFirst": [
+      "matching-graph"
+    ],
+    "related": [
+      "maximum-matching"
+    ],
+    "aliases": [],
+    "summary": "A matching that covers every single vertex in the graph with zero unpaired leftovers."
+  },
+  "hungarian-algorithm": {
+    "title": "Hungarian Algorithm",
+    "family": "graphs-flow",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "bipartite-graph",
+      "matrix"
+    ],
+    "learnFirst": [
+      "bipartite-graph",
+      "maximum-matching"
+    ],
+    "related": [
+      "minimum-cost-flow"
+    ],
+    "aliases": [],
+    "summary": "Assign n workers to n tasks at minimum total cost (or maximum total weight) in O(n^3) time using dual potential adjustments."
+  },
+  "string": {
+    "title": "String",
+    "family": "strings",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "array",
+      "string-matching",
+      "trie"
+    ],
+    "aliases": [],
+    "summary": "An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning."
+  },
+  "string-matching": {
+    "title": "String Matching",
+    "family": "strings",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "string"
+    ],
+    "related": [
+      "knuthmorrispratt-algorithm",
+      "z-algorithm",
+      "rolling-hash"
+    ],
+    "aliases": [],
+    "summary": "Locate occurrences of one or more pattern strings inside a longer text faster than rechecking every character from scratch."
+  },
+  "knuthmorrispratt-algorithm": {
+    "title": "Knuth–Morris–Pratt Algorithm",
+    "family": "strings",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "string-matching"
+    ],
+    "learnFirst": [
+      "string-matching"
+    ],
+    "related": [
+      "z-algorithm",
+      "boyermoore-string-search-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters."
+  },
+  "boyermoore-string-search-algorithm": {
+    "title": "Boyer–Moore String-Search Algorithm",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string-matching"
+    ],
+    "learnFirst": [
+      "string-matching"
+    ],
+    "related": [
+      "knuthmorrispratt-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Compare patterns right-to-left so mismatches jump past large stretches of text using bad-character and good-suffix shift tables."
+  },
+  "z-algorithm": {
+    "title": "Z Algorithm",
+    "family": "strings",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "string-matching"
+    ],
+    "learnFirst": [
+      "string-matching"
+    ],
+    "related": [
+      "knuthmorrispratt-algorithm",
+      "manacher"
+    ],
+    "aliases": [],
+    "summary": "Compute in linear time how many characters starting at each index match the prefix of the entire string."
+  },
+  "hash-function": {
+    "title": "Hash Function",
+    "family": "strings",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "hash-table",
+      "rolling-hash"
+    ],
+    "aliases": [],
+    "summary": "Map arbitrary keys such as words or tuples into compact integers so data can be bucketed, compared, or fingerprinted quickly."
+  },
+  "rolling-hash": {
+    "title": "Rolling Hash",
+    "family": "strings",
+    "level": "intermediate",
+    "parents": [
+      "hash-function"
+    ],
+    "appliesTo": [
+      "string",
+      "string-matching"
+    ],
+    "learnFirst": [
+      "hash-function",
+      "sliding-window"
+    ],
+    "related": [
+      "knuthmorrispratt-algorithm",
+      "z-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Update a substring fingerprint in constant time as a window slides one character forward, enabling rapid equality checks."
+  },
+  "manacher": {
+    "title": "Manacher",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "string"
+    ],
+    "related": [
+      "z-algorithm",
+      "palindromic-tree"
+    ],
+    "aliases": [],
+    "summary": "Find the longest palindrome centered at every position of a string in linear time by mirroring previously measured spans."
+  },
+  "suffix-array": {
+    "title": "Suffix Array",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "string",
+      "sorting",
+      "binary-search"
+    ],
+    "related": [
+      "suffix-tree",
+      "suffix-automaton"
+    ],
+    "aliases": [],
+    "summary": "Store the starting indices of all suffixes of a string in alphabetical order, supporting fast substring search in compact memory."
+  },
+  "suffix-automaton": {
+    "title": "Suffix Automaton",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "string",
+      "directed-acyclic-graph"
+    ],
+    "related": [
+      "suffix-array",
+      "suffix-tree"
+    ],
+    "aliases": [],
+    "summary": "The smallest deterministic finite automaton accepting every suffix of a string, encoding all distinct substrings in linear size."
+  },
+  "suffix-tree": {
+    "title": "Suffix Tree",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [
+      "trie"
+    ],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "trie",
+      "string"
+    ],
+    "related": [
+      "suffix-array",
+      "suffix-automaton"
+    ],
+    "aliases": [],
+    "summary": "A compressed trie containing every suffix of a string, answering substring and repetition queries rapidly."
+  },
+  "palindromic-tree": {
+    "title": "Palindromic Tree",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [
+      "tree"
+    ],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "tree",
+      "manacher"
+    ],
+    "related": [
+      "trie",
+      "suffix-automaton"
+    ],
+    "aliases": [],
+    "summary": "A tree-like structure (also called eertree) where nodes represent distinct palindromic substrings and links jump to the longest proper palindromic suffix."
+  },
+  "ahocorasick-algorithm": {
+    "title": "Aho–Corasick Algorithm",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string-matching"
+    ],
+    "learnFirst": [
+      "trie",
+      "knuthmorrispratt-algorithm",
+      "breadth-first-search"
+    ],
+    "related": [
+      "string-matching"
+    ],
+    "aliases": [],
+    "summary": "Combine a dictionary trie with fallback links to search for many patterns simultaneously during a single linear pass over the text."
+  },
+  "lyndon-factorization": {
+    "title": "Lyndon Factorization",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "string"
+    ],
+    "related": [
+      "lexicographically-minimal-string-rotation"
+    ],
+    "aliases": [],
+    "summary": "Uniquely split a string into non-increasing Lyndon words (strings strictly smaller than all their rotations) in linear time."
+  },
+  "lexicographically-minimal-string-rotation": {
+    "title": "Lexicographically Minimal String Rotation",
+    "family": "strings",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "string",
+      "two-pointers"
+    ],
+    "related": [
+      "lyndon-factorization",
+      "suffix-array"
+    ],
+    "aliases": [],
+    "summary": "Pick the cyclic shift of a string that appears earliest in alphabetical order in linear time without storing all shifts."
+  },
+  "bracket-sequences": {
+    "title": "Bracket Sequences",
+    "family": "strings",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "string"
+    ],
+    "learnFirst": [
+      "stack",
+      "string"
+    ],
+    "related": [
+      "recursion",
+      "combinatorics"
+    ],
+    "aliases": [],
+    "summary": "Study balanced nested pairs of opening and closing symbols, tracking running depth or matching pairs with a stack."
+  },
+  "sorting": {
+    "title": "Sorting",
+    "family": "sorting-heaps",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "array"
+    ],
+    "related": [
+      "binary-search",
+      "two-pointers",
+      "merge-sort",
+      "quicksort"
+    ],
+    "aliases": [
+      "sort"
+    ],
+    "summary": "Arrange elements into a predictable order so patterns, duplicates, neighbors, and searches become dramatically simpler."
+  },
+  "merge-sort": {
+    "title": "Merge Sort",
+    "family": "sorting-heaps",
+    "level": "beginner",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array",
+      "linked-list"
+    ],
+    "learnFirst": [
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "related": [
+      "quicksort",
+      "timsort"
+    ],
+    "aliases": [],
+    "summary": "A stable divide-and-conquer sort that splits a list in half, sorts each half, and zips them back together in O(n log n) time."
+  },
+  "quicksort": {
+    "title": "Quicksort",
+    "family": "sorting-heaps",
+    "level": "intermediate",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "related": [
+      "quickselect",
+      "merge-sort"
+    ],
+    "aliases": [],
+    "summary": "Partition elements around a chosen pivot so smaller items land left and larger items land right, sorting in place in O(n log n) on average."
+  },
+  "quickselect": {
+    "title": "Quickselect",
+    "family": "sorting-heaps",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "quicksort"
+    ],
+    "related": [
+      "heap-priority-queue",
+      "sorting"
+    ],
+    "aliases": [],
+    "summary": "Reuse quicksort's partition step but recurse into only one side to locate the k-th smallest item in O(n) average time."
+  },
+  "bubble-sort": {
+    "title": "Bubble Sort",
+    "family": "sorting-heaps",
+    "level": "beginner",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "array",
+      "sorting"
+    ],
+    "related": [
+      "counting-sort",
+      "merge-sort"
+    ],
+    "aliases": [],
+    "summary": "Repeatedly compare adjacent items and swap out-of-order pairs so extreme values drift toward one end — easy to teach, O(n^2) to run."
+  },
+  "bucket-sort": {
+    "title": "Bucket Sort",
+    "family": "sorting-heaps",
+    "level": "intermediate",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "sorting",
+      "array"
+    ],
+    "related": [
+      "counting-sort",
+      "radix-sort"
+    ],
+    "aliases": [],
+    "summary": "Distribute values into ordered range buckets, sort each small bucket individually, and concatenate them in order."
+  },
+  "counting-sort": {
+    "title": "Counting Sort",
+    "family": "sorting-heaps",
+    "level": "beginner",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "counting",
+      "prefix-sum"
+    ],
+    "related": [
+      "radix-sort",
+      "bucket-sort"
+    ],
+    "aliases": [],
+    "summary": "Skip element-to-element comparisons by tallying how often each small integer key appears and writing keys straight into sorted slots."
+  },
+  "radix-sort": {
+    "title": "Radix Sort",
+    "family": "sorting-heaps",
+    "level": "intermediate",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array",
+      "string"
+    ],
+    "learnFirst": [
+      "counting-sort"
+    ],
+    "related": [
+      "bucket-sort"
+    ],
+    "aliases": [],
+    "summary": "Sort numbers or fixed-width strings digit by digit using a stable subroutine so linear time is possible for bounded key lengths."
+  },
+  "timsort": {
+    "title": "Timsort",
+    "family": "sorting-heaps",
+    "level": "advanced",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "merge-sort"
+    ],
+    "related": [
+      "sorting"
+    ],
+    "aliases": [],
+    "summary": "A hybrid stable sort that detects already-sorted runs in real-world data and merges them intelligently, combining insertion sort and merge sort."
+  },
+  "tournament-sort": {
+    "title": "Tournament Sort",
+    "family": "sorting-heaps",
+    "level": "advanced",
+    "parents": [
+      "sorting"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "binary-tree",
+      "heap-priority-queue"
+    ],
+    "related": [
+      "merge-sort"
+    ],
+    "aliases": [],
+    "summary": "Pair elements in a knockout bracket tree so each minimum winner pops cleanly and only its bracket path needs replaying."
+  },
+  "heap-priority-queue": {
+    "title": "Heap (Priority Queue)",
+    "family": "sorting-heaps",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "binary-tree",
+      "array"
+    ],
+    "related": [
+      "dijkstras-algorithm",
+      "ordered-set",
+      "quickselect",
+      "binary-tree"
+    ],
+    "aliases": [],
+    "summary": "A tree-shaped priority structure stored inside an array that inserts items and extracts the smallest or largest item in O(log n) time."
+  },
+  "ordered-set": {
+    "title": "Ordered Set",
+    "family": "sorting-heaps",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "binary-search-tree",
+      "binary-search"
+    ],
+    "related": [
+      "hash-table",
+      "treap"
+    ],
+    "aliases": [],
+    "summary": "A collection of unique keys kept in sorted order so membership checks, predecessor/successor lookups, and ordered iteration stay fast."
+  },
+  "linked-list": {
+    "title": "Linked List",
+    "family": "linear-design",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "doubly-linked-list",
+      "array",
+      "stack",
+      "queue"
+    ],
+    "aliases": [],
+    "summary": "A chain of separate nodes where each node stores a value and a link to the next node, allowing fast rewiring without shifting neighbors."
+  },
+  "doubly-linked-list": {
+    "title": "Doubly-Linked List",
+    "family": "linear-design",
+    "level": "beginner",
+    "parents": [
+      "linked-list"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "linked-list"
+    ],
+    "related": [
+      "queue",
+      "dancing-links"
+    ],
+    "aliases": [],
+    "summary": "A linked list whose nodes store links both forward and backward, allowing constant-time removal of any known node."
+  },
+  "floyds-cycle-finding-algorithm": {
+    "title": "Floyd's Cycle Finding Algorithm",
+    "family": "linear-design",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "linked-list"
+    ],
+    "learnFirst": [
+      "linked-list",
+      "two-pointers"
+    ],
+    "related": [
+      "two-pointers"
+    ],
+    "aliases": [],
+    "summary": "Move a slow pointer one step and a fast pointer two steps at a time to detect a loop and locate its entry using constant memory."
+  },
+  "stack": {
+    "title": "Stack",
+    "family": "linear-design",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "queue",
+      "monotonic-stack",
+      "recursion",
+      "depth-first-search"
+    ],
+    "aliases": [],
+    "summary": "A last-in, first-out (LIFO) container like a stack of plates: the most recently placed item is always the first one lifted off."
+  },
+  "monotonic-stack": {
+    "title": "Monotonic Stack",
+    "family": "linear-design",
+    "level": "intermediate",
+    "parents": [
+      "stack"
+    ],
+    "appliesTo": [
+      "array"
+    ],
+    "learnFirst": [
+      "stack",
+      "array"
+    ],
+    "related": [
+      "monotonic-queue",
+      "cartesian-tree"
+    ],
+    "aliases": [],
+    "summary": "A stack maintained in strictly rising or falling order by popping conflicting entries, finding nearest greater or smaller neighbors in linear time."
+  },
+  "queue": {
+    "title": "Queue",
+    "family": "linear-design",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "stack",
+      "monotonic-queue",
+      "breadth-first-search"
+    ],
+    "aliases": [],
+    "summary": "A first-in, first-out (FIFO) waiting line where items join at the back and leave in the exact same order from the front."
+  },
+  "monotonic-queue": {
+    "title": "Monotonic Queue",
+    "family": "linear-design",
+    "level": "intermediate",
+    "parents": [
+      "queue"
+    ],
+    "appliesTo": [
+      "array",
+      "sliding-window"
+    ],
+    "learnFirst": [
+      "queue",
+      "sliding-window"
+    ],
+    "related": [
+      "monotonic-stack"
+    ],
+    "aliases": [],
+    "summary": "A double-ended queue kept ordered so the maximum or minimum of a moving window stays ready at the front in amortized O(1) per step."
+  },
+  "hash-table": {
+    "title": "Hash Table",
+    "family": "linear-design",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "hash-function",
+      "array",
+      "ordered-set"
+    ],
+    "aliases": [],
+    "summary": "Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average."
+  },
+  "design": {
+    "title": "Design",
+    "family": "linear-design",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "hash-table",
+      "queue",
+      "stack"
+    ],
+    "related": [
+      "data-stream",
+      "iterator",
+      "simulation"
+    ],
+    "aliases": [],
+    "summary": "Combine basic data structures intentionally to build a clean component whose supported operations each meet a clear time and memory budget."
+  },
+  "data-stream": {
+    "title": "Data Stream",
+    "family": "linear-design",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "queue",
+      "heap-priority-queue"
+    ],
+    "related": [
+      "reservoir-sampling",
+      "design"
+    ],
+    "aliases": [],
+    "summary": "Process items arriving one at a time without seeing the full sequence up front, often keeping only a small running summary."
+  },
+  "iterator": {
+    "title": "Iterator",
+    "family": "linear-design",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "linked-list",
+      "stack"
+    ],
+    "related": [
+      "design",
+      "data-stream"
+    ],
+    "aliases": [],
+    "summary": "Expose one uniform 'give me the next element' cursor over a collection or nested structure without copying everything out at once."
+  },
+  "greedy": {
+    "title": "Greedy",
+    "family": "greedy-games",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "sorting"
+    ],
+    "related": [
+      "dynamic-programming",
+      "kruskals-algorithm",
+      "dijkstras-algorithm"
+    ],
+    "aliases": [],
+    "summary": "Commit to the best-looking immediate choice at each step — fast and simple whenever an exchange argument guarantees the choice stays safe."
+  },
+  "game-theory": {
+    "title": "Game Theory",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "recursion"
+    ],
+    "related": [
+      "minimax",
+      "impartial-game",
+      "zero-sum-game"
+    ],
+    "aliases": [],
+    "summary": "Analyze turn-based or strategic situations where each player chooses moves knowing opponents will respond rationally."
+  },
+  "minimax": {
+    "title": "Minimax",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "game-theory"
+    ],
+    "learnFirst": [
+      "recursion",
+      "depth-first-search",
+      "game-theory"
+    ],
+    "related": [
+      "zero-sum-game",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Assume the active player maximizes the outcome while the opponent minimizes it, propagating optimal play backward from ending positions."
+  },
+  "zero-sum-game": {
+    "title": "Zero-Sum Game",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [
+      "game-theory"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "game-theory"
+    ],
+    "related": [
+      "minimax"
+    ],
+    "aliases": [],
+    "summary": "A two-sided game in which one player's gain is matched exactly by the opponent's loss, so total score stays constant."
+  },
+  "impartial-game": {
+    "title": "Impartial Game",
+    "family": "greedy-games",
+    "level": "advanced",
+    "parents": [
+      "game-theory"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "game-theory"
+    ],
+    "related": [
+      "nim-game",
+      "spraguegrundy-theorem"
+    ],
+    "aliases": [],
+    "summary": "A turn-based game where the legal moves from any state depend only on the board itself, never on whose turn it is."
+  },
+  "nim-game": {
+    "title": "Nim Game",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [
+      "impartial-game"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "bit-manipulation",
+      "impartial-game"
+    ],
+    "related": [
+      "spraguegrundy-theorem"
+    ],
+    "aliases": [],
+    "summary": "A classic heap-removal game where combining pile sizes with bitwise XOR reveals immediately whether the current position is winning."
+  },
+  "spraguegrundy-theorem": {
+    "title": "Sprague–Grundy Theorem",
+    "family": "greedy-games",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "impartial-game"
+    ],
+    "learnFirst": [
+      "impartial-game",
+      "nim-game"
+    ],
+    "related": [
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Assign every position of an impartial game an equivalent Nim pile size (Grundy number) so independent subgames combine via XOR."
+  },
+  "brainteaser": {
+    "title": "Brainteaser",
+    "family": "greedy-games",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "math",
+      "pigeonhole-principle"
+    ],
+    "aliases": [],
+    "summary": "Short logical puzzles solved by spotting a clean invariant, symmetry, or reframing rather than deploying heavy machinery."
+  },
+  "randomized": {
+    "title": "Randomized",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "probability-and-statistics"
+    ],
+    "related": [
+      "rejection-sampling",
+      "reservoir-sampling",
+      "quicksort"
+    ],
+    "aliases": [],
+    "summary": "Use controlled randomness to avoid worst-case input traps, estimate quantities, or sample fairly from large collections."
+  },
+  "rejection-sampling": {
+    "title": "Rejection Sampling",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [
+      "randomized"
+    ],
+    "appliesTo": [],
+    "learnFirst": [
+      "probability-and-statistics",
+      "randomized"
+    ],
+    "related": [
+      "reservoir-sampling"
+    ],
+    "aliases": [],
+    "summary": "Draw proposals from an easy source distribution and accept each with a calibrated probability (or discard outside a uniform target region) so kept samples follow the target distribution exactly."
+  },
+  "reservoir-sampling": {
+    "title": "Reservoir Sampling",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [
+      "randomized"
+    ],
+    "appliesTo": [
+      "data-stream"
+    ],
+    "learnFirst": [
+      "probability-and-statistics",
+      "data-stream"
+    ],
+    "related": [
+      "rejection-sampling"
+    ],
+    "aliases": [],
+    "summary": "Select k uniformly random items from a stream whose total length is unknown up front using only O(k) memory."
+  },
+  "probability-and-statistics": {
+    "title": "Probability and Statistics",
+    "family": "greedy-games",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "math"
+    ],
+    "related": [
+      "combinatorics",
+      "randomized",
+      "math"
+    ],
+    "aliases": [],
+    "summary": "Quantify uncertainty, expected values, and distributions to analyze random processes and average-case algorithm behavior."
+  },
+  "math": {
+    "title": "Math",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "number-theory",
+      "combinatorics",
+      "geometry"
+    ],
+    "aliases": [],
+    "summary": "Algebraic identities, arithmetic shortcuts, and clean reasoning that turn slow step-by-step loops into direct formulas."
+  },
+  "number-theory": {
+    "title": "Number Theory",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "math"
+    ],
+    "related": [
+      "greatest-common-divisor",
+      "prime-factorization",
+      "eulers-theorem",
+      "math"
+    ],
+    "aliases": [],
+    "summary": "Study whole numbers, divisibility, primes, and modular arithmetic — the backbone of exact integer algorithms."
+  },
+  "combinatorics": {
+    "title": "Combinatorics",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "math",
+      "counting"
+    ],
+    "related": [
+      "inclusion-exclusion-principle",
+      "pigeonhole-principle",
+      "dynamic-programming",
+      "math"
+    ],
+    "aliases": [],
+    "summary": "Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences."
+  },
+  "inclusion-exclusion-principle": {
+    "title": "Inclusion-Exclusion Principle",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "combinatorics"
+    ],
+    "learnFirst": [
+      "combinatorics"
+    ],
+    "related": [
+      "bitmask"
+    ],
+    "aliases": [],
+    "summary": "Count the union of overlapping sets by adding single sets, subtracting pairwise overlaps, adding triple overlaps, and alternating signs."
+  },
+  "pigeonhole-principle": {
+    "title": "Pigeonhole Principle",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "combinatorics"
+    ],
+    "learnFirst": [
+      "counting"
+    ],
+    "related": [
+      "brainteaser",
+      "hash-table"
+    ],
+    "aliases": [],
+    "summary": "If more items are placed into fewer containers, at least one container must hold at least two items — a surprisingly powerful guarantee."
+  },
+  "greatest-common-divisor": {
+    "title": "Greatest Common Divisor",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "number-theory"
+    ],
+    "related": [
+      "euclidean-algorithm",
+      "least-common-multiple"
+    ],
+    "aliases": [],
+    "summary": "The largest positive integer that divides two or more given integers evenly without leaving a remainder."
+  },
+  "least-common-multiple": {
+    "title": "Least Common Multiple",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "greatest-common-divisor"
+    ],
+    "related": [
+      "greatest-common-divisor",
+      "euclidean-algorithm"
+    ],
+    "aliases": [],
+    "summary": "The smallest positive integer divisible by both inputs, computed safely via (a / gcd(a, b)) * b to reduce overflow risk."
+  },
+  "euclidean-algorithm": {
+    "title": "Euclidean Algorithm",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [
+      "greatest-common-divisor"
+    ],
+    "learnFirst": [
+      "greatest-common-divisor"
+    ],
+    "related": [
+      "extended-euclidean-algorithm",
+      "bezouts-lemma"
+    ],
+    "aliases": [],
+    "summary": "Repeatedly replace (a, b) with (b, a mod b) until the remainder hits zero to find the greatest common divisor in logarithmic steps."
+  },
+  "extended-euclidean-algorithm": {
+    "title": "Extended Euclidean Algorithm",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [
+      "euclidean-algorithm"
+    ],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "euclidean-algorithm",
+      "bezouts-lemma"
+    ],
+    "related": [
+      "fermats-little-theorem"
+    ],
+    "aliases": [],
+    "summary": "Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses."
+  },
+  "bezouts-lemma": {
+    "title": "Bézout's Lemma",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "greatest-common-divisor"
+    ],
+    "related": [
+      "euclidean-algorithm",
+      "extended-euclidean-algorithm"
+    ],
+    "aliases": [],
+    "summary": "The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b)."
+  },
+  "primality-test": {
+    "title": "Primality Test",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "number-theory"
+    ],
+    "related": [
+      "prime-factorization",
+      "prime-number-sieve",
+      "fermats-little-theorem"
+    ],
+    "aliases": [],
+    "summary": "Decide whether an integer has any nontrivial divisors, ranging from O(sqrt(n)) trial division to fast probabilistic checks for huge numbers."
+  },
+  "prime-factorization": {
+    "title": "Prime Factorization",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "primality-test"
+    ],
+    "related": [
+      "prime-number-sieve",
+      "eulers-totient-function"
+    ],
+    "aliases": [],
+    "summary": "Decompose any positive integer greater than 1 into its unique product of prime numbers."
+  },
+  "sieve-theory": {
+    "title": "Sieve Theory",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "prime-number-sieve",
+      "inclusion-exclusion-principle"
+    ],
+    "related": [
+      "prime-number-sieve"
+    ],
+    "aliases": [],
+    "summary": "Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements."
+  },
+  "prime-number-sieve": {
+    "title": "Prime Number Sieve",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [
+      "sieve-theory"
+    ],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "number-theory",
+      "array"
+    ],
+    "related": [
+      "primality-test",
+      "prime-factorization"
+    ],
+    "aliases": [],
+    "summary": "Mark off multiples of each discovered prime in a boolean array to list every prime up to n in O(n log log n) time."
+  },
+  "fermats-little-theorem": {
+    "title": "Fermat's Little Theorem",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "number-theory"
+    ],
+    "related": [
+      "eulers-theorem",
+      "extended-euclidean-algorithm"
+    ],
+    "aliases": [],
+    "summary": "For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime."
+  },
+  "eulers-theorem": {
+    "title": "Euler's Theorem",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "eulers-totient-function",
+      "fermats-little-theorem"
+    ],
+    "related": [
+      "fermats-little-theorem"
+    ],
+    "aliases": [],
+    "summary": "Generalizes Fermat's theorem to composite moduli: when gcd(a, m) = 1, raising a to phi(m) leaves remainder 1 modulo m."
+  },
+  "eulers-totient-function": {
+    "title": "Euler's Totient Function",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "number-theory"
+    ],
+    "learnFirst": [
+      "prime-factorization",
+      "greatest-common-divisor"
+    ],
+    "related": [
+      "eulers-theorem",
+      "prime-number-sieve"
+    ],
+    "aliases": [],
+    "summary": "Count how many integers between 1 and n share no common factor greater than 1 with n."
+  },
+  "linear-algebra": {
+    "title": "Linear Algebra",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "matrix"
+    ],
+    "learnFirst": [
+      "matrix",
+      "math"
+    ],
+    "related": [
+      "dynamic-programming",
+      "math"
+    ],
+    "aliases": [],
+    "summary": "Use vectors, matrices, Gaussian elimination, and matrix exponentiation to solve linear systems and accelerate fixed recurrences."
+  },
+  "newtons-method": {
+    "title": "Newton's Method",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "math"
+    ],
+    "learnFirst": [
+      "math"
+    ],
+    "related": [
+      "binary-search",
+      "ternary-search"
+    ],
+    "aliases": [],
+    "summary": "Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits roughly double per step."
+  },
+  "geometry": {
+    "title": "Geometry",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "math"
+    ],
+    "related": [
+      "convex-hull",
+      "polygons",
+      "sweep-line",
+      "math"
+    ],
+    "aliases": [],
+    "summary": "Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes."
+  },
+  "polygons": {
+    "title": "Polygons",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [
+      "geometry"
+    ],
+    "learnFirst": [
+      "geometry"
+    ],
+    "related": [
+      "convex-hull",
+      "triangulation"
+    ],
+    "aliases": [],
+    "summary": "Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products."
+  },
+  "convex-hull": {
+    "title": "Convex Hull",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [
+      "polygons"
+    ],
+    "appliesTo": [
+      "geometry"
+    ],
+    "learnFirst": [
+      "geometry",
+      "sorting"
+    ],
+    "related": [
+      "triangulation",
+      "li-chao-tree"
+    ],
+    "aliases": [],
+    "summary": "The tightest convex boundary wrapping a scatter of points, like a stretched rubber band snapping around pins on a board."
+  },
+  "triangulation": {
+    "title": "Triangulation",
+    "family": "math-geometry",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [
+      "polygons",
+      "geometry"
+    ],
+    "learnFirst": [
+      "polygons",
+      "geometry"
+    ],
+    "related": [
+      "convex-hull",
+      "planar-graph"
+    ],
+    "aliases": [],
+    "summary": "Partition a polygon or point set into non-overlapping triangles so area, visibility, and dynamic programming decompositions become manageable."
+  },
+  "bit-manipulation": {
+    "title": "Bit Manipulation",
+    "family": "math-geometry",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "bitmask",
+      "binary-indexed-tree"
+    ],
+    "aliases": [],
+    "summary": "Inspect and combine individual binary digits with AND, OR, XOR, NOT, and shifts for compact flags and fast arithmetic tricks."
+  },
+  "bitmask": {
+    "title": "Bitmask",
+    "family": "math-geometry",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "bit-manipulation"
+    ],
+    "related": [
+      "dynamic-programming",
+      "enumeration"
+    ],
+    "aliases": [],
+    "summary": "Pack a small subset of yes/no choices into the bits of a single integer so set union, intersection, and membership happen in one operation."
+  },
+  "algorithms": {
+    "title": "Algorithms",
+    "family": "specialized",
+    "level": "beginner",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [],
+    "related": [
+      "array",
+      "recursion",
+      "sorting",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "A welcoming starting point explaining what an algorithm is, how correctness and cost are judged, and how to navigate the topic hierarchy."
+  },
+  "concurrency": {
+    "title": "Concurrency",
+    "family": "specialized",
+    "level": "advanced",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "queue",
+      "design"
+    ],
+    "related": [
+      "simulation"
+    ],
+    "aliases": [],
+    "summary": "Coordinate multiple independent threads or tasks safely with locks, signals, and barriers to avoid race conditions and deadlocks."
+  },
+  "interactive": {
+    "title": "Interactive",
+    "family": "specialized",
+    "level": "intermediate",
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "binary-search"
+    ],
+    "related": [
+      "randomized"
+    ],
+    "aliases": [],
+    "summary": "Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities."
+  },
+  "time-and-space-complexity": {
+    "title": "Time and Space Complexity (Big-O)",
+    "family": "specialized",
+    "level": "beginner",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "algorithms"
+    ],
+    "related": [
+      "recurrence-relations",
+      "amortized-analysis",
+      "input-size-and-speed"
+    ],
+    "aliases": [],
+    "summary": "Define Big-O, Big-Omega, and Big-Theta, and learn step-by-step rules to count how runtime and extra memory grow with input size."
+  },
+  "recurrence-relations": {
+    "title": "Recurrence Relations & Master Theorem",
+    "family": "specialized",
+    "level": "intermediate",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "time-and-space-complexity",
+      "recursion"
+    ],
+    "related": [
+      "divide-and-conquer",
+      "dynamic-programming"
+    ],
+    "aliases": [],
+    "summary": "Translate recursive functions into cost equations, unroll recursion trees, and apply the three cases of the Master Theorem."
+  },
+  "amortized-analysis": {
+    "title": "Amortized Analysis",
+    "family": "specialized",
+    "level": "intermediate",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "time-and-space-complexity",
+      "array"
+    ],
+    "related": [
+      "union-find",
+      "monotonic-stack",
+      "queue"
+    ],
+    "aliases": [],
+    "summary": "Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions."
+  },
+  "loop-invariants": {
+    "title": "Loop Invariants & Proof Basics",
+    "family": "specialized",
+    "level": "beginner",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "algorithms"
+    ],
+    "related": [
+      "time-and-space-complexity",
+      "binary-search",
+      "greedy"
+    ],
+    "aliases": [],
+    "summary": "Verify that loops and algorithms actually produce the right answer using initialization, maintenance, termination, and basic proof tools."
+  },
+  "input-size-and-speed": {
+    "title": "Estimating Speed from Input Size",
+    "family": "specialized",
+    "level": "beginner",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "time-and-space-complexity"
+    ],
+    "related": [
+      "brute-force-search",
+      "dynamic-programming",
+      "binary-search"
+    ],
+    "aliases": [],
+    "summary": "Use back-of-the-envelope operation budgets to tell which growth rates finish comfortably for a given input size and when constants still matter."
+  },
+  "memory-and-numeric-limits": {
+    "title": "Memory Layout, Call Stack & Integer Limits",
+    "family": "specialized",
+    "level": "beginner",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "array",
+      "recursion"
+    ],
+    "related": [
+      "time-and-space-complexity",
+      "bit-manipulation",
+      "math"
+    ],
+    "aliases": [],
+    "summary": "Understand stack vs. heap memory, cache-friendly contiguous storage, 32-bit/64-bit integer overflow, unsigned underflow, and floating-point precision."
+  },
+  "abstract-data-types": {
+    "title": "Abstract Data Types vs. Data Structures",
+    "family": "specialized",
+    "level": "beginner",
+    "nonTag": true,
+    "parents": [],
+    "appliesTo": [],
+    "learnFirst": [
+      "algorithms"
+    ],
+    "related": [
+      "array",
+      "linked-list",
+      "stack",
+      "queue",
+      "hash-table"
+    ],
+    "aliases": [],
+    "summary": "Separate the operations a tool promises (its abstract contract) from how it actually stores data in memory, and see how that choice governs speed."
+  }
+}

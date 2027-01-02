@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometry — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/geometry/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Geometry — Algorithm Guide">
+<meta property="og:description" content="Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/geometry/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Geometry — Algorithm Guide">
+<meta name="twitter:description" content="Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Geometry","description":"Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/geometry/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Geometry</span>
+  </nav>
+  <article class="card">
+    <h1>Geometry</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../convex-hull/">Convex Hull</a><a class="badge badge-tag" href="../polygons/">Polygons</a><a class="badge badge-tag" href="../sweep-line/">Sweep Line</a><a class="badge badge-tag" href="../math/">Math</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine standing at point <code>A</code>, walking to point <code>B</code>, and checking whether point <code>C</code> sits to your <strong>left</strong>, to your <strong>right</strong>, or <strong>straight ahead</strong> along the same line. Beginners often reach for <code>atan2</code> angles or line slopes <code>(y2 - y1) / (x2 - x1)</code> — and immediately hit division-by-zero on vertical lines and floating-point rounding bugs!</p>
+<p>Computational <strong>Geometry</strong> replaces fragile slopes and angles with <strong>exact integer cross products</strong>:</p>
+<pre class="math-block">\text{cross}(A, B, C) = (B_x - A_x)(C_y - A_y) - (B_y - A_y)(C_x - A_x).</pre>
+<ul><li><code>&gt; 0</code>: counter-clockwise (left turn).</li><li><code>&lt; 0</code>: clockwise (right turn).</li><li><code>== 0</code>: collinear (straight line).</li></ul>
+<h2>Before You Start</h2>
+<p>Read <strong>Math</strong> first. <strong>Polygons</strong>, <strong>Convex Hull</strong>, and <strong>Triangulation</strong> all build straight on top of this single orientation test!</p>
+<h2>Worked Trace</h2>
+<p>Check orientation of <code>A = (0, 0)</code>, <code>B = (4, 0)</code>, <code>C = (4, 3)</code>:</p>
+<ul><li><code>AB = (4, 0)</code>, <code>AC = (4, 3)</code>.</li><li><code>cross = 4 * 3 - 0 * 4 = +12 &gt; 0</code> → <strong>left turn (CCW)</strong>!</li></ul>
+<p>Swap <code>C</code> to <code>(4, -3)</code>:</p>
+<ul><li><code>cross = 4 * (-3) - 0 * 4 = -12 &lt; 0</code> → <strong>right turn (CW)</strong>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;A(0,0)&quot;] --&gt; B[&quot;B(4,0)&quot;]
+    B --&gt;|&quot;cross = +12 (left turn)&quot;| C1[&quot;C(4,3)&quot;]
+    B --&gt;|&quot;cross = -12 (right turn)&quot;| C2[&quot;C&#x27;(4,-3)&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Computing line slopes <code>(y2 - y1) / (x2 - x1)</code> fails immediately on <strong>vertical segments</strong> (<code>x2 == x1</code> → division by zero!) and misclassifies nearly collinear large points like <code>(0, 0), (10^9, 10^9 + 1), (2*10^9, 2*10^9 + 2)</code> under 64-bit floating-point arithmetic. Exact integer cross products (safe in standard 64-bit <code>long long</code> for coordinates within <code>[-10^9, 10^9]</code>) have <strong>zero rounding error</strong>.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+
+struct Point2D {
+    long long x;
+    long long y;
+};
+
+// Returns &gt;0 for CCW (left turn), &lt;0 for CW (right turn), 0 for collinear.
+// Exact for coordinates in [-10^9, 10^9] (max |cross| &lt;= 8e18 &lt; LLONG_MAX).
+int orientation(const Point2D&amp; a, const Point2D&amp; b, const Point2D&amp; c) {
+    long long dx1 = b.x - a.x;
+    long long dy1 = b.y - a.y;
+    long long dx2 = c.x - a.x;
+    long long dy2 = c.y - a.y;
+    long long cross = dx1 * dy2 - dy1 * dx2;
+    if (cross &gt; 0) return 1;
+    if (cross &lt; 0) return -1;
+    return 0;
+}
+
+// Exact for coordinates in [-10^9, 10^9] (max dx^2 + dy^2 &lt;= 8e18 &lt; ULLONG_MAX).
+std::uint64_t squared_distance(const Point2D&amp; a, const Point2D&amp; b) {
+    std::uint64_t dx = static_cast&lt;std::uint64_t&gt;(b.x &gt;= a.x ? b.x - a.x : a.x - b.x);
+    std::uint64_t dy = static_cast&lt;std::uint64_t&gt;(b.y &gt;= a.y ? b.y - a.y : a.y - b.y);
+    return dx * dx + dy * dy;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>orientation</code> / <code>squared_distance</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Exact integer subtractions and multiplications — zero <code>sqrt</code> or trig!</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Comparing Euclidean distances with <code>sqrt</code> when comparing <strong>squared distances</strong> gives the exact same order without floating-point inaccuracy.</li><li>Dividing by <code>dx</code> (slopes) instead of cross-multiplying.</li><li>Overflowing <code>long long</code> in C++ if coordinates exceed <code>±10^9</code> (<code>dx * dy</code> exceeds <code>4e18</code>; use wider arithmetic beyond that range).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why should you compare squared distances instead of calling <code>sqrt</code>?</summary><p>Because <span class="math-inline">f(x) = x^2</span> is strictly increasing for <span class="math-inline">x \ge 0</span>, <code>d1 &lt; d2</code> if and only if <code>d1² &lt; d2²</code>, avoiding both slow <code>sqrt</code> calls and floating-point rounding errors.</p></details>
+<details><summary>2. What does <code>orientation(a, b, c) == 0</code> tell you geometrically?</summary><p>The three points <code>a</code>, <code>b</code>, and <code>c</code> are <strong>collinear</strong> (they lie on a single straight line, including when two points coincide).</p></details></div>
+    <a class="cta" href="../../../#/algo/geometry" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (40 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/812/"><span class="dir-title">812. Largest Triangle Area</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/836/"><span class="dir-title">836. Rectangle Overlap</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/883/"><span class="dir-title">883. Projection Area of 3D Shapes</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/892/"><span class="dir-title">892. Surface Area of 3D Shapes</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1030/"><span class="dir-title">1030. Matrix Cells in Distance Order</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1037/"><span class="dir-title">1037. Valid Boomerang</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1232/"><span class="dir-title">1232. Check If It Is a Straight Line</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1266/"><span class="dir-title">1266. Minimum Time Visiting All Points</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/2481/"><span class="dir-title">2481. Minimum Cuts to Divide a Circle</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/223/"><span class="dir-title">223. Rectangle Area</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/478/"><span class="dir-title">478. Generate Random Point in a Circle</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/593/"><span class="dir-title">593. Valid Square</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/geometry" style="margin-top:16px">Browse all 40 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

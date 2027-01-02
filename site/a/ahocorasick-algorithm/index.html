@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aho–Corasick Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Combine a dictionary trie with fallback links to search for many patterns simultaneously during a single linear pass over the text.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/ahocorasick-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Aho–Corasick Algorithm — Algorithm Guide">
+<meta property="og:description" content="Combine a dictionary trie with fallback links to search for many patterns simultaneously during a single linear pass over the text.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/ahocorasick-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Aho–Corasick Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Combine a dictionary trie with fallback links to search for many patterns simultaneously during a single linear pass over the text.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Aho–Corasick Algorithm","description":"Combine a dictionary trie with fallback links to search for many patterns simultaneously during a single linear pass over the text.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/ahocorasick-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Aho–Corasick Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Aho–Corasick Algorithm</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Combine a dictionary trie with fallback links to search for many patterns simultaneously during a single linear pass over the text.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../trie/">Trie</a><a class="badge badge-tag" href="../knuthmorrispratt-algorithm/">Knuth–Morris–Pratt Algorithm</a><a class="badge badge-tag" href="../breadth-first-search/">Breadth-First Search</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Suppose you need to scan a huge log file simultaneously for <strong><code>500</code> banned keywords</strong>. Running <strong>Knuth–Morris–Pratt</strong> <code>500</code> separate times re-reads the entire file <code>500</code> times!</p>
+<p><strong>Aho–Corasick</strong> puts <strong>all <code>500</code> patterns into one single Trie</strong>, then attaches <strong>failure links</strong> (just like KMP&#x27;s <code>lps</code> table, built level-by-level with <strong>Breadth-First Search</strong>!). When a text character doesn&#x27;t match the next Trie edge, follow the failure link to the longest matching proper suffix anywhere in the dictionary — scanning the text <strong>just once</strong>!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Trie</strong>, <strong>Knuth–Morris–Pratt Algorithm</strong>, and <strong>Breadth-First Search</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Insert dictionary <code>[&quot;he&quot;, &quot;she&quot;, &quot;hers&quot;]</code>:</p>
+<ul><li>Trie path <code>s -&gt; h -&gt; e</code> ends <code>&quot;she&quot;</code>.</li><li>Node <code>&quot;sh&quot;</code> fails to <code>&quot;h&quot;</code> (longest proper suffix present in the trie!).</li><li>Node <code>&quot;she&quot;</code> fails to <strong><code>&quot;he&quot;</code></strong> — so reading <code>&quot;she&quot;</code> matches <strong>BOTH</strong> <code>&quot;she&quot;</code> AND <code>&quot;he&quot;</code> in one pass (by summing output counts along failure links during BFS!).</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    R[&quot;root&quot;] --&gt;|h| H[&quot;h&quot;] --&gt;|e| HE[&quot;he (out=1)&quot;] --&gt;|r| HER[&quot;her&quot;] --&gt;|s| HERS[&quot;hers (out=1)&quot;]
+    R --&gt;|s| S[&quot;s&quot;] --&gt;|h| SH[&quot;sh&quot;] --&gt;|e| SHE[&quot;she (out=1+1=2)&quot;]
+    SH -. &quot;fail&quot; .-&gt; H
+    SHE -. &quot;fail&quot; .-&gt; HE</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Checking only <code>out[state] &gt; 0</code> <strong>without propagating failure-link outputs</strong> (<code>out[v] += out[fail[v]]</code>) misses embedded suffix patterns! Scanning <code>&quot;ushers&quot;</code> against <code>[&quot;he&quot;, &quot;she&quot;, &quot;hers&quot;]</code> would report <code>&quot;she&quot;</code> and <code>&quot;hers&quot;</code> yet silently miss <strong><code>&quot;he&quot;</code></strong>!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+class AhoCorasick {
+    struct Node {
+        std::map&lt;char, int&gt; next;
+        int fail = 0;
+        int match_count = 0;
+    };
+    std::vector&lt;Node&gt; nodes_;
+    bool built_ = false;
+
+public:
+    AhoCorasick() {
+        nodes_.push_back(Node{});
+    }
+
+    void add_pattern(const std::string&amp; pat) {
+        if (pat.empty()) return;
+        int u = 0;
+        for (char ch : pat) {
+            auto it = nodes_[u].next.find(ch);
+            if (it == nodes_[u].next.end()) {
+                int fresh = static_cast&lt;int&gt;(nodes_.size());
+                nodes_.push_back(Node{});
+                nodes_[u].next[ch] = fresh;
+                u = fresh;
+            } else {
+                u = it-&gt;second;
+            }
+        }
+        nodes_[u].match_count += 1;
+        built_ = false;
+    }
+
+    void build() {
+        std::queue&lt;int&gt; q;
+        for (auto&amp; [ch, child] : nodes_[0].next) {
+            (void)ch;
+            nodes_[child].fail = 0;
+            q.push(child);
+        }
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            for (auto&amp; [ch, v] : nodes_[u].next) {
+                int f = nodes_[u].fail;
+                while (f != 0 &amp;&amp; !nodes_[f].next.count(ch)) {
+                    f = nodes_[f].fail;
+                }
+                auto it = nodes_[f].next.find(ch);
+                nodes_[v].fail = (it != nodes_[f].next.end()) ? it-&gt;second : 0;
+                nodes_[v].match_count += nodes_[nodes_[v].fail].match_count;
+                q.push(v);
+            }
+        }
+        built_ = true;
+    }
+
+    long long count_all_matches(const std::string&amp; text) {
+        if (!built_) build();
+        long long total = 0;
+        int u = 0;
+        for (char ch : text) {
+            while (u != 0 &amp;&amp; !nodes_[u].next.count(ch)) {
+                u = nodes_[u].fail;
+            }
+            auto it = nodes_[u].next.find(ch);
+            u = (it != nodes_[u].next.end()) ? it-&gt;second : 0;
+            total += nodes_[u].match_count;
+        }
+        return total;
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Phase (<code>P = sum(len(pat))</code>, <code>N = len(text)</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Build trie + BFS failure links (map)</td><td><span class="math-inline">O(P \log \lvert\Sigma\rvert)</span></td><td><span class="math-inline">O(P)</span></td><td>Each trie node is visited once in BFS.</td></tr>
+<tr><td>Count all matches (above)</td><td><span class="math-inline">O(N \log \lvert\Sigma\rvert)</span></td><td><span class="math-inline">O(1)</span></td><td>Failure-link <code>while</code> drops depth at most as often as chars advance it.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Building failure links with <strong>DFS</strong> instead of <strong>BFS</strong> (failure links depend strictly on shorter-depth nodes already being resolved!).</li><li>Forgetting to propagate <code>out[v] += out[fail[v]]</code> (misses suffix-embedded matches).</li><li>Calling <code>count_all_matches</code> after adding new patterns without rebuilding (<code>built_ = false</code> flag prevents stale links!).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why must failure links be computed in BFS (level-by-level) order?</summary><p>The failure link of node <code>v</code> depends on <code>fail[parent(v)]</code> (and its shorter ancestors), all of which sit at strictly smaller depth and are guaranteed finished first in BFS.</p></details>
+<details><summary>2. What if the exact same pattern is added twice?</summary><p>Incrementing <code>match_count += 1</code> (instead of setting a boolean <code>true</code>) preserves multiplicity accurately.</p></details></div>
+    <a class="cta" href="../../../#/algo/ahocorasick-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1032/"><span class="dir-title">1032. Stream of Characters</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/ahocorasick-algorithm" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

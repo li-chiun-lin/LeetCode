@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimating Speed from Input Size — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Use back-of-the-envelope operation budgets to tell which growth rates finish comfortably for a given input size and when constants still matter.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/input-size-and-speed/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Estimating Speed from Input Size — Algorithm Guide">
+<meta property="og:description" content="Use back-of-the-envelope operation budgets to tell which growth rates finish comfortably for a given input size and when constants still matter.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/input-size-and-speed/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Estimating Speed from Input Size — Algorithm Guide">
+<meta name="twitter:description" content="Use back-of-the-envelope operation budgets to tell which growth rates finish comfortably for a given input size and when constants still matter.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Estimating Speed from Input Size","description":"Use back-of-the-envelope operation budgets to tell which growth rates finish comfortably for a given input size and when constants still matter.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/input-size-and-speed/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Estimating Speed from Input Size</span>
+  </nav>
+  <article class="card">
+    <h1>Estimating Speed from Input Size</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Use back-of-the-envelope operation budgets to tell which growth rates finish comfortably for a given input size and when constants still matter.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../time-and-space-complexity/">Time and Space Complexity (Big-O)</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../brute-force-search/">Brute-Force Search</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a><a class="badge badge-tag" href="../binary-search/">Binary Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Before baking for a party, you check whether you are feeding <code>10</code> guests or <code>10,000</code> guests — that single number tells you immediately whether a single oven works or you need a commercial kitchen.</p>
+<p>In programming, the input size <strong><code>n</code></strong> gives the same instant sanity check. A modern CPU performs roughly <strong><code>10⁷</code> to <code>10⁸</code> simple C++ loop operations per second</strong> (a rough rule of thumb — memory access, division, and I/O can be 5×–20× slower). Comparing your algorithm&#x27;s growth rate at <code>n</code> against that budget spots hopeless designs before you write a single line of code!</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Time and Space Complexity (Big-O)</strong> first. Treat the table below as an <em>engineering estimate</em>, never a hard law — constant factors and hardware cache behavior still shift the exact cutoff.</p>
+<h3>Rule-of-Thumb Input Size vs. Practical Growth Rates (C++, ~1 second budget)</h3>
+<table><thead><tr><th>Input size <code>n</code></th><th>Usually comfortable</th><th>Often too slow</th></tr></thead><tbody>
+<tr><td><code>n ≤ 11</code></td><td><code>O(n!)</code>, <code>O(2ⁿ)</code></td><td>—</td></tr>
+<tr><td><code>n ≤ 20</code></td><td><code>O(2ⁿ · n)</code></td><td><code>O(n!)</code></td></tr>
+<tr><td><code>n ≤ 500</code></td><td><code>O(n³)</code></td><td><code>O(2ⁿ)</code></td></tr>
+<tr><td><code>n ≤ 5,000</code></td><td><code>O(n²)</code></td><td><code>O(n³)</code></td></tr>
+<tr><td><code>n ≤ 200,000</code></td><td><code>O(n log n)</code>, <code>O(n)</code></td><td><code>O(n²)</code></td></tr>
+<tr><td><code>n ≤ 10⁷</code></td><td><code>O(n)</code> (tight loop, low memory)</td><td><code>O(n log n)</code> with heavy allocations</td></tr>
+<tr><td><code>n ≤ 10¹⁸</code></td><td><code>O(log n)</code>, <code>O(√n)</code> (if small), <code>O(1)</code></td><td><code>O(n)</code></td></tr>
+</tbody></table>
+<h2>Worked Trace</h2>
+<p>Suppose a weather archive stores <code>n = 100,000</code> timestamps and you want to check for duplicate readings:</p>
+<ul><li><strong>Nested pair scan (<code>O(n²)</code>):</strong> <code>n(n - 1) / 2 ≈ 5 × 10⁹</code> comparisons → <strong>~50–100× over</strong> a <code>10⁸</code> budget!</li><li><strong>Sort then neighbor scan (<code>O(n log n)</code>):</strong> <code>100,000 × 17 ≈ 1.7 × 10⁶</code> comparisons → comfortably finishes in a fraction of a second!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    N[&quot;n = 100,000&quot;] --&gt; Q[&quot;O(n^2): ~5,000,000,000 ops (too slow)&quot;]
+    N --&gt; L[&quot;O(n log n): ~1,700,000 ops (comfortable)&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Big-O budgets ignore <strong>hidden constant factors</strong> and <strong>memory latency</strong>. Two classic surprises:</p>
+<ol><li>An <code>O(n)</code> algorithm using a heavy hash map with millions of heap allocations can run <em>slower</em> than an <code>O(n log n)</code> in-place sort on a contiguous <code>std::vector</code> because sequential memory streams cleanly through CPU cache.</li><li>At tiny sizes (<code>n ≤ 32</code>), a simple <code>O(n²)</code> insertion sort often beats <code>O(n log n)</code> merge sort because it avoids recursion and heap copies.</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+// Returns a rough step estimate for n and compares against a 10^8-op budget.
+void check_budget(std::uint64_t n) {
+    constexpr std::uint64_t BUDGET = 100&#x27;000&#x27;000ULL;
+
+    std::uint64_t log_n = 0;
+    for (std::uint64_t t = n; t &gt; 1; t /= 2) {
+        ++log_n;
+    }
+    if (log_n == 0) log_n = 1;
+
+    std::uint64_t n_log_n = (n &gt; BUDGET / log_n) ? (BUDGET + 1) : (n * log_n);
+    bool quad_safe = (n &lt;= 14&#x27;142ULL); // n^2 / 2 &lt;= 10^8 approx.
+
+    std::cout &lt;&lt; &quot;n=&quot; &lt;&lt; n
+              &lt;&lt; &quot; | O(n log n) fits 1e8? &quot; &lt;&lt; (n_log_n &lt;= BUDGET ? &quot;yes&quot; : &quot;no&quot;)
+              &lt;&lt; &quot; | O(n^2/2) fits 1e8? &quot; &lt;&lt; (quad_safe ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &#x27;\n&#x27;;
+}
+
+int main() {
+    for (std::uint64_t n : {std::uint64_t{100}, std::uint64_t{5&#x27;000}, std::uint64_t{100&#x27;000}, std::uint64_t{10&#x27;000&#x27;000}}) {
+        check_budget(n);
+    }
+    return 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Function</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>check_budget(n)</code></td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Computes <code>⌊log₂ n⌋</code> by halving <code>n</code>; avoids multiplication overflow with <code>n &gt; BUDGET / log_n</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Checking only <strong>time</strong> while forgetting <strong>memory</strong> (<code>10⁸</code> <code>long long</code> values already consume <strong><code>~800 MB</code></strong>!).</li><li>Treating <code>n ≤ 10⁵</code> as &quot;just try <code>O(n²)</code> first&quot; — <code>10¹⁰</code> iterations stalls noticeably.</li><li>Forgetting <strong>multi-test totals</strong>: <code>1,000</code> independent batches of <code>n = 1,000</code> still run <code>10⁶</code> total items; check the <em>sum</em> of <code>n</code>, not just one batch.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does the code check <code>n &gt; BUDGET / log_n</code> before multiplying <code>n * log_n</code>?</summary><p>To prevent 64-bit unsigned integer overflow when <code>n</code> is huge (for example, <code>n = 10¹⁸</code>).</p></details>
+<details><summary>2. Roughly how much RAM does an array of <code>1,000,000</code> 64-bit integers (<code>long long</code>) use?</summary><p><code>1,000,000 × 8 bytes = 8,000,000 bytes</code> ≈ <strong><code>8 MB</code></strong>.</p></details></div>
+    <a class="cta" href="../../../#/algo/input-size-and-speed" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

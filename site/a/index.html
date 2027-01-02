@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithm Guides — LeetCode Practice</title>
+<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">
+<meta name="description" content="Beginner-friendly, standalone algorithm guides (177 written so far across 177 concepts).">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/">
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../">← Back to Interactive App</a>
+    <span aria-hidden="true">/</span>
+    <a href="../../#/algo">Open Interactive Hierarchy</a>
+  </nav>
+  <section class="card">
+    <h1>Algorithm Guides (177 written · 177 concepts total)</h1>
+    <p>Standalone, beginner-friendly explanations with original examples, worked traces, counterexamples, complexity intuition, and generic C++ implementations.</p>
+  </section>
+<section class="card"><h2>Dynamic Programming (10)</h2><ul class="dir-list">
+<li><a href="memoization/"><span class="dir-title">Memoization</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="0-1-knapsack/"><span class="dir-title">0-1 Knapsack</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="complete-knapsack/"><span class="dir-title">Complete Knapsack</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="dp-on-trees/"><span class="dir-title">DP on Trees</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="dynamic-programming/"><span class="dir-title">Dynamic Programming</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="knapsack-problem/"><span class="dir-title">Knapsack Problem</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="longest-common-subsequence/"><span class="dir-title">Longest Common Subsequence</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="longest-increasing-subsequence/"><span class="dir-title">Longest Increasing Subsequence</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="mixed-knapsack/"><span class="dir-title">Mixed Knapsack</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="multiple-knapsack/"><span class="dir-title">Multiple Knapsack</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Arrays, Windows &amp; Linear Scans (9)</h2><ul class="dir-list">
+<li><a href="array/"><span class="dir-title">Array</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="counting/"><span class="dir-title">Counting</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="matrix/"><span class="dir-title">Matrix</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="prefix-sum/"><span class="dir-title">Prefix Sum</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="simulation/"><span class="dir-title">Simulation</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="sliding-window/"><span class="dir-title">Sliding Window</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="two-pointers/"><span class="dir-title">Two Pointers</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="boyermoore-majority-vote-algorithm/"><span class="dir-title">Boyer–Moore Majority Vote Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="sweep-line/"><span class="dir-title">Sweep Line</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+</ul></section>
+<section class="card"><h2>Search, Backtracking &amp; Recursion (16)</h2><ul class="dir-list">
+<li><a href="binary-search/"><span class="dir-title">Binary Search</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="breadth-first-search/"><span class="dir-title">Breadth-First Search</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="brute-force-search/"><span class="dir-title">Brute-Force Search</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="depth-first-search/"><span class="dir-title">Depth-First Search</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="enumeration/"><span class="dir-title">Enumeration</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="recursion/"><span class="dir-title">Recursion</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="0-1-bfs/"><span class="dir-title">0-1 BFS</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="a-star-search/"><span class="dir-title">A* Search</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="backtracking/"><span class="dir-title">Backtracking</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="bidirectional-search/"><span class="dir-title">Bidirectional Search</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="divide-and-conquer/"><span class="dir-title">Divide and Conquer</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="heuristic-search/"><span class="dir-title">Heuristic Search</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="ternary-search/"><span class="dir-title">Ternary Search</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="algorithm-x/"><span class="dir-title">Algorithm X</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="dancing-links/"><span class="dir-title">Dancing Links</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="meet-in-the-middle/"><span class="dir-title">Meet in the Middle</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Trees &amp; Range Queries (16)</h2><ul class="dir-list">
+<li><a href="binary-tree/"><span class="dir-title">Binary Tree</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="tree/"><span class="dir-title">Tree</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="binary-indexed-tree/"><span class="dir-title">Binary Indexed Tree</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="binary-lifting/"><span class="dir-title">Binary Lifting</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="binary-search-tree/"><span class="dir-title">Binary Search Tree</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="lowest-common-ancestor/"><span class="dir-title">Lowest Common Ancestor</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="range-minimum-maximum-query/"><span class="dir-title">Range Minimum/Maximum Query</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="sparse-table/"><span class="dir-title">Sparse Table</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="sqrt-decomposition/"><span class="dir-title">Sqrt Decomposition</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="trie/"><span class="dir-title">Trie</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="cartesian-tree/"><span class="dir-title">Cartesian Tree</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="k-d-tree/"><span class="dir-title">K-D Tree</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="li-chao-tree/"><span class="dir-title">Li Chao Tree</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="persistent-data-structure/"><span class="dir-title">Persistent Data Structure</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="segment-tree/"><span class="dir-title">Segment Tree</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="treap/"><span class="dir-title">Treap</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Graphs &amp; Network Flow (40)</h2><ul class="dir-list">
+<li><a href="graph-theory/"><span class="dir-title">Graph Theory</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="bellmanford-algorithm/"><span class="dir-title">Bellman–Ford Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="bipartite-graph/"><span class="dir-title">Bipartite Graph</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="dijkstras-algorithm/"><span class="dir-title">Dijkstra&#x27;s Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="directed-acyclic-graph/"><span class="dir-title">Directed Acyclic Graph</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="floydwarshall-algorithm/"><span class="dir-title">Floyd–Warshall Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="graph-coloring/"><span class="dir-title">Graph Coloring</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="kruskals-algorithm/"><span class="dir-title">Kruskal&#x27;s Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="matching-graph/"><span class="dir-title">Matching (Graph)</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="minimum-spanning-tree/"><span class="dir-title">Minimum Spanning Tree</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="prims-algorithm/"><span class="dir-title">Prim&#x27;s Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="shortest-path/"><span class="dir-title">Shortest Path</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="topological-sort/"><span class="dir-title">Topological Sort</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="union-find/"><span class="dir-title">Union-Find</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="articulation-point/"><span class="dir-title">Articulation Point</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="biconnected-component/"><span class="dir-title">Biconnected Component</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="boruvkas-algorithm/"><span class="dir-title">Borůvka&#x27;s Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="bridge-graph/"><span class="dir-title">Bridge (Graph)</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="dinics-algorithm/"><span class="dir-title">Dinic&#x27;s Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="edmondskarp-algorithm/"><span class="dir-title">Edmonds–Karp Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="eulerian-circuit/"><span class="dir-title">Eulerian Circuit</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="eulerian-graph/"><span class="dir-title">Eulerian Graph</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="eulerian-path/"><span class="dir-title">Eulerian Path</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="flow-network/"><span class="dir-title">Flow Network</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="hamiltonian-path/"><span class="dir-title">Hamiltonian Path</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="hungarian-algorithm/"><span class="dir-title">Hungarian Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="k-shortest-path/"><span class="dir-title">K Shortest Path</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="kosarajus-algorithm/"><span class="dir-title">Kosaraju&#x27;s Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="mpm-algorithm/"><span class="dir-title">MPM Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="maximum-flow/"><span class="dir-title">Maximum Flow</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="maximum-matching/"><span class="dir-title">Maximum Matching</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="minimum-cut/"><span class="dir-title">Minimum Cut</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="minimum-cost-flow/"><span class="dir-title">Minimum-Cost Flow</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="perfect-matching/"><span class="dir-title">Perfect Matching</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="planar-graph/"><span class="dir-title">Planar Graph</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="push-relabel-algorithm/"><span class="dir-title">Push-Relabel Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="semi-eulerian-graph/"><span class="dir-title">Semi-Eulerian Graph</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="strongly-connected-component/"><span class="dir-title">Strongly Connected Component</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="successive-shortest-path-algorithm/"><span class="dir-title">Successive Shortest Path Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="tarjans-scc-algorithm/"><span class="dir-title">Tarjan&#x27;s SCC Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Strings &amp; Pattern Matching (16)</h2><ul class="dir-list">
+<li><a href="bracket-sequences/"><span class="dir-title">Bracket Sequences</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="hash-function/"><span class="dir-title">Hash Function</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="string/"><span class="dir-title">String</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="knuthmorrispratt-algorithm/"><span class="dir-title">Knuth–Morris–Pratt Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="rolling-hash/"><span class="dir-title">Rolling Hash</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="string-matching/"><span class="dir-title">String Matching</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="z-algorithm/"><span class="dir-title">Z Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="ahocorasick-algorithm/"><span class="dir-title">Aho–Corasick Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="boyermoore-string-search-algorithm/"><span class="dir-title">Boyer–Moore String-Search Algorithm</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="lexicographically-minimal-string-rotation/"><span class="dir-title">Lexicographically Minimal String Rotation</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="lyndon-factorization/"><span class="dir-title">Lyndon Factorization</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="manacher/"><span class="dir-title">Manacher</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="palindromic-tree/"><span class="dir-title">Palindromic Tree</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="suffix-array/"><span class="dir-title">Suffix Array</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="suffix-automaton/"><span class="dir-title">Suffix Automaton</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="suffix-tree/"><span class="dir-title">Suffix Tree</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Sorting, Selection &amp; Heaps (12)</h2><ul class="dir-list">
+<li><a href="bubble-sort/"><span class="dir-title">Bubble Sort</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="counting-sort/"><span class="dir-title">Counting Sort</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="merge-sort/"><span class="dir-title">Merge Sort</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="sorting/"><span class="dir-title">Sorting</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="bucket-sort/"><span class="dir-title">Bucket Sort</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="heap-priority-queue/"><span class="dir-title">Heap (Priority Queue)</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="ordered-set/"><span class="dir-title">Ordered Set</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="quickselect/"><span class="dir-title">Quickselect</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="quicksort/"><span class="dir-title">Quicksort</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="radix-sort/"><span class="dir-title">Radix Sort</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="timsort/"><span class="dir-title">Timsort</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="tournament-sort/"><span class="dir-title">Tournament Sort</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Linear Structures &amp; Design (11)</h2><ul class="dir-list">
+<li><a href="doubly-linked-list/"><span class="dir-title">Doubly-Linked List</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="hash-table/"><span class="dir-title">Hash Table</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="iterator/"><span class="dir-title">Iterator</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="linked-list/"><span class="dir-title">Linked List</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="queue/"><span class="dir-title">Queue</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="stack/"><span class="dir-title">Stack</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="data-stream/"><span class="dir-title">Data Stream</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="design/"><span class="dir-title">Design</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="floyds-cycle-finding-algorithm/"><span class="dir-title">Floyd&#x27;s Cycle Finding Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="monotonic-queue/"><span class="dir-title">Monotonic Queue</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="monotonic-stack/"><span class="dir-title">Monotonic Stack</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+</ul></section>
+<section class="card"><h2>Greedy, Game Theory &amp; Randomized (12)</h2><ul class="dir-list">
+<li><a href="brainteaser/"><span class="dir-title">Brainteaser</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="greedy/"><span class="dir-title">Greedy</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="game-theory/"><span class="dir-title">Game Theory</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="minimax/"><span class="dir-title">Minimax</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="nim-game/"><span class="dir-title">Nim Game</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="probability-and-statistics/"><span class="dir-title">Probability and Statistics</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="randomized/"><span class="dir-title">Randomized</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="rejection-sampling/"><span class="dir-title">Rejection Sampling</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="reservoir-sampling/"><span class="dir-title">Reservoir Sampling</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="zero-sum-game/"><span class="dir-title">Zero-Sum Game</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="impartial-game/"><span class="dir-title">Impartial Game</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="spraguegrundy-theorem/"><span class="dir-title">Sprague–Grundy Theorem</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Math, Bits &amp; Geometry (25)</h2><ul class="dir-list">
+<li><a href="bit-manipulation/"><span class="dir-title">Bit Manipulation</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="euclidean-algorithm/"><span class="dir-title">Euclidean Algorithm</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="greatest-common-divisor/"><span class="dir-title">Greatest Common Divisor</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="least-common-multiple/"><span class="dir-title">Least Common Multiple</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="math/"><span class="dir-title">Math</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="pigeonhole-principle/"><span class="dir-title">Pigeonhole Principle</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="prime-number-sieve/"><span class="dir-title">Prime Number Sieve</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="bitmask/"><span class="dir-title">Bitmask</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="bezouts-lemma/"><span class="dir-title">Bézout&#x27;s Lemma</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="combinatorics/"><span class="dir-title">Combinatorics</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="extended-euclidean-algorithm/"><span class="dir-title">Extended Euclidean Algorithm</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="fermats-little-theorem/"><span class="dir-title">Fermat&#x27;s Little Theorem</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="geometry/"><span class="dir-title">Geometry</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="inclusion-exclusion-principle/"><span class="dir-title">Inclusion-Exclusion Principle</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="number-theory/"><span class="dir-title">Number Theory</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="polygons/"><span class="dir-title">Polygons</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="primality-test/"><span class="dir-title">Primality Test</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="prime-factorization/"><span class="dir-title">Prime Factorization</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="convex-hull/"><span class="dir-title">Convex Hull</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="eulers-theorem/"><span class="dir-title">Euler&#x27;s Theorem</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="eulers-totient-function/"><span class="dir-title">Euler&#x27;s Totient Function</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="linear-algebra/"><span class="dir-title">Linear Algebra</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="newtons-method/"><span class="dir-title">Newton&#x27;s Method</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="sieve-theory/"><span class="dir-title">Sieve Theory</span><span class="badge badge-advanced">Advanced</span></a></li>
+<li><a href="triangulation/"><span class="dir-title">Triangulation</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+<section class="card"><h2>Specialized &amp; Misc (10)</h2><ul class="dir-list">
+<li><a href="abstract-data-types/"><span class="dir-title">Abstract Data Types vs. Data Structures</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="algorithms/"><span class="dir-title">Algorithms</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="input-size-and-speed/"><span class="dir-title">Estimating Speed from Input Size</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="loop-invariants/"><span class="dir-title">Loop Invariants &amp; Proof Basics</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="memory-and-numeric-limits/"><span class="dir-title">Memory Layout, Call Stack &amp; Integer Limits</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="time-and-space-complexity/"><span class="dir-title">Time and Space Complexity (Big-O)</span><span class="badge badge-beginner">Beginner</span></a></li>
+<li><a href="amortized-analysis/"><span class="dir-title">Amortized Analysis</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="interactive/"><span class="dir-title">Interactive</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="recurrence-relations/"><span class="dir-title">Recurrence Relations &amp; Master Theorem</span><span class="badge badge-intermediate">Intermediate</span></a></li>
+<li><a href="concurrency/"><span class="dir-title">Concurrency</span><span class="badge badge-advanced">Advanced</span></a></li>
+</ul></section>
+  <p class="foot">Non-commercial study archive · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

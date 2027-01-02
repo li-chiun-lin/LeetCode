@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sliding Window — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/sliding-window/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Sliding Window — Algorithm Guide">
+<meta property="og:description" content="Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/sliding-window/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sliding Window — Algorithm Guide">
+<meta name="twitter:description" content="Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sliding Window","description":"Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/sliding-window/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Sliding Window</span>
+  </nav>
+  <article class="card">
+    <h1>Sliding Window</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../two-pointers/">Two Pointers</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string/">String</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../two-pointers/">Two Pointers</a><a class="badge badge-tag" href="../hash-table/">Hash Table</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../monotonic-queue/">Monotonic Queue</a><a class="badge badge-tag" href="../prefix-sum/">Prefix Sum</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine riding a train past a row of billboards and looking through one rectangular window. As the train moves forward by one billboard, <strong>one new billboard enters</strong> on the right and <strong>one old billboard leaves</strong> on the left — every billboard still in the middle stays in view without being re-read from scratch.</p>
+<p>A <strong>sliding window</strong> is a specialized <strong>Two Pointers</strong> pattern for contiguous slices <code>[left, right]</code>. Instead of recomputing the sum, count, or property of every slice from scratch, you update a tiny running state incrementally as the window edges slide forward.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Two Pointers</strong> (and <strong>Array</strong> / <strong>String</strong>) first. Variable-size windows also frequently pair with a <strong>Hash Table</strong> to count items currently inside the window.</p>
+<h2>Worked Trace</h2>
+<p><strong>Fixed-size window:</strong> Find the largest total rainfall across any <code>3</code> consecutive days in <code>[4, 1, 7, 2, 5, 3]</code>.</p>
+<table><thead><tr><th>Window <code>[left..right]</code></th><th>Values</th><th>Update rule</th><th>Running sum</th><th>Best so far</th></tr></thead><tbody>
+<tr><td><code>[0..2]</code></td><td><code>4, 1, 7</code></td><td>Initial sum</td><td><code>12</code></td><td><code>12</code></td></tr>
+<tr><td><code>[1..3]</code></td><td><code>1, 7, 2</code></td><td><code>12 + 2 - 4</code></td><td><code>10</code></td><td><code>12</code></td></tr>
+<tr><td><code>[2..4]</code></td><td><code>7, 2, 5</code></td><td><code>10 + 5 - 1</code></td><td><code>14</code></td><td><code>14</code></td></tr>
+<tr><td><code>[3..5]</code></td><td><code>2, 5, 3</code></td><td><code>14 + 3 - 7</code></td><td><code>10</code></td><td><code>14</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    W0[&quot;[4, 1, 7] -&gt; sum 12&quot;] --&gt; W1[&quot;-4, +2 =&gt; [1, 7, 2] -&gt; 10&quot;]
+    W1 --&gt; W2[&quot;-1, +5 =&gt; [7, 2, 5] -&gt; 14&quot;]
+    W2 --&gt; W3[&quot;-7, +3 =&gt; [2, 5, 3] -&gt; 10&quot;]</code></pre></figure>
+<p><strong>Variable-size window:</strong> Given non-negative errand durations <code>[15, 25, 10, 20, 5, 30]</code> and a time budget <code>55</code> minutes, find the <strong>longest consecutive block</strong> (returning <code>(length, start_index)</code>, breaking ties by earliest start) that fits within <code>budget</code>: expand <code>right</code> to include the next errand, and while <code>current &gt; budget</code>, shrink <code>left</code> until the block fits again. Both <code>[15, 25, 10]</code> (sum <code>50</code>, start <code>0</code>) and <code>[25, 10, 20]</code> (sum <code>55</code>, start <code>1</code>) have length <code>3</code>, so the earliest-start tie-break returns <code>(3, 0)</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you run the variable-size budget window on durations that contain <strong>negative numbers</strong> (say credits <code>[40, -25, 30, 5]</code> with <code>budget = 35</code>). With non-negative values, expanding <code>right</code> never decreases the sum and shrinking <code>left</code> never increases it. With negatives, shrinking past <code>-25</code> actually <strong>increases</strong> the sum, breaking the monotonic invariant that sliding window relies on!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// Uses long long throughout so wide value differences (e.g., INT_MIN and INT_MAX) never overflow.
+std::optional&lt;long long&gt; max_window_sum(const std::vector&lt;int&gt;&amp; values, std::size_t k) {
+    if (k == 0 || k &gt; values.size()) {
+        return std::nullopt;
+    }
+    long long window_sum = 0;
+    for (std::size_t i = 0; i &lt; k; ++i) {
+        window_sum += static_cast&lt;long long&gt;(values[i]);
+    }
+    long long best = window_sum;
+    for (std::size_t right = k; right &lt; values.size(); ++right) {
+        window_sum += static_cast&lt;long long&gt;(values[right]) - static_cast&lt;long long&gt;(values[right - k]);
+        best = std::max(best, window_sum);
+    }
+    return best;
+}
+
+// Returns {best_length, best_start_index} for the longest contiguous block fitting within budget.
+std::pair&lt;std::size_t, std::size_t&gt; longest_within_budget(
+    const std::vector&lt;int&gt;&amp; non_negative_durations,
+    long long budget
+) {
+    if (budget &lt; 0) {
+        return {0, 0};
+    }
+    std::size_t left = 0;
+    long long current = 0;
+    std::size_t best_len = 0;
+    std::size_t best_start = 0;
+    for (std::size_t right = 0; right &lt; non_negative_durations.size(); ++right) {
+        current += static_cast&lt;long long&gt;(non_negative_durations[right]);
+        while (left &lt;= right &amp;&amp; current &gt; budget) {
+            current -= static_cast&lt;long long&gt;(non_negative_durations[left++]);
+        }
+        std::size_t len = right - left + 1;
+        if (current &lt;= budget &amp;&amp; len &gt; best_len) {
+            best_len = len;
+            best_start = left;
+        }
+    }
+    return {best_len, best_start};
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Fixed-size sum window</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Index loop avoids slice copies; adds one incoming element and subtracts one outgoing element per step.</td></tr>
+<tr><td>Variable-size monotonic window</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span> (or <span class="math-inline">O(\lvert\Sigma\rvert)</span> with counts)</td><td>Even with a nested <code>while</code>, <code>left</code> and <code>right</code> each advance at most <span class="math-inline">n</span> times total.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Assuming a nested <code>while</code> inside a <code>for</code> loop automatically makes runtime <span class="math-inline">O(n^2)</span> — count how many times <code>left</code> can ever move!</li><li>Copying a <code>k</code>-element subarray on every step (allocates <span class="math-inline">O(k)</span> extra memory) when an index loop uses <span class="math-inline">O(1)</span> space.</li><li>Applying a shrinking-sum window when <strong>negative</strong> numbers are allowed.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does the <code>while</code> loop inside <code>longest_within_budget</code> still run in <span class="math-inline">O(n)</span> total time?</summary><p>Because <code>left</code> starts at <code>0</code>, never moves backward, and never exceeds <code>n</code>, so the inner loop executes at most <span class="math-inline">n</span> iterations across the entire outer loop combined.</p></details>
+<details><summary>2. What edge case occurs when <code>k &gt; len(values)</code> or <code>k == 0</code> in a fixed-size window?</summary><p>No valid window exists, so checking up front and returning <code>None</code> / <code>std::nullopt</code> prevents indexing out of bounds.</p></details></div>
+    <a class="cta" href="../../../#/algo/sliding-window" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (141 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/219/"><span class="dir-title">219. Contains Duplicate II</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/594/"><span class="dir-title">594. Longest Harmonious Subsequence</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/643/"><span class="dir-title">643. Maximum Average Subarray I</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1652/"><span class="dir-title">1652. Defuse the Bomb</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1763/"><span class="dir-title">1763. Longest Nice Substring</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1876/"><span class="dir-title">1876. Substrings of Size Three with Distinct Characters</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1984/"><span class="dir-title">1984. Minimum Difference Between Highest and Lowest of K Scores</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2269/"><span class="dir-title">2269. Find the K-Beauty of a Number</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2379/"><span class="dir-title">2379. Minimum Recolors to Get K Consecutive Black Blocks</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2760/"><span class="dir-title">2760. Longest Even Odd Subarray With Threshold</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2932/"><span class="dir-title">2932. Maximum Strong Pair XOR I</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/3090/"><span class="dir-title">3090. Maximum Length Substring With Two Occurrences</span><span class="badge badge-easy">E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/sliding-window" style="margin-top:16px">Browse all 141 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

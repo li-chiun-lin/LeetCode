@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treap — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A randomized binary search tree that pairs each key with a random heap priority to keep height logarithmic with high probability.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/treap/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Treap — Algorithm Guide">
+<meta property="og:description" content="A randomized binary search tree that pairs each key with a random heap priority to keep height logarithmic with high probability.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/treap/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Treap — Algorithm Guide">
+<meta name="twitter:description" content="A randomized binary search tree that pairs each key with a random heap priority to keep height logarithmic with high probability.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Treap","description":"A randomized binary search tree that pairs each key with a random heap priority to keep height logarithmic with high probability.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/treap/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Trees \u0026 Range Queries","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Treap</span>
+  </nav>
+  <article class="card">
+    <h1>Treap</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A randomized binary search tree that pairs each key with a random heap priority to keep height logarithmic with high probability.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../binary-search-tree/">Binary Search Tree</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-search-tree/">Binary Search Tree</a><a class="badge badge-tag" href="../heap-priority-queue/">Heap (Priority Queue)</a><a class="badge badge-tag" href="../randomized/">Randomized</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../cartesian-tree/">Cartesian Tree</a><a class="badge badge-tag" href="../ordered-set/">Ordered Set</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A coat check sorts tickets by number but draws a separate priority for each ticket. A treap uses the ticket number to decide left versus right and the priority to decide which ticket sits higher.</p>
+<h2>Before You Start</h2>
+<p>Review binary search trees, heaps and randomized algorithms. Smaller keys go left and larger keys go right. Here higher priority wins, as in a max-heap. A rotation lifts a child above its parent while keeping keys in sorted order.</p>
+<h2>Worked Trace</h2>
+<p>Use fixed sample draws for reproducibility. Insert key 8 with priority 20, then 3 with 70. The left child wins, so rotate right, making 3 the root. Insert 5 with 40. It goes left of 8 and rotates above 8, staying below 3. The root key is 3.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    A[&quot;3 • 70&quot;] --&gt;|right| B[&quot;5 • 40&quot;]
+    B --&gt;|right| C[&quot;8 • 20&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>If priorities always equal keys, inserting 1, 2, 3, 4 produces root 4 with a long left chain. Independent random draws keep this pattern unlikely.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+#include &lt;memory&gt;
+#include &lt;random&gt;
+
+struct Node;
+using Link = std::unique_ptr&lt;Node&gt;;
+struct Node {
+    int key;
+    unsigned long long priority;
+    Link left, right;
+    Node(int k, unsigned long long p) : key(k), priority(p) {}
+};
+
+void insert(Link&amp; t, int key, unsigned long long priority) {
+    if (!t) {
+        t = std::make_unique&lt;Node&gt;(key, priority);
+        return;
+    }
+    if (key == t-&gt;key) return;
+    if (key &lt; t-&gt;key) {
+        insert(t-&gt;left, key, priority);
+        if (t-&gt;left-&gt;priority &gt; t-&gt;priority) {
+            auto child = std::move(t-&gt;left);
+            t-&gt;left = std::move(child-&gt;right);
+            child-&gt;right = std::move(t);
+            t = std::move(child);
+        }
+    } else {
+        insert(t-&gt;right, key, priority);
+        if (t-&gt;right-&gt;priority &gt; t-&gt;priority) {
+            auto child = std::move(t-&gt;right);
+            t-&gt;right = std::move(child-&gt;left);
+            child-&gt;left = std::move(t);
+            t = std::move(child);
+        }
+    }
+}
+
+int main() {
+    Link root;
+    std::mt19937_64 draws(std::random_device{}());
+    insert(root, 8, 20);
+    insert(root, 3, 70);
+    insert(root, 5, 40);
+    std::cout &lt;&lt; root-&gt;key &lt;&lt; &#x27;\n&#x27;;
+    insert(root, 9, draws());
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>Insert, expected</td><td>O(log n)</td><td>O(log n) stack</td></tr>
+<tr><td>Insert, worst case</td><td>O(n)</td><td>O(n) stack</td></tr>
+</tbody></table>
+<p>Insertion follows one path with constant work per level. Independent random priorities with negligible ties give logarithmic expected depth for n keys. The final insertion demonstrates drawing a fresh priority. Very deep chains can exceed recursion limits.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Save the child’s inner subtree during a rotation.</li><li>Duplicate keys are ignored. Equal priorities leave the parent in place.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Why does 5 stay below 3?</summary><p>Its priority 40 is less than 70.</p></details>
+<details><summary>What order does an inorder walk give before adding 9?</summary><p>3, 5, 8 because rotations preserve search order.</p></details></div>
+    <a class="cta" href="../../../#/algo/treap" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/315/"><span class="dir-title">315. Count of Smaller Numbers After Self</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/327/"><span class="dir-title">327. Count of Range Sum</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/480/"><span class="dir-title">480. Sliding Window Median</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/493/"><span class="dir-title">493. Reverse Pairs</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1825/"><span class="dir-title">1825. Finding MK Average</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/treap" style="margin-top:16px">Browse all 5 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

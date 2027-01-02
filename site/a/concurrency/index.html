@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concurrency — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Coordinate multiple independent threads or tasks safely with locks, signals, and barriers to avoid race conditions and deadlocks.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/concurrency/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Concurrency — Algorithm Guide">
+<meta property="og:description" content="Coordinate multiple independent threads or tasks safely with locks, signals, and barriers to avoid race conditions and deadlocks.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/concurrency/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Concurrency — Algorithm Guide">
+<meta name="twitter:description" content="Coordinate multiple independent threads or tasks safely with locks, signals, and barriers to avoid race conditions and deadlocks.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Concurrency","description":"Coordinate multiple independent threads or tasks safely with locks, signals, and barriers to avoid race conditions and deadlocks.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/concurrency/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Concurrency</span>
+  </nav>
+  <article class="card">
+    <h1>Concurrency</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Coordinate multiple independent threads or tasks safely with locks, signals, and barriers to avoid race conditions and deadlocks.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../queue/">Queue</a><a class="badge badge-tag" href="../design/">Design</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../simulation/">Simulation</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine two chefs reaching into the same spice jar at the exact same moment — or two bank tellers updating the <strong>same</strong> account balance simultaneously (<code>read 100 -&gt; add 10 -&gt; write 110</code>, while the other reads <code>100 -&gt; add 20 -&gt; write 120</code>, losing the <code>$10</code> deposit!). That bug is called a <strong>race condition</strong>.</p>
+<p><strong>Concurrency</strong> coordinates multiple threads or tasks safely using synchronization primitives:</p>
+<ul><li><strong>Mutex (lock):</strong> only one thread enters a critical section at a time.</li><li><strong>Condition variable:</strong> lets a thread sleep until a state predicate becomes true (avoiding busy spinning!).</li><li><strong>Strict lock ordering:</strong> prevents <strong>deadlocks</strong> (Thread A holds Lock 1 waiting for Lock 2 while Thread B holds Lock 2 waiting for Lock 1).</li></ul>
+<h2>Before You Start</h2>
+<p>Read <strong>Queue</strong> and <strong>Design</strong> first (bounded producer-consumer queues are the classic introductory concurrency building block).</p>
+<h2>Worked Trace</h2>
+<p>Trace a <strong>Thread-Safe Counter</strong> incremented by 2 threads running <code>1,000</code> times each:</p>
+<ul><li><strong>Without lock:</strong> both threads can interleave <code>read -&gt; +1 -&gt; write</code>, leaving final value anywhere from <code>1,000</code> to <code>2,000</code> (lost updates!).</li><li><strong>With mutex:</strong> each thread acquires <code>lock</code>, increments atomically, and releases <code>lock</code> → final value is <strong>always <code>2,000</code></strong>.</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    T1[&quot;Thread 1&quot;] --&gt; L[&quot;Mutex Lock&quot;]
+    T2[&quot;Thread 2&quot;] --&gt; L
+    L --&gt; C[&quot;Critical Section: count += 1&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Waiting on a condition variable with <strong><code>if</code></strong> instead of <strong><code>while</code></strong> fails under <strong>spurious wakeups</strong> (or another thread consuming the item first!): always loop <code>while (!predicate()) cv.wait(lock);</code>! Likewise, acquiring <code>lock(A); lock(B)</code> in Thread 1 and <code>lock(B); lock(A)</code> in Thread 2 risks a permanent <strong>deadlock</strong>.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;mutex&gt;
+
+class SafeCounter {
+    mutable std::mutex mu_;
+    long long value_ = 0;
+
+public:
+    void add(long long delta) {
+        std::lock_guard&lt;std::mutex&gt; guard(mu_);
+        value_ += delta;
+    }
+
+    long long get() const {
+        std::lock_guard&lt;std::mutex&gt; guard(mu_);
+        return value_;
+    }
+};</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>add</code> / <code>get</code> (uncontended)</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Lock acquire/release plus one integer operation.</td></tr>
+<tr><td>Under contention</td><td>Serialized per thread</td><td><span class="math-inline">O(1)</span></td><td>Waiting threads block until the holder releases the mutex.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Checking a shared variable <strong>outside</strong> the lock and then acting on it inside (check-then-act race).</li><li>Using <code>if</code> instead of <code>while</code> when waiting on a condition variable.</li><li>Holding a mutex while running slow I/O or calling unknown user callbacks (deadlock / throughput collapse).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What causes a deadlock between two mutexes <code>A</code> and <code>B</code>?</summary><p>Thread 1 acquires <code>A</code> then waits for <code>B</code> while Thread 2 acquires <code>B</code> then waits for <code>A</code>. Always acquiring locks in one consistent global order prevents it!</p></details>
+<details><summary>2. Why should condition-variable waits always use <code>while</code>, never <code>if</code>?</summary><p>Because operating systems permit spurious wakeups and another thread may invalidate the condition before the woken thread re-acquires the lock.</p></details></div>
+    <a class="cta" href="../../../#/algo/concurrency" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1115/"><span class="dir-title">1115. Print FooBar Alternately</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1116/"><span class="dir-title">1116. Print Zero Even Odd</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1117/"><span class="dir-title">1117. Building H2O</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1195/"><span class="dir-title">1195. Fizz Buzz Multithreaded</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1226/"><span class="dir-title">1226. The Dining Philosophers</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/concurrency" style="margin-top:16px">Browse all 5 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

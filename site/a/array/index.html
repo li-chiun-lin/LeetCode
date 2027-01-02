@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Array — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="An ordered row of elements stored side by side so any position can be read or updated immediately by its index.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/array/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Array — Algorithm Guide">
+<meta property="og:description" content="An ordered row of elements stored side by side so any position can be read or updated immediately by its index.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/array/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Array — Algorithm Guide">
+<meta name="twitter:description" content="An ordered row of elements stored side by side so any position can be read or updated immediately by its index.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Array","description":"An ordered row of elements stored side by side so any position can be read or updated immediately by its index.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/array/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Array</span>
+  </nav>
+  <article class="card">
+    <h1>Array</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">An ordered row of elements stored side by side so any position can be read or updated immediately by its index.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../matrix/">Matrix</a><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine a row of numbered lockers along a school hallway: locker <code>0</code>, locker <code>1</code>, locker <code>2</code>, and so on, placed right next to one another. If someone asks what is inside locker <code>4</code>, you do not open lockers <code>0</code> through <code>3</code> first — you walk straight to position <code>4</code>.</p>
+<p>An <strong>array</strong> works the exact same way in memory. It stores elements of the same kind in <strong>contiguous</strong> (side-by-side) slots, so given a base address and an index <span class="math-inline">i</span>, the computer calculates the slot&#x27;s location with one multiplication and one addition.</p>
+<h2>Before You Start</h2>
+<p>No prior data structures are required. Understanding arrays unlocks almost every other topic in this guide, including <strong>String</strong>, <strong>Matrix</strong>, <strong>Two Pointers</strong>, <strong>Prefix Sum</strong>, <strong>Sorting</strong>, and <strong>Binary Search</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Consider a bakery&#x27;s daily tray counts stored in a zero-indexed array: <code>trays = [12, 8, 15, 6, 10]</code>.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A0[&quot;[0] 12&quot;] --- A1[&quot;[1] 8&quot;] --- A2[&quot;[2] 15&quot;] --- A3[&quot;[3] 6&quot;] --- A4[&quot;[4] 10&quot;]</code></pre></figure>
+<ul><li><strong>Read index <code>2</code></strong>: jump straight to <code>trays[2]</code> → <code>15</code> (1 step).</li><li><strong>Update index <code>1</code> to <code>9</code></strong>: overwrite slot <code>1</code> in place → <code>[12, 9, 15, 6, 10]</code> (1 step).</li><li><strong>Insert <code>20</code> at index <code>1</code></strong>: because slots are side by side, every element from index <code>1</code> onward must slide one slot right first:</li></ul>
+<ol><li>Copy <code>10</code> → slot <code>5</code></li><li>Copy <code>6</code> → slot <code>4</code></li><li>Copy <code>15</code> → slot <code>3</code></li><li>Copy <code>9</code> → slot <code>2</code></li><li>Place <code>20</code> in slot <code>1</code> → <code>[12, 20, 9, 15, 6, 10]</code></li></ol>
+<p>Inserting at the <strong>end</strong> skips shifting entirely, while inserting near the <strong>front</strong> shifts almost every item.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you build a busy waitlist that constantly adds and removes guests at the very front of the line. Using a plain array forces every remaining guest to shift left after each removal (<span class="math-inline">O(n)</span> per step), so serving <span class="math-inline">n</span> guests takes <span class="math-inline">O(n^2)</span> total work. A <strong>Queue</strong> (ring buffer) or <strong>Linked List</strong> fits front-removal workloads much better.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+
+bool insert_at(std::vector&lt;int&gt;&amp; items, std::size_t index, int value) {
+    if (index &gt; items.size()) {
+        return false;
+    }
+    items.push_back(0);
+    for (std::size_t i = items.size() - 1; i &gt; index; --i) {
+        items[i] = items[i - 1];
+    }
+    items[index] = value;
+    return true;
+}
+
+std::size_t remove_value_in_place(std::vector&lt;int&gt;&amp; items, int target) {
+    std::size_t write = 0;
+    for (std::size_t read = 0; read &lt; items.size(); ++read) {
+        if (items[read] != target) {
+            items[write++] = items[read];
+        }
+    }
+    items.resize(write);
+    return write;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Typical Time</th><th>Worst Case</th><th>Why</th></tr></thead><tbody>
+<tr><td>Read / write by index <code>i</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Direct address arithmetic jumps straight to slot <code>i</code>.</td></tr>
+<tr><td>Append at end (dynamic array)</td><td><span class="math-inline">O(1)</span> amortized</td><td><span class="math-inline">O(n)</span></td><td>Occasional capacity doubling copies existing items, spread over many cheap appends.</td></tr>
+<tr><td>Insert / delete at index <code>0</code></td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Every following element must shift by one slot.</td></tr>
+<tr><td>Unsorted search for a value</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Without order, you may have to inspect every slot.</td></tr>
+</tbody></table>
+<p>Memory usage for <span class="math-inline">n</span> elements is <span class="math-inline">O(n)</span>, with zero per-element pointer overhead.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li><strong>Off-by-one errors:</strong> valid indices run from <code>0</code> to <code>n - 1</code>, never <code>n</code>.</li><li><strong>Looping backward vs. forward when shifting:</strong> inserting right requires shifting from the <strong>back</strong> toward <code>index</code> so you do not overwrite unread values.</li><li><strong>Hidden copying in loops:</strong> repeatedly slicing or erasing from the front inside a loop silently creates <span class="math-inline">O(n^2)</span> runtime.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why must the shift loop in <code>insert_at</code> count downward?</summary><p>If you shifted upward (<code>items[i + 1] = items[i]</code>), the value placed in <code>items[i + 1]</code> would overwrite the original element before you had a chance to copy it further right.</p></details>
+<details><summary>2. What is the advantage of a separate <code>read</code> and <code>write</code> index when filtering out a value?</summary><p>Each element is visited and copied at most once, reducing the work from repeated <span class="math-inline">O(n)</span> shifts (<span class="math-inline">O(n^2)</span> total) down to a single <span class="math-inline">O(n)</span> pass using <span class="math-inline">O(1)</span> extra space.</p></details></div>
+    <a class="cta" href="../../../#/algo/array" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1,860 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1/"><span class="dir-title">1. Two Sum</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/14/"><span class="dir-title">14. Longest Common Prefix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/26/"><span class="dir-title">26. Remove Duplicates from Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/27/"><span class="dir-title">27. Remove Element</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/35/"><span class="dir-title">35. Search Insert Position</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/66/"><span class="dir-title">66. Plus One</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/88/"><span class="dir-title">88. Merge Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/108/"><span class="dir-title">108. Convert Sorted Array to Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/118/"><span class="dir-title">118. Pascal&#x27;s Triangle</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/119/"><span class="dir-title">119. Pascal&#x27;s Triangle II</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/121/"><span class="dir-title">121. Best Time to Buy and Sell Stock</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/136/"><span class="dir-title">136. Single Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/array" style="margin-top:16px">Browse all 1,860 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/string/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="String — Algorithm Guide">
+<meta property="og:description" content="An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/string/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="String — Algorithm Guide">
+<meta name="twitter:description" content="An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"String","description":"An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/string/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>String</span>
+  </nav>
+  <article class="card">
+    <h1>String</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string-matching/">String Matching</a><a class="badge badge-tag" href="../trie/">Trie</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of a string as a strip of letter tiles laid side by side — much like an <strong>Array</strong> of characters. You can read the tile at position <code>3</code>, measure the strip&#x27;s length, or slide a magnifying glass across consecutive tiles (a <strong>substring</strong>).</p>
+<p>One subtle twist surprises many beginners: in languages like Python (and Java/JavaScript), strings are <strong>immutable</strong> — once created, you cannot swap a single tile in place. You must build a new strip instead. In C++, <code>std::string</code> is mutable, though building repeatedly at the front is still slow.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> first so indexing, contiguous storage, and zero-based bounds (<code>0</code> to <code>n - 1</code>) already feel comfortable.</p>
+<h2>Worked Trace</h2>
+<p>Suppose you want to normalize a noisy title tag <code>&quot;  Sun_Beam  &quot;</code> into lowercase letters with spaces trimmed and underscores turned into hyphens.</p>
+<table><thead><tr><th>Stage</th><th>Current string</th><th>Action</th></tr></thead><tbody>
+<tr><td>Start</td><td><code>&quot;  Sun_Beam  &quot;</code></td><td>Raw input (length 12)</td></tr>
+<tr><td>Trim ends</td><td><code>&quot;Sun_Beam&quot;</code></td><td>Drop leading and trailing spaces</td></tr>
+<tr><td>Lowercase &amp; replace</td><td><code>&quot;sun-beam&quot;</code></td><td>Map <code>&#x27;S&#x27;-&gt;&#x27;s&#x27;</code>, <code>&#x27;_&#x27;-&gt;&#x27;-&#x27;</code>, <code>&#x27;B&#x27;-&gt;&#x27;b&#x27;</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S0[&quot;&#x27;  Sun_Beam  &#x27;&quot;] --&gt; S1[&quot;Trim spaces: &#x27;Sun_Beam&#x27;&quot;]
+    S1 --&gt; S2[&quot;Lowercase + &#x27;-&#x27;: &#x27;sun-beam&#x27;&quot;]</code></pre></figure>
+<p>Notice the difference between a <strong>substring</strong> (contiguous slice like <code>&quot;sun-b&quot;</code>) and a <strong>subsequence</strong> (same order, gaps allowed, like <code>&quot;sbm&quot;</code>). Mixing those two words up is a frequent source of bugs.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Building a long string in Python or C++ by doing <code>result = result + ch</code> inside a loop of length <span class="math-inline">n</span> when immutability (or reallocation without reserve) copies the whole string each time turns a simple loop into <span class="math-inline">1 + 2 + \dots + n = O(n^2)</span> work. Collecting pieces into a list/buffer and joining once at the end restores <span class="math-inline">O(n)</span> time.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cctype&gt;
+#include &lt;string&gt;
+
+std::string normalize_label(const std::string&amp; raw) {
+    std::size_t start = 0;
+    while (start &lt; raw.size() &amp;&amp; std::isspace(static_cast&lt;unsigned char&gt;(raw[start]))) {
+        ++start;
+    }
+    std::size_t end = raw.size();
+    while (end &gt; start &amp;&amp; std::isspace(static_cast&lt;unsigned char&gt;(raw[end - 1]))) {
+        --end;
+    }
+    std::string out;
+    out.reserve(end - start);
+    for (std::size_t i = start; i &lt; end; ++i) {
+        unsigned char ch = static_cast&lt;unsigned char&gt;(raw[i]);
+        out.push_back(ch == &#x27;_&#x27; ? &#x27;-&#x27; : static_cast&lt;char&gt;(std::tolower(ch)));
+    }
+    return out;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Read character at index <code>i</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Fixed-width byte/code-unit indexing (note: UTF-8 multi-byte characters differ from byte indices).</td></tr>
+<tr><td>Build normalized string via buffer + join</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each character is appended once into a resizable buffer.</td></tr>
+<tr><td>Repeated immutable concatenation</td><td><span class="math-inline">O(n^2)</span></td><td><span class="math-inline">O(n)</span></td><td>Each <code>+</code> copies the entire prefix built so far.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Confusing <strong>substring</strong> (must be contiguous) with <strong>subsequence</strong> (may skip characters).</li><li>Calling <code>std::tolower</code> in C++ directly on a signed <code>char</code> (casting to <code>unsigned char</code> avoids undefined behavior for non-ASCII bytes).</li><li>Assuming one character always equals one byte when handling Unicode text (emoji or accented letters can span multiple bytes).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why is <code>&quot;&quot;.join(parts)</code> faster than <code>out += ch</code> in immutable-string languages?</summary><p>Appending to a mutable list takes amortized <span class="math-inline">O(1)</span> per character and <code>join</code> allocates the exact final string once, keeping total work <span class="math-inline">O(n)</span> instead of repeatedly copying prefixes.</p></details>
+<details><summary>2. Is <code>&quot;nbe&quot;</code> a substring or a subsequence of <code>&quot;sun-beam&quot;</code>?</summary><p>It is a <strong>subsequence</strong> — the letters appear in order, but <code>&#x27;-&#x27;</code> sits between <code>&#x27;n&#x27;</code> and <code>&#x27;b&#x27;</code>, so it is not contiguous.</p></details></div>
+    <a class="cta" href="../../../#/algo/string" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (762 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/13/"><span class="dir-title">13. Roman to Integer</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/14/"><span class="dir-title">14. Longest Common Prefix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/20/"><span class="dir-title">20. Valid Parentheses</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/58/"><span class="dir-title">58. Length of Last Word</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/67/"><span class="dir-title">67. Add Binary</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/125/"><span class="dir-title">125. Valid Palindrome</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/168/"><span class="dir-title">168. Excel Sheet Column Title</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/171/"><span class="dir-title">171. Excel Sheet Column Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/205/"><span class="dir-title">205. Isomorphic Strings</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/242/"><span class="dir-title">242. Valid Anagram</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/257/"><span class="dir-title">257. Binary Tree Paths</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/290/"><span class="dir-title">290. Word Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/string" style="margin-top:16px">Browse all 762 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

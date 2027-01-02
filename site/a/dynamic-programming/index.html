@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Programming — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Solve large optimization or counting tasks by breaking them into overlapping subproblems, storing each sub-answer once, and reusing it.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/dynamic-programming/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Dynamic Programming — Algorithm Guide">
+<meta property="og:description" content="Solve large optimization or counting tasks by breaking them into overlapping subproblems, storing each sub-answer once, and reusing it.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/dynamic-programming/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dynamic Programming — Algorithm Guide">
+<meta name="twitter:description" content="Solve large optimization or counting tasks by breaking them into overlapping subproblems, storing each sub-answer once, and reusing it.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Dynamic Programming","description":"Solve large optimization or counting tasks by breaking them into overlapping subproblems, storing each sub-answer once, and reusing it.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/dynamic-programming/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Dynamic Programming</span>
+  </nav>
+  <article class="card">
+    <h1>Dynamic Programming</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">4 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Solve large optimization or counting tasks by breaking them into overlapping subproblems, storing each sub-answer once, and reusing it.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../dp-on-trees/">DP on Trees</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../memoization/">Memoization</a><a class="badge badge-tag" href="../greedy/">Greedy</a><a class="badge badge-tag" href="../divide-and-conquer/">Divide and Conquer</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine writing down the subtotal of each page in a thick ledger so that whenever you need the total again, you glance at the written note instead of re-adding the entire page from scratch.</p>
+<p><strong>Dynamic Programming (DP)</strong> applies that exact habit whenever a task exhibits:</p>
+<ol><li><strong>Overlapping subproblems:</strong> naive recursion asks for the <strong>exact same</strong> smaller input repeatedly.</li><li><strong>Composable sub-answers:</strong></li></ol>
+<ul><li>For <strong>optimization</strong> tasks (best/min/max), this is called <strong>optimal substructure</strong> (the best answer for a large input builds from best answers for smaller inputs).</li><li>For <strong>counting</strong> or <strong>feasibility</strong> (yes/no) tasks, no optimum is needed — you simply sum counts or combine booleans from smaller inputs.</li></ul>
+<p>Instead of recomputing, DP saves each sub-answer once — either top-down (<strong>Memoization</strong>, caching recursive calls) or bottom-up (<strong>tabulation</strong>, filling a table from tiny cases upward).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Recursion</strong> first so defining a task in terms of smaller versions of itself already feels natural.</p>
+<h2>Worked Trace</h2>
+<p><strong>Original example — Ribbon cutting revenue (classic textbook model):</strong> You have a decorative fabric ribbon of length <code>n</code> meters and a price chart for fixed piece lengths:</p>
+<table><thead><tr><th>Piece length <code>len</code></th><th><code>1</code></th><th><code>2</code></th><th><code>3</code></th><th><code>4</code></th></tr></thead><tbody>
+<tr><td>Selling price</td><td><code>2</code></td><td><code>5</code></td><td><code>7</code></td><td><code>9</code></td></tr>
+</tbody></table>
+<p>What is the maximum total price you can earn by cutting a ribbon of length <code>n = 5</code> into pieces from the chart (pieces may repeat)?</p>
+<p>Let <code>dp[i]</code> = best revenue from a ribbon of length <code>i</code> (with base case <code>dp[0] = 0</code>). Try every possible <em>first piece</em> <code>len</code> fitting inside <code>i</code>:</p>
+<pre class="math-block">dp[i] = \max_{\substack{1 \le len \le \min(i, L)}} \bigl(\text{price}[len] + dp[i - len]\bigr).</pre>
+<table><thead><tr><th>Length <code>i</code></th><th>Best candidate cut</th><th><code>dp[i]</code></th></tr></thead><tbody>
+<tr><td><code>0</code></td><td>base case (empty ribbon)</td><td><code>0</code></td></tr>
+<tr><td><code>1</code></td><td><code>2 + dp[0] = 2</code></td><td><code>2</code></td></tr>
+<tr><td><code>2</code></td><td><code>max(2 + dp[1]=4, 5 + dp[0]=5)</code></td><td><code>5</code></td></tr>
+<tr><td><code>3</code></td><td><code>max(2 + dp[2]=7, 5 + dp[1]=7, 7 + dp[0]=7)</code></td><td><code>7</code></td></tr>
+<tr><td><code>4</code></td><td><code>max(2 + dp[3]=9, 5 + dp[2]=10, 7 + dp[1]=9, 9 + dp[0]=9)</code></td><td><code>10</code></td></tr>
+<tr><td><code>5</code></td><td><code>max(2 + dp[4]=12, 5 + dp[3]=12, 7 + dp[2]=12, 9 + dp[1]=11)</code></td><td><code>12</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    D0[&quot;dp[0]=0&quot;] --&gt; D1[&quot;dp[1]=2&quot;] --&gt; D2[&quot;dp[2]=5&quot;] --&gt; D3[&quot;dp[3]=7&quot;] --&gt; D4[&quot;dp[4]=10&quot;] --&gt; D5[&quot;dp[5]=12&quot;]
+    D2 -. &quot;+price[3]=7&quot; .-&gt; D5
+    D3 -. &quot;+price[2]=5&quot; .-&gt; D5</code></pre></figure>
+<p>Cutting length <code>5</code> into <code>2 + 3</code> earns <code>5 + 7 = 12</code> (beating keeping a length-<code>4</code> piece plus <code>1</code> = <code>11</code>). Notice how <code>dp[2]</code> and <code>dp[3]</code> are reused across multiple later lengths!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you try DP with a state that <strong>forgets a crucial constraint</strong> — for example, picking non-overlapping bookings when <code>dp[i]</code> tracks only the booking index without recording whether its end time conflicts with earlier picks. If hidden history changes future legal choices, the recurrence fails! Likewise, if subproblems <strong>never overlap</strong> (such as sorting two disjoint halves in <strong>Merge Sort</strong>), plain <strong>Divide and Conquer</strong> suffices without a DP table.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+// Returns maximum revenue for cutting a length-n ribbon using piece prices[1..L].
+// Rejects negative n by returning std::nullopt.
+std::optional&lt;long long&gt; max_ribbon_revenue(int n, const std::vector&lt;int&gt;&amp; prices) {
+    if (n &lt; 0) {
+        return std::nullopt;
+    }
+    std::vector&lt;long long&gt; dp(static_cast&lt;std::size_t&gt;(n) + 1, 0);
+    for (int i = 1; i &lt;= n; ++i) {
+        long long best = dp[static_cast&lt;std::size_t&gt;(i)];
+        std::size_t max_cut = std::min(static_cast&lt;std::size_t&gt;(i), prices.size());
+        for (std::size_t cut = 1; cut &lt;= max_cut; ++cut) {
+            best = std::max(best, static_cast&lt;long long&gt;(prices[cut - 1]) + dp[static_cast&lt;std::size_t&gt;(i) - cut]);
+        }
+        dp[static_cast&lt;std::size_t&gt;(i)] = best;
+    }
+    return dp[static_cast&lt;std::size_t&gt;(n)];
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Approach (length <code>n</code>, <code>L</code> piece sizes)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Naive recursion</td><td>Exponential in <span class="math-inline">n</span></td><td><span class="math-inline">O(n)</span> stack</td><td>Recomputes identical smaller lengths repeatedly.</td></tr>
+<tr><td>Bottom-up table</td><td><span class="math-inline">O(n \cdot L)</span></td><td><span class="math-inline">O(n)</span></td><td>Computes <code>n</code> states, checking up to <code>L</code> candidate cuts per state.</td></tr>
+</tbody></table>
+<p>In general, DP runtime is the <strong>sum of work over all states</strong>:</p>
+<pre class="math-block">\text{Time} = \sum_{s} \bigl(\text{transitions checked from } s \times \text{cost per transition}\bigr).</pre>
+<p>That is often estimated as <code>(number of distinct states) × (average transitions examined per state × cost per transition)</code> — forgetting the branching factor (e.g., checking <code>n</code> candidates per state) underestimates <span class="math-inline">O(n^2)</span> DP as <span class="math-inline">O(n)</span>!</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Starting to write loops before clearly stating <strong>(a) what <code>dp[state]</code> means in words</strong>, <strong>(b) the base cases</strong>, and <strong>(c) the transition order</strong>.</li><li>Filling the table in the wrong order so a transition reads a cell that has not been computed yet.</li><li>Ignoring negative or out-of-domain inputs (like <code>n &lt; 0</code>) or assuming every DP has a single <span class="math-inline">O(1)</span> transition per state.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What distinguishes DP from plain Divide and Conquer?</summary><p>Both combine solutions to smaller subproblems, while DP pays off specifically when <strong>subproblems overlap</strong> (saving each sub-answer once eliminates repeated work).</p></details>
+<details><summary>2. Does a DP problem always require maximizing or minimizing a value?</summary><p>No — <strong>counting</strong> DP (summing valid ways) and <strong>feasibility</strong> DP (combining true/false states) also rely on overlapping subproblems and clean state definitions.</p></details></div>
+    <a class="cta" href="../../../#/algo/dynamic-programming" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (556 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/70/"><span class="dir-title">70. Climbing Stairs</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/118/"><span class="dir-title">118. Pascal&#x27;s Triangle</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/119/"><span class="dir-title">119. Pascal&#x27;s Triangle II</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/121/"><span class="dir-title">121. Best Time to Buy and Sell Stock</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/338/"><span class="dir-title">338. Counting Bits</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/392/"><span class="dir-title">392. Is Subsequence</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/509/"><span class="dir-title">509. Fibonacci Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/746/"><span class="dir-title">746. Min Cost Climbing Stairs</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1025/"><span class="dir-title">1025. Divisor Game</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1137/"><span class="dir-title">1137. N-th Tribonacci Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1668/"><span class="dir-title">1668. Maximum Repeating Substring</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2571/"><span class="dir-title">2571. Minimum Operations to Reduce an Integer to 0</span><span class="badge badge-easy">E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/dynamic-programming" style="margin-top:16px">Browse all 556 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

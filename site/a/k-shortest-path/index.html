@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Shortest Path — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Find not only the single shortest route from start to destination, but the best k distinct paths ordered by total cost.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/k-shortest-path/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="K Shortest Path — Algorithm Guide">
+<meta property="og:description" content="Find not only the single shortest route from start to destination, but the best k distinct paths ordered by total cost.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/k-shortest-path/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="K Shortest Path — Algorithm Guide">
+<meta name="twitter:description" content="Find not only the single shortest route from start to destination, but the best k distinct paths ordered by total cost.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"K Shortest Path","description":"Find not only the single shortest route from start to destination, but the best k distinct paths ordered by total cost.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/k-shortest-path/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Graphs \u0026 Network Flow","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>K Shortest Path</span>
+  </nav>
+  <article class="card">
+    <h1>K Shortest Path</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Find not only the single shortest route from start to destination, but the best k distinct paths ordered by total cost.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a><a class="badge badge-tag" href="../shortest-path/">Shortest Path</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../dijkstras-algorithm/">Dijkstra&#x27;s Algorithm</a><a class="badge badge-tag" href="../a-star-search/">A* Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A walker wants two short alternatives to the station without passing any landmark twice.</p>
+<p>Here distinct paths have different vertex sequences and are simple, meaning no repeated vertex. Keep a priority queue of partial paths ordered by cost so far. Pop the cheapest, record it if complete, otherwise extend it by one unused neighbor.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Graph Theory</strong>, <strong>Shortest Path</strong>, <strong>Dijkstra&#x27;s Algorithm</strong>, **A* Search**. The square matrix uses −1 for a missing edge and nonnegative integers for travel times. Start at 0 and finish at the last vertex. The remaining-cost estimate is zero. Every extension costs at least zero, so the next completed path cannot be beaten by an unfinished one. Limit input to ten vertices because paths multiply quickly.</p>
+<h2>Worked Trace</h2>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[0] --&gt;|1| B[1]
+    A --&gt;|3| C[2]
+    B --&gt;|1| C
+    B --&gt;|4| D[3]
+    C --&gt;|1| D</code></pre></figure>
+<p>For k = 2, expand 0 to get 01 at cost 1 and 02 at 3. Expand 01 to get 012 at 2 and 013 at 5. Expand 012 to get 0123 at 3. Ties use lexicographic vertex order, so record 0123 before expanding 02. Then 023 costs 4 and is recorded next.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Keeping only the best arrival at 2 discards 02 because 012 is cheaper. That loses the second route 023. A single-distance table cannot represent these alternatives.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;functional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+using namespace std;
+using Matrix = vector&lt;vector&lt;int&gt;&gt;;
+
+using Item = pair&lt;long long,vector&lt;int&gt;&gt;;
+vector&lt;Item&gt; routes(const Matrix&amp; g, int k) {
+    if (k &lt; 0 || g.size() &gt; 10) throw invalid_argument(&quot;size&quot;);
+    for (const auto&amp; row : g)
+        if (row.size() != g.size() || any_of(row.begin(),row.end(),[](int x){return x &lt; -1;}))
+            throw invalid_argument(&quot;matrix&quot;);
+    if (g.empty() || !k) return {};
+    int n = g.size();
+    priority_queue&lt;Item,vector&lt;Item&gt;,greater&lt;Item&gt;&gt; q;
+    q.push({0,{0}});
+    vector&lt;Item&gt; result;
+    while (!q.empty() &amp;&amp; result.size() &lt; static_cast&lt;size_t&gt;(k)) {
+        auto [cost,path] = q.top();
+        q.pop();
+        int u = path.back();
+        if (u == n-1) {
+            result.push_back({cost,path});
+            continue;
+        }
+        for (int v = 0; v &lt; n; ++v) {
+            if (g[u][v] &lt; 0 || find(path.begin(),path.end(),v) != path.end()) continue;
+            auto child = path;
+            child.push_back(v);
+            q.push({cost+g[u][v],child});
+        }
+    }
+    return result;
+}
+
+int main() {
+    Matrix g{{-1,1,3,-1},{-1,-1,1,4},{-1,-1,-1,1},{-1,-1,-1,-1}};
+    for (auto [cost,path] : routes(g,2)) {
+        cout &lt;&lt; cost &lt;&lt; &quot; -&gt; &quot;;
+        for (int u : path) cout &lt;&lt; u &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; &#x27;\n&#x27;;
+    }
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Worst case</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>O(n² + P(n² + n log(P + 1)))</td><td>O(1 + Pn)</td></tr>
+</tbody></table>
+<p>Let P count all generated prefixes, including queued ones. It can grow factorially in n vertices. Each expansion checks n neighbors with linear membership tests. Heap comparisons can inspect n tied entries. Each stored path copies up to n vertices.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Check membership within the current path only.</li><li>If the queue empties early, return the available routes.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Does a zero-cost loop generate infinite alternatives?</summary><p>No. Reusing its vertex is forbidden.</p></details>
+<details><summary>What happens for a single vertex and positive k?</summary><p>The only path is [0] at cost zero.</p></details></div>
+    <a class="cta" href="../../../#/algo/k-shortest-path" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/2045/"><span class="dir-title">2045. Second Minimum Time to Reach Destination</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/k-shortest-path" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longest Common Subsequence — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Measure how much two sequences share in the same relative order without requiring matched positions to be adjacent.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/longest-common-subsequence/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Longest Common Subsequence — Algorithm Guide">
+<meta property="og:description" content="Measure how much two sequences share in the same relative order without requiring matched positions to be adjacent.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/longest-common-subsequence/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Longest Common Subsequence — Algorithm Guide">
+<meta name="twitter:description" content="Measure how much two sequences share in the same relative order without requiring matched positions to be adjacent.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Longest Common Subsequence","description":"Measure how much two sequences share in the same relative order without requiring matched positions to be adjacent.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/longest-common-subsequence/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Dynamic Programming","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Longest Common Subsequence</span>
+  </nav>
+  <article class="card">
+    <h1>Longest Common Subsequence</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Measure how much two sequences share in the same relative order without requiring matched positions to be adjacent.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../matrix/">Matrix</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../longest-increasing-subsequence/">Longest Increasing Subsequence</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine comparing two drafts of a playlist or two DNA strands. You want to measure how many items appear in the <strong>same relative order</strong> in both lists, even if extra items were inserted in between (so matched items need <strong>not</strong> be adjacent!).</p>
+<p>That shared ordered chain is a <strong>Longest Common Subsequence (LCS)</strong>. It is the classic building block behind text diff tools (<code>git diff</code>) and sequence alignment.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Dynamic Programming</strong> and <strong>Matrix</strong> first (the state table is a 2D grid comparing prefixes of both sequences). Read <strong>String</strong> to keep <strong>subsequence</strong> (gaps allowed) distinct from <strong>substring</strong> (contiguous).</p>
+<h2>Worked Trace</h2>
+<p>Find the LCS length of <code>A = &quot;STONE&quot;</code> and <code>B = &quot;TONES&quot;</code>:</p>
+<ul><li>Let <code>dp[i][j]</code> = LCS length of <code>A[:i]</code> and <code>B[:j]</code>.</li><li>If <code>A[i - 1] == B[j - 1]</code>: extend diagonal match <code>dp[i - 1][j - 1] + 1</code>.</li><li>Otherwise: skip one character from either side <code>max(dp[i - 1][j], dp[i][j - 1])</code>.</li></ul>
+<table><thead><tr><th><code>A \ B</code></th><th><code>&quot;&quot;</code></th><th><code>T</code></th><th><code>O</code></th><th><code>N</code></th><th><code>E</code></th><th><code>S</code></th></tr></thead><tbody>
+<tr><td><code>&quot;&quot;</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td></tr>
+<tr><td><code>S</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td></tr>
+<tr><td><code>T</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td><code>O</code></td><td><code>0</code></td><td><code>1</code></td><td><code>2</code></td><td><code>2</code></td><td><code>2</code></td><td><code>2</code></td></tr>
+<tr><td><code>N</code></td><td><code>0</code></td><td><code>1</code></td><td><code>2</code></td><td><code>3</code></td><td><code>3</code></td><td><code>3</code></td></tr>
+<tr><td><code>E</code></td><td><code>0</code></td><td><code>1</code></td><td><code>2</code></td><td><code>3</code></td><td><strong><code>4</code></strong></td><td><code>4</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    M[&quot;dp[i-1][j-1] + 1 (chars match)&quot;] --&gt; C[&quot;dp[i][j]&quot;]
+    U[&quot;dp[i-1][j] (skip A[i-1])&quot;] -. &quot;max&quot; .-&gt; C
+    L[&quot;dp[i][j-1] (skip B[j-1])&quot;] -. &quot;max&quot; .-&gt; C</code></pre></figure>
+<p>Result: length <strong><code>4</code></strong> (<code>&quot;TONE&quot;</code>).</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Trying to match characters <strong>greedily</strong> from left to right fails! Comparing <code>&quot;ABX&quot;</code> and <code>&quot;XAB&quot;</code>: greedily locking <code>&#x27;A&#x27;</code> works once (<code>&quot;AB&quot;</code> = 2), yet comparing <code>&quot;ZABC&quot;</code> and <code>&quot;ABCZ&quot;</code> by greedily picking <code>&#x27;Z&#x27;</code> immediately jumps to the end of <code>&quot;ABCZ&quot;</code>, producing only <code>&quot;Z&quot;</code> (length <code>1</code>) instead of <code>&quot;ABC&quot;</code> (length <code>3</code>)! DP compares both skipping choices fairly.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstddef&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+std::size_t lcs_length(const std::string&amp; a, const std::string&amp; b) {
+    std::size_t m = a.size();
+    std::size_t n = b.size();
+    std::vector&lt;std::size_t&gt; prev(n + 1, 0);
+    std::vector&lt;std::size_t&gt; curr(n + 1, 0);
+
+    for (std::size_t i = 1; i &lt;= m; ++i) {
+        curr[0] = 0;
+        for (std::size_t j = 1; j &lt;= n; ++j) {
+            if (a[i - 1] == b[j - 1]) {
+                curr[j] = prev[j - 1] + 1;
+            } else {
+                curr[j] = std::max(prev[j], curr[j - 1]);
+            }
+        }
+        prev.swap(curr);
+    }
+    return prev[n];
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Variant (<code>m = len(a)</code>, <code>n = len(b)</code>)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Rolling two-row DP (above)</td><td><span class="math-inline">O(m \cdot n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each row depends only on the immediately preceding row.</td></tr>
+<tr><td>Full 2D DP (for backtracking the actual string)</td><td><span class="math-inline">O(m \cdot n)</span></td><td><span class="math-inline">O(m \cdot n)</span></td><td>Keeps all cells so you can walk back from <code>(m, n)</code> to <code>(0, 0)</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Confusing <strong>subsequence</strong> (<code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code> on mismatch) with <strong>common substring</strong> (resets to <code>0</code> on mismatch!).</li><li>Overwriting <code>prev[j]</code> before saving <code>prev[j - 1]</code> when attempting a single-row optimization without a <code>diag</code> variable.</li><li>Passing <code>prev, curr = curr, prev</code> without resetting <code>curr[0] = 0</code> (explicitly reset here for clarity).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. On a mismatch, why do we take <code>max(dp[i - 1][j], dp[i][j - 1])</code> instead of <code>0</code>?</summary><p>Because subsequences allow gaps, dropping a mismatched character from either <code>A</code> or <code>B</code> keeps any earlier matched characters intact.</p></details>
+<details><summary>2. What is the space cost if you also need to reconstruct the actual LCS string?</summary><p><span class="math-inline">O(m \cdot n)</span> for the full 2D table (so you can follow diagonals/max neighbors back from <code>(m, n)</code> to <code>(0, 0)</code>).</p></details></div>
+    <a class="cta" href="../../../#/algo/longest-common-subsequence" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/583/"><span class="dir-title">583. Delete Operation for Two Strings</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/712/"><span class="dir-title">712. Minimum ASCII Delete Sum for Two Strings</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1035/"><span class="dir-title">1035. Uncrossed Lines</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1143/"><span class="dir-title">1143. Longest Common Subsequence</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1092/"><span class="dir-title">1092. Shortest Common Supersequence</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1458/"><span class="dir-title">1458. Max Dot Product of Two Subsequences</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/longest-common-subsequence" style="margin-top:16px">Browse all 6 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

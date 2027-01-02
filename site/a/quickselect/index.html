@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quickselect — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Reuse quicksort&#x27;s partition step but recurse into only one side to locate the k-th smallest item in O(n) average time.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/quickselect/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Quickselect — Algorithm Guide">
+<meta property="og:description" content="Reuse quicksort&#x27;s partition step but recurse into only one side to locate the k-th smallest item in O(n) average time.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/quickselect/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quickselect — Algorithm Guide">
+<meta name="twitter:description" content="Reuse quicksort&#x27;s partition step but recurse into only one side to locate the k-th smallest item in O(n) average time.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickselect","description":"Reuse quicksort's partition step but recurse into only one side to locate the k-th smallest item in O(n) average time.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/quickselect/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Sorting, Selection \u0026 Heaps","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Quickselect</span>
+  </nav>
+  <article class="card">
+    <h1>Quickselect</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Sorting, Selection &amp; Heaps</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Reuse quicksort&#x27;s partition step but recurse into only one side to locate the k-th smallest item in O(n) average time.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../quicksort/">Quicksort</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../heap-priority-queue/">Heap (Priority Queue)</a><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A coach wants the second fastest lap. Choose a reference time (pivot) and group laps into faster, equal and slower. Counting the groups tells you which one contains the answer. Only that group needs more work.</p>
+<h2>Before You Start</h2>
+<p>Review quicksort&#x27;s partition step on an array. Rank k means index k in sorted order, starting at zero. The active interval includes lo and excludes hi. Partition returns the start and exclusive end of the equal group.</p>
+<h2>Worked Trace</h2>
+<p>Seek k = 1 in [8, 2, 5, 5, 1]. The middle pivot is 5. Swap 8 with 1, then scan 1, 2 and both copies of 5. The groups are [1, 2], [5, 5], [8]. Since 1 is below index 2, keep indices 0 and 1. Pivot 2 occupies index 1, so return 2.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;Pivot 5&quot;] --&gt; B[&quot;Ranks 0 and 1&quot;]
+    A --&gt; C[&quot;Discard ranks 2 through 4&quot;]
+    B --&gt; D[&quot;Pivot 2 at rank 1&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Treating the second item as k = 2 returns 5 here. Convert a one-based position to a zero-based index first. No rank exists for an empty array.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;utility&gt;
+#include &lt;stdexcept&gt;
+
+using Index = std::size_t;
+
+std::pair&lt;Index, Index&gt; split(std::vector&lt;int&gt;&amp; a, Index lo, Index hi) {
+    int pivot = a[lo + (hi - lo) / 2];
+    Index left = lo, i = lo, right = hi;
+    while (i &lt; right) {
+        if (a[i] &lt; pivot) {
+            std::swap(a[left++], a[i++]);
+        } else if (a[i] &gt; pivot) {
+            std::swap(a[i], a[--right]);
+        } else {
+            ++i;
+        }
+    }
+    return {left, right};
+}
+
+int select_rank(std::vector&lt;int&gt;&amp; a, Index k) {
+    if (k &gt;= a.size()) throw std::out_of_range(&quot;rank&quot;);
+    Index lo = 0, hi = a.size();
+    while (true) {
+        auto [left, right] = split(a, lo, hi);
+        if (k &lt; left) hi = left;
+        else if (k &gt;= right) lo = right;
+        else return a[k];
+    }
+}
+
+int main() {
+    std::vector&lt;int&gt; a{8, 2, 5, 5, 1};
+    std::cout &lt;&lt; select_rank(a, 1);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<p>Each partition scans its active range once. On randomly permuted distinct inputs the middle position supplies a random rank, giving O(n) average time for n values. Repeatedly discarding just one value costs O(n²). The loop rearranges the array using O(1) extra space.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Keep k unchanged when moving lo because the indices still refer to the original array.</li><li>After swapping from the right, inspect the incoming value before advancing i.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>What if k is 3 in the trace?</summary><p>Return 5 after the first partition.</p></details>
+<details><summary>Is the entire array guaranteed sorted?</summary><p>No. A discarded group can still contain values in any order.</p></details></div>
+    <a class="cta" href="../../../#/algo/quickselect" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (8 total · showing first 8)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/215/"><span class="dir-title">215. Kth Largest Element in an Array</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/324/"><span class="dir-title">324. Wiggle Sort II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/347/"><span class="dir-title">347. Top K Frequent Elements</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/973/"><span class="dir-title">973. K Closest Points to Origin</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1738/"><span class="dir-title">1738. Find Kth Largest XOR Coordinate Value</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1985/"><span class="dir-title">1985. Find the Kth Largest Integer in the Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2343/"><span class="dir-title">2343. Query Kth Smallest Trimmed Number</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3759/"><span class="dir-title">3759. Count Elements With at Least K Greater Values</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/quickselect" style="margin-top:16px">Browse all 8 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

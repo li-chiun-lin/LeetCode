@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counting — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/counting/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Counting — Algorithm Guide">
+<meta property="og:description" content="Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/counting/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Counting — Algorithm Guide">
+<meta name="twitter:description" content="Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Counting","description":"Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/counting/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Counting</span>
+  </nav>
+  <article class="card">
+    <h1>Counting</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string/">String</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../hash-table/">Hash Table</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../counting-sort/">Counting Sort</a><a class="badge badge-tag" href="../combinatorics/">Combinatorics</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine sorting a jar of colored buttons into little bowls — one bowl per color — and writing the number of buttons on each bowl. Suddenly, questions like &quot;which color appears most often?&quot;, &quot;how many colors appear exactly once?&quot;, or &quot;do two jars contain the exact same mix?&quot; become trivial without re-checking every button pair.</p>
+<p><strong>Counting</strong> replaces repeated scanning with a <strong>frequency table</strong> mapping each distinct item to how many times it occurs.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> and <strong>Hash Table</strong> first. When keys come from a small fixed range (like lowercase ASCII letters <code>&#x27;a&#x27;..&#x27;z&#x27;</code>), a fixed-size array beats a hash table in speed and memory.</p>
+<h2>Worked Trace</h2>
+<p>Count vote tokens <code>[&quot;red&quot;, &quot;blue&quot;, &quot;red&quot;, &quot;green&quot;, &quot;blue&quot;, &quot;red&quot;]</code>:</p>
+<table><thead><tr><th>Token</th><th>Updated counts</th></tr></thead><tbody>
+<tr><td><code>&quot;red&quot;</code></td><td><code>red: 1</code></td></tr>
+<tr><td><code>&quot;blue&quot;</code></td><td><code>red: 1, blue: 1</code></td></tr>
+<tr><td><code>&quot;red&quot;</code></td><td><code>red: 2, blue: 1</code></td></tr>
+<tr><td><code>&quot;green&quot;</code></td><td><code>red: 2, blue: 1, green: 1</code></td></tr>
+<tr><td><code>&quot;blue&quot;</code></td><td><code>red: 2, blue: 2, green: 1</code></td></tr>
+<tr><td><code>&quot;red&quot;</code></td><td><code>red: 3, blue: 2, green: 1</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    T[&quot;Tokens (6 items)&quot;] --&gt; F[&quot;Frequency Map&quot;]
+    F --&gt; R[&quot;red: 3 (winner)&quot;]
+    F --&gt; B[&quot;blue: 2&quot;]
+    F --&gt; G[&quot;green: 1&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Suppose you try storing counts in a fixed <code>26</code>-slot array indexed by <code>ch - &#x27;a&#x27;</code>, and the input contains an uppercase letter <code>&#x27;A&#x27;</code>, a space <code>&#x27; &#x27;</code>, or an accented letter <code>&#x27;é&#x27;</code>. Subtracting <code>&#x27;a&#x27;</code> produces a <strong>negative or out-of-bounds index</strong>! Use a <strong>Hash Table</strong> whenever the alphabet or key domain is unbounded or mixed.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;optional&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+#include &lt;vector&gt;
+
+std::unordered_map&lt;std::string, int&gt; count_frequencies(const std::vector&lt;std::string&gt;&amp; items) {
+    std::unordered_map&lt;std::string, int&gt; freq;
+    for (const std::string&amp; item : items) {
+        freq[item] += 1;
+    }
+    return freq;
+}
+
+std::optional&lt;std::string&gt; most_frequent(const std::vector&lt;std::string&gt;&amp; items) {
+    if (items.empty()) {
+        return std::nullopt;
+    }
+    auto freq = count_frequencies(items);
+    std::string best_item = items[0];
+    int best_count = 0;
+    for (const auto&amp; [item, cnt] : freq) {
+        if (cnt &gt; best_count || (cnt == best_count &amp;&amp; item &lt; best_item)) {
+            best_count = cnt;
+            best_item = item;
+        }
+    }
+    return best_item;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure (<code>n</code> items, <code>k</code> distinct)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Frequency map (<code>Hash Table</code>)</td><td><span class="math-inline">O(n)</span> average</td><td><span class="math-inline">O(k)</span></td><td>One hash update per input item; one entry stored per distinct key.</td></tr>
+<tr><td>Fixed alphabet array (size <code>A</code>)</td><td><span class="math-inline">O(n + A)</span></td><td><span class="math-inline">O(A)</span></td><td>Direct array indexing with zero hashing overhead.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Forgetting tie-breaking rules when returning &quot;the most frequent item&quot; (our helper breaks ties deterministically by alphabetical order).</li><li>Using a <code>26</code>-element letter array without checking input casing or non-letter characters.</li><li>Checking <code>freq[missing]</code> in C++ <code>std::unordered_map</code> by accident, which silently inserts a zero-count entry.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. When does a fixed-size counting array beat a hash table?</summary><p>When all possible keys fit inside a small, known contiguous range (such as bytes <code>0..255</code> or lowercase ASCII <code>&#x27;a&#x27;..&#x27;z&#x27;</code>), avoiding hashing overhead and dynamic allocations.</p></details>
+<details><summary>2. Why does the tie-break <code>item &lt; best_item</code> matter in <code>most_frequent</code>?</summary><p>Hash-table iteration order is unspecified (in C++), so an explicit tie-break guarantees deterministic results across runs and languages.</p></details></div>
+    <a class="cta" href="../../../#/algo/counting" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (185 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/169/"><span class="dir-title">169. Majority Element</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/383/"><span class="dir-title">383. Ransom Note</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/387/"><span class="dir-title">387. First Unique Character in a String</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/594/"><span class="dir-title">594. Longest Harmonious Subsequence</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/819/"><span class="dir-title">819. Most Common Word</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/884/"><span class="dir-title">884. Uncommon Words from Two Sentences</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/914/"><span class="dir-title">914. X of a Kind in a Deck of Cards</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1128/"><span class="dir-title">1128. Number of Equivalent Domino Pairs</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1160/"><span class="dir-title">1160. Find Words That Can Be Formed by Characters</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1189/"><span class="dir-title">1189. Maximum Number of Balloons</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1221/"><span class="dir-title">1221. Split a String in Balanced Strings</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1370/"><span class="dir-title">1370. Increasing Decreasing String</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/counting" style="margin-top:16px">Browse all 185 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

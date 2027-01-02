@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Algorithms — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A welcoming starting point explaining what an algorithm is, how correctness and cost are judged, and how to navigate the topic hierarchy.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/algorithms/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Algorithms — Algorithm Guide">
+<meta property="og:description" content="A welcoming starting point explaining what an algorithm is, how correctness and cost are judged, and how to navigate the topic hierarchy.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/algorithms/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Algorithms — Algorithm Guide">
+<meta name="twitter:description" content="A welcoming starting point explaining what an algorithm is, how correctness and cost are judged, and how to navigate the topic hierarchy.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Algorithms","description":"A welcoming starting point explaining what an algorithm is, how correctness and cost are judged, and how to navigate the topic hierarchy.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/algorithms/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Algorithms</span>
+  </nav>
+  <article class="card">
+    <h1>Algorithms</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A welcoming starting point explaining what an algorithm is, how correctness and cost are judged, and how to navigate the topic hierarchy.</p>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../sorting/">Sorting</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A cooking recipe tells you the exact sequence of actions that turns raw ingredients into a finished loaf of bread. An <strong>algorithm</strong> plays the same role for computing: a finite, unambiguous set of steps that transforms an input into the desired output.</p>
+<p>Different recipes can bake the same bread with wildly different effort. One approach might stir flour a spoonful at a time; another uses a mixer and finishes in minutes. In computing, we care about three questions in order:</p>
+<ol><li><strong>Does it always produce the right answer?</strong> (Correctness)</li><li><strong>How much time and memory does it spend as the input grows?</strong> (Complexity)</li><li><strong>Can someone else read and trust every step?</strong> (Clarity)</li></ol>
+<h2>Before You Start</h2>
+<p>No prior data structure is required here. This page acts as your map for reading the rest of the guide:</p>
+<ul><li><strong>Beginner</strong> guides introduce building blocks such as <strong>Array</strong>, <strong>String</strong>, <strong>Hash Table</strong>, <strong>Stack</strong>, <strong>Queue</strong>, <strong>Linked List</strong>, <strong>Tree</strong>, and <strong>Recursion</strong>.</li><li><strong>Broader / Subtopic</strong> links reflect strict &quot;is a kind of&quot; relationships (for example, a <strong>Binary Tree</strong> is a kind of <strong>Tree</strong>).</li><li><strong>Applies to</strong> links show which structures a technique operates on (for example, <strong>Prefix Sum</strong> applies to an <strong>Array</strong>).</li><li><strong>Learn first</strong> links suggest helpful background before reading a page.</li></ul>
+<h2>Worked Trace</h2>
+<p>Suppose you want to find the highest afternoon temperature from a weekly log: <code>[21, 24, 19, 27, 25, 22, 26]</code>.</p>
+<p>A simple algorithm maintains one note called <code>best_so_far</code>, initialized to the very first reading (<code>21</code>), and scans left to right:</p>
+<table><thead><tr><th>Step</th><th>Current reading</th><th>Compare with <code>best_so_far</code></th><th>Updated <code>best_so_far</code></th></tr></thead><tbody>
+<tr><td>Start</td><td><code>21</code></td><td>First item</td><td><code>21</code></td></tr>
+<tr><td>2</td><td><code>24</code></td><td><code>24 &gt; 21</code> (update)</td><td><code>24</code></td></tr>
+<tr><td>3</td><td><code>19</code></td><td><code>19 &lt;= 24</code> (keep)</td><td><code>24</code></td></tr>
+<tr><td>4</td><td><code>27</code></td><td><code>27 &gt; 24</code> (update)</td><td><code>27</code></td></tr>
+<tr><td>5</td><td><code>25</code></td><td><code>25 &lt;= 27</code> (keep)</td><td><code>27</code></td></tr>
+<tr><td>6</td><td><code>22</code></td><td><code>22 &lt;= 27</code> (keep)</td><td><code>27</code></td></tr>
+<tr><td>7</td><td><code>26</code></td><td><code>26 &lt;= 27</code> (keep)</td><td><code>27</code></td></tr>
+</tbody></table>
+<p>When the scan ends, <code>best_so_far = 27</code> is guaranteed to be the largest value because every reading was compared against it at least once. That guarantee is called a <strong>loop invariant</strong>.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    I[&quot;Input: [21, 24, 19, 27, 25, 22, 26]&quot;] --&gt; S[&quot;Initialize best = 21&quot;]
+    S --&gt; L[&quot;Compare each remaining value&quot;]
+    L --&gt; O[&quot;Output: 27&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Initializing <code>best_so_far = 0</code> instead of the first element looks harmless on summer logs, yet fails completely on a winter log <code>[-8, -5, -12, -3]</code>: the algorithm wrongly outputs <code>0</code>, a temperature that never even occurred. Always test assumptions against empty, negative, duplicate, and single-element inputs.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;optional&gt;
+#include &lt;vector&gt;
+
+std::optional&lt;int&gt; find_maximum(const std::vector&lt;int&gt;&amp; readings) {
+    if (readings.empty()) {
+        return std::nullopt;
+    }
+    int best = readings[0];
+    for (std::size_t i = 1; i &lt; readings.size(); ++i) {
+        if (readings[i] &gt; best) {
+            best = readings[i];
+        }
+    }
+    return best;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<p>Big-O notation measures how work grows as the input length <span class="math-inline">n</span> grows, ignoring tiny constant factors:</p>
+<table><thead><tr><th>Measure</th><th>Cost</th><th>Why</th></tr></thead><tbody>
+<tr><td>Time</td><td><span class="math-inline">O(n)</span></td><td>Each of the <span class="math-inline">n</span> readings is inspected once.</td></tr>
+<tr><td>Extra Space</td><td><span class="math-inline">O(1)</span></td><td>Only one variable (<code>best</code>) is stored regardless of how long the log is.</td></tr>
+</tbody></table>
+<p>Common growth rates from fastest to slowest: <span class="math-inline">O(1)</span> (constant) &lt; <span class="math-inline">O(\log n)</span> (halving each step) &lt; <span class="math-inline">O(n)</span> (one pass) &lt; <span class="math-inline">O(n \log n)</span> (efficient sorting) &lt; <span class="math-inline">O(n^2)</span> (checking every pair).</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Picking an arbitrary sentinel like <code>0</code> or <code>9999</code> instead of deriving initial state from the input or using an explicit empty check.</li><li>Jumping straight to code before stating the loop invariant or checking the smallest possible input (length <code>0</code> or <code>1</code>).</li><li>Optimizing before measuring: a clear <span class="math-inline">O(n)</span> algorithm beats a fragile trick every time.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does the loop invariant guarantee correctness for <code>find_maximum</code>?</summary><p>After checking the first <span class="math-inline">k</span> elements, <code>best</code> equals the maximum among those first <span class="math-inline">k</span> elements. When <span class="math-inline">k = n</span>, <code>best</code> equals the maximum of the entire sequence.</p></details>
+<details><summary>2. What should happen when <code>readings</code> is empty?</summary><p>There is no maximum element to return, so returning an explicit &quot;missing&quot; value (<code>std::nullopt</code> in C++) avoids crashing or fabricating a fake answer.</p></details></div>
+    <a class="cta" href="../../../#/algo/algorithms" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/4078/"><span class="dir-title">4078. Three Fibonacci Sum</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/4092/"><span class="dir-title">4092. Binary Digit Score</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/4130/"><span class="dir-title">4130. Time Needed to Receive Candy</span><span class="badge badge-medium">M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/algorithms" style="margin-top:16px">Browse all 3 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

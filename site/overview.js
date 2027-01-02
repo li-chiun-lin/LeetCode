@@ -2,17 +2,19 @@
  * Overview landing page rendering, daily mottos, Atelier hero layer, and paginated grids.
  */
 
+import { resolveCanonicalSlug } from "./algo_manifest.js?v=4736871f6b";
 import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=45809f20bb";
 import {
     applyFilters,
+    clearTagGroup,
     describeActiveFilters,
     hasActiveFilters,
     populateTagFilter,
     resetAllFilters,
     updateDemoFilterButton,
-} from "./filters.js?v=850283b526";
-import { updateActiveSidebarItem } from "./sidebar.js?v=4263e9ddbb";
-import { diffBadgeClass, dom, setFooterVisible, state } from "./state.js?v=4bcbd31968";
+} from "./filters.js?v=d3b1a8a2b8";
+import { updateActiveSidebarItem } from "./sidebar.js?v=93a2c10d48";
+import { diffBadgeClass, dom, setFooterVisible, state } from "./state.js?v=02cfe96363";
 
 const OVERVIEW_PAGE_SIZE = 120;
 
@@ -44,7 +46,7 @@ const HERO_MOTTOS = [
     "In the age of AI, understanding complexity may matter more than remembering syntax.",
 ];
 
-function getDailyHeroMotto(now = new Date()) {
+export function getDailyHeroMotto(now = new Date()) {
     const dayNumber = Math.floor(
         Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000
     );
@@ -195,6 +197,15 @@ export function updateOverviewDemos() {
         summary.textContent = `Filtered by: ${describeActiveFilters().join(" · ")}`;
         statusEl.appendChild(summary);
 
+        if (state.filters.tagGroup) {
+            const clearConceptBtn = document.createElement("button");
+            clearConceptBtn.type = "button";
+            clearConceptBtn.className = "inline-reset-btn";
+            clearConceptBtn.textContent = "Remove concept";
+            clearConceptBtn.addEventListener("click", clearTagGroup);
+            statusEl.appendChild(clearConceptBtn);
+        }
+
         const clearBtn = document.createElement("button");
         clearBtn.type = "button";
         clearBtn.className = "inline-reset-btn";
@@ -247,6 +258,18 @@ export function updateOverviewDemos() {
 
         const listEl = document.createElement("div");
         listEl.className = "topic-family-list";
+
+        const hubCallout = document.createElement("div");
+        hubCallout.className = "topics-algo-cta";
+        const hubText = document.createElement("span");
+        hubText.textContent = "Looking for beginner-friendly explanations and the concept hierarchy?";
+        const hubLink = document.createElement("a");
+        hubLink.href = "#/algo";
+        hubLink.textContent = "Open Algorithm Guide →";
+        hubCallout.appendChild(hubText);
+        hubCallout.appendChild(hubLink);
+        hostEl.appendChild(hubCallout);
+
         for (const fam of ALGORITHM_FAMILIES) {
             const entries = grouped.get(fam.id) || [];
             if (entries.length === 0) continue;
@@ -270,17 +293,38 @@ export function updateOverviewDemos() {
             const chipGrid = document.createElement("div");
             chipGrid.className = "topic-chip-grid";
             for (const { tagName, solvedCount, vizCount } of entries) {
-                const chip = document.createElement("button");
-                chip.type = "button";
-                const isSelected = state.filters.tag === tagName;
-                chip.className = `topic-chip${isSelected ? " is-active" : ""}`;
-                chip.setAttribute("aria-pressed", String(isSelected));
-                chip.addEventListener("click", () => {
-                    state.filters.tag = tagName;
-                    if (dom.tagFilter) dom.tagFilter.value = tagName;
-                    state.overviewTab = state.filters.demoOnly ? "visualizations" : "problems";
-                    applyFilters();
-                });
+                const canonicalSlug = resolveCanonicalSlug(tagName);
+                const node = canonicalSlug ? state.algo.nodesBySlug.get(canonicalSlug) : null;
+                let chip;
+                if (canonicalSlug && node) {
+                    chip = document.createElement("a");
+                    chip.href = `#/algo/${canonicalSlug}`;
+                    chip.className = `topic-chip${node.authored ? " is-authored-chip" : " is-pending-chip"}`;
+                    chip.title = node.authored
+                        ? `Read guide: ${node.title}`
+                        : `${node.title} (coming soon — view hierarchy & related problems)`;
+                    const statusDot = document.createElement("span");
+                    statusDot.className = `algo-status-dot ${node.authored ? "is-authored" : "is-pending"}`;
+                    statusDot.setAttribute("aria-hidden", "true");
+                    chip.appendChild(statusDot);
+                    const statusSr = document.createElement("span");
+                    statusSr.className = "sr-only";
+                    statusSr.textContent = node.authored ? " (written guide)" : " (coming soon)";
+                    chip.appendChild(statusSr);
+                } else {
+                    chip = document.createElement("button");
+                    chip.type = "button";
+                    const isSelected = !state.filters.tagGroup && state.filters.tag === tagName;
+                    chip.className = `topic-chip${isSelected ? " is-active" : ""}`;
+                    chip.setAttribute("aria-pressed", String(isSelected));
+                    chip.addEventListener("click", () => {
+                        state.filters.tagGroup = null;
+                        state.filters.tag = tagName;
+                        if (dom.tagFilter) dom.tagFilter.value = tagName;
+                        state.overviewTab = state.filters.demoOnly ? "visualizations" : "problems";
+                        applyFilters();
+                    });
+                }
 
                 const nameEl = document.createElement("span");
                 nameEl.className = "topic-chip-name";
@@ -434,6 +478,12 @@ export function updateOverviewDemos() {
 
     hostEl.appendChild(toolbar);
     hostEl.appendChild(listEl);
+}
+
+export function refreshOverviewTopicsIfActive() {
+    if (state.mode === "problems" && state.activeId === null && state.overviewTab === "topics") {
+        updateOverviewDemos();
+    }
 }
 
 export function renderOverview() {

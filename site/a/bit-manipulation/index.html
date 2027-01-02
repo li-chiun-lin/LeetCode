@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bit Manipulation — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Inspect and combine individual binary digits with AND, OR, XOR, NOT, and shifts for compact flags and fast arithmetic tricks.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/bit-manipulation/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Bit Manipulation — Algorithm Guide">
+<meta property="og:description" content="Inspect and combine individual binary digits with AND, OR, XOR, NOT, and shifts for compact flags and fast arithmetic tricks.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/bit-manipulation/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bit Manipulation — Algorithm Guide">
+<meta name="twitter:description" content="Inspect and combine individual binary digits with AND, OR, XOR, NOT, and shifts for compact flags and fast arithmetic tricks.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Bit Manipulation","description":"Inspect and combine individual binary digits with AND, OR, XOR, NOT, and shifts for compact flags and fast arithmetic tricks.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/bit-manipulation/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Bit Manipulation</span>
+  </nav>
+  <article class="card">
+    <h1>Bit Manipulation</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Inspect and combine individual binary digits with AND, OR, XOR, NOT, and shifts for compact flags and fast arithmetic tricks.</p>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../bitmask/">Bitmask</a><a class="badge badge-tag" href="../binary-indexed-tree/">Binary Indexed Tree</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of a row of tiny light switches on a wall panel. Each switch holds either <strong>OFF (<code>0</code>)</strong> or <strong>ON (<code>1</code>)</strong>. Computers store every integer in binary as a row of such switches, and bitwise operators flip, test, or combine all switches in a <strong>single CPU instruction</strong>:</p>
+<ul><li><strong>AND (<code>&amp;</code>):</strong> <code>1</code> only if both switches are <code>1</code> (mask/test a bit).</li><li><strong>OR (<code>|</code>):</strong> <code>1</code> if either switch is <code>1</code> (set a bit).</li><li><strong>XOR (<code>^</code>):</strong> <code>1</code> if switches differ (toggle; <code>a ^ a == 0</code> and <code>a ^ 0 == a</code>).</li><li><strong>Shifts (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>):</strong> slide switches left (multiply by <code>2</code>) or right (divide by <code>2</code> for non-negative values).</li></ul>
+<h2>Before You Start</h2>
+<p>No prior data structures are required. Understanding bit manipulation unlocks <strong>Bitmask</strong> subsets, <strong>Binary Indexed Tree</strong> jumps, and XOR invariants.</p>
+<h2>Worked Trace</h2>
+<p>Count how many <code>1</code>-bits sit in <code>n = 13</code> (binary <code>1101</code>) using Brian Kernighan&#x27;s trick <code>n = n &amp; (n - 1)</code>, which clears the <strong>lowest set bit</strong> each step:</p>
+<table><thead><tr><th>Step</th><th><code>n</code> (decimal)</th><th><code>n</code> (binary)</th><th><code>n - 1</code> (binary)</th><th><code>n &amp; (n - 1)</code></th></tr></thead><tbody>
+<tr><td>1</td><td><code>13</code></td><td><code>1101</code></td><td><code>1100</code></td><td><code>1100</code> (<code>12</code>)</td></tr>
+<tr><td>2</td><td><code>12</code></td><td><code>1100</code></td><td><code>1011</code></td><td><code>1000</code> (<code>8</code>)</td></tr>
+<tr><td>3</td><td><code>8</code></td><td><code>1000</code></td><td><code>0111</code></td><td><code>0000</code> (<code>0</code>)</td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    B1[&quot;1101 (13)&quot;] --&gt; B2[&quot;1100 (12)&quot;] --&gt; B3[&quot;1000 (8)&quot;] --&gt; B4[&quot;0000 (0) -&gt; 3 set bits&quot;]</code></pre></figure>
+<p>Total loop iterations: <strong><code>3</code></strong> (equal to the number of <code>1</code>-bits, not the total bit width!).</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two classic traps:</p>
+<ol><li><strong>Operator precedence:</strong> in C++, <code>==</code> binds tighter than <code>&amp;</code>! Writing <code>x &amp; 1 == 0</code> parses as <code>x &amp; (1 == 0)</code> → always <code>0</code>! Always write <strong><code>(x &amp; 1) == 0</code></strong>.</li><li><strong>Signed right-shift / overflow:</strong> shifting <code>1 &lt;&lt; 31</code> into the sign bit of a 32-bit signed <code>int</code> is undefined behavior in C++; use unsigned <code>1ULL &lt;&lt; k</code>!</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+
+int count_set_bits(std::uint64_t n) {
+    int count = 0;
+    while (n != 0) {
+        n &amp;= (n - 1); // clears lowest set bit
+        ++count;
+    }
+    return count;
+}
+
+bool is_power_of_two(long long n) {
+    if (n &lt;= 0) {
+        return false;
+    }
+    std::uint64_t un = static_cast&lt;std::uint64_t&gt;(n);
+    return (un &amp; (un - 1)) == 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>w</code> = bit width, <code>k</code> = number of <code>1</code>-bits)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>count_set_bits</code></td><td><span class="math-inline">O(k) \le O(w)</span></td><td><span class="math-inline">O(1)</span></td><td>Each iteration removes one <code>1</code>-bit directly.</td></tr>
+<tr><td><code>is_power_of_two</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Single bitwise test after checking <code>n &gt; 0</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Missing parentheses around <code>(x &amp; mask) == 0</code>.</li><li>Forgetting <code>n &gt; 0</code> in <code>is_power_of_two</code> (<code>0 &amp; -1 == 0</code>, yet <code>0</code> is <strong>not</strong> a power of two!).</li><li>Writing <code>1 &lt;&lt; k</code> as signed 32-bit <code>int</code> in C++ when <code>k &gt;= 31</code> (use <code>1ULL &lt;&lt; k</code>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does <code>n &amp; (n - 1)</code> equal <code>0</code> precisely for powers of two when <code>n &gt; 0</code>?</summary><p>A positive power of two has <strong>exactly one</strong> <code>1</code>-bit in binary; subtracting <code>1</code> flips that bit to <code>0</code> and all lower bits to <code>1</code>, leaving zero overlapping <code>1</code>-bits with <code>n</code>.</p></details>
+<details><summary>2. Why is <code>(x &amp; 1) == 0</code> written with parentheses?</summary><p>Because <code>==</code> has higher precedence than <code>&amp;</code> in C++, so <code>x &amp; 1 == 0</code> evaluates <code>1 == 0</code> first.</p></details></div>
+    <a class="cta" href="../../../#/algo/bit-manipulation" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (252 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/67/"><span class="dir-title">67. Add Binary</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/136/"><span class="dir-title">136. Single Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/190/"><span class="dir-title">190. Reverse Bits</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/191/"><span class="dir-title">191. Number of 1 Bits</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/231/"><span class="dir-title">231. Power of Two</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/268/"><span class="dir-title">268. Missing Number</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/338/"><span class="dir-title">338. Counting Bits</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/342/"><span class="dir-title">342. Power of Four</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/389/"><span class="dir-title">389. Find the Difference</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/401/"><span class="dir-title">401. Binary Watch</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/405/"><span class="dir-title">405. Convert a Number to Hexadecimal</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/461/"><span class="dir-title">461. Hamming Distance</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/bit-manipulation" style="margin-top:16px">Browse all 252 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

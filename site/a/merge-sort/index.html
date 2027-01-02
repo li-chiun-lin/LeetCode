@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merge Sort — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A stable divide-and-conquer sort that splits a list in half, sorts each half, and zips them back together in O(n log n) time.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/merge-sort/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Merge Sort — Algorithm Guide">
+<meta property="og:description" content="A stable divide-and-conquer sort that splits a list in half, sorts each half, and zips them back together in O(n log n) time.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/merge-sort/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Merge Sort — Algorithm Guide">
+<meta name="twitter:description" content="A stable divide-and-conquer sort that splits a list in half, sorts each half, and zips them back together in O(n log n) time.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merge Sort","description":"A stable divide-and-conquer sort that splits a list in half, sorts each half, and zips them back together in O(n log n) time.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/merge-sort/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Sorting, Selection \u0026 Heaps","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Merge Sort</span>
+  </nav>
+  <article class="card">
+    <h1>Merge Sort</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Sorting, Selection &amp; Heaps</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A stable divide-and-conquer sort that splits a list in half, sorts each half, and zips them back together in O(n log n) time.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../divide-and-conquer/">Divide and Conquer</a><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../quicksort/">Quicksort</a><a class="badge badge-tag" href="../timsort/">Timsort</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Two librarians each bring a stack of books ordered by year, oldest on top. Compare the two top books and take the older one. Nothing underneath can be older than both tops. This operation combines sorted stacks into a single sorted stack and is called a merge.</p>
+<h2>Before You Start</h2>
+<p>Merge sort uses divide and conquer (split, solve, combine) and recursion (calling the same function on smaller inputs). It works on arrays and linked lists, where each item points to the next. The array version below copies halves. A linked list can instead be split and merged by changing links.</p>
+<h2>Worked Trace</h2>
+<p>Split [7, 3, 6, 3] into [7, 3] and [6, 3], then into single items. Merge each pair to get [3, 7] and [3, 6]. Take the left 3 on the tie, then the right 3, then 6, then the remaining 7. Choosing left first preserves the original order of equal items, called stability.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;7 3&quot;] --&gt; B[&quot;3 7&quot;]
+    C[&quot;6 3&quot;] --&gt; D[&quot;3 6&quot;]
+    B --&gt; E[&quot;3 3 6 7&quot;]
+    D --&gt; E</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Merging unsorted stacks [7, 3] and [6] picks 6 before discovering 3. The result [6, 7, 3] is wrong. Sort both halves before comparing their fronts.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+using Row = std::vector&lt;int&gt;;
+
+Row merge_rows(const Row&amp; a, const Row&amp; b) {
+    Row out;
+    std::size_t i = 0, j = 0;
+    while (i &lt; a.size() || j &lt; b.size()) {
+        if (j == b.size() || (i &lt; a.size() &amp;&amp; a[i] &lt;= b[j]))
+            out.push_back(a[i++]);
+        else
+            out.push_back(b[j++]);
+    }
+    return out;
+}
+
+Row merge_sort(const Row&amp; a) {
+    if (a.size() &lt; 2) return a;
+    auto mid = a.begin() + a.size() / 2;
+    Row left(a.begin(), mid), right(mid, a.end());
+    return merge_rows(merge_sort(left), merge_sort(right));
+}
+
+int main() {
+    auto a = merge_sort({7, 3, 6, 3});
+    for (int x : a) std::cout &lt;&lt; x &lt;&lt; &#x27; &#x27;;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<p>Halving n items creates O(log n) levels. Copying and merging across each level takes O(n) time, giving O(n log n) total. Live copies along a call path shrink geometrically. Peak extra space is O(n), including copied halves, output and O(log n) stack frames.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Stop at length zero as well as one.</li><li>When a side empties, copy everything remaining on the other side.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>What is the split for five items?</summary><p>Two on the left and three on the right.</p></details>
+<details><summary>Why avoid erasing the first element of a <code>std::vector</code> repeatedly?</summary><p>Each erasure shifts the remaining elements left. Advancing an index avoids that work.</p></details></div>
+    <a class="cta" href="../../../#/algo/merge-sort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (11 total · showing first 11)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/148/"><span class="dir-title">148. Sort List</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/912/"><span class="dir-title">912. Sort an Array</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/3737/"><span class="dir-title">3737. Count Subarrays With Majority Element I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/4011/"><span class="dir-title">4011. Count Subarrays With Even Odd Ratio I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/23/"><span class="dir-title">23. Merge k Sorted Lists</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/315/"><span class="dir-title">315. Count of Smaller Numbers After Self</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/327/"><span class="dir-title">327. Count of Range Sum</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/493/"><span class="dir-title">493. Reverse Pairs</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1649/"><span class="dir-title">1649. Create Sorted Array through Instructions</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2179/"><span class="dir-title">2179. Count Good Triplets in an Array</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/2426/"><span class="dir-title">2426. Number of Pairs Satisfying Inequality</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/merge-sort" style="margin-top:16px">Browse all 11 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

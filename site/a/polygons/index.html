@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polygons — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/polygons/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Polygons — Algorithm Guide">
+<meta property="og:description" content="Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/polygons/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Polygons — Algorithm Guide">
+<meta name="twitter:description" content="Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Polygons","description":"Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/polygons/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Polygons</span>
+  </nav>
+  <article class="card">
+    <h1>Polygons</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products.</p>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../convex-hull/">Convex Hull</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../geometry/">Geometry</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../geometry/">Geometry</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../convex-hull/">Convex Hull</a><a class="badge badge-tag" href="../triangulation/">Triangulation</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of hammering pegs into a board in order and stretching a string from peg <code>0 -&gt; 1 -&gt; 2 -&gt; ... -&gt; n-1 -&gt; 0</code> to enclose a flat shape. That closed chain of straight edges is a <strong>polygon</strong>.</p>
+<p>Using the exact <strong>shoelace formula</strong> (summing signed cross products around the loop), you get the polygon&#x27;s <strong>exact area</strong> (times <code>2</code>, keeping it pure integer!) with zero triangles or square roots:</p>
+<pre class="math-block">2 \cdot \text{Area} = \left|\sum_{i=0}^{n-1} \bigl(x_i y_{i+1} - y_i x_{i+1}\bigr)\right|.</pre>
+<h2>Before You Start</h2>
+<p>Read <strong>Geometry</strong> first for exact cross products. <strong>Convex Hull</strong> and <strong>Triangulation</strong> build directly on ordered polygon vertices.</p>
+<h2>Worked Trace</h2>
+<p>Compute the area of the square <code>[(0, 0), (4, 0), (4, 4), (0, 4)]</code>:</p>
+<table><thead><tr><th>Edge <code>i -&gt; i+1</code></th><th><code>x_i * y_{i+1} - y_i * x_{i+1}</code></th></tr></thead><tbody>
+<tr><td><code>(0,0) -&gt; (4,0)</code></td><td><code>0 - 0 = 0</code></td></tr>
+<tr><td><code>(4,0) -&gt; (4,4)</code></td><td><code>16 - 0 = +16</code></td></tr>
+<tr><td><code>(4,4) -&gt; (0,4)</code></td><td><code>16 - 0 = +16</code></td></tr>
+<tr><td><code>(0,4) -&gt; (0,0)</code></td><td><code>0 - 0 = 0</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    V0[&quot;(0,0)&quot;] --&gt; V1[&quot;(4,0)&quot;] --&gt; V2[&quot;(4,4)&quot;] --&gt; V3[&quot;(0,4)&quot;] --&gt; V0</code></pre></figure>
+<p>Sum = <code>+32</code> (positive sign also tells you the vertices run <strong>counter-clockwise</strong>!). Area = <code>32 / 2 = 16</code>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Passing <strong>unordered</strong> or <strong>self-intersecting</strong> (figure-eight / bowtie) vertices to the shoelace formula cancels positive and negative lobes against each other, giving <code>0</code> for a symmetric bowtie even though its enclosed regions have positive area! The formula requires a <strong>simple</strong> (non-self-intersecting) polygon listed in cyclic perimeter order.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;vector&gt;
+
+struct PolyPoint {
+    long long x;
+    long long y;
+};
+
+// Returns 2 * area (exact integer) for a simple polygon in cyclic order.
+// Exact in 64-bit arithmetic when sum of |x_i * y_{i+1} - y_i * x_{i+1}| &lt;= LLONG_MAX
+// (for example, coordinates within [-10^6, 10^6] and n &lt;= 10^6).
+std::uint64_t double_polygon_area(const std::vector&lt;PolyPoint&gt;&amp; pts) {
+    std::size_t n = pts.size();
+    if (n &lt; 3) {
+        return 0;
+    }
+    long long twice = 0;
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        const PolyPoint&amp; a = pts[i];
+        const PolyPoint&amp; b = pts[(i + 1) % n];
+        twice += a.x * b.y - a.y * b.x;
+    }
+    return static_cast&lt;std::uint64_t&gt;(twice &lt; 0 ? -twice : twice);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>n</code> vertices)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Shoelace <code>double_polygon_area</code></td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Single pass around the <code>n</code> edges.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Forgetting to wrap the closing edge from vertex <code>n - 1</code> back to <code>0</code>.</li><li>Forgetting to take <code>abs</code> when vertices happen to be ordered clockwise (negative signed area).</li><li>Losing <code>.5</code> precision by integer-dividing <code>twice // 2</code> prematurely when exact comparison against <code>2 * target</code> suffices.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What extra information does the <em>sign</em> of the shoelace sum tell you before taking <code>abs</code>?</summary><p>Positive means the simple polygon&#x27;s vertices are ordered <strong>counter-clockwise (CCW)</strong>; negative means <strong>clockwise (CW)</strong>.</p></details>
+<details><summary>2. Why does keeping <code>2 * area</code> avoid floating point completely?</summary><p>Every integer polygon&#x27;s area is always a half-integer (integer or integer + <code>0.5</code>), so <code>2 * area</code> is always an exact integer!</p></details></div>
+    <a class="cta" href="../../../#/algo/polygons" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/812/"><span class="dir-title">812. Largest Triangle Area</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/976/"><span class="dir-title">976. Largest Perimeter Triangle</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/3024/"><span class="dir-title">3024. Type of Triangle II</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1039/"><span class="dir-title">1039. Minimum Score Triangulation of Polygon</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2971/"><span class="dir-title">2971. Find Polygon With the Largest Perimeter</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/587/"><span class="dir-title">587. Erect the Fence</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/polygons" style="margin-top:16px">Browse all 6 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

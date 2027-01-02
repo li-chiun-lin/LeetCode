@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hungarian Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Assign n workers to n tasks at minimum total cost (or maximum total weight) in O(n^3) time using dual potential adjustments.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/hungarian-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Hungarian Algorithm — Algorithm Guide">
+<meta property="og:description" content="Assign n workers to n tasks at minimum total cost (or maximum total weight) in O(n^3) time using dual potential adjustments.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/hungarian-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hungarian Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Assign n workers to n tasks at minimum total cost (or maximum total weight) in O(n^3) time using dual potential adjustments.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungarian Algorithm","description":"Assign n workers to n tasks at minimum total cost (or maximum total weight) in O(n^3) time using dual potential adjustments.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/hungarian-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Graphs \u0026 Network Flow","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Hungarian Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Hungarian Algorithm</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Assign n workers to n tasks at minimum total cost (or maximum total weight) in O(n^3) time using dual potential adjustments.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../bipartite-graph/">Bipartite Graph</a><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../bipartite-graph/">Bipartite Graph</a><a class="badge badge-tag" href="../maximum-matching/">Maximum Matching</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../minimum-cost-flow/">Minimum-Cost Flow</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Two printers can each take one poster. The first printer is slightly cheaper for either poster, but the second is very slow on the second poster. Which pairing finishes with the least total machine time?</p>
+<p>The Hungarian method assigns each row to a different column at minimum total cost. Give rows and columns adjustable numbers called potentials. Subtract both potentials from a cell’s cost to get its slack. Keep all slacks nonnegative and match only zero-slack cells. A complete matching of those cells costs exactly the sum of the potentials, a lower bound for any assignment.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Bipartite Graph</strong>, <strong>Matrix</strong>, <strong>Maximum Matching</strong>. Use a complete square table of nonnegative integer costs. Internally indices start at one. Column zero temporarily holds the next row. Grow a search through matched columns, remembering the smallest slack to each unused column and the predecessor that attained it. Raise reached row potentials and lower reached column potentials by the smallest unused slack. This opens a zero-slack step while preserving matched cells.</p>
+<h2>Worked Trace</h2>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A --&gt;|1| X
+    A --&gt;|2| Y
+    B --&gt;|2| X
+    B --&gt;|8| Y</code></pre></figure>
+<p>The rows are [1, 2] and [2, 8]. Raise A by 1 and take X. Raise B by 2 to reach occupied X. Through X we reach A, whose slack to Y is 1, better than B’s 6. Raise both rows by 1 and lower X by 1. Potentials are now A = 2, B = 3, X = −1, Y = 0. Follow predecessors to assign A to Y and B to X. Cost 2 + 2 = 4 matches the potential sum.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Permanently giving A the cheapest cell X leaves B paying 8 for Y. The total becomes 9. Allowing the earlier row to move saves 5.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;functional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+using namespace std;
+using Matrix = vector&lt;vector&lt;int&gt;&gt;;
+
+long long assignCost(const Matrix&amp; a) {
+    if (a.size() &gt; 1000) throw invalid_argument(&quot;size&quot;);
+    for (const auto&amp; row : a)
+        if (row.size() != a.size() || any_of(row.begin(),row.end(),[](int x){return x &lt; 0;}))
+            throw invalid_argument(&quot;cost table&quot;);
+    int n = a.size();
+    vector&lt;long long&gt; u(n+1), v(n+1);
+    vector&lt;int&gt; owner(n+1), prev(n+1);
+    const long long inf = 1LL &lt;&lt; 60;
+    for (int i = 1; i &lt;= n; ++i) {
+        owner[0] = i;
+        int j = 0;
+        vector&lt;long long&gt; slack(n+1,inf);
+        vector&lt;bool&gt; used(n+1);
+        do {
+            used[j] = true;
+            int row = owner[j], next = 0;
+            long long delta = inf;
+            for (int k = 1; k &lt;= n; ++k) if (!used[k]) {
+                long long x = a[row-1][k-1] - u[row] - v[k];
+                if (x &lt; slack[k]) {
+                    slack[k] = x;
+                    prev[k] = j;
+                }
+                if (slack[k] &lt; delta) {
+                    delta = slack[k];
+                    next = k;
+                }
+            }
+            for (int k = 0; k &lt;= n; ++k) {
+                if (used[k]) {
+                    u[owner[k]] += delta;
+                    v[k] -= delta;
+                } else slack[k] -= delta;
+            }
+            j = next;
+        } while (owner[j]);
+        while (j) {
+            owner[j] = owner[prev[j]];
+            j = prev[j];
+        }
+    }
+    long long total = 0;
+    for (int j = 1; j &lt;= n; ++j) total += a[owner[j]-1][j-1];
+    return total;
+}
+
+int main() {
+    cout &lt;&lt; assignCost({{1,2},{2,8}});
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Worst case</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>O(n³)</td><td>O(n)</td></tr>
+</tbody></table>
+<p>Each of n new rows can reach n columns. Every step scans n entries twice. Only one-dimensional arrays are allocated beyond the supplied table.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Exclude the dummy column from the final sum.</li><li>Keep the best slack across all reached rows during one search.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>What is the cost of an empty square table?</summary><p>Zero. There are no assignments to make.</p></details>
+<details><summary>Can two zero-slack cells in the same column both be selected?</summary><p>No. The matching must use each column once.</p></details></div>
+    <a class="cta" href="../../../#/algo/hungarian-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1029/"><span class="dir-title">1029. Two City Scheduling</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1947/"><span class="dir-title">1947. Maximum Compatibility Score Sum</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1879/"><span class="dir-title">1879. Minimum XOR Sum of Two Arrays</span><span class="badge badge-hard">H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/hungarian-algorithm" style="margin-top:16px">Browse all 3 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

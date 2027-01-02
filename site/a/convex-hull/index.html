@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convex Hull — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="The tightest convex boundary wrapping a scatter of points, like a stretched rubber band snapping around pins on a board.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/convex-hull/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Convex Hull — Algorithm Guide">
+<meta property="og:description" content="The tightest convex boundary wrapping a scatter of points, like a stretched rubber band snapping around pins on a board.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/convex-hull/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Convex Hull — Algorithm Guide">
+<meta name="twitter:description" content="The tightest convex boundary wrapping a scatter of points, like a stretched rubber band snapping around pins on a board.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Convex Hull","description":"The tightest convex boundary wrapping a scatter of points, like a stretched rubber band snapping around pins on a board.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/convex-hull/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Convex Hull</span>
+  </nav>
+  <article class="card">
+    <h1>Convex Hull</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">The tightest convex boundary wrapping a scatter of points, like a stretched rubber band snapping around pins on a board.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../polygons/">Polygons</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../geometry/">Geometry</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../geometry/">Geometry</a><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../triangulation/">Triangulation</a><a class="badge badge-tag" href="../li-chao-tree/">Li Chao Tree</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine hammering nails into a wooden plank at random points and snapping a <strong>stretched rubber band</strong> around the outside. The band hugs only the outermost nails, forming the smallest <strong>convex</strong> polygon that encloses every single point!</p>
+<p>Andrew&#x27;s <strong>Monotone Chain</strong> algorithm builds that hull cleanly in <span class="math-inline">O(n \log n)</span>:</p>
+<ol><li>Sort points lexicographically by <code>(x, y)</code> (removing duplicates).</li><li>Sweep left-to-right to build the <strong>lower hull</strong>, popping the last point whenever adding the new point makes a <strong>non-left (right/collinear)</strong> turn.</li><li>Sweep right-to-left to build the <strong>upper hull</strong> with the exact same rule.</li></ol>
+<h2>Before You Start</h2>
+<p>Read <strong>Geometry</strong>, <strong>Polygons</strong>, and <strong>Sorting</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Points: <code>(0, 0), (1, 1), (2, 0), (2, 2), (0, 2)</code>:</p>
+<ul><li>Lower sweep: <code>(0,0) -&gt; (1,1) -&gt; (2,0)</code> makes a <strong>right turn</strong> → pop <code>(1,1)</code>! Keep <code>[(0,0), (2,0), (2,2)]</code>.</li><li>Upper sweep (reversed sorted order <code>(2,2), (2,0), (1,1), (0,2), (0,0)</code>): keeps <code>[(2,2), (0,2), (0,0)]</code> (pops <code>(2,0)</code> and <code>(1,1)</code> for right turns!).</li><li>Combined (dropping each half&#x27;s duplicated endpoint): <strong><code>[(0,0), (2,0), (2,2), (0,2)]</code></strong>!</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    P[&quot;Sorted points&quot;] --&gt; L[&quot;Lower hull (left -&gt; right)&quot;]
+    P --&gt; U[&quot;Upper hull (right -&gt; left)&quot;]
+    L --&gt; H[&quot;Concatenate minus duplicate endpoints&quot;]
+    U --&gt; H</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Passing <strong>duplicate</strong> or <strong>all-collinear</strong> points without deduplicating or checking <code>n &lt;= 1</code> produces repeated identical vertices inside the hull! Also decide explicitly whether collinear boundary points should be <strong>excluded</strong> (<code>cross &lt;= 0</code> pops them) or <strong>kept</strong> (<code>cross &lt; 0</code> keeps them).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+struct HPoint {
+    long long x;
+    long long y;
+    bool operator&lt;(const HPoint&amp; o) const {
+        return x &lt; o.x || (x == o.x &amp;&amp; y &lt; o.y);
+    }
+    bool operator==(const HPoint&amp; o) const {
+        return x == o.x &amp;&amp; y == o.y;
+    }
+};
+
+// Exact for coordinates in [-10^9, 10^9] (max |cross| &lt;= 8e18 &lt; LLONG_MAX).
+long long cross_turn(const HPoint&amp; o, const HPoint&amp; a, const HPoint&amp; b) {
+    return (a.x - o.x) * (b.y - o.y)
+         - (a.y - o.y) * (b.x - o.x);
+}
+
+// Strict CCW convex hull (drops interior collinear boundary points).
+std::vector&lt;HPoint&gt; convex_hull(std::vector&lt;HPoint&gt; pts) {
+    std::sort(pts.begin(), pts.end());
+    pts.erase(std::unique(pts.begin(), pts.end()), pts.end());
+    if (pts.size() &lt;= 1) {
+        return pts;
+    }
+    std::vector&lt;HPoint&gt; lower;
+    for (const auto&amp; p : pts) {
+        while (lower.size() &gt;= 2 &amp;&amp; cross_turn(lower[lower.size() - 2], lower.back(), p) &lt;= 0) {
+            lower.pop_back();
+        }
+        lower.push_back(p);
+    }
+    std::vector&lt;HPoint&gt; upper;
+    for (auto rit = pts.rbegin(); rit != pts.rend(); ++rit) {
+        while (upper.size() &gt;= 2 &amp;&amp; cross_turn(upper[upper.size() - 2], upper.back(), *rit) &lt;= 0) {
+            upper.pop_back();
+        }
+        upper.push_back(*rit);
+    }
+    lower.pop_back();
+    upper.pop_back();
+    lower.insert(lower.end(), upper.begin(), upper.end());
+    return lower;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Phase (<code>n</code> points)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Sort + deduplicate</td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n)</span></td><td>Dominates total cost.</td></tr>
+<tr><td>Lower &amp; upper hull sweeps</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each point is pushed once and popped at most once per half.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Forgetting <code>lower.pop_back()</code> / <code>upper.pop_back()</code>, duplicating both extreme points (<code>min</code> and <code>max</code>).</li><li>Using <code>&lt;= 0</code> when you actually wanted collinear boundary points kept (<code>&lt; 0</code>).</li><li>Overflowing 64-bit <code>cross</code> if coordinates exceed <code>±10^9</code> (switch to wider arithmetic such as GCC/Clang <code>__int128</code> or a big-integer library beyond that range).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does dropping <code>lower[-1]</code> and <code>upper[-1]</code> avoid duplicate vertices?</summary><p>The rightmost point ends <code>lower</code> and starts <code>upper</code>; the leftmost point ends <code>upper</code> and starts <code>lower</code>. Removing each half&#x27;s final element keeps both endpoints exactly once!</p></details>
+<details><summary>2. What does <code>convex_hull</code> return for 3 collinear points <code>[(0,0), (1,1), (2,2)]</code>?</summary><p><code>[(0, 0), (2, 2)]</code> — the two extreme endpoints, because <code>&lt;= 0</code> pops the collinear middle point.</p></details></div>
+    <a class="cta" href="../../../#/algo/convex-hull" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/587/"><span class="dir-title">587. Erect the Fence</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/convex-hull" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

@@ -3,8 +3,8 @@
  */
 
 import { ALGORITHM_FAMILIES, getFamilyForTag } from "./families.js?v=45809f20bb";
-import { appendProblemPage, setSidebarOpen } from "./sidebar.js?v=4263e9ddbb";
-import { dom, isMobileViewport, state } from "./state.js?v=4bcbd31968";
+import { appendProblemPage, setSidebarOpen } from "./sidebar.js?v=93a2c10d48";
+import { dom, isMobileViewport, state } from "./state.js?v=02cfe96363";
 
 let onFiltersChange = null;
 
@@ -13,6 +13,7 @@ export function hasActiveFilters() {
         state.filters.query.trim().length > 0 ||
         state.filters.diff !== "all" ||
         state.filters.tag !== "all" ||
+        state.filters.tagGroup !== null ||
         state.filters.demoOnly
     );
 }
@@ -22,9 +23,30 @@ export function describeActiveFilters() {
     const q = state.filters.query.trim();
     if (q) parts.push(`Search: “${q}”`);
     if (state.filters.diff !== "all") parts.push(state.filters.diff);
-    if (state.filters.tag !== "all") parts.push(state.filters.tag);
+    if (state.filters.tagGroup) {
+        const joined = state.filters.tagGroup.tags.join(" + ");
+        parts.push(`Concept: ${state.filters.tagGroup.label} (${joined})`);
+    } else if (state.filters.tag !== "all") {
+        parts.push(state.filters.tag);
+    }
     if (state.filters.demoOnly) parts.push("Has visualization");
     return parts;
+}
+
+export function syncFilterControls() {
+    if (dom.searchInput && dom.searchInput.value !== state.filters.query) {
+        dom.searchInput.value = state.filters.query;
+    }
+    document.querySelectorAll(`.filter-btn[data-filter="diff"]`).forEach((btn) => {
+        const active = btn.dataset.value === state.filters.diff;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+    });
+    updateDemoFilterButton();
+    populateTagFilter();
+    if (dom.tagFilter) {
+        dom.tagFilter.value = state.filters.tagGroup ? "all" : state.filters.tag || "all";
+    }
 }
 
 export function updateDemoFilterButton() {
@@ -87,12 +109,17 @@ export function populateTagFilter() {
 export function applyFilters() {
     if (!state.manifest) return;
     const q = state.filters.query.trim().toLowerCase();
-    const { diff, tag, demoOnly } = state.filters;
+    const { diff, tag, tagGroup, demoOnly } = state.filters;
+    const groupSet = tagGroup ? new Set(tagGroup.tags) : null;
 
     state.filtered = state.manifest.problems.filter((p) => {
         if (demoOnly && !p.demo) return false;
         if (diff !== "all" && p.diff !== diff) return false;
-        if (tag !== "all" && !(Array.isArray(p.tags) && p.tags.includes(tag))) return false;
+        if (groupSet) {
+            if (!Array.isArray(p.tags) || !p.tags.some((t) => groupSet.has(t))) return false;
+        } else if (tag !== "all" && !(Array.isArray(p.tags) && p.tags.includes(tag))) {
+            return false;
+        }
         if (q) {
             const hay = `${p.id}. ${p.title} ${(p.tags || []).join(" ")}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -102,7 +129,7 @@ export function applyFilters() {
 
     dom.resultCount.textContent = `Showing ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems`;
     if (dom.filterLiveRegion) {
-        if (state.activeId === null) {
+        if (state.activeId === null && state.mode === "problems") {
             if (state.overviewTab === "topics") {
                 const totalTopics = Object.keys(state.manifest.counts.byTag || {}).length;
                 dom.filterLiveRegion.textContent = `Showing topics across ${totalTopics.toLocaleString()} tags; ${state.filtered.length.toLocaleString()} of ${state.manifest.counts.total.toLocaleString()} problems.`;
@@ -120,7 +147,7 @@ export function applyFilters() {
     dom.problemList.innerHTML = "";
     appendProblemPage();
 
-    if (state.activeId === null) {
+    if (state.activeId === null && state.mode === "problems") {
         onFiltersChange?.();
     }
 }
@@ -135,31 +162,47 @@ export function setFilterButton(filterName, value) {
     applyFilters();
 }
 
+export function clearTagGroup() {
+    state.filters.tagGroup = null;
+    applyFilters();
+}
+
 export function setTagFilter(tagValue) {
+    state.filters.tagGroup = null;
     state.filters.tag = tagValue || "all";
-    if (dom.tagFilter) {
-        dom.tagFilter.value = state.filters.tag;
-    }
+    syncFilterControls();
     if (!isMobileViewport() && dom.sidebar.classList.contains("is-collapsed")) {
         setSidebarOpen(true);
     }
     applyFilters();
 }
 
+export function browseConceptProblems(tags, label) {
+    const uniqueTags = [...new Set(Array.isArray(tags) ? tags.filter(Boolean) : [])];
+    state.filters.query = "";
+    state.filters.diff = "all";
+    state.filters.demoOnly = false;
+    state.filters.tag = "all";
+    state.filters.tagGroup = uniqueTags.length > 0 ? { tags: uniqueTags, label: label || uniqueTags[0] } : null;
+    state.overviewTab = "problems";
+    syncFilterControls();
+    if (!isMobileViewport() && dom.sidebar.classList.contains("is-collapsed")) {
+        setSidebarOpen(true);
+    }
+    if (window.location.hash !== "#/" && window.location.hash !== "") {
+        window.location.hash = "#/";
+    }
+    applyFilters();
+}
+
 export function resetAllFilters({ restoreFocusEl = null } = {}) {
     state.filters.query = "";
-    if (dom.searchInput) dom.searchInput.value = "";
     state.filters.diff = "all";
-    document.querySelectorAll(`.filter-btn[data-filter="diff"]`).forEach((btn) => {
-        const active = btn.dataset.value === "all";
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", String(active));
-    });
     state.filters.demoOnly = false;
-    state.familyOpenState.clear();
-    updateDemoFilterButton();
     state.filters.tag = "all";
-    populateTagFilter();
+    state.filters.tagGroup = null;
+    state.familyOpenState.clear();
+    syncFilterControls();
     applyFilters();
     if (restoreFocusEl && typeof restoreFocusEl.focus === "function") {
         restoreFocusEl.focus();
@@ -195,6 +238,7 @@ export function initFilters({ onChange } = {}) {
 
     if (dom.tagFilter) {
         dom.tagFilter.addEventListener("change", () => {
+            state.filters.tagGroup = null;
             state.filters.tag = dom.tagFilter.value || "all";
             applyFilters();
         });

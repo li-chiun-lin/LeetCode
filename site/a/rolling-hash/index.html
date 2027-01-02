@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rolling Hash — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Update a substring fingerprint in constant time as a window slides one character forward, enabling rapid equality checks.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/rolling-hash/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Rolling Hash — Algorithm Guide">
+<meta property="og:description" content="Update a substring fingerprint in constant time as a window slides one character forward, enabling rapid equality checks.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/rolling-hash/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rolling Hash — Algorithm Guide">
+<meta name="twitter:description" content="Update a substring fingerprint in constant time as a window slides one character forward, enabling rapid equality checks.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Rolling Hash","description":"Update a substring fingerprint in constant time as a window slides one character forward, enabling rapid equality checks.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/rolling-hash/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Strings \u0026 Pattern Matching","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Rolling Hash</span>
+  </nav>
+  <article class="card">
+    <h1>Rolling Hash</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Update a substring fingerprint in constant time as a window slides one character forward, enabling rapid equality checks.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../hash-function/">Hash Function</a></div>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../hash-function/">Hash Function</a><a class="badge badge-tag" href="../sliding-window/">Sliding Window</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../knuthmorrispratt-algorithm/">Knuth–Morris–Pratt Algorithm</a><a class="badge badge-tag" href="../z-algorithm/">Z Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine reading a 5-letter number like <code>48271</code> through a 3-digit <strong>Sliding Window</strong>: first you see <code>482</code>. Slide one digit right: drop the leading <code>4</code> (<code>482 - 4*100 = 82</code>), shift left (<code>82 * 10 = 820</code>), and add the new digit <code>7</code> → <strong><code>827</code></strong>!</p>
+<p>A <strong>rolling hash</strong> applies that exact idea to a polynomial <strong>Hash Function</strong>: updating the substring fingerprint as the window slides by one character takes <strong><span class="math-inline">O(1)</span></strong> time instead of re-hashing all <code>m</code> characters (Rabin–Karp matching!).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Hash Function</strong> and <strong>Sliding Window</strong> first.</p>
+<h2>Worked Trace</h2>
+<p>Slide width <code>m = 3</code> across <code>&quot;ababc&quot;</code> (<code>a=1, b=2, c=3</code>, <code>base=10</code>, <code>mod=101</code>, <code>highest_pow = 10^2 = 100</code>):</p>
+<ul><li><code>[0..2] &quot;aba&quot;</code>: <code>121 % 101 = 20</code>.</li><li>Drop <code>&#x27;a&#x27;</code> (<code>1 * 100</code>), shift <code>* 10</code>, add <code>&#x27;b&#x27;</code> (<code>2</code>):</li></ul>
+<p><code>(20 - 100) % 101 = 21</code> → <code>(21 * 10 + 2) % 101 = 212 % 101 = 10</code> (<code>&quot;bab&quot;</code> = <code>212 % 101 = 10</code>!).</p>
+<ul><li>Drop <code>&#x27;b&#x27;</code> (<code>2 * 100</code>), shift <code>* 10</code>, add <code>&#x27;c&#x27;</code> (<code>3</code>):</li></ul>
+<p><code>(10 - 200) % 101 = 12</code> → <code>(12 * 10 + 3) % 101 = 123 % 101 = 22</code> (<code>&quot;abc&quot;</code> = <code>123 % 101 = 22</code>!).</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    H1[&quot;hash(&#x27;aba&#x27;) = 20&quot;] --&gt;|&quot;drop &#x27;a&#x27;, *10, +&#x27;b&#x27;&quot;| H2[&quot;hash(&#x27;bab&#x27;) = 10&quot;] --&gt;|&quot;drop &#x27;b&#x27;, *10, +&#x27;c&#x27;&quot;| H3[&quot;hash(&#x27;abc&#x27;) = 22&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two classic bugs:</p>
+<ol><li>Skipping the exact character-by-character verification step after a hash match allows a <strong>spurious collision</strong> to report a false-positive hit!</li><li>Using a tiny modulus (like <code>mod = 101</code>) causes frequent collisions, degrading expected <span class="math-inline">O(n + m)</span> back toward <span class="math-inline">O(n \cdot m)</span> if every window triggers a full comparison. Use a large prime modulus (or two independent moduli!).</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// Rabin-Karp exact match indices (verifies characters on hash match to prevent false positives).
+std::vector&lt;std::size_t&gt; rabin_karp_search(const std::string&amp; text, const std::string&amp; pattern) {
+    std::size_t n = text.size();
+    std::size_t m = pattern.size();
+    if (m == 0 || m &gt; n) {
+        return {};
+    }
+    constexpr std::uint64_t BASE = 257;
+    constexpr std::uint64_t MOD = 1000000007ULL;
+
+    std::uint64_t high_pow = 1;
+    std::uint64_t pat_h = 0;
+    std::uint64_t win_h = 0;
+    for (std::size_t i = 0; i &lt; m; ++i) {
+        if (i + 1 &lt; m) {
+            high_pow = (high_pow * BASE) % MOD;
+        }
+        pat_h = (pat_h * BASE + static_cast&lt;unsigned char&gt;(pattern[i]) + 1) % MOD;
+        win_h = (win_h * BASE + static_cast&lt;unsigned char&gt;(text[i]) + 1) % MOD;
+    }
+
+    std::vector&lt;std::size_t&gt; hits;
+    for (std::size_t i = 0; i + m &lt;= n; ++i) {
+        if (win_h == pat_h &amp;&amp; text.compare(i, m, pattern) == 0) {
+            hits.push_back(i);
+        }
+        if (i + m &lt; n) {
+            std::uint64_t lead = (static_cast&lt;unsigned char&gt;(text[i]) + 1) * high_pow % MOD;
+            std::uint64_t removed = (win_h + MOD - lead) % MOD;
+            win_h = (removed * BASE + static_cast&lt;unsigned char&gt;(text[i + m]) + 1) % MOD;
+        }
+    }
+    return hits;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Measure (<code>n = len(text)</code>, <code>m = len(pattern)</code>)</th><th>Expected Time</th><th>Worst Case</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Rabin–Karp with verify</td><td><span class="math-inline">O(n + m)</span></td><td><span class="math-inline">O(n \cdot m)</span></td><td><span class="math-inline">O(1)</span> (plus output)</td><td>Window rolls in <span class="math-inline">O(1)</span>; rare collisions check <code>m</code> chars.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Multiplying by <code>base^m</code> instead of <code>base^(m - 1)</code> when subtracting the outgoing leading character!</li><li>Forgetting <code>+ MOD</code> before subtracting <code>lead</code> in unsigned C++ arithmetic (wrap-around bug!).</li><li>Skipping the exact equality verification when a collision would corrupt output.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why is <code>high_pow</code> equal to <code>base^(m - 1)</code> rather than <code>base^m</code>?</summary><p>The leftmost character in a window of length <code>m</code> has been multiplied by <code>base</code> exactly <code>m - 1</code> times by the time the rightmost character enters.</p></details>
+<details><summary>2. How does double hashing reduce collision risk further?</summary><p>By maintaining two hashes with different large prime moduli (or bases) simultaneously; two unequal strings must collide on both independently.</p></details></div>
+    <a class="cta" href="../../../#/algo/rolling-hash" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (26 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/3042/"><span class="dir-title">3042. Count Prefix and Suffix Pairs I</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/187/"><span class="dir-title">187. Repeated DNA Sequences</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/718/"><span class="dir-title">718. Maximum Length of Repeated Subarray</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1461/"><span class="dir-title">1461. Check If a String Contains All Binary Codes of Size K</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2261/"><span class="dir-title">2261. K Divisible Elements Subarrays</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3006/"><span class="dir-title">3006. Find Beautiful Indices in the Given Array I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3029/"><span class="dir-title">3029. Minimum Time to Revert Word to Initial State I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3034/"><span class="dir-title">3034. Number of Subarrays That Match a Pattern I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3291/"><span class="dir-title">3291. Minimum Number of Valid Strings to Form Target I</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/3529/"><span class="dir-title">3529. Count Cells in Overlapping Horizontal and Vertical Substrings</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/214/"><span class="dir-title">214. Shortest Palindrome</span><span class="badge badge-hard">Viz · H</span></a></li>
+<li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/rolling-hash" style="margin-top:16px">Browse all 26 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

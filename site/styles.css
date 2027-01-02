@@ -437,8 +437,17 @@ textarea {
 
 .problem-list {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 6px;
+}
+
+.sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .problem-item {
@@ -3348,6 +3357,621 @@ textarea {
 
     .brand-link {
         font-size: 0.82rem;
+    }
+}
+
+/* ================================================================
+   Algorithm Guide Component & Dual-Mode Navigation
+   ================================================================ */
+
+.mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.mode-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-link:hover {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.mode-link.is-active {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.mode-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Problem tag Learn + Filter pill group */
+.tag-badge-group {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.tag-badge-group .badge-tag {
+    border: 0;
+    border-radius: 0;
+    padding-right: 7px;
+    text-decoration: none;
+}
+
+.tag-badge-group .badge-tag:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.tag-badge-group .badge-tag.is-authored-tag {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.tag-badge-group .badge-tag.is-pending-tag {
+    color: var(--text-muted);
+}
+
+.badge-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 0 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.badge-filter-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.badge-filter-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* Status dots & level badges */
+.algo-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+.algo-status-dot.is-authored {
+    background: var(--teal);
+}
+
+.algo-status-dot.is-pending {
+    border: 1.5px solid var(--text-subtle);
+    background: transparent;
+}
+
+.algo-level-badge.is-beginner {
+    color: var(--easy);
+    background: var(--easy-bg);
+}
+
+.algo-level-badge.is-intermediate {
+    color: var(--medium);
+    background: var(--medium-bg);
+}
+
+.algo-level-badge.is-advanced {
+    color: var(--hard);
+    background: var(--hard-bg);
+}
+
+.algo-status-written {
+    color: var(--teal);
+    background: var(--teal-soft);
+}
+
+.algo-status-pending {
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+}
+
+.algo-prob-count {
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+}
+
+/* Overview Topics callout */
+.topics-algo-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+}
+
+.topics-algo-cta a {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+a.topic-chip {
+    text-decoration: none;
+    color: var(--text);
+}
+
+a.topic-chip:hover {
+    text-decoration: none;
+}
+
+.topic-chip.is-pending-chip {
+    opacity: 0.86;
+}
+
+/* Algorithm Hub */
+.algo-stat-static {
+    cursor: default;
+}
+
+.algo-stat-static:hover {
+    transform: none;
+    border-color: var(--border);
+}
+
+.algo-section-sub {
+    margin: 4px 0 12px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.algo-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.algo-hub-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.algo-hub-search {
+    flex: 1 1 220px;
+    min-width: 180px;
+}
+
+.algo-hub-written-btn {
+    width: auto;
+    padding: 5px 12px;
+}
+
+.algo-hub-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.algo-shelf-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+.algo-map-toggle.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.algo-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.algo-tree-children {
+    margin-top: 8px;
+    margin-left: 16px;
+    padding-left: 14px;
+    border-left: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.algo-node-card {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.algo-node-card:hover {
+    border-color: var(--brass);
+    text-decoration: none;
+}
+
+.algo-node-card.is-pending {
+    background: var(--bg);
+    border-style: dashed;
+}
+
+.algo-node-card.is-context {
+    opacity: 0.78;
+}
+
+.algo-node-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.algo-node-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.algo-node-title {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--text);
+}
+
+.algo-node-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+}
+
+.algo-node-summary {
+    margin: 4px 0 0;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.algo-node-meta {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--text-subtle);
+}
+
+/* Progressive Mermaid Map */
+.algo-dag-wrap {
+    margin-bottom: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.algo-dag-chart {
+    overflow-x: auto;
+    text-align: center;
+    padding: 6px 0;
+}
+
+.algo-dag-fallback {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+
+.algo-dag-links {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.algo-dag-links-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.algo-dag-edges-text {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+    line-height: 1.5;
+}
+
+/* Algorithm Detail Page */
+.algo-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.algo-alias-notice {
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+    color: var(--text);
+}
+
+.algo-detail-header h1 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    letter-spacing: 0.02em;
+}
+
+.algo-detail-summary {
+    margin: 12px 0 0;
+    font-size: 1rem;
+    color: var(--text);
+    max-width: 72ch;
+}
+
+.algo-relations-grid {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.algo-rel-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.algo-rel-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 84px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.algo-article {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.algo-section-card {
+    margin-bottom: 0;
+}
+
+.algo-section-heading {
+    margin: 0 0 12px;
+    font-size: 1.18rem;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.01em;
+}
+
+.algo-section-card .markdown-body {
+    max-width: 78ch;
+}
+
+.algo-section-card .markdown-body details {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.algo-section-card .markdown-body summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.algo-section-card .markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.9rem;
+    display: block;
+    overflow-x: auto;
+}
+
+.algo-section-card .markdown-body th,
+.algo-section-card .markdown-body td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+}
+
+.algo-section-card .markdown-body th {
+    background: var(--surface-2);
+    font-weight: 600;
+}
+
+.algo-coming-soon {
+    margin-top: 14px;
+}
+
+.algo-coming-tip {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.algo-related-section {
+    margin-top: 22px;
+    border-top: 3px solid var(--brass);
+}
+
+.algo-browse-btn {
+    margin-top: 16px;
+}
+
+.algo-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* Algorithm Sidebar Tree */
+.algo-sidebar-tree {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px;
+}
+
+.algo-sb-hub-link {
+    font-weight: 600;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+}
+
+.algo-sb-family {
+    margin-bottom: 4px;
+}
+
+.algo-sb-family-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.algo-sb-family-summary:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.algo-sb-family-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-subtle);
+}
+
+.algo-sb-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.algo-sb-item.is-context {
+    opacity: 0.7;
+}
+
+.algo-sb-note {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.algo-sb-retry {
+    margin: 0 12px 12px;
+}
+
+/* Narrow-screen topbar (320-640px) with zero clipping */
+@media (max-width: 640px) {
+    .brand-text {
+        display: none;
+    }
+
+    .mode-link {
+        padding: 3px 8px;
+        font-size: 0.78rem;
+    }
+
+    .algo-tree-children {
+        margin-left: 8px;
+        padding-left: 10px;
+    }
+}
+
+@media (max-width: 390px) {
+    .topbar {
+        padding: 0 8px;
+    }
+
+    .topbar-left,
+    .topbar-right {
+        gap: 4px;
+        padding: 2px 4px;
+    }
+
+    .icon-btn {
+        padding: 4px 8px;
+    }
+
+    .mode-link {
+        padding: 3px 7px;
+        font-size: 0.75rem;
     }
 }
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bézout&#x27;s Lemma — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b).">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/bezouts-lemma/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Bézout&#x27;s Lemma — Algorithm Guide">
+<meta property="og:description" content="The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b).">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/bezouts-lemma/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bézout&#x27;s Lemma — Algorithm Guide">
+<meta name="twitter:description" content="The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b).">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Bézout's Lemma","description":"The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b).","url":"https://li-chiun-lin.github.io/LeetCode/site/a/bezouts-lemma/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Bézout&#x27;s Lemma</span>
+  </nav>
+  <article class="card">
+    <h1>Bézout&#x27;s Lemma</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b).</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../euclidean-algorithm/">Euclidean Algorithm</a><a class="badge badge-tag" href="../extended-euclidean-algorithm/">Extended Euclidean Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine having only two measuring jugs: a <code>6 L</code> jug and a <code>10 L</code> jug, with unlimited water to fill and dump. Which exact volumes can you eventually measure? Since both jugs are multiples of <code>gcd(6, 10) = 2</code>, you can measure <strong><code>2, 4, 6, 8, ...</code> liters</strong> — and <strong>never</strong> <code>3 L</code> or <code>5 L</code>!</p>
+<p><strong>Bézout&#x27;s Lemma</strong> states this exactly: for integers <code>a</code> and <code>b</code> (not both zero), the set of integers of the form <code>a*x + b*y</code> (for integers <code>x, y</code>) equals <strong>all integer multiples of <code>gcd(a, b)</code></strong>.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Greatest Common Divisor</strong> first. Pair with <strong>Euclidean Algorithm</strong> and <strong>Extended Euclidean Algorithm</strong> to actually compute <code>(x, y)</code>.</p>
+<h2>Worked Trace</h2>
+<p>Check whether target <code>t</code> can be expressed as <code>6x + 10y</code>:</p>
+<ul><li><code>g = gcd(6, 10) = 2</code>.</li><li><code>t = 4</code>: <code>4 % 2 == 0</code> → <strong>Yes!</strong> (<code>6*(-1) + 10*(1) = 4</code>).</li><li><code>t = 7</code>: <code>7 % 2 == 1</code> → <strong>No!</strong> No integer <code>(x, y)</code> can ever reach <code>7</code>.</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    T[&quot;Linear combo a*x + b*y = t&quot;] --&gt; G[&quot;Compute g = gcd(a, b)&quot;]
+    G --&gt;|&quot;t % g == 0&quot;| Y[&quot;Solution exists!&quot;]
+    G --&gt;|&quot;t % g != 0&quot;| N[&quot;Impossible for all integers x, y&quot;]</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>Asking for <strong>non-negative</strong> solutions <code>x &gt;= 0, y &gt;= 0</code> adds an extra constraint! For <code>a = 6, b = 10, t = 2</code>, <code>gcd(6, 10) = 2</code> divides <code>2</code>, so <em>integer</em> solutions exist (<code>6*2 + 10*(-1) = 2</code>), yet <strong>zero non-negative</strong> solutions exist because <code>2</code> is smaller than both <code>6</code> and <code>10</code>!</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">unsigned long long gcd_u64(unsigned long long a, unsigned long long b) {
+    while (b != 0) {
+        unsigned long long r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+// Returns true iff integers x, y exist satisfying a*x + b*y == target.
+bool has_integer_linear_combination(long long a, long long b, long long target) {
+    if (a == 0 &amp;&amp; b == 0) {
+        return target == 0;
+    }
+    unsigned long long ua = a &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(a) : static_cast&lt;unsigned long long&gt;(a);
+    unsigned long long ub = b &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(b) : static_cast&lt;unsigned long long&gt;(b);
+    unsigned long long ut = target &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(target) : static_cast&lt;unsigned long long&gt;(target);
+    return (ut % gcd_u64(ua, ub)) == 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Feasibility check</td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Single GCD call plus one modulo check.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Checking <code>a == 0 &amp;&amp; b == 0</code> too late (modulo by <code>gcd(0, 0) == 0</code> crashes!).</li><li>Confusing integer solutions (<code>x, y</code> may be negative) with non-negative counts (<code>x, y &gt;= 0</code>).</li><li>Assuming <code>g</code> must equal <code>1</code> — any target divisible by <code>g</code> works.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Which integers can be written as <code>15x + 21y</code> for integers <code>x, y</code>?</summary><p>Since <code>gcd(15, 21) = 3</code>, precisely all multiples of <code>3</code> (<code>..., -6, -3, 0, 3, 6, ...</code>).</p></details>
+<details><summary>2. What if <code>a = 0, b = 0</code>, and <code>target = 0</code>?</summary><p>Every pair <code>(x, y)</code> works (<code>0 + 0 = 0</code>), so it returns <code>true</code>; for any nonzero target, it returns <code>false</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/bezouts-lemma" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/365/"><span class="dir-title">365. Water and Jug Problem</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1250/"><span class="dir-title">1250. Check If It Is a Good Array</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/bezouts-lemma" style="margin-top:16px">Browse all 2 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

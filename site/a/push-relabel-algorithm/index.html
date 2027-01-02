@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Push-Relabel Algorithm — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Solve maximum flow locally by maintaining excess flow at vertices and pushing it downhill along estimated vertex heights.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/push-relabel-algorithm/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Push-Relabel Algorithm — Algorithm Guide">
+<meta property="og:description" content="Solve maximum flow locally by maintaining excess flow at vertices and pushing it downhill along estimated vertex heights.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/push-relabel-algorithm/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Push-Relabel Algorithm — Algorithm Guide">
+<meta name="twitter:description" content="Solve maximum flow locally by maintaining excess flow at vertices and pushing it downhill along estimated vertex heights.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Push-Relabel Algorithm","description":"Solve maximum flow locally by maintaining excess flow at vertices and pushing it downhill along estimated vertex heights.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/push-relabel-algorithm/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Graphs \u0026 Network Flow","proficiencyLevel":"Advanced","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Push-Relabel Algorithm</span>
+  </nav>
+  <article class="card">
+    <h1>Push-Relabel Algorithm</h1>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Solve maximum flow locally by maintaining excess flow at vertices and pushing it downhill along estimated vertex heights.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../maximum-flow/">Maximum Flow</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../maximum-flow/">Maximum Flow</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../dinics-algorithm/">Dinic&#x27;s Algorithm</a><a class="badge badge-tag" href="../mpm-algorithm/">MPM Algorithm</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Crates pile up at loading docks. Each dock forwards its surplus downhill or raises its platform until a move becomes possible.</p>
+<p>A preflow allows intermediate vertices to hold excess, meaning inflow minus outflow. Start with the source at height V and fill its outgoing pipes. Push from an active vertex (one with positive excess, excluding the terminals) to a residual neighbor exactly one lower. Otherwise relabel it to one above its lowest available neighbor.</p>
+<h2>Before You Start</h2>
+<p>Review <strong>Maximum Flow</strong>. Rows give outgoing integer capacities from vertex 0 through the last vertex, the sink. Zero means no pipe. The examples limit matrices to 2–500 vertices with no loops. Residual capacity is the amount we can still send. Sending x subtracts x forward and adds x backward so later work can undo that choice.</p>
+<h2>Worked Trace</h2>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S[Source 0] --&gt;|3| A[1]
+    S --&gt;|2| B[2]
+    A --&gt;|1| B
+    A --&gt;|2| T[Sink 3]
+    B --&gt;|4| T</code></pre></figure>
+<p>After initialization heights are 4, 0, 0, 0 and docks 1 and 2 hold 3 and 2. Raise 1 to height 1. Send 1 to dock 2 and 2 to the sink. Dock 2 now holds 3. Raise it to 1 and send 3 to the sink. Delivery is 2 + 3 = 5.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>For a source feeding a dead end with capacity 3 and an isolated sink, the initial 3 must return. Without the reverse edge the dock could never empty. With three vertices it rises to height 4 and pushes back to height 3.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;queue&gt;
+#include &lt;functional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+using namespace std;
+using Matrix = vector&lt;vector&lt;int&gt;&gt;;
+
+using Row = vector&lt;long long&gt;;
+
+long long solve(const Matrix&amp; cap) {
+    if (cap.size() &lt; 2 || cap.size() &gt; 500) throw invalid_argument(&quot;size&quot;);
+    int n = cap.size(), t = n - 1;
+    vector&lt;Row&gt; r(n, Row(n));
+    for (int u = 0; u &lt; n; ++u) {
+        if (cap[u].size() != cap.size()) throw invalid_argument(&quot;shape&quot;);
+        for (int v = 0; v &lt; n; ++v) {
+            if (cap[u][v] &lt; 0 || (u == v &amp;&amp; cap[u][v])) throw invalid_argument(&quot;capacity&quot;);
+            r[u][v] = cap[u][v];
+        }
+    }
+    long long total = 0;
+    vector&lt;int&gt; h(n);
+    Row excess(n);
+    h[0] = n;
+    auto push = [&amp;](int u, int v, long long x) {
+        excess[u] -= x;
+        excess[v] += x;
+        r[u][v] -= x;
+        r[v][u] += x;
+    };
+    for (int v = 1; v &lt; n; ++v) push(0,v,r[0][v]);
+    while (true) {
+        int u = 1;
+        while (u &lt; t &amp;&amp; !excess[u]) ++u;
+        if (u == t) break;
+        int best = 2*n;
+        for (int v = 0; v &lt; n; ++v) {
+            if (!r[u][v]) continue;
+            best = min(best,h[v]);
+            if (h[u] == h[v]+1) {
+                push(u,v,min(excess[u],r[u][v]));
+                break;
+            }
+        }
+        if (excess[u] &amp;&amp; best &gt;= h[u]) h[u] = best+1;
+    }
+    total = excess[t];
+    return total;
+}
+
+int main() {
+    cout &lt;&lt; solve({{0,3,2,0},{0,0,1,2},{0,0,0,4},{0,0,0,0}});
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Worst case</th><th>Time</th><th>Extra space</th></tr></thead><tbody>
+<tr><td>C++</td><td>O(V² + V³E)</td><td>O(V²)</td></tr>
+</tbody></table>
+<p>With V vertices and E pipes, generic push-relabel takes O(V²E) primitive operations when E is positive. Heights rise only O(V) times per vertex. Saturating pushes occur O(VE) times and can each increase the sum of active heights by O(V). Other pushes empty a vertex and decrease that sum. Here each operation scans O(V) entries, after a quadratic copy.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Exclude source and sink from active work.</li><li>Read the final sink excess. Some initial shipments may have returned.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>Why can we stop with no active dock?</summary><p>Conservation holds again. Heights drop by at most one per residual edge, so a route from height V to zero would need at least V edges, longer than any simple route.</p></details>
+<details><summary>Can a dock send less than its surplus?</summary><p>Yes. Its outgoing edge may fill first.</p></details></div>
+    <a class="cta" href="../../../#/algo/push-relabel-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/push-relabel-algorithm" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

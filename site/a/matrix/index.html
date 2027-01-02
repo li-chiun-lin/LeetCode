@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/matrix/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Matrix — Algorithm Guide">
+<meta property="og:description" content="A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/matrix/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Matrix — Algorithm Guide">
+<meta name="twitter:description" content="A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Matrix","description":"A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/matrix/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Arrays, Windows \u0026 Linear Scans","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Matrix</span>
+  </nav>
+  <article class="card">
+    <h1>Matrix</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../linear-algebra/">Linear Algebra</a><a class="badge badge-tag" href="../breadth-first-search/">Breadth-First Search</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of a spreadsheet, a cinema seating chart, or a chessboard. Instead of a single line of numbered lockers, values sit in a <strong>rectangular grid</strong> of horizontal <strong>rows</strong> and vertical <strong>columns</strong>. To locate any seat, you give a pair of indices <code>(row, col)</code> — zero-based from the top-left corner <code>(0, 0)</code>.</p>
+<p>A <strong>matrix</strong> is simply a two-dimensional <strong>Array</strong> (an array of rows, each row having the same number of columns).</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Array</strong> first for zero-based indexing and contiguous memory. Matrix patterns connect directly to <strong>Prefix Sum</strong> (2D totals), <strong>Breadth-First Search</strong>, <strong>Depth-First Search</strong> (grid exploration), and <strong>Linear Algebra</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Sum the main diagonal and inspect a 4-neighbor check on a <code>3 × 3</code> garden elevation grid:</p>
+<table><thead><tr><th></th><th>Col <code>0</code></th><th>Col <code>1</code></th><th>Col <code>2</code></th></tr></thead><tbody>
+<tr><td><strong>Row <code>0</code></strong></td><td><code>4</code></td><td><code>2</code></td><td><code>7</code></td></tr>
+<tr><td><strong>Row <code>1</code></strong></td><td><code>1</code></td><td><code>5</code></td><td><code>3</code></td></tr>
+<tr><td><strong>Row <code>2</code></strong></td><td><code>8</code></td><td><code>6</code></td><td><code>9</code></td></tr>
+</tbody></table>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    C00[&quot;(0,0): 4&quot;] --&gt; C11[&quot;(1,1): 5&quot;] --&gt; C22[&quot;(2,2): 9&quot;]</code></pre></figure>
+<ul><li><strong>Main diagonal (<code>r == c</code>):</strong> <code>4 + 5 + 9 = 18</code>.</li><li><strong>4-directional neighbors of <code>(1, 1)</code>:</strong> <code>(0, 1)=2</code>, <code>(2, 1)=6</code>, <code>(1, 0)=1</code>, <code>(1, 2)=3</code>.</li><li><strong>Transpose (swap rows and columns):</strong> element <code>(r, c)</code> moves to <code>(c, r)</code>, turning an <code>m × n</code> grid into an <code>n × m</code> grid.</li></ul>
+<h2>Counterexample: When It Breaks</h2>
+<p>Assuming every grid is <strong>square</strong> (<code>rows == cols</code>) breaks immediately on a <code>2 × 4</code> timetable: writing <code>grid[c][r] = grid[r][c]</code> in place goes out of bounds at <code>r = 0, c = 2</code>! Always store <code>rows = len(grid)</code> and <code>cols = len(grid[0])</code> separately (after checking <code>rows &gt; 0</code>).</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;std::vector&lt;int&gt;&gt; transpose_matrix(const std::vector&lt;std::vector&lt;int&gt;&gt;&amp; grid) {
+    if (grid.empty() || grid[0].empty()) {
+        return {};
+    }
+    std::size_t rows = grid.size();
+    std::size_t cols = grid[0].size();
+    std::vector&lt;std::vector&lt;int&gt;&gt; out(cols, std::vector&lt;int&gt;(rows, 0));
+    for (std::size_t r = 0; r &lt; rows; ++r) {
+        for (std::size_t c = 0; c &lt; cols; ++c) {
+            out[c][r] = grid[r][c];
+        }
+    }
+    return out;
+}
+
+long long main_diagonal_sum(const std::vector&lt;std::vector&lt;int&gt;&gt;&amp; grid) {
+    long long total = 0;
+    std::size_t rows = grid.size();
+    std::size_t cols = rows &gt; 0 ? grid[0].size() : 0;
+    std::size_t limit = rows &lt; cols ? rows : cols;
+    for (std::size_t i = 0; i &lt; limit; ++i) {
+        total += static_cast&lt;long long&gt;(grid[i][i]);
+    }
+    return total;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation (<code>m</code> rows, <code>n</code> cols)</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Read <code>grid[r][c]</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Direct two-index lookup.</td></tr>
+<tr><td>Transpose rectangular grid</td><td><span class="math-inline">O(m \cdot n)</span></td><td><span class="math-inline">O(m \cdot n)</span></td><td>Copies every cell into a new <code>n × m</code> grid.</td></tr>
+<tr><td>Main diagonal sum</td><td><span class="math-inline">O(\min(m, n))</span></td><td><span class="math-inline">O(1)</span></td><td>Visits only entries <code>(i, i)</code>.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Passing mismatched row lengths (jagged vectors) when a rectangular <code>rows × cols</code> matrix is expected.</li><li>Mixing up <code>grid[r][c]</code> (row first, column second) with <code>(x, y)</code> Cartesian coordinates.</li><li>Forgetting empty-grid checks (<code>grid.empty()</code> or <code>grid[0].empty()</code>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. How do you allocate a <code>2 × 3</code> zero-initialized matrix safely in C++?</summary><p><code>std::vector&lt;std::vector&lt;int&gt;&gt; m(2, std::vector&lt;int&gt;(3, 0));</code> creates two independent row vectors of length <code>3</code>.</p></details>
+<details><summary>2. What is the shape of the transpose of a <code>4 × 7</code> matrix?</summary><p><code>7 × 4</code> — rows and columns trade roles.</p></details></div>
+    <a class="cta" href="../../../#/algo/matrix" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (228 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/463/"><span class="dir-title">463. Island Perimeter</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/566/"><span class="dir-title">566. Reshape the Matrix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/661/"><span class="dir-title">661. Image Smoother</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/733/"><span class="dir-title">733. Flood Fill</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/766/"><span class="dir-title">766. Toeplitz Matrix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/832/"><span class="dir-title">832. Flipping an Image</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/867/"><span class="dir-title">867. Transpose Matrix</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/883/"><span class="dir-title">883. Projection Area of 3D Shapes</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/892/"><span class="dir-title">892. Surface Area of 3D Shapes</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/999/"><span class="dir-title">999. Available Captures for Rook</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1030/"><span class="dir-title">1030. Matrix Cells in Distance Order</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1260/"><span class="dir-title">1260. Shift 2D Grid</span><span class="badge badge-easy">Viz · E</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/matrix" style="margin-top:16px">Browse all 228 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

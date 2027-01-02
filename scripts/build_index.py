@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 from collections import Counter
@@ -13,12 +14,157 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = ROOT / "site"
 DEMOS_DIR = ROOT / "demos"
+ALGORITHMS_DIR = ROOT / "algorithms"
+ALGO_TAXONOMY_PATH = ALGORITHMS_DIR / "_taxonomy.json"
+ALGO_MANIFEST_PATH = SITE_DIR / "algorithms.json"
+STATIC_ALGO_DIR = SITE_DIR / "a"
+GENERATED_ALGO_TRACKER_PATH = STATIC_ALGO_DIR / ".generated_slugs.json"
+FAMILIES_JS_PATH = SITE_DIR / "families.js"
 TAG_LABELS_PATH = Path(__file__).resolve().parent / "tag_labels.json"
 MANIFEST_FULL_PATH = SITE_DIR / "problems.json"
 MANIFEST_COMPACT_PATH = SITE_DIR / "manifest.min.json"
 STATIC_PAGES_DIR = SITE_DIR / "p"
 SITEMAP_PATH = SITE_DIR / "sitemap.xml"
 INDEX_HTML_PATH = ROOT / "index.html"
+
+GENERATED_ALGO_MARKER = "<!-- GENERATED_ALGO_PAGE -->"
+VALID_ALGO_LEVELS = ("beginner", "intermediate", "advanced")
+ALGO_TAXONOMY_FIELDS = (
+    "title",
+    "family",
+    "level",
+    "parents",
+    "appliesTo",
+    "learnFirst",
+    "related",
+    "aliases",
+    "summary",
+)
+ALGO_LIST_FIELDS = ("parents", "appliesTo", "learnFirst", "related", "aliases")
+ALGO_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+DIFF_SORT_RANK = {"Easy": 0, "Medium": 1, "Hard": 2, "Unknown": 3}
+
+REQUIRED_ALGO_HEADINGS = (
+    "Everyday Observation & Mental Model",
+    "Before You Start",
+    "Worked Trace",
+    "Counterexample: When It Breaks",
+    "Standalone Reference Implementation",
+    "Complexity Intuition",
+    "Common Beginner Pitfalls",
+    "Quick Self-Check",
+)
+
+UNIVERSAL_CONCEPT_ALLOWLIST = frozenset(
+    {
+        "algorithms",
+        "array",
+        "backtracking",
+        "binary search",
+        "binary search tree",
+        "binary tree",
+        "bit manipulation",
+        "bitmask",
+        "brainteaser",
+        "breadth-first search",
+        "combinatorics",
+        "concurrency",
+        "convex hull",
+        "counting",
+        "data stream",
+        "depth-first search",
+        "design",
+        "dynamic programming",
+        "enumeration",
+        "game theory",
+        "geometry",
+        "greedy",
+        "hash function",
+        "hash table",
+        "interactive",
+        "iterator",
+        "linear algebra",
+        "linked list",
+        "longest common subsequence",
+        "longest increasing subsequence",
+        "math",
+        "matrix",
+        "memoization",
+        "merge sort",
+        "minimax",
+        "minimum spanning tree",
+        "nim game",
+        "number theory",
+        "ordered set",
+        "polygons",
+        "prefix sum",
+        "probability and statistics",
+        "queue",
+        "quickselect",
+        "quicksort",
+        "randomized",
+        "recursion",
+        "segment tree",
+        "shortest path",
+        "simulation",
+        "sliding window",
+        "sorting",
+        "stack",
+        "string",
+        "topological sort",
+        "tree",
+        "triangulation",
+        "trie",
+        "two pointers",
+        "union-find",
+    }
+)
+
+SHORT_DISTINCTIVE_TITLE_WARNINGS = frozenset(
+    {
+        "3sum",
+        "4sum",
+        "coin change",
+        "gas station",
+        "jump game",
+        "lfu cache",
+        "lru cache",
+        "min stack",
+        "two sum",
+        "word break",
+    }
+)
+
+ALGO_HARD_ERROR_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("Unsafe HTML script/embed tag", re.compile(r"<\s*(?:script|iframe|object|embed)\b", re.IGNORECASE)),
+    ("Unsafe inline event attribute", re.compile(r"<\s*[a-z][^>]*\bon[a-z]+\s*=", re.IGNORECASE)),
+    ("Unsafe script URL scheme", re.compile(r"\b(?:javascript|vbscript)\s*:", re.IGNORECASE)),
+    ("LeetCode brand mention", re.compile(r"\bleetcode\b", re.IGNORECASE)),
+    ("LC problem reference", re.compile(r"\blc\s*#?\d+\b", re.IGNORECASE)),
+    ("Explicit problem number", re.compile(r"\bproblem\s*#\d+\b", re.IGNORECASE)),
+    ("Static problem URL", re.compile(r"site/p/\d+", re.IGNORECASE)),
+    ("SPA problem hash link", re.compile(r"#/\d+")),
+    ("class Solution boilerplate", re.compile(r"\bclass\s+solution\b", re.IGNORECASE)),
+    ("TreeNode boilerplate", re.compile(r"\btreenode\b", re.IGNORECASE)),
+    ("ListNode boilerplate", re.compile(r"\blistnode\b", re.IGNORECASE)),
+    ("Top Interview 150 framing", re.compile(r"\btop\s+interview\s+150\b", re.IGNORECASE)),
+    ("LeetCode 75 framing", re.compile(r"\bleetcode\s*75\b", re.IGNORECASE)),
+    ("Blind 75 framing", re.compile(r"\bblind\s*75\b", re.IGNORECASE)),
+    ("Explore card framing", re.compile(r"\bexplore\s+card\b", re.IGNORECASE)),
+    ("Acceptance rate framing", re.compile(r"\bacceptance\s+rate\b", re.IGNORECASE)),
+    ("Interview prep framing", re.compile(r"\binterview\s+prep(?:aration)?\b", re.IGNORECASE)),
+    ("Coding interview framing", re.compile(r"\bcoding\s+interview\b", re.IGNORECASE)),
+    ("Interview frequency framing", re.compile(r"\basked\s+in\s+interviews?\b", re.IGNORECASE)),
+    ("Frequency bar framing", re.compile(r"\bfrequency\s+bar\b", re.IGNORECASE)),
+    ("Prohibited scenario: house robber", re.compile(r"\bhouse\s+robber\b", re.IGNORECASE)),
+    ("Prohibited scenario: rotting oranges", re.compile(r"\brotting\s+oranges\b", re.IGNORECASE)),
+    ("Prohibited scenario: climbing stairs", re.compile(r"\bclimbing\s+stairs\b", re.IGNORECASE)),
+    ("Prohibited scenario: coin change", re.compile(r"\bcoin\s+change\b", re.IGNORECASE)),
+    ("Prohibited scenario: two sum", re.compile(r"\btwo\s+sum\b", re.IGNORECASE)),
+    ("Prohibited scenario: valid parentheses", re.compile(r"\bvalid\s+parentheses\b", re.IGNORECASE)),
+)
+STANDALONE_HASH_NUM_RE = re.compile(r"(?<![A-Za-z0-9_&#])#[1-9]\d{0,3}(?![A-Za-z0-9_])")
+NORMALIZED_BANNED_LITERALS = ("[2,7,11,15]", "abcabcbb")
 
 SITE_BASE_URL = "https://li-chiun-lin.github.io/LeetCode/"
 OG_IMAGE_URL = f"{SITE_BASE_URL}site/og-preview.jpg"
@@ -520,7 +666,7 @@ def build_seo_meta_html(solved_count: int, demo_count: int, topic_count: int) ->
     return "\n".join(lines)
 
 
-def build_prerender_overview_html(solved: list[dict], demo_count: int, topic_count: int) -> str:
+def build_prerender_overview_html(solved: list[dict], demo_count: int, topic_count: int, authored_algo_count: int = 0) -> str:
     """Render semantic static overview markup for crawlers, link previews, and no-JS users."""
     featured = [p for p in solved if p["demo"]][:18]
     bucket_counts: Counter[str] = Counter(p["bucket"] for p in solved)
@@ -569,7 +715,9 @@ def build_prerender_overview_html(solved: list[dict], demo_count: int, topic_cou
             '    <div class="demo-section-header">',
             '      <div class="demo-section-title-group">',
             "        <h2>Browse Static Problem Pages</h2>",
-            f'        <div class="result-count"><a href="site/p/">Open full crawlable directory ({len(solved):,} problems)</a></div>',
+            f'        <div class="result-count"><a href="site/p/">Open full crawlable directory ({len(solved):,} problems)</a>'
+            + (f' · <a href="site/a/">Algorithm Guides ({authored_algo_count:,} written)</a>' if authored_algo_count > 0 else "")
+            + "</div>",
             "      </div>",
             "    </div>",
             '    <div class="demo-grid">',
@@ -612,7 +760,26 @@ h2{margin:0 0 12px;font-size:1.15rem}
 .badge-hard{color:var(--hard);background:var(--hard-bg)}
 .badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
 .badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
 .badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
 .cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
 .cta:hover{text-decoration:none;opacity:.92}
 .desc p{margin:0 0 12px;color:var(--text)}
@@ -628,11 +795,878 @@ h2{margin:0 0 12px;font-size:1.15rem}
 """.strip()
 
 
-def generate_static_pages_and_sitemap(manifest: dict, meta_by_id: dict[int, dict]) -> None:
+def load_json_no_dups(path: Path) -> dict:
+    """Parse a JSON object while rejecting any duplicate keys at any nesting level."""
+
+    def _check_dups(pairs: list[tuple[str, object]]) -> dict:
+        obj: dict = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"Duplicate JSON key {k!r} in {path}")
+            obj[k] = v
+        return obj
+
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_check_dups)
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected top-level JSON object in {path}")
+    return data
+
+
+def load_families_map(families_js_path: Path = FAMILIES_JS_PATH) -> tuple[list[dict], dict[str, str]]:
+    """Parse ALGORITHM_FAMILIES (id, label, tags) directly from site/families.js."""
+    src = families_js_path.read_text(encoding="utf-8").split("export const FALLBACK_FAMILY")[0]
+    blocks = re.findall(r'id:\s*"([^"]+)",\s*label:\s*"([^"]+)",\s*tags:\s*\[(.*?)\]', src, re.DOTALL)
+    if not blocks:
+        raise ValueError(f"Could not parse ALGORITHM_FAMILIES from {families_js_path}")
+    families: list[dict] = []
+    tag_to_family: dict[str, str] = {}
+    for fam_id, fam_label, tags_body in blocks:
+        tags = re.findall(r'"([^"]+)"', tags_body)
+        families.append({"id": fam_id, "label": fam_label, "tags": tags})
+        for tag in tags:
+            if tag in tag_to_family:
+                raise ValueError(f"Duplicate tag {tag!r} in {families_js_path}")
+            tag_to_family[tag] = fam_id
+    return families, tag_to_family
+
+
+def parse_simple_yaml_frontmatter(text: str, source_label: str = "frontmatter") -> tuple[dict[str, object] | None, str]:
+    """Parse simple scalar/list YAML frontmatter while rejecting duplicate keys."""
+    fm_body, body = split_frontmatter(text)
+    if fm_body is None:
+        return None, body
+
+    parsed: dict[str, object] = {}
+    current_list_key: str | None = None
+    for raw_line in fm_body.splitlines():
+        if not raw_line.strip() or raw_line.strip().startswith("#"):
+            continue
+        if raw_line.startswith((" ", "\t")) and raw_line.strip().startswith("- "):
+            if current_list_key is None:
+                raise ValueError(f"Unexpected list item without key in {source_label}: {raw_line!r}")
+            item = raw_line.strip()[2:].strip().strip("\"'")
+            parsed[current_list_key].append(item)  # type: ignore[union-attr]
+            continue
+
+        current_list_key = None
+        kv_match = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$", raw_line.strip())
+        if not kv_match:
+            raise ValueError(f"Unsupported YAML line in {source_label}: {raw_line!r}")
+        key = kv_match.group(1)
+        val = kv_match.group(2).strip()
+        if key in parsed:
+            raise ValueError(f"Duplicate frontmatter key {key!r} in {source_label}")
+        if val == "":
+            parsed[key] = []
+            current_list_key = key
+        elif val.startswith("[") and val.endswith("]"):
+            inner = val[1:-1].strip()
+            parsed[key] = [p.strip().strip("\"'") for p in inner.split(",") if p.strip()] if inner else []
+        else:
+            parsed[key] = val.strip("\"'")
+    return parsed, body
+
+
+def detect_graph_cycle(graph: dict[str, list[str]], label: str) -> None:
+    """Raise ValueError with an explicit cycle path if the directed graph contains a cycle."""
+    color: dict[str, int] = {node: 0 for node in graph}
+    stack: list[str] = []
+
+    def dfs(u: str) -> None:
+        color[u] = 1
+        stack.append(u)
+        for v in graph.get(u, []):
+            st = color.get(v, 0)
+            if st == 1:
+                idx = stack.index(v)
+                cycle = " -> ".join(stack[idx:] + [v])
+                raise ValueError(f"Cycle detected in {label}: {cycle}")
+            if st == 0:
+                dfs(v)
+        stack.pop()
+        color[u] = 2
+
+    for node in sorted(graph):
+        if color[node] == 0:
+            dfs(node)
+
+
+def lint_algo_text(
+    text: str,
+    context_label: str,
+    solved_titles: list[str] | None = None,
+    *,
+    is_markdown: bool = True,
+) -> tuple[list[str], list[str]]:
+    """Run context-aware LeetCode-independence checks on public algorithm guide text."""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    for rule_name, pattern in ALGO_HARD_ERROR_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            errors.append(f"{context_label}: forbidden {rule_name} ({m.group(0)!r})")
+
+    normalized = re.sub(r"[\s\"']+", "", text.lower())
+    for lit in NORMALIZED_BANNED_LITERALS:
+        if lit in normalized:
+            errors.append(f"{context_label}: forbidden iconic dataset literal ({lit!r})")
+
+    hash_scan = text
+    if is_markdown:
+        hash_scan = re.sub(r"^\s*#{1,6}(?=\s)", "", hash_scan, flags=re.MULTILINE)
+    hash_scan = re.sub(r"https?://\S+", "", hash_scan)
+    hash_scan = re.sub(r"(?i)(?:color|fill|stroke|background)\s*[:=]\s*['\"]?#[0-9a-f]{3,8}\b", "", hash_scan)
+    hash_scan = re.sub(r"(?<![A-Za-z0-9_])#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b", "", hash_scan)
+    for m in STANDALONE_HASH_NUM_RE.finditer(hash_scan):
+        errors.append(f"{context_label}: standalone problem-number pattern ({m.group(0)!r})")
+
+    if solved_titles:
+        prose_only = FENCE_RE.sub(" ", text) if is_markdown else text
+        prose_lower = prose_only.lower()
+        seen_warn: set[str] = set()
+        for title in solved_titles:
+            t_low = title.strip().lower()
+            if not t_low or t_low in UNIVERSAL_CONCEPT_ALLOWLIST or t_low in seen_warn:
+                continue
+            if len(t_low) >= 12 or t_low in SHORT_DISTINCTIVE_TITLE_WARNINGS:
+                if re.search(rf"(?<![a-z0-9]){re.escape(t_low)}(?![a-z0-9])", prose_lower):
+                    seen_warn.add(t_low)
+                    warnings.append(f"{context_label}: review possible problem-title overlap ({title!r})")
+
+    return errors, warnings
+
+
+def validate_authored_guide(slug: str, raw_text: str, tax_entry: dict) -> tuple[dict | None, str]:
+    """Validate optional frontmatter equality and required teaching completeness for an authored guide."""
+    fm, body = parse_simple_yaml_frontmatter(raw_text, source_label=f"algorithms/{slug}.md")
+    if fm is not None:
+        for key, val in fm.items():
+            if key in ALGO_TAXONOMY_FIELDS and val != tax_entry[key]:
+                raise ValueError(
+                    f"algorithms/{slug}.md frontmatter drift on {key!r}: {val!r} != taxonomy {tax_entry[key]!r}"
+                )
+
+    if not body.strip():
+        raise ValueError(f"algorithms/{slug}.md has an empty body")
+
+    found_h2_lower = {m.group(1).strip().lower() for m in re.finditer(r"^##\s+(.+?)\s*$", body, re.MULTILINE)}
+    missing = [h for h in REQUIRED_ALGO_HEADINGS if h.lower() not in found_h2_lower]
+    if missing:
+        raise ValueError(f"algorithms/{slug}.md missing required section(s): {missing}")
+
+    lang_has_code: dict[str, bool] = {"cpp": False}
+    for raw_lang, code_body in FENCE_RE.findall(body):
+        lang = raw_lang.strip().lower()
+        if lang in ("cpp", "c++") and code_body.strip():
+            lang_has_code["cpp"] = True
+    missing_langs = [lang for lang, ok in lang_has_code.items() if not ok]
+    if missing_langs:
+        raise ValueError(f"algorithms/{slug}.md missing non-empty code fence(s): {missing_langs}")
+
+    return fm, body
+
+
+def build_algorithms_manifest(
+    problem_manifest: dict,
+    *,
+    algorithms_dir: Path = ALGORITHMS_DIR,
+    taxonomy_path: Path = ALGO_TAXONOMY_PATH,
+    tag_labels_path: Path = TAG_LABELS_PATH,
+    families_js_path: Path = FAMILIES_JS_PATH,
+) -> tuple[dict, list[str], dict[str, str], list[dict]]:
+    """Load, validate, lint, and assemble site/algorithms.json."""
+    if not taxonomy_path.is_file():
+        raise FileNotFoundError(f"Missing algorithm taxonomy registry: {taxonomy_path}")
+
+    tag_labels = json.loads(tag_labels_path.read_text(encoding="utf-8"))
+    families_list, tag_to_family = load_families_map(families_js_path)
+    valid_family_ids = {f["id"] for f in families_list}
+    taxonomy = load_json_no_dups(taxonomy_path)
+
+    solved_problems = [p for p in problem_manifest["problems"] if p["solved"]]
+    solved_titles = [p["title"] for p in solved_problems]
+    lint_errors: list[str] = []
+    lint_warnings: list[str] = []
+
+    canonical_slugs = set(taxonomy.keys())
+    tag_canonical_slugs: set[str] = set()
+    alias_to_canonical: dict[str, str] = {}
+    slug_to_canonical: dict[str, str] = {}
+    tag_label_to_slug: dict[str, str] = {}
+
+    for slug, entry in sorted(taxonomy.items()):
+        if not ALGO_SLUG_RE.match(slug):
+            raise ValueError(f"Invalid canonical algorithm slug: {slug!r}")
+        if not isinstance(entry, dict):
+            raise ValueError(f"Taxonomy entry for {slug!r} must be a JSON object")
+        for req_key in ALGO_TAXONOMY_FIELDS:
+            if req_key not in entry:
+                raise ValueError(f"Taxonomy entry {slug!r} missing field {req_key!r}")
+
+        title = entry["title"]
+        fam_id = entry["family"]
+        level = entry["level"]
+        summary = entry["summary"]
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"Taxonomy entry {slug!r} has empty title")
+        if fam_id not in valid_family_ids:
+            raise ValueError(f"Taxonomy entry {slug!r} has unknown family {fam_id!r}")
+        if level not in VALID_ALGO_LEVELS:
+            raise ValueError(f"Taxonomy entry {slug!r} has invalid level {level!r}")
+        if not isinstance(summary, str) or not summary.strip():
+            raise ValueError(f"Taxonomy entry {slug!r} has empty summary")
+
+        for lf in ALGO_LIST_FIELDS:
+            items = entry[lf]
+            if not isinstance(items, list) or not all(isinstance(x, str) for x in items):
+                raise ValueError(f"Taxonomy entry {slug!r} field {lf!r} must be a list of strings")
+            if len(items) != len(set(items)):
+                raise ValueError(f"Taxonomy entry {slug!r} field {lf!r} contains duplicate entries")
+            if slug in items:
+                raise ValueError(f"Taxonomy entry {slug!r} field {lf!r} contains self-reference")
+
+        non_tag = bool(entry.get("nonTag", False))
+        if "nonTag" in entry and not isinstance(entry["nonTag"], bool):
+            raise ValueError(f"Taxonomy entry {slug!r} field 'nonTag' must be a boolean")
+
+        if non_tag:
+            if slug in tag_labels:
+                raise ValueError(f"nonTag slug {slug!r} collides with tag_labels.json")
+            if entry["aliases"]:
+                raise ValueError(f"nonTag entry {slug!r} must not declare aliases")
+            slug_to_canonical[slug] = slug
+        else:
+            if slug not in tag_labels:
+                raise ValueError(f"Canonical slug {slug!r} does not exist in tag_labels.json")
+            if title != tag_labels[slug]:
+                raise ValueError(f"Canonical slug {slug!r} title {title!r} != tag_labels.json {tag_labels[slug]!r}")
+            expected_fam = tag_to_family.get(tag_labels[slug])
+            if expected_fam != fam_id:
+                raise ValueError(
+                    f"Taxonomy entry {slug!r} family {fam_id!r} != site/families.js family {expected_fam!r}"
+                )
+            tag_canonical_slugs.add(slug)
+            slug_to_canonical[slug] = slug
+            tag_label_to_slug[tag_labels[slug]] = slug
+
+        for alias in entry["aliases"]:
+            if not ALGO_SLUG_RE.match(alias):
+                raise ValueError(f"Invalid alias slug {alias!r} under {slug!r}")
+            if alias in canonical_slugs:
+                raise ValueError(f"Alias {alias!r} under {slug!r} collides with a canonical slug")
+            if alias in alias_to_canonical:
+                raise ValueError(
+                    f"Duplicate alias {alias!r}: declared under both {alias_to_canonical[alias]!r} and {slug!r}"
+                )
+            if alias not in tag_labels:
+                raise ValueError(f"Alias {alias!r} under {slug!r} does not exist in tag_labels.json")
+            alias_expected_fam = tag_to_family.get(tag_labels[alias])
+            if alias_expected_fam != fam_id:
+                raise ValueError(
+                    f"Alias {alias!r} family {alias_expected_fam!r} in site/families.js != target {slug!r} family {fam_id!r}"
+                )
+            alias_to_canonical[alias] = slug
+            slug_to_canonical[alias] = slug
+            tag_label_to_slug[tag_labels[alias]] = slug
+
+        s_errs, s_warns = lint_algo_text(summary, f"_taxonomy.json[{slug}].summary", solved_titles, is_markdown=False)
+        lint_errors.extend(s_errs)
+        lint_warnings.extend(s_warns)
+
+    covered_slugs = tag_canonical_slugs | set(alias_to_canonical.keys())
+    expected_slugs = set(tag_labels.keys())
+    missing_coverage = sorted(expected_slugs - covered_slugs)
+    extra_coverage = sorted(covered_slugs - expected_slugs)
+    if missing_coverage or extra_coverage:
+        raise ValueError(
+            f"Tag coverage mismatch vs tag_labels.json: missing={missing_coverage}, extra={extra_coverage}"
+        )
+
+    parents_graph: dict[str, list[str]] = {}
+    learn_first_graph: dict[str, list[str]] = {}
+    children_map: dict[str, list[str]] = {s: [] for s in canonical_slugs}
+    for slug, entry in sorted(taxonomy.items()):
+        for lf in ("parents", "appliesTo", "learnFirst", "related"):
+            for target in entry[lf]:
+                if target not in canonical_slugs:
+                    raise ValueError(
+                        f"Taxonomy entry {slug!r} field {lf!r} references unknown/non-canonical slug {target!r}"
+                    )
+        parents_graph[slug] = list(entry["parents"])
+        learn_first_graph[slug] = list(entry["learnFirst"])
+        for parent in entry["parents"]:
+            children_map[parent].append(slug)
+
+    detect_graph_cycle(parents_graph, "parents (IS-A hierarchy)")
+    detect_graph_cycle(learn_first_graph, "learnFirst (prerequisites)")
+
+    bodies_by_slug: dict[str, str] = {}
+    hashes_by_slug: dict[str, str] = {}
+    reading_mins_by_slug: dict[str, int] = {}
+    if algorithms_dir.is_dir():
+        for md_path in sorted(algorithms_dir.glob("*.md"), key=lambda p: p.name):
+            if md_path.name.startswith("_"):
+                continue
+            slug = md_path.stem
+            if slug not in canonical_slugs:
+                raise ValueError(f"Authored guide {md_path.name} has no matching canonical entry in _taxonomy.json")
+            raw_bytes = md_path.read_bytes()
+            raw_text = raw_bytes.decode("utf-8")
+            _, body = validate_authored_guide(slug, raw_text, taxonomy[slug])
+            errs, warns = lint_algo_text(raw_text, f"algorithms/{slug}.md", solved_titles, is_markdown=True)
+            lint_errors.extend(errs)
+            lint_warnings.extend(warns)
+            bodies_by_slug[slug] = body
+            hashes_by_slug[slug] = sha256_short(raw_bytes)
+            word_count = len(re.findall(r"\b\w+\b", body))
+            reading_mins_by_slug[slug] = max(1, round(word_count / 200))
+
+    if lint_errors:
+        raise ValueError("Algorithm independence lint failed:\n  - " + "\n  - ".join(lint_errors))
+
+    nodes: list[dict] = []
+    for slug in sorted(canonical_slugs):
+        entry = taxonomy[slug]
+        non_tag = bool(entry.get("nonTag", False))
+        display_tags = [] if non_tag else [tag_labels[slug]] + [tag_labels[a] for a in entry["aliases"]]
+        authored = slug in bodies_by_slug
+        node: dict = {
+            "slug": slug,
+            "title": entry["title"],
+            "family": entry["family"],
+            "level": entry["level"],
+            "parents": list(entry["parents"]),
+            "children": sorted(children_map[slug]),
+            "appliesTo": list(entry["appliesTo"]),
+            "learnFirst": list(entry["learnFirst"]),
+            "related": list(entry["related"]),
+            "aliases": list(entry["aliases"]),
+            "tags": display_tags,
+            "summary": entry["summary"],
+            "authored": authored,
+        }
+        if non_tag:
+            node["nonTag"] = True
+        if authored:
+            node["path"] = f"algorithms/{slug}.md"
+            node["hash"] = hashes_by_slug[slug]
+            node["readingMinutes"] = reading_mins_by_slug[slug]
+        nodes.append(node)
+
+    algo_manifest = {
+        "v": 1,
+        "counts": {
+            "canonical": len(nodes),
+            "tagsCovered": len(covered_slugs),
+            "authored": len(bodies_by_slug),
+            "pending": len(nodes) - len(bodies_by_slug),
+        },
+        "tagLabelToSlug": dict(sorted(tag_label_to_slug.items())),
+        "slugToCanonical": dict(sorted(slug_to_canonical.items())),
+        "nodes": nodes,
+    }
+    return algo_manifest, lint_warnings, bodies_by_slug, families_list
+
+
+def compute_related_problems(node_tags: list[str], solved_problems: list[dict]) -> list[dict]:
+    """Return deduplicated solved problems matching any tag in node_tags, newbie-first."""
+    tag_set = set(node_tags)
+    matched = [
+        p
+        for p in solved_problems
+        if p.get("solved") and any(t in tag_set for t in (p.get("tags") or []))
+    ]
+    matched.sort(key=lambda p: (DIFF_SORT_RANK.get(p["diff"], 3), 0 if p["demo"] else 1, p["id"]))
+    return matched
+
+
+def _render_inline_static_md(text: str) -> str:
+    """Safely render inline Markdown (`code`, **bold**, *italic*, $math$) to escaped HTML."""
+    tokens: dict[str, str] = {}
+
+    def _store(markup: str) -> str:
+        key = f"\x00T{len(tokens)}\x00"
+        tokens[key] = markup
+        return key
+
+    s = re.sub(r"`([^`]+)`", lambda m: _store(f"<code>{html.escape(m.group(1))}</code>"), text)
+    s = re.sub(
+        r"\$([^$\n]+)\$",
+        lambda m: _store(f'<span class="math-inline">{html.escape(m.group(1).strip())}</span>'),
+        s,
+    )
+    s = html.escape(s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", s)
+    for key, markup in tokens.items():
+        s = s.replace(key, markup)
+    return s
+
+
+def render_static_algo_body_html(body_md: str) -> str:
+    """Convert authored guide Markdown into standalone, safely escaped semantic HTML."""
+    lines = body_md.replace("\r\n", "\n").splitlines()
+    out: list[str] = []
+    i = 0
+    n = len(lines)
+
+    while i < n:
+        stripped = lines[i].strip()
+        if not stripped:
+            i += 1
+            continue
+
+        if stripped.startswith("```"):
+            lang = stripped[3:].strip().lower()
+            i += 1
+            code_lines: list[str] = []
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            code_text = "\n".join(code_lines)
+            if lang == "mermaid":
+                out.append(
+                    '<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption>'
+                    f"<pre><code>{html.escape(code_text)}</code></pre></figure>"
+                )
+            else:
+                cls = f' class="language-{html.escape(lang, quote=True)}"' if lang else ""
+                out.append(f"<pre><code{cls}>{html.escape(code_text)}</code></pre>")
+            continue
+
+        if stripped.startswith("$$"):
+            if stripped.endswith("$$") and len(stripped) > 4:
+                out.append(f'<pre class="math-block">{html.escape(stripped[2:-2].strip())}</pre>')
+                i += 1
+                continue
+            i += 1
+            math_lines: list[str] = []
+            while i < n and not lines[i].strip().endswith("$$"):
+                math_lines.append(lines[i])
+                i += 1
+            if i < n:
+                tail = lines[i].strip()[:-2].strip()
+                if tail:
+                    math_lines.append(tail)
+                i += 1
+            out.append(f'<pre class="math-block">{html.escape(chr(10).join(math_lines).strip())}</pre>')
+            continue
+
+        det_match = re.match(r"^<details><summary>(.*?)</summary>(.*)$", stripped)
+        if det_match:
+            summary_md = det_match.group(1)
+            ans_parts: list[str] = []
+            rest = det_match.group(2)
+            if "</details>" in rest:
+                ans_parts.append(rest.split("</details>", 1)[0].strip())
+                i += 1
+            else:
+                if rest.strip():
+                    ans_parts.append(rest.strip())
+                i += 1
+                while i < n and "</details>" not in lines[i]:
+                    if lines[i].strip():
+                        ans_parts.append(lines[i].strip())
+                    i += 1
+                if i < n:
+                    before = lines[i].split("</details>", 1)[0].strip()
+                    if before:
+                        ans_parts.append(before)
+                    i += 1
+            ans_html = " ".join(_render_inline_static_md(p) for p in ans_parts)
+            out.append(
+                f"<details><summary>{_render_inline_static_md(summary_md)}</summary><p>{ans_html}</p></details>"
+            )
+            continue
+
+        h_match = re.match(r"^(#{1,6})\s+(.+)$", stripped)
+        if h_match:
+            level = len(h_match.group(1))
+            out.append(f"<h{level}>{_render_inline_static_md(h_match.group(2).strip())}</h{level}>")
+            i += 1
+            continue
+
+        if stripped.startswith("|") and i + 1 < n and re.match(r"^\|[\s:|\-]+\|$", lines[i + 1].strip()):
+            def _split_table_row(row_line: str) -> list[str]:
+                inner = row_line.strip()
+                if inner.startswith("|"):
+                    inner = inner[1:]
+                if inner.endswith("|") and not inner.endswith(r"\|"):
+                    inner = inner[:-1]
+                cells: list[str] = []
+                buf: list[str] = []
+                in_code = False
+                in_math = False
+                j = 0
+                while j < len(inner):
+                    ch = inner[j]
+                    if ch == "\\" and j + 1 < len(inner) and inner[j + 1] == "|":
+                        buf.append("|")
+                        j += 2
+                        continue
+                    if ch == "`" and not in_math:
+                        in_code = not in_code
+                        buf.append(ch)
+                    elif ch == "$" and not in_code:
+                        in_math = not in_math
+                        buf.append(ch)
+                    elif ch == "|" and not in_code and not in_math:
+                        cells.append("".join(buf).strip())
+                        buf.clear()
+                    else:
+                        buf.append(ch)
+                    j += 1
+                cells.append("".join(buf).strip())
+                return cells
+
+            headers = _split_table_row(stripped)
+            header_line_no = i + 1
+            i += 2
+            rows: list[list[str]] = []
+            while i < n and lines[i].strip().startswith("|"):
+                row = _split_table_row(lines[i])
+                if len(row) != len(headers):
+                    raise ValueError(
+                        f"Markdown table row width mismatch near line {header_line_no} "
+                        f"(line {i + 1}): expected {len(headers)} cells, got {len(row)} in {lines[i]!r}"
+                    )
+                rows.append(row)
+                i += 1
+            thead = "<tr>" + "".join(f"<th>{_render_inline_static_md(h)}</th>" for h in headers) + "</tr>"
+            tbody = "\n".join(
+                "<tr>" + "".join(f"<td>{_render_inline_static_md(c)}</td>" for c in row) + "</tr>"
+                for row in rows
+            )
+            out.append(f"<table><thead>{thead}</thead><tbody>\n{tbody}\n</tbody></table>")
+            continue
+
+        if re.match(r"^[-*]\s+", stripped):
+            items: list[str] = []
+            while i < n and re.match(r"^[-*]\s+", lines[i].strip()):
+                items.append(re.sub(r"^[-*]\s+", "", lines[i].strip()))
+                i += 1
+            out.append("<ul>" + "".join(f"<li>{_render_inline_static_md(it)}</li>" for it in items) + "</ul>")
+            continue
+
+        if re.match(r"^\d+\.\s+", stripped):
+            items = []
+            while i < n and re.match(r"^\d+\.\s+", lines[i].strip()):
+                items.append(re.sub(r"^\d+\.\s+", "", lines[i].strip()))
+                i += 1
+            out.append("<ol>" + "".join(f"<li>{_render_inline_static_md(it)}</li>" for it in items) + "</ol>")
+            continue
+
+        prev_i = i
+        para_lines: list[str] = []
+        while (
+            i < n
+            and lines[i].strip()
+            and not lines[i].strip().startswith(("```", "$$", "#", "|", "<details>"))
+            and not re.match(r"^(?:[-*]|\d+\.)\s+", lines[i].strip())
+        ):
+            para_lines.append(lines[i].strip())
+            i += 1
+        if para_lines:
+            out.append(f"<p>{_render_inline_static_md(' '.join(para_lines))}</p>")
+        elif i == prev_i:
+            # Guarantee forward progress for unsupported syntax (e.g., standalone `|` or multiline `<details>`).
+            out.append(f"<p>{_render_inline_static_md(stripped)}</p>")
+            i += 1
+
+    return "\n".join(out)
+
+
+def _is_link_or_reparse_point(path: Path) -> bool:
+    """Return True if path is a symlink or Windows NTFS junction/reparse point."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    if path.is_symlink():
+        return True
+    attrs = getattr(st, "st_file_attributes", 0)
+    return bool(attrs & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
+
+
+def cleanup_stale_algo_pages(
+    authored_slugs: set[str],
+    *,
+    static_algo_dir: Path = STATIC_ALGO_DIR,
+    tracker_path: Path = GENERATED_ALGO_TRACKER_PATH,
+) -> list[str]:
+    """Delete ONLY tracked generated index.html files for removed guides, then rmdir only if empty."""
+    removed: list[str] = []
+    static_algo_dir.mkdir(parents=True, exist_ok=True)
+    base_resolved = static_algo_dir.resolve()
+
+    previous: list[str] = []
+    if tracker_path.is_file():
+        data = json.loads(tracker_path.read_text(encoding="utf-8"))
+        if isinstance(data, list):
+            previous = [str(s) for s in data]
+
+    for old_slug in sorted(set(previous) - authored_slugs):
+        if not ALGO_SLUG_RE.match(old_slug):
+            continue
+        raw_dir = static_algo_dir / old_slug
+        if not raw_dir.exists() or _is_link_or_reparse_point(raw_dir):
+            continue
+        expected_dir = base_resolved / old_slug
+        if raw_dir.resolve() != expected_dir:
+            continue
+        candidate_index = raw_dir / "index.html"
+        if candidate_index.is_file() and not _is_link_or_reparse_point(candidate_index):
+            if candidate_index.resolve() == expected_dir / "index.html":
+                content = candidate_index.read_text(encoding="utf-8", errors="replace")
+                if GENERATED_ALGO_MARKER in content:
+                    candidate_index.unlink()
+                    removed.append(old_slug)
+        if raw_dir.is_dir():
+            try:
+                raw_dir.rmdir()
+            except OSError:
+                pass
+
+    write_text_if_changed(
+        tracker_path,
+        json.dumps(sorted(authored_slugs), indent=2) + "\n",
+        newline="\n",
+    )
+    return removed
+
+
+def generate_static_algo_pages(
+    algo_manifest: dict,
+    bodies_by_slug: dict[str, str],
+    families_list: list[dict],
+    solved_problems: list[dict],
+    *,
+    static_algo_dir: Path = STATIC_ALGO_DIR,
+    tracker_path: Path = GENERATED_ALGO_TRACKER_PATH,
+) -> list[str]:
+    """Generate standalone static SEO pages under site/a/<slug>/index.html and site/a/index.html."""
+    nodes_by_slug = {n["slug"]: n for n in algo_manifest["nodes"]}
+    fam_labels = {f["id"]: f["label"] for f in families_list}
+    authored_nodes = [n for n in algo_manifest["nodes"] if n["authored"]]
+    authored_slugs = {n["slug"] for n in authored_nodes}
+    static_algo_dir.mkdir(parents=True, exist_ok=True)
+
+    def rel_row(label: str, slugs: list[str]) -> str:
+        if not slugs:
+            return ""
+        chips: list[str] = []
+        for s in slugs:
+            target = nodes_by_slug[s]
+            if target["authored"]:
+                chips.append(f'<a class="badge badge-tag" href="../{s}/">{html.escape(target["title"])}</a>')
+            else:
+                chips.append(f'<span class="badge badge-tag">{html.escape(target["title"])}</span>')
+        return f'<div class="rel-row"><span class="rel-label">{html.escape(label)}</span>{"".join(chips)}</div>'
+
+    for node in authored_nodes:
+        slug = node["slug"]
+        title = node["title"]
+        fam_label = fam_labels.get(node["family"], node["family"])
+        page_url = f"{SITE_BASE_URL}site/a/{slug}/"
+        spa_rel_url = f"../../../#/algo/{slug}"
+        page_title = f"{title} — Algorithm Guide"
+        desc = truncate_text(node["summary"], 158)
+
+        json_ld = safe_json_ld(
+            {
+                "@context": "https://schema.org",
+                "@type": "TechArticle",
+                "headline": title,
+                "description": desc,
+                "url": page_url,
+                "image": OG_IMAGE_URL,
+                "inLanguage": "en",
+                "articleSection": fam_label,
+                "proficiencyLevel": node["level"].capitalize(),
+                "isPartOf": {"@type": "CollectionPage", "name": "Algorithm Guide", "url": f"{SITE_BASE_URL}site/a/"},
+            }
+        )
+
+        badges = [
+            f'<span class="badge badge-{node["level"]}">{html.escape(node["level"].capitalize())}</span>',
+            f'<span class="badge badge-tag">{html.escape(fam_label)}</span>',
+            f'<span class="badge badge-viz">{node["readingMinutes"]} min read</span>',
+        ]
+        if node["aliases"]:
+            alias_labels = [a.replace("-", " ").title() for a in node["aliases"]]
+            badges.append(f'<span class="badge badge-tag">Also: {html.escape(", ".join(alias_labels))}</span>')
+
+        rel_html = "\n".join(
+            r
+            for r in (
+                rel_row("Broader:", node["parents"]),
+                rel_row("Subtopics:", node["children"]),
+                rel_row("Applies to:", node["appliesTo"]),
+                rel_row("Learn first:", node["learnFirst"]),
+                rel_row("Related:", node["related"]),
+            )
+            if r
+        )
+
+        prose_html = render_static_algo_body_html(bodies_by_slug[slug])
+        matched = compute_related_problems(node["tags"], solved_problems)
+        total_matched = len(matched)
+        shown = matched[:12]
+        if shown:
+            shown_rows = "\n".join(
+                f'<li><a href="../../p/{p["id"]}/">'
+                f'<span class="dir-title">{p["id"]}. {html.escape(p["title"])}</span>'
+                f'<span class="badge badge-{p["diff"].lower()}">{"Viz · " if p["demo"] else ""}{html.escape(p["diff"][0])}</span>'
+                f"</a></li>"
+                for p in shown
+            )
+            related_section_html = "\n".join(
+                [
+                    '  <section class="card" aria-label="Related solved problems">',
+                    f'    <h2>Related Solved Problems ({total_matched:,} total · showing first {len(shown)})</h2>',
+                    '    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>',
+                    f'    <ul class="dir-list">\n{shown_rows}\n    </ul>',
+                    f'    <a class="cta" href="{html.escape(spa_rel_url, quote=True)}" style="margin-top:16px">Browse all {total_matched:,} problems in interactive app →</a>',
+                    "  </section>",
+                ]
+            )
+        else:
+            related_section_html = ""
+
+        page_html = "\n".join(
+            [
+                "<!DOCTYPE html>",
+                GENERATED_ALGO_MARKER,
+                '<html lang="en">',
+                "<head>",
+                '<meta charset="UTF-8">',
+                '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+                f"<title>{html.escape(page_title)}</title>",
+                '<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">',
+                f'<meta name="description" content="{html.escape(desc, quote=True)}">',
+                f'<link rel="canonical" href="{html.escape(page_url, quote=True)}">',
+                '<meta property="og:type" content="article">',
+                '<meta property="og:site_name" content="LeetCode Practice">',
+                f'<meta property="og:title" content="{html.escape(page_title, quote=True)}">',
+                f'<meta property="og:description" content="{html.escape(desc, quote=True)}">',
+                f'<meta property="og:url" content="{html.escape(page_url, quote=True)}">',
+                f'<meta property="og:image" content="{html.escape(OG_IMAGE_URL, quote=True)}">',
+                '<meta name="twitter:card" content="summary_large_image">',
+                f'<meta name="twitter:title" content="{html.escape(page_title, quote=True)}">',
+                f'<meta name="twitter:description" content="{html.escape(desc, quote=True)}">',
+                f'<meta name="twitter:image" content="{html.escape(OG_IMAGE_URL, quote=True)}">',
+                f'<script type="application/ld+json">{json_ld}</script>',
+                f"<style>{STATIC_PAGE_CSS}</style>",
+                "</head>",
+                "<body>",
+                '<main class="wrap">',
+                '  <nav class="crumb" aria-label="Breadcrumb">',
+                '    <a href="../../../">LeetCode Practice</a>',
+                '    <span aria-hidden="true">/</span>',
+                '    <a href="../">Algorithm Guides</a>',
+                '    <span aria-hidden="true">/</span>',
+                f"    <span>{html.escape(title)}</span>",
+                "  </nav>",
+                '  <article class="card">',
+                f"    <h1>{html.escape(title)}</h1>",
+                f'    <div class="meta">{"".join(badges)}</div>',
+                f'    <p style="margin:0 0 12px;color:var(--muted)">{html.escape(node["summary"])}</p>',
+                rel_html,
+                f'    <div class="algo-prose" style="margin-top:20px">{prose_html}</div>',
+                f'    <a class="cta" href="{html.escape(spa_rel_url, quote=True)}" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>',
+                "  </article>",
+                related_section_html,
+                '  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>',
+                "</main>",
+                "</body>",
+                "</html>",
+                "",
+            ]
+        )
+        write_text_if_changed(static_algo_dir / slug / "index.html", page_html, newline="\n")
+
+    by_fam: dict[str, list[dict]] = {f["id"]: [] for f in families_list}
+    for n in authored_nodes:
+        by_fam.setdefault(n["family"], []).append(n)
+    fam_sections: list[str] = []
+    for fam in families_list:
+        items = by_fam.get(fam["id"], [])
+        if not items:
+            continue
+        items.sort(key=lambda n: (n["level"] != "beginner", n["level"] != "intermediate", n["title"]))
+        rows = "\n".join(
+            f'<li><a href="{n["slug"]}/">'
+            f'<span class="dir-title">{html.escape(n["title"])}</span>'
+            f'<span class="badge badge-{n["level"]}">{html.escape(n["level"].capitalize())}</span>'
+            f"</a></li>"
+            for n in items
+        )
+        fam_sections.append(
+            f'<section class="card"><h2>{html.escape(fam["label"])} ({len(items)})</h2>'
+            f'<ul class="dir-list">\n{rows}\n</ul></section>'
+        )
+
+    dir_url = f"{SITE_BASE_URL}site/a/"
+    dir_desc = truncate_text(
+        f"Beginner-friendly, standalone algorithm guides ({len(authored_nodes)} written so far across {len(algo_manifest['nodes'])} concepts).",
+        158,
+    )
+    dir_html = "\n".join(
+        [
+            "<!DOCTYPE html>",
+            GENERATED_ALGO_MARKER,
+            '<html lang="en">',
+            "<head>",
+            '<meta charset="UTF-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+            "<title>Algorithm Guides — LeetCode Practice</title>",
+            '<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">',
+            f'<meta name="description" content="{html.escape(dir_desc, quote=True)}">',
+            f'<link rel="canonical" href="{html.escape(dir_url, quote=True)}">',
+            f"<style>{STATIC_PAGE_CSS}</style>",
+            "</head>",
+            "<body>",
+            '<main class="wrap">',
+            '  <nav class="crumb" aria-label="Breadcrumb">',
+            '    <a href="../../">← Back to Interactive App</a>',
+            '    <span aria-hidden="true">/</span>',
+            '    <a href="../../#/algo">Open Interactive Hierarchy</a>',
+            "  </nav>",
+            '  <section class="card">',
+            f"    <h1>Algorithm Guides ({len(authored_nodes)} written · {algo_manifest['counts']['canonical']} concepts total)</h1>",
+            "    <p>Standalone, beginner-friendly explanations with original examples, worked traces, counterexamples, complexity intuition, and generic C++ implementations.</p>",
+            "  </section>",
+            "\n".join(fam_sections),
+            '  <p class="foot">Non-commercial study archive · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>',
+            "</main>",
+            "</body>",
+            "</html>",
+            "",
+        ]
+    )
+    write_text_if_changed(static_algo_dir / "index.html", dir_html, newline="\n")
+
+    return cleanup_stale_algo_pages(
+        authored_slugs,
+        static_algo_dir=static_algo_dir,
+        tracker_path=tracker_path,
+    )
+
+
+def generate_static_pages_and_sitemap(
+    manifest: dict,
+    meta_by_id: dict[int, dict],
+    algo_manifest: dict | None = None,
+) -> None:
     """Emit self-contained solved problem pages under site/p/<id>/, directory site/p/index.html, and site/sitemap.xml."""
     solved = [p for p in manifest["problems"] if p["solved"]]
     expected_ids = {str(p["id"]) for p in solved}
     STATIC_PAGES_DIR.mkdir(parents=True, exist_ok=True)
+    tag_label_to_slug = algo_manifest["tagLabelToSlug"] if algo_manifest else {}
+    authored_by_slug = {n["slug"]: n["authored"] for n in (algo_manifest["nodes"] if algo_manifest else [])}
 
     # Remove stale numeric subdirectories if any problem was deleted or became unsolved.
     for entry in STATIC_PAGES_DIR.iterdir():
@@ -682,7 +1716,13 @@ def generate_static_pages_and_sitemap(manifest: dict, meta_by_id: dict[int, dict
         if has_demo:
             badges_html.append('<span class="badge badge-viz">Interactive Visualization</span>')
         for tag in tags:
-            badges_html.append(f'<span class="badge badge-tag">{html.escape(tag)}</span>')
+            target_slug = tag_label_to_slug.get(tag)
+            if target_slug and authored_by_slug.get(target_slug):
+                badges_html.append(
+                    f'<a class="badge badge-tag" href="../../a/{target_slug}/">{html.escape(tag)}</a>'
+                )
+            else:
+                badges_html.append(f'<span class="badge badge-tag">{html.escape(tag)}</span>')
 
         desc_html = (
             "\n".join(f"<p>{html.escape(par)}</p>" for par in paragraphs)
@@ -847,6 +1887,12 @@ def generate_static_pages_and_sitemap(manifest: dict, meta_by_id: dict[int, dict
         f"  <url><loc>{html.escape(SITE_BASE_URL)}</loc></url>",
         f"  <url><loc>{html.escape(dir_url)}</loc></url>",
     ]
+    if algo_manifest:
+        url_entries.append(f"  <url><loc>{html.escape(SITE_BASE_URL + 'site/a/')}</loc></url>")
+        for node in algo_manifest["nodes"]:
+            if node["authored"]:
+                loc = f"{SITE_BASE_URL}site/a/{node['slug']}/"
+                url_entries.append(f"  <url><loc>{html.escape(loc)}</loc></url>")
     for p in solved:
         loc = f"{SITE_BASE_URL}site/p/{p['id']}/"
         url_entries.append(f"  <url><loc>{html.escape(loc)}</loc></url>")
@@ -869,7 +1915,121 @@ def stamp_file(filename: str, replacements: list[tuple[str, str]]) -> str:
     return sha256_short(path.read_bytes())
 
 
-def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str, str]:
+LOCAL_IMPORT_RE = re.compile(
+    r"""(?:import|export)\b(?:[\s*{},A-Za-z0-9_$]*?\bfrom\s*)?['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)"""
+)
+CSS_LOCAL_URL_RE = re.compile(r"""url\(\s*['"]?(\./[^'")]+)['"]?\s*\)""")
+HTML_LOCAL_REF_RE = re.compile(r"""(?:href|src)=["']((?:\./)?site/[^"']+)["']""")
+
+
+def verify_local_asset_hashes(
+    *,
+    site_dir: Path = SITE_DIR,
+    index_path: Path = INDEX_HTML_PATH,
+    demos_dir: Path = DEMOS_DIR,
+    expected_registry_hash: str | None = None,
+) -> None:
+    """Enumerate all local module imports & asset refs, reject unversioned refs, and verify hashes."""
+    reg_hash = expected_registry_hash if expected_registry_hash is not None else compute_registry_hash()
+    seen_state_refs: set[tuple[str, str]] = set()
+    failures: list[str] = []
+
+    def _expected_hash_for(target_path: Path) -> str:
+        if target_path.resolve() == (demos_dir / "registry.js").resolve():
+            return reg_hash
+        return sha256_short(target_path.read_bytes())
+
+    for js_file in sorted(site_dir.glob("*.js"), key=lambda p: p.name):
+        text = js_file.read_text(encoding="utf-8")
+        # Strip JS comments before scanning imports so comment examples never trigger false positives.
+        scan_text = re.sub(r"/\*[\s\S]*?\*/|(?<!:)//[^\n]*", "", text)
+
+        for m in re.finditer(r"""["'](site/(?:manifest\.min|algorithms)\.json(?:\?v=[A-Za-z0-9_-]+)?)["']""", scan_text):
+            raw_ref = m.group(1)
+            rel_path, _, query = raw_ref.partition("?v=")
+            target = (site_dir.parent / rel_path).resolve()
+            if not query:
+                failures.append(f"{js_file.name}: unversioned JSON ref {raw_ref}")
+            elif not target.is_file():
+                failures.append(f"{js_file.name}: missing target for {raw_ref}")
+            elif query != _expected_hash_for(target):
+                failures.append(f"{js_file.name}: stale hash for {rel_path}: {query} != {_expected_hash_for(target)}")
+
+        for m in LOCAL_IMPORT_RE.finditer(scan_text):
+            spec = m.group(1) or m.group(2)
+            if not spec or spec.startswith(("http://", "https://", "data:")):
+                continue
+            if not spec.startswith(("./", "../")):
+                continue
+            rel_path, _, query = spec.partition("?v=")
+            target = (js_file.parent / rel_path).resolve()
+            if not query:
+                failures.append(f"{js_file.name}: unversioned local module import {spec!r}")
+                continue
+            if not target.is_file():
+                failures.append(f"{js_file.name}: missing import target for {spec!r}")
+                continue
+            expected = _expected_hash_for(target)
+            if query != expected:
+                failures.append(f"{js_file.name}: hash mismatch on {rel_path}: {query} != {expected}")
+            if target == (site_dir / "state.js").resolve():
+                seen_state_refs.add((str(target), query))
+
+    if len(seen_state_refs) != 1:
+        failures.append(f"Expected exactly 1 unique versioned state.js ref across site/*.js, found: {sorted(seen_state_refs)}")
+
+    css_file = site_dir / "styles.css"
+    if css_file.is_file():
+        css_text = css_file.read_text(encoding="utf-8")
+        for m in CSS_LOCAL_URL_RE.finditer(css_text):
+            raw_ref = m.group(1)
+            rel_path, _, query = raw_ref.partition("?v=")
+            target = (css_file.parent / rel_path).resolve()
+            if not query:
+                failures.append(f"styles.css: unversioned asset url {raw_ref!r}")
+            elif not target.is_file():
+                failures.append(f"styles.css: missing target for {raw_ref!r}")
+            elif query != _expected_hash_for(target):
+                failures.append(f"styles.css: hash mismatch on {rel_path}: {query} != {_expected_hash_for(target)}")
+
+    if index_path.is_file():
+        idx_text = index_path.read_text(encoding="utf-8")
+        for m in HTML_LOCAL_REF_RE.finditer(idx_text):
+            raw_ref = m.group(1)
+            if raw_ref.startswith(("site/p/", "site/a/")):
+                continue
+            rel_path, _, query = raw_ref.partition("?v=")
+            target = (index_path.parent / rel_path).resolve()
+            if not query:
+                failures.append(f"index.html: unversioned local asset ref {raw_ref!r}")
+            elif not target.is_file():
+                failures.append(f"index.html: missing target for {raw_ref!r}")
+            elif query != _expected_hash_for(target):
+                failures.append(f"index.html: hash mismatch on {rel_path}: {query} != {_expected_hash_for(target)}")
+        im_match = re.search(r'<script\s+type="importmap">\s*(\{[\s\S]*?\})\s*</script>', idx_text)
+        if im_match:
+            im_data = json.loads(im_match.group(1))
+            for _, mapped in (im_data.get("imports") or {}).items():
+                if isinstance(mapped, str) and mapped.startswith(("./site/", "site/")):
+                    rel_path, _, query = mapped.partition("?v=")
+                    target = (index_path.parent / rel_path).resolve()
+                    if not query:
+                        failures.append(f"index.html importmap: unversioned ref {mapped!r}")
+                    elif not target.is_file():
+                        failures.append(f"index.html importmap: missing target for {mapped!r}")
+                    elif query != _expected_hash_for(target):
+                        failures.append(f"index.html importmap: hash mismatch on {rel_path}: {query} != {_expected_hash_for(target)}")
+
+    if failures:
+        raise AssertionError("Post-stamp asset hash verification failed:\n  - " + "\n  - ".join(failures))
+
+
+def stamp_assets_and_prerender(
+    manifest: dict,
+    compact_bytes: bytes,
+    algo_bytes: bytes,
+    authored_algo_count: int,
+) -> dict[str, str]:
     """Deterministically stamp ?v=<sha256[:10]> in topological order and prerender index.html."""
     solved = [p for p in manifest["problems"] if p["solved"]]
     demo_count = sum(1 for p in solved if p["demo"])
@@ -887,6 +2047,7 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
     h_state = sha256_short((SITE_DIR / "state.js").read_bytes())
     h_router = sha256_short((SITE_DIR / "router.js").read_bytes())
     h_manifest_json = sha256_short(compact_bytes)
+    h_algo_json = sha256_short(algo_bytes)
     h_registry = compute_registry_hash()
 
     # Layer 1: direct consumers of leaves
@@ -901,14 +2062,30 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
     )
     h_player = stamp_file("player.js", [("./random_inputs.js", h_random_inputs)])
     h_manifest_js = stamp_file("manifest.js", [("site/manifest.min.json", h_manifest_json)])
+    h_algo_manifest_js = stamp_file(
+        "algo_manifest.js",
+        [
+            ("site/algorithms.json", h_algo_json),
+            ("./state.js", h_state),
+        ],
+    )
     h_theme = stamp_file("theme.js", [("./state.js", h_state)])
     h_sidebar = stamp_file("sidebar.js", [("./state.js", h_state)])
     h_markdown = stamp_file("markdown.js", [("./state.js", h_state)])
 
-    # Layer 2: filters.js
+    # Layer 2: filters.js & algo_sidebar.js
     h_filters = stamp_file(
         "filters.js",
         [
+            ("./families.js", h_families),
+            ("./sidebar.js", h_sidebar),
+            ("./state.js", h_state),
+        ],
+    )
+    h_algo_sidebar = stamp_file(
+        "algo_sidebar.js",
+        [
+            ("./algo_manifest.js", h_algo_manifest_js),
             ("./families.js", h_families),
             ("./sidebar.js", h_sidebar),
             ("./state.js", h_state),
@@ -919,6 +2096,7 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
     h_overview = stamp_file(
         "overview.js",
         [
+            ("./algo_manifest.js", h_algo_manifest_js),
             ("./families.js", h_families),
             ("./filters.js", h_filters),
             ("./sidebar.js", h_sidebar),
@@ -926,11 +2104,12 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
         ],
     )
 
-    # Layer 4: problem_view.js
+    # Layer 4: problem_view.js & algo_view.js
     h_problem_view = stamp_file(
         "problem_view.js",
         [
             ("../demos/registry.js", h_registry),
+            ("./algo_manifest.js", h_algo_manifest_js),
             ("./families.js", h_families),
             ("./filters.js", h_filters),
             ("./markdown.js", h_markdown),
@@ -940,11 +2119,27 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
             ("./state.js", h_state),
         ],
     )
+    h_algo_view = stamp_file(
+        "algo_view.js",
+        [
+            ("./algo_manifest.js", h_algo_manifest_js),
+            ("./algo_sidebar.js", h_algo_sidebar),
+            ("./families.js", h_families),
+            ("./filters.js", h_filters),
+            ("./markdown.js", h_markdown),
+            ("./overview.js", h_overview),
+            ("./sidebar.js", h_sidebar),
+            ("./state.js", h_state),
+        ],
+    )
 
     # Layer 5: app.js
     h_app = stamp_file(
         "app.js",
         [
+            ("./algo_manifest.js", h_algo_manifest_js),
+            ("./algo_sidebar.js", h_algo_sidebar),
+            ("./algo_view.js", h_algo_view),
             ("./filters.js", h_filters),
             ("./manifest.js", h_manifest_js),
             ("./overview.js", h_overview),
@@ -963,14 +2158,23 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
     index_text = replace_query_version(index_text, "./site/atelier_svg.js", h_atelier_svg)
     index_text = replace_query_version(index_text, "site/app.js", h_app)
     index_text = replace_marker_block(index_text, "SEO_META", build_seo_meta_html(len(solved), demo_count, topic_count))
-    index_text = replace_marker_block(index_text, "PRERENDER", build_prerender_overview_html(solved, demo_count, topic_count))
+    index_text = replace_marker_block(
+        index_text,
+        "PRERENDER",
+        build_prerender_overview_html(solved, demo_count, topic_count, authored_algo_count),
+    )
     write_text_if_changed(INDEX_HTML_PATH, index_text)
+
+    verify_local_asset_hashes(expected_registry_hash=h_registry)
 
     return {
         "favicon": h_favicon,
         "styles": h_styles,
         "app": h_app,
         "problem_view": h_problem_view,
+        "algo_view": h_algo_view,
+        "algo_sidebar": h_algo_sidebar,
+        "algo_manifest_js": h_algo_manifest_js,
         "overview": h_overview,
         "filters": h_filters,
         "markdown": h_markdown,
@@ -985,6 +2189,7 @@ def stamp_assets_and_prerender(manifest: dict, compact_bytes: bytes) -> dict[str
         "random_inputs": h_random_inputs,
         "atelier_svg": h_atelier_svg,
         "manifest": h_manifest_json,
+        "algorithms": h_algo_json,
     }
 
 
@@ -1001,18 +2206,40 @@ def main() -> None:
     if not MANIFEST_COMPACT_PATH.is_file() or MANIFEST_COMPACT_PATH.read_bytes() != compact_bytes:
         MANIFEST_COMPACT_PATH.write_bytes(compact_bytes)
 
-    generate_static_pages_and_sitemap(manifest, meta_by_id)
-    hashes = stamp_assets_and_prerender(manifest, compact_bytes)
+    algo_manifest, lint_warnings, bodies_by_slug, families_list = build_algorithms_manifest(manifest)
+    algo_bytes = json.dumps(algo_manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if not ALGO_MANIFEST_PATH.is_file() or ALGO_MANIFEST_PATH.read_bytes() != algo_bytes:
+        ALGO_MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
+        ALGO_MANIFEST_PATH.write_bytes(algo_bytes)
+
+    solved = [p for p in manifest["problems"] if p["solved"]]
+    removed_algos = generate_static_algo_pages(algo_manifest, bodies_by_slug, families_list, solved)
+    generate_static_pages_and_sitemap(manifest, meta_by_id, algo_manifest)
+    hashes = stamp_assets_and_prerender(manifest, compact_bytes, algo_bytes, algo_manifest["counts"]["authored"])
 
     counts = manifest["counts"]
+    ac = algo_manifest["counts"]
     print(
-        f"Wrote {MANIFEST_FULL_PATH.relative_to(ROOT)} ({len(full_bytes):,} B) & "
-        f"{MANIFEST_COMPACT_PATH.relative_to(ROOT)} ({len(compact_bytes):,} B): "
+        f"Wrote {MANIFEST_FULL_PATH.relative_to(ROOT)} ({len(full_bytes):,} B), "
+        f"{MANIFEST_COMPACT_PATH.relative_to(ROOT)} ({len(compact_bytes):,} B), & "
+        f"{ALGO_MANIFEST_PATH.relative_to(ROOT)} ({len(algo_bytes):,} B): "
         f"total={counts['total']}, solved={counts['solved']}, "
         f"unsolved={counts['unsolved']}, tagged={counts['tagged']}, "
         f"demos={counts['demos']}, uniqueTags={len(counts['byTag'])}"
     )
-    print(f"Generated {counts['solved']} static pages in site/p/<id>/index.html, site/p/index.html, and site/sitemap.xml")
+    print(
+        f"Algorithms: canonical={ac['canonical']}, tagsCovered={ac['tagsCovered']}, "
+        f"authored={ac['authored']}, pending={ac['pending']}, removedStale={removed_algos}"
+    )
+    print(
+        f"Generated {counts['solved']} static problem pages in site/p/<id>/index.html, "
+        f"{ac['authored']} static guide pages in site/a/<slug>/index.html (+ site/a/index.html), "
+        f"and site/sitemap.xml"
+    )
+    if lint_warnings:
+        print(f"Independence lint warnings ({len(lint_warnings)}):")
+        for w in lint_warnings:
+            print(f"  [WARN] {w}")
     print("byBucket:", counts["byBucket"])
     print("byDifficulty:", counts["byDifficulty"])
     print("hashes:", hashes)

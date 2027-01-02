@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time and Space Complexity (Big-O) — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Define Big-O, Big-Omega, and Big-Theta, and learn step-by-step rules to count how runtime and extra memory grow with input size.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/time-and-space-complexity/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Time and Space Complexity (Big-O) — Algorithm Guide">
+<meta property="og:description" content="Define Big-O, Big-Omega, and Big-Theta, and learn step-by-step rules to count how runtime and extra memory grow with input size.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/time-and-space-complexity/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time and Space Complexity (Big-O) — Algorithm Guide">
+<meta name="twitter:description" content="Define Big-O, Big-Omega, and Big-Theta, and learn step-by-step rules to count how runtime and extra memory grow with input size.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Time and Space Complexity (Big-O)","description":"Define Big-O, Big-Omega, and Big-Theta, and learn step-by-step rules to count how runtime and extra memory grow with input size.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/time-and-space-complexity/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Specialized \u0026 Misc","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Time and Space Complexity (Big-O)</span>
+  </nav>
+  <article class="card">
+    <h1>Time and Space Complexity (Big-O)</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">6 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Define Big-O, Big-Omega, and Big-Theta, and learn step-by-step rules to count how runtime and extra memory grow with input size.</p>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../algorithms/">Algorithms</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../recurrence-relations/">Recurrence Relations &amp; Master Theorem</a><a class="badge badge-tag" href="../amortized-analysis/">Amortized Analysis</a><a class="badge badge-tag" href="../input-size-and-speed/">Estimating Speed from Input Size</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine counting how long it takes to find a friend&#x27;s folder inside a stack of <code>n</code> folders. Flipping straight to folder <code>0</code> takes <strong>one glance</strong>, whether there are <code>10</code> folders or <code>1,000,000</code>. Checking folders one by one grows <strong>with <code>n</code></strong>. Comparing every folder against every other folder grows with <strong><code>n × n</code></strong>.</p>
+<p>Instead of measuring milliseconds (which change across laptops and compiler flags), <strong>complexity analysis</strong> counts how the number of basic steps (<strong>time complexity</strong>) and extra memory cells (<strong>space complexity</strong>) <em>scale</em> as input size <code>n</code> grows large.</p>
+<p>Three asymptotic notations describe that growth curve:</p>
+<ul><li><strong>Big-O (<code>O(g(n))</code>)</strong>: an <strong>upper bound</strong> — cost grows <em>no faster than</em> a constant multiple of <code>g(n)</code> once <code>n</code> is large enough.</li><li><strong>Big-Omega (<code>Ω(g(n))</code>)</strong>: a <strong>lower bound</strong> — cost grows <em>at least as fast as</em> a constant multiple of <code>g(n)</code>.</li><li><strong>Big-Theta (<code>Θ(g(n))</code>)</strong>: a <strong>tight bound</strong> — cost is sandwiched between two constant multiples of <code>g(n)</code> (both <code>O</code> and <code>Ω</code>).</li></ul>
+<p>Separately, <strong>best case</strong>, <strong>average case</strong>, and <strong>worst case</strong> describe <em>which</em> input you test (for example, finding the target on the first check vs. the very last check). People most often quote <strong>worst-case Big-O</strong> as a safety guarantee.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Algorithms</strong> first. You only need basic loops, multiplication, and the idea of a logarithm (<code>log₂(n)</code> asks &quot;how many times can I halve <code>n</code> until I reach <code>1</code>?&quot;).</p>
+<h3>Five Rules to Calculate Complexity by Hand</h3>
+<ol><li><strong>Drop constant multipliers:</strong> <code>3n</code> steps and <code>n</code> steps both grow linearly → <code>O(n)</code>.</li><li><strong>Drop smaller terms:</strong> <code>n² + 5n + 12</code> is dominated by <code>n²</code> as <code>n</code> grows → <code>O(n²)</code>.</li><li><strong>Sequential steps add:</strong> doing <code>O(n)</code> work and then <code>O(log n)</code> work gives <code>O(n + log n) = O(n)</code>. Different inputs keep separate letters: <code>O(a + b)</code>.</li><li><strong>Nested loops multiply (when independent):</strong> an outer loop of <code>a</code> steps running an inner loop of <code>b</code> steps takes <code>O(a · b)</code>. If the inner loop depends on <code>i</code> (like <code>0..i</code>), sum the counts: <code>1 + 2 + ... + n = n(n + 1) / 2 = O(n²)</code>.</li><li>**Space counts <em>extra</em> memory:<strong> count new arrays, hash tables, and active </strong>recursion stack frames<strong> created by your algorithm — not the input itself (call it </strong>auxiliary space** to be crystal clear).</li></ol>
+<h3>Common Growth Rates Side by Side</h3>
+<table><thead><tr><th>Notation</th><th>Name</th><th>Everyday analogy</th><th>Steps at <code>n = 10</code></th><th>Steps at <code>n = 100</code></th><th>Steps at <code>n = 1,000</code></th></tr></thead><tbody>
+<tr><td><code>O(1)</code></td><td>Constant</td><td>Check locker <code>3</code> directly</td><td><code>1</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+<tr><td><code>O(log n)</code></td><td>Logarithmic</td><td>Open a dictionary in half repeatedly</td><td><code>4</code></td><td><code>7</code></td><td><code>10</code></td></tr>
+<tr><td><code>O(n)</code></td><td>Linear</td><td>Read every ticket on a clipboard</td><td><code>10</code></td><td><code>100</code></td><td><code>1,000</code></td></tr>
+<tr><td><code>O(n log n)</code></td><td>Linearithmic</td><td>Split-and-merge sorting</td><td><code>33</code></td><td><code>664</code></td><td><code>9,966</code></td></tr>
+<tr><td><code>O(n²)</code></td><td>Quadratic</td><td>Compare every pair of guests</td><td><code>100</code></td><td><code>10,000</code></td><td><code>1,000,000</code></td></tr>
+<tr><td><code>O(2ⁿ)</code></td><td>Exponential</td><td>Try every yes/no subset</td><td><code>1,024</code></td><td><code>1.27 × 10³⁰</code></td><td>astronomical</td></tr>
+<tr><td><code>O(n!)</code></td><td>Factorial</td><td>Try every seating order</td><td><code>3,628,800</code></td><td>astronomical</td><td>astronomical</td></tr>
+</tbody></table>
+<h2>Worked Trace</h2>
+<p>Suppose you analyze a weather-report function operating on <code>n</code> hourly rainfall readings:</p>
+<ul><li><strong>Step A:</strong> Scan all <code>n</code> readings once to find the average → <code>n</code> steps (<code>O(n)</code>), storing <code>1</code> sum variable (<code>O(1)</code>).</li><li><strong>Step B:</strong> Run a nested pair check <code>for i in 0..n-1</code>, <code>for j in i+1..n-1</code> to count pairs within <code>1 mm</code> → <code>(n - 1) + (n - 2) + ... + 1 = n(n - 1) / 2 = (1/2)n² - (1/2)n</code> comparisons (<code>O(n²)</code>).</li><li><strong>Step C:</strong> Halve a counter <code>k = n; while (k &gt; 1) k /= 2;</code> → <code>⌊log₂ n⌋</code> iterations (<code>O(log n)</code>).</li><li><strong>Step D:</strong> Allocate a copy vector <code>copy</code> of size <code>n</code> to keep sorted results → <code>n</code> extra integers (<code>O(n)</code> auxiliary space).</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;Step A: n steps&quot;] --&gt; B[&quot;Step B: n(n-1)/2 steps&quot;]
+    B --&gt; C[&quot;Step C: log2(n) steps&quot;]
+    C --&gt; T[&quot;Sum = n^2/2 + n/2 + log2(n) -&gt; O(n^2)&quot;]</code></pre></figure>
+<ul><li><strong>Exact time:</strong> <code>n + n(n - 1)/2 + ⌊log₂ n⌋ = (1/2)n² + (1/2)n + ⌊log₂ n⌋</code>.</li><li><strong>Drop lower terms &amp; constants:</strong> <strong><code>O(n²)</code></strong> time.</li><li><strong>Extra space:</strong> <strong><code>O(n)</code></strong> (due to <code>copy</code>; without <code>copy</code>, it would be <code>O(1)</code>).</li></ul>
+<p>At <code>n = 10</code>, Step B alone does <code>45</code> checks; at <code>n = 1,000</code>, it does <code>499,500</code> checks — nearly <code>11,100×</code> more work for only a <code>100×</code> larger input!</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Two traps fool beginners constantly:</p>
+<ol><li><strong>&quot;Two nested loops always mean <code>O(n²)</code>.&quot;</strong> False! If an inner <code>while</code> loop only moves a shared index <code>j</code> forward (never resetting <code>j = 0</code>), <code>j</code> moves at most <code>n</code> times across the <em>entire</em> outer loop — total work is <strong><code>O(n)</code></strong>, not <code>O(n²)</code>! Always count how many times the innermost body actually executes <em>in total</em>.</li><li><strong>&quot;No arrays allocated means <code>O(1)</code> space.&quot;</strong> False! A recursive function that calls itself <code>n</code> layers deep puts <code>n</code> frames on the call stack, using <strong><code>O(n)</code></strong> auxiliary space even with zero <code>std::vector</code> allocations.</li></ol>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+struct StepCounts {
+    std::uint64_t constant_steps = 0;
+    std::uint64_t log_steps = 0;
+    std::uint64_t linear_steps = 0;
+    std::uint64_t quadratic_steps = 0;
+};
+
+// Counts concrete loop iterations for four classic growth rates on input size n.
+StepCounts measure_growth(std::size_t n) {
+    StepCounts c;
+
+    // O(1): fixed single operation regardless of n.
+    c.constant_steps = 1;
+
+    // O(log n): repeatedly halves the remaining range.
+    for (std::size_t k = n; k &gt; 1; k /= 2) {
+        ++c.log_steps;
+    }
+
+    // O(n): visits each position once.
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        ++c.linear_steps;
+    }
+
+    // O(n^2): visits all ordered pairs (i, j) with i &lt; j -&gt; n*(n-1)/2 iterations.
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        for (std::size_t j = i + 1; j &lt; n; ++j) {
+            ++c.quadratic_steps;
+        }
+    }
+
+    return c;
+}
+
+int main() {
+    for (std::size_t n : {std::size_t{0}, std::size_t{1}, std::size_t{10}, std::size_t{100}}) {
+        StepCounts c = measure_growth(n);
+        std::cout &lt;&lt; &quot;n=&quot; &lt;&lt; n
+                  &lt;&lt; &quot; | O(1)=&quot; &lt;&lt; c.constant_steps
+                  &lt;&lt; &quot; | O(log n)=&quot; &lt;&lt; c.log_steps
+                  &lt;&lt; &quot; | O(n)=&quot; &lt;&lt; c.linear_steps
+                  &lt;&lt; &quot; | O(n^2)=&quot; &lt;&lt; c.quadratic_steps &lt;&lt; &#x27;\n&#x27;;
+    }
+    return 0;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation in <code>measure_growth(n)</code></th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td><code>constant_steps</code> block</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Runs exactly once.</td></tr>
+<tr><td><code>log_steps</code> loop</td><td><code>O(log n)</code></td><td><code>O(1)</code></td><td>Halves <code>k</code> each step (<code>⌊log₂ n⌋</code> steps for <code>n ≥ 1</code>).</td></tr>
+<tr><td><code>linear_steps</code> loop</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Runs <code>n</code> times.</td></tr>
+<tr><td><code>quadratic_steps</code> loops</td><td><code>O(n²)</code></td><td><code>O(1)</code></td><td>Runs <code>n(n - 1) / 2</code> times; dominates the whole function.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Confusing <strong>different inputs</strong> <code>a</code> and <code>b</code> as <code>O(n)</code> or <code>O(n²)</code> instead of <code>O(a + b)</code> or <code>O(a · b)</code>.</li><li>Forgetting hidden work inside library calls (for example, passing a <code>std::vector</code> by value instead of <code>const&amp;</code> adds an <code>O(n)</code> copy on every call).</li><li>Treating Big-O as an exact speed benchmark — <code>O(n)</code> with a huge constant factor can still be slower than <code>O(n log n)</code> on small inputs.</li><li>Mixing up <strong>worst case</strong> with <strong>Big-O</strong> (Big-O is a mathematical upper bound; you can give a Big-O bound for best case, average case, <em>or</em> worst case).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What is the simplified Big-O of an algorithm taking <code>4n² + 30n + 200</code> steps?</summary><p><code>O(n²)</code>. As <code>n</code> grows large, <code>n²</code> dominates <code>30n</code> and <code>200</code>, and constant multiplier <code>4</code> is dropped.</p></details>
+<details><summary>2. A function loops <code>n</code> times and passes a <code>std::vector</code> of <code>n</code> integers <strong>by value</strong> into a helper call on each iteration. What is its real time complexity?</summary><p><code>O(n²)</code>, because each of the <code>n</code> iterations silently copies all <code>n</code> elements. Passing by <code>const std::vector&lt;int&gt;&amp;</code> restores <code>O(n)</code>.</p></details></div>
+    <a class="cta" href="../../../#/algo/time-and-space-complexity" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

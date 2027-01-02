@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binary Search Tree — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="A binary tree whose ordering rule lets each comparison discard one subtree, giving O(h) lookup, insert, and delete — O(log n) when balanced, O(n) in the…">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/binary-search-tree/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Binary Search Tree — Algorithm Guide">
+<meta property="og:description" content="A binary tree whose ordering rule lets each comparison discard one subtree, giving O(h) lookup, insert, and delete — O(log n) when balanced, O(n) in the…">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/binary-search-tree/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Binary Search Tree — Algorithm Guide">
+<meta name="twitter:description" content="A binary tree whose ordering rule lets each comparison discard one subtree, giving O(h) lookup, insert, and delete — O(log n) when balanced, O(n) in the…">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Binary Search Tree","description":"A binary tree whose ordering rule lets each comparison discard one subtree, giving O(h) lookup, insert, and delete — O(log n) when balanced, O(n) in the…","url":"https://li-chiun-lin.github.io/LeetCode/site/a/binary-search-tree/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Trees \u0026 Range Queries","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Binary Search Tree</span>
+  </nav>
+  <article class="card">
+    <h1>Binary Search Tree</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">3 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">A binary tree whose ordering rule lets each comparison discard one subtree, giving O(h) lookup, insert, and delete — O(log n) when balanced, O(n) in the worst case.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../binary-tree/">Binary Tree</a></div>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../treap/">Treap</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../ordered-set/">Ordered Set</a><a class="badge badge-tag" href="../treap/">Treap</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Think of an alphabetical card catalog where every divider card enforces one strict rule: everything filed to the <strong>left</strong> comes strictly before the divider, and everything filed to the <strong>right</strong> comes strictly after it. At each card, a single comparison rules out the entire opposite cabinet — much like <strong>Binary Search</strong> inside a <strong>Binary Tree</strong>.</p>
+<p>Let us fix two explicit conventions for this entire guide:</p>
+<ul><li><strong>Height <code>h</code>:</strong> the number of nodes on the longest root-to-leaf path (<code>h = 0</code> for an empty tree, <code>h = 1</code> for a single node).</li><li><strong>Duplicate keys:</strong> <strong>ignore duplicate keys on insert</strong> (alternative valid conventions include storing a frequency counter per node or consistently placing equals on one side).</li></ul>
+<h2>Before You Start</h2>
+<p>Read <strong>Binary Tree</strong> (for <code>left</code>/<code>right</code> shape), <strong>Binary Search</strong> (for discarding one region per comparison), and <strong>Recursion</strong> (for descending and returning subtrees cleanly).</p>
+<h2>Worked Trace</h2>
+<p>Insert keys <code>[14, 5, 29, 3, 18, 9]</code> one by one into an empty BST:</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    N14[&quot;14&quot;] --&gt; N5[&quot;5&quot;]
+    N14 --&gt; N29[&quot;29&quot;]
+    N5 --&gt; N3[&quot;3&quot;]
+    N5 --&gt; N9[&quot;9&quot;]
+    N29 --&gt; N18[&quot;18&quot;]</code></pre></figure>
+<ul><li>Tree height <code>h = 3</code> (e.g., <code>14 -&gt; 5 -&gt; 9</code>).</li><li><strong>Search <code>18</code>:</strong> <code>18 &gt; 14</code> (go right to <code>29</code>) → <code>18 &lt; 29</code> (go left to <code>18</code>) → <strong>Found</strong> in 3 comparisons.</li><li><strong>Insert <code>9</code> again:</strong> matches existing <code>9</code> → ignored per our duplicate-key policy.</li><li><strong>Inorder traversal (Left, Node, Right):</strong> yields <code>[3, 5, 9, 14, 18, 29]</code> — always sorted!</li></ul>
+<h2>Counterexample: When It Breaks</h2>
+<p>Insert already-sorted keys <code>[3, 5, 9, 14, 18, 29]</code> in order into an ordinary (unbalanced) BST:</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart TD
+    S3[&quot;3&quot;] --&gt; S5[&quot;5&quot;] --&gt; S9[&quot;9&quot;] --&gt; S14[&quot;14&quot;] --&gt; S18[&quot;18&quot;] --&gt; S29[&quot;29&quot;]</code></pre></figure>
+<p>The tree collapses into a right-skewed chain with height <code>h = 6 = n</code>. Searching for the <strong>root (<code>3</code>)</strong> still finishes in <strong><span class="math-inline">O(1)</span></strong> (1 comparison), yet searching for the <strong>deepest key (<code>29</code>)</strong> or a <strong>missing value (<code>99</code>)</strong> visits all <code>6</code> nodes — so <strong>worst-case</strong> lookup degrades to linear time <span class="math-inline">O(n)</span>. Self-balancing trees (such as AVL trees, red-black trees, or randomized <strong>Treap</strong>s) prevent that collapse.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">// Generic textbook BST node (duplicate-key policy: ignore duplicates on insert)
+struct BstNode {
+    int key;
+    BstNode* left = nullptr;
+    BstNode* right = nullptr;
+};
+
+BstNode* bst_insert(BstNode* root, int key) {
+    if (root == nullptr) {
+        return new BstNode{key};
+    }
+    if (key &lt; root-&gt;key) {
+        root-&gt;left = bst_insert(root-&gt;left, key);
+    } else if (key &gt; root-&gt;key) {
+        root-&gt;right = bst_insert(root-&gt;right, key);
+    }
+    return root; // key == root-&gt;key: ignored
+}
+
+bool bst_contains(const BstNode* root, int target) {
+    const BstNode* curr = root;
+    while (curr != nullptr) {
+        if (target == curr-&gt;key) {
+            return true;
+        }
+        curr = (target &lt; curr-&gt;key) ? curr-&gt;left : curr-&gt;right;
+    }
+    return false;
+}
+
+void bst_destroy(BstNode* root) {
+    if (root == nullptr) {
+        return;
+    }
+    bst_destroy(root-&gt;left);
+    bst_destroy(root-&gt;right);
+    delete root;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>General Bound</th><th>Balanced (<code>h = O(log n)</code>)</th><th>Skewed Worst Case (<code>h = n</code>)</th><th>Why</th></tr></thead><tbody>
+<tr><td>Search / Insert</td><td><span class="math-inline">O(h)</span></td><td><span class="math-inline">O(\log n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each comparison descends exactly one level along a single root-to-leaf path.</td></tr>
+<tr><td>Space</td><td><span class="math-inline">O(n)</span> nodes</td><td><span class="math-inline">O(n)</span> nodes</td><td><span class="math-inline">O(n)</span> nodes</td><td>Iterative search uses <span class="math-inline">O(1)</span> extra space; recursive insert uses <span class="math-inline">O(h)</span> stack space.</td></tr>
+</tbody></table>
+<p>Note that even in a skewed tree, looking up the root takes <span class="math-inline">O(1)</span> — it is the <strong>worst-case</strong> path length <span class="math-inline">h</span> that grows linearly to <span class="math-inline">n</span>.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Claiming a plain BST guarantees <span class="math-inline">O(\log n)</span> operations without rebalancing.</li><li>Validating BST ordering by checking only immediate children (<code>left &lt; node &lt; right</code>) instead of passing full allowed <code>(low, high)</code> bounds down each subtree — a deep node in the left subtree must stay smaller than <strong>every</strong> ancestor it sits left of.</li><li>Mixing duplicate-key policies inconsistently between <code>insert</code> and <code>search</code>.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. Why does BST lookup take <span class="math-inline">O(h)</span> rather than always <span class="math-inline">O(\log n)</span>?</summary><p>Because height <span class="math-inline">h</span> depends on insertion order. A balanced tree keeps <span class="math-inline">h = O(\log n)</span>, whereas sorted insertion into a plain BST produces a chain of height <span class="math-inline">h = n</span>, making worst-case lookups <span class="math-inline">O(n)</span>.</p></details>
+<details><summary>2. In the skewed chain <code>3 -&gt; 5 -&gt; 9 -&gt; 14 -&gt; 18 -&gt; 29</code>, how many comparisons find <code>3</code> versus <code>29</code>?</summary><p>Finding root <code>3</code> takes just <code>1</code> comparison (<span class="math-inline">O(1)</span>), whereas finding deepest key <code>29</code> takes <code>6</code> comparisons (<span class="math-inline">O(n)</span>).</p></details></div>
+    <a class="cta" href="../../../#/algo/binary-search-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (30 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/108/"><span class="dir-title">108. Convert Sorted Array to Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/235/"><span class="dir-title">235. Lowest Common Ancestor of a Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/501/"><span class="dir-title">501. Find Mode in Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/530/"><span class="dir-title">530. Minimum Absolute Difference in BST</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/653/"><span class="dir-title">653. Two Sum IV - Input is a BST</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/700/"><span class="dir-title">700. Search in a Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/703/"><span class="dir-title">703. Kth Largest Element in a Stream</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/783/"><span class="dir-title">783. Minimum Distance Between BST Nodes</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/897/"><span class="dir-title">897. Increasing Order Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/938/"><span class="dir-title">938. Range Sum of BST</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/95/"><span class="dir-title">95. Unique Binary Search Trees II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/96/"><span class="dir-title">96. Unique Binary Search Trees</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/binary-search-tree" style="margin-top:16px">Browse all 30 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

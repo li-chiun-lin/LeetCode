@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greatest Common Divisor — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="The largest positive integer that divides two or more given integers evenly without leaving a remainder.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/greatest-common-divisor/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Greatest Common Divisor — Algorithm Guide">
+<meta property="og:description" content="The largest positive integer that divides two or more given integers evenly without leaving a remainder.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/greatest-common-divisor/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Greatest Common Divisor — Algorithm Guide">
+<meta name="twitter:description" content="The largest positive integer that divides two or more given integers evenly without leaving a remainder.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Greatest Common Divisor","description":"The largest positive integer that divides two or more given integers evenly without leaving a remainder.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/greatest-common-divisor/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Math, Bits \u0026 Geometry","proficiencyLevel":"Beginner","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Greatest Common Divisor</span>
+  </nav>
+  <article class="card">
+    <h1>Greatest Common Divisor</h1>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">The largest positive integer that divides two or more given integers evenly without leaving a remainder.</p>
+<div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../euclidean-algorithm/">Euclidean Algorithm</a><a class="badge badge-tag" href="../least-common-multiple/">Least Common Multiple</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>Imagine cutting two wooden planks of length <code>18 cm</code> and <code>12 cm</code> into equal-length pieces with <strong>zero leftover scraps</strong>. You could cut <code>1 cm</code>, <code>2 cm</code>, <code>3 cm</code>, or <code>6 cm</code> pieces — the largest piece length that divides <strong>both</strong> evenly is <code>6 cm</code>!</p>
+<p>That largest shared divisor is the <strong>Greatest Common Divisor (GCD)</strong>, written <span class="math-inline">\gcd(a, b)</span>. It simplifies fractions (<code>12/18 = 2/3</code>), synchronizes repeating cycles, and anchors the <strong>Euclidean Algorithm</strong>.</p>
+<h2>Before You Start</h2>
+<p>Read <strong>Number Theory</strong> first. Pair this guide directly with <strong>Euclidean Algorithm</strong> and <strong>Least Common Multiple</strong>.</p>
+<h2>Worked Trace</h2>
+<p>Find <span class="math-inline">\gcd(18, 12)</span>:</p>
+<ul><li>Divisors of <code>18</code>: <code>{1, 2, 3, 6, 9, 18}</code></li><li>Divisors of <code>12</code>: <code>{1, 2, 3, 4, 6, 12}</code></li><li>Common divisors: <code>{1, 2, 3, 6}</code> → largest is <strong><code>6</code></strong>.</li></ul>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    A[&quot;gcd(18, 12)&quot;] --&gt; B[&quot;gcd(12, 18 % 12 = 6)&quot;] --&gt; C[&quot;gcd(6, 12 % 6 = 0)&quot;] --&gt; D[&quot;Result: 6&quot;]</code></pre></figure>
+<p>Notice the convention: <code>gcd(a, 0) = |a|</code> and <code>gcd(0, 0) = 0</code>. Two numbers with <code>gcd(a, b) == 1</code> are called <strong>coprime</strong>.</p>
+<h2>Counterexample: When It Breaks</h2>
+<p>Passing <strong>negative</strong> integers directly to a naive loop without taking <code>abs</code> yields a negative result (<code>gcd(-12, 0) = -12</code>), violating the standard definition that GCD is always non-negative! Always normalize inputs with absolute values first.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;cstdlib&gt;
+
+// Returns non-negative gcd(|a|, |b|) with gcd(0, 0) == 0.
+unsigned long long compute_gcd(long long a, long long b) {
+    unsigned long long x = a &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(a) : static_cast&lt;unsigned long long&gt;(a);
+    unsigned long long y = b &lt; 0 ? 0ULL - static_cast&lt;unsigned long long&gt;(b) : static_cast&lt;unsigned long long&gt;(b);
+    while (y != 0) {
+        unsigned long long r = x % y;
+        x = y;
+        y = r;
+    }
+    return x;
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<table><thead><tr><th>Operation</th><th>Time</th><th>Extra Space</th><th>Why</th></tr></thead><tbody>
+<tr><td>Euclidean GCD loop</td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Remainders shrink by at least half every two iterations.</td></tr>
+</tbody></table>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Checking every divisor from <code>1</code> to <code>min(a, b)</code> (<span class="math-inline">O(\min(a, b))</span>) instead of using the logarithmic remainder loop.</li><li>Neglecting negative inputs or <code>INT64_MIN</code> (converting via unsigned negation <code>0ULL - static_cast&lt;unsigned long long&gt;(a)</code> avoids signed UB!).</li><li>Assuming <code>gcd(a, b) == 0</code> is impossible (it happens for <code>(0, 0)</code>).</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>1. What does it mean when two integers are coprime?</summary><p>Their greatest common divisor equals <code>1</code>, meaning they share no prime factor.</p></details>
+<details><summary>2. How does <code>gcd</code> reduce a fraction <code>a / b</code> (with <code>b != 0</code>) to lowest terms?</summary><p>Divide both numerator and denominator by <code>g = gcd(a, b)</code> (keeping any negative sign on the numerator).</p></details></div>
+    <a class="cta" href="../../../#/algo/greatest-common-divisor" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (24 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/914/"><span class="dir-title">914. X of a Kind in a Deck of Cards</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1071/"><span class="dir-title">1071. Greatest Common Divisor of Strings</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1979/"><span class="dir-title">1979. Find Greatest Common Divisor of Array</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/2427/"><span class="dir-title">2427. Number of Common Factors</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/365/"><span class="dir-title">365. Water and Jug Problem</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/592/"><span class="dir-title">592. Fraction Addition and Subtraction</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/858/"><span class="dir-title">858. Mirror Reflection</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1201/"><span class="dir-title">1201. Ugly Number III</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1447/"><span class="dir-title">1447. Simplified Fractions</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/2521/"><span class="dir-title">2521. Distinct Prime Factors of Product of Array</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/2654/"><span class="dir-title">2654. Minimum Number of Operations to Make All Array Elements Equal to 1</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/149/"><span class="dir-title">149. Max Points on a Line</span><span class="badge badge-hard">Viz · H</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/greatest-common-divisor" style="margin-top:16px">Browse all 24 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>

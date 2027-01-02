@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!-- GENERATED_ALGO_PAGE -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backtracking — Algorithm Guide</title>
+<link rel="icon" type="image/svg+xml" href="../../../site/favicon.svg">
+<meta name="description" content="Build candidate solutions incrementally, undoing the latest choice whenever a branch violates constraints or completes exploration.">
+<link rel="canonical" href="https://li-chiun-lin.github.io/LeetCode/site/a/backtracking/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LeetCode Practice">
+<meta property="og:title" content="Backtracking — Algorithm Guide">
+<meta property="og:description" content="Build candidate solutions incrementally, undoing the latest choice whenever a branch violates constraints or completes exploration.">
+<meta property="og:url" content="https://li-chiun-lin.github.io/LeetCode/site/a/backtracking/">
+<meta property="og:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backtracking — Algorithm Guide">
+<meta name="twitter:description" content="Build candidate solutions incrementally, undoing the latest choice whenever a branch violates constraints or completes exploration.">
+<meta name="twitter:image" content="https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Backtracking","description":"Build candidate solutions incrementally, undoing the latest choice whenever a branch violates constraints or completes exploration.","url":"https://li-chiun-lin.github.io/LeetCode/site/a/backtracking/","image":"https://li-chiun-lin.github.io/LeetCode/site/og-preview.jpg","inLanguage":"en","articleSection":"Search, Backtracking \u0026 Recursion","proficiencyLevel":"Intermediate","isPartOf":{"@type":"CollectionPage","name":"Algorithm Guide","url":"https://li-chiun-lin.github.io/LeetCode/site/a/"}}</script>
+<style>:root{--bg:#f4efe5;--surface:#fbf8f1;--border:#ddd3c0;--text:#16212c;--muted:#465463;--accent:#183a52;--brass:#b57a24;--teal:#175c59;--easy:#18643a;--easy-bg:#dceee3;--medium:#824d0c;--medium-bg:#f7ebd4;--hard:#96261d;--hard-bg:#f6dedb;--unknown:#4a5563;--unknown-bg:#e5dfd2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1219;--surface:#121b25;--border:#283647;--text:#ebe3d3;--muted:#a6b2be;--accent:#d9a04e;--brass:#e2aa54;--teal:#4db8ac;--easy:#66d48f;--easy-bg:rgba(89,201,133,.16);--medium:#f0bc5e;--medium-bg:rgba(232,176,74,.16);--hard:#f59d94;--hard-bg:rgba(226,106,94,.17);--unknown:#c4ced9;--unknown-bg:#263344}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
+.crumb{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.9rem;margin-bottom:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:18px}
+h1{margin:0 0 12px;font-size:1.75rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.15rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid transparent}
+.badge-easy{color:var(--easy);background:var(--easy-bg)}
+.badge-medium{color:var(--medium);background:var(--medium-bg)}
+.badge-hard{color:var(--hard);background:var(--hard-bg)}
+.badge-unknown{color:var(--unknown);background:var(--unknown-bg)}
+.badge-tag{color:var(--text);border-color:var(--border);background:transparent;font-weight:500}
+a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
+.badge-viz{color:var(--teal);border-color:var(--teal);background:transparent}
+.badge-beginner{color:var(--easy);background:var(--easy-bg)}
+.badge-intermediate{color:var(--medium);background:var(--medium-bg)}
+.badge-advanced{color:var(--hard);background:var(--hard-bg)}
+.algo-prose h2{margin:24px 0 10px;font-size:1.22rem;padding-top:14px;border-top:1px solid var(--border)}
+.algo-prose h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.algo-prose h3{margin:16px 0 8px;font-size:1.02rem}
+.algo-prose pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+.algo-prose code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.algo-prose table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem}
+.algo-prose th,.algo-prose td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+.algo-prose th{background:var(--bg);font-weight:600}
+.algo-prose details{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--bg)}
+.algo-prose summary{cursor:pointer;font-weight:600}
+.algo-diagram{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.algo-diagram figcaption{font-size:.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.rel-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.88rem}
+.rel-label{color:var(--muted);font-weight:600;min-width:96px}
+.section-sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.cta{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-weight:600}
+.cta:hover{text-decoration:none;opacity:.92}
+.desc p{margin:0 0 12px;color:var(--text)}
+.desc p:last-child{margin-bottom:0}
+.pager{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+.bucket-nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.bucket-nav a{padding:5px 12px;border:1px solid var(--border);border-radius:999px;font-size:.85rem}
+.dir-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.dir-list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:.9rem}
+.dir-list a:hover{border-color:var(--brass);text-decoration:none}
+.dir-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{font-size:.82rem;color:var(--muted);text-align:center;margin-top:24px}</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a href="../../../">LeetCode Practice</a>
+    <span aria-hidden="true">/</span>
+    <a href="../">Algorithm Guides</a>
+    <span aria-hidden="true">/</span>
+    <span>Backtracking</span>
+  </nav>
+  <article class="card">
+    <h1>Backtracking</h1>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">1 min read</span></div>
+    <p style="margin:0 0 12px;color:var(--muted)">Build candidate solutions incrementally, undoing the latest choice whenever a branch violates constraints or completes exploration.</p>
+<div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
+<div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../algorithm-x/">Algorithm X</a></div>
+<div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../recursion/">Recursion</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
+<div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../enumeration/">Enumeration</a><a class="badge badge-tag" href="../brute-force-search/">Brute-Force Search</a><a class="badge badge-tag" href="../algorithm-x/">Algorithm X</a></div>
+    <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
+<p>A print shop makes two-letter badges from A and B, forbidding identical neighbors. Backtracking grows a partial answer, explores its possible endings, then undoes the last choice.</p>
+<h2>Before You Start</h2>
+<p>Recursion lets a function call itself. Depth-first search follows one branch to its end before trying a sibling. Pruning skips a branch that cannot lead to a legal answer.</p>
+<h2>Worked Trace</h2>
+<p>Start empty. Append A, skip another A, append B and print AB. Remove B and then A. Append B, append A and print BA. Skip BB and return to empty.</p>
+<figure class="algo-diagram"><figcaption>Diagram (open interactive guide to view rendered chart)</figcaption><pre><code>flowchart LR
+    S[Empty] --&gt; A --&gt; AB
+    S --&gt; B --&gt; BA</code></pre></figure>
+<h2>Counterexample: When It Breaks</h2>
+<p>If you leave AB in the shared buffer after printing, the next branch starts with stale letters. Each successful append needs its own removal.</p>
+<h2>Standalone Reference Implementation</h2>
+<h3>C++</h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;stdexcept&gt;
+using namespace std;
+
+void badges(int n, string&amp; path) {
+    if (n &lt; 0) throw invalid_argument(&quot;negative length&quot;);
+    if (n == 0) {
+        cout &lt;&lt; path &lt;&lt; &#x27;\n&#x27;;
+        return;
+    }
+    for (char ch : {&#x27;A&#x27;, &#x27;B&#x27;}) {
+        if (!path.empty() &amp;&amp; path.back() == ch) continue;
+        path.push_back(ch);
+        badges(n - 1, path);
+        path.pop_back();
+    }
+}
+
+int main() {
+    string path;
+    badges(2, path);
+}</code></pre>
+<h2>Complexity Intuition</h2>
+<p>Here each first letter forces every later letter. For positive length n there are only two paths, so time and extra space are O(n), including printing, the buffer and recursive calls. More choices can make backtracking exponential.</p>
+<h2>Common Beginner Pitfalls</h2>
+<ul><li>Check for an empty path before reading its last letter.</li><li>Use short badges because recursion depth grows with length.</li></ul>
+<h2>Quick Self-Check</h2>
+<details><summary>What prints for length zero?</summary><p>One blank line for the empty badge.</p></details>
+<details><summary>What prints for length three?</summary><p>ABA followed by BAB.</p></details></div>
+    <a class="cta" href="../../../#/algo/backtracking" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
+  </article>
+  <section class="card" aria-label="Related solved problems">
+    <h2>Related Solved Problems (94 total · showing first 12)</h2>
+    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
+    <ul class="dir-list">
+<li><a href="../../p/257/"><span class="dir-title">257. Binary Tree Paths</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/401/"><span class="dir-title">401. Binary Watch</span><span class="badge badge-easy">Viz · E</span></a></li>
+<li><a href="../../p/1863/"><span class="dir-title">1863. Sum of All Subset XOR Totals</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/17/"><span class="dir-title">17. Letter Combinations of a Phone Number</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/22/"><span class="dir-title">22. Generate Parentheses</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/39/"><span class="dir-title">39. Combination Sum</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/40/"><span class="dir-title">40. Combination Sum II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/46/"><span class="dir-title">46. Permutations</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/47/"><span class="dir-title">47. Permutations II</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/77/"><span class="dir-title">77. Combinations</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/78/"><span class="dir-title">78. Subsets</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/79/"><span class="dir-title">79. Word Search</span><span class="badge badge-medium">Viz · M</span></a></li>
+    </ul>
+    <a class="cta" href="../../../#/algo/backtracking" style="margin-top:16px">Browse all 94 problems in interactive app →</a>
+  </section>
+  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+</main>
+</body>
+</html>
