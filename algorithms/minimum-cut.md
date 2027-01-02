@@ -116,17 +116,3 @@ With V vertices and E original pipes, each queue search scans at most V² cells.
 
 - Sum original capacities. Residual exits have value zero by construction.
 - Count only edges leaving the reachable side.
-
-## Quick Self-Check
-
-<details><summary>What if the sink is unreachable at first?</summary>
-
-The reachable side already has a cut of cost zero.
-
-</details>
-
-<details><summary>Is the cheapest cut unique?</summary>
-
-No. Either edge of a chain with equal capacities gives the same price.
-
-</details>

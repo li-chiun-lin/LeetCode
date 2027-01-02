@@ -175,14 +175,12 @@ int main() {
 </tbody></table></div>
 <p>For V vertices and E pipes, each of fewer than V successful phases raises the sink distance. Cursors scan O(V²) cells per phase. Each successful push saturates a layer edge, giving O(E) routes of length O(V). Recursion adds O(V) frames beside the matrix.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Keep the cursor on a successful edge until its remaining capacity is exhausted or downstream work fails.</li><li>Reset every cursor after rebuilding levels.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Can an edge lead back a level during a push?</summary><p>No. Only an advance of exactly one is allowed.</p></details>
-<details><summary>Why can a skipped edge matter later?</summary><p>New distances can make it advance one level in another phase.</p></details></div>
+<ul><li>Keep the cursor on a successful edge until its remaining capacity is exhausted or downstream work fails.</li><li>Reset every cursor after rebuilding levels.</li></ul></div>
     <a class="cta" href="../../../#/algo/dinics-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>

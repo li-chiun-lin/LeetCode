@@ -104,17 +104,3 @@ With V vertices and E pipes, generic push-relabel takes O(V²E) primitive operat
 
 - Exclude source and sink from active work.
 - Read the final sink excess. Some initial shipments may have returned.
-
-## Quick Self-Check
-
-<details><summary>Why can we stop with no active dock?</summary>
-
-Conservation holds again. Heights drop by at most one per residual edge, so a route from height V to zero would need at least V edges, longer than any simple route.
-
-</details>
-
-<details><summary>Can a dock send less than its surplus?</summary>
-
-Yes. Its outgoing edge may fill first.
-
-</details>

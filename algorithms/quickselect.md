@@ -77,17 +77,3 @@ Each partition scans its active range once. On randomly permuted distinct inputs
 
 - Keep k unchanged when moving lo because the indices still refer to the original array.
 - After swapping from the right, inspect the incoming value before advancing i.
-
-## Quick Self-Check
-
-<details><summary>What if k is 3 in the trace?</summary>
-
-Return 5 after the first partition.
-
-</details>
-
-<details><summary>Is the entire array guaranteed sorted?</summary>
-
-No. A discarded group can still contain values in any order.
-
-</details>

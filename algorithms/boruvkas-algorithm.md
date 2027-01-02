@@ -119,17 +119,3 @@ V counts vertices and E counts input edges. Each round scans vertices and edges.
 
 - Reset nominations each round.
 - Stop when a round makes no progress.
-
-## Quick Self-Check
-
-<details><summary>Why consider both endpoints?</summary>
-
-Either group might need this link as its cheapest exit.
-
-</details>
-
-<details><summary>What does a stalled round mean with several groups left?</summary>
-
-No edge connects those groups. A spanning tree is impossible.
-
-</details>

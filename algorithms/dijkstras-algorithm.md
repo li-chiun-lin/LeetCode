@@ -101,17 +101,3 @@ V counts vertices and E counts input edges. Each outgoing list is scanned once a
 
 - Prioritize total travel time from 0.
 - Ignore stale entries before scanning neighbors.
-
-## Quick Self-Check
-
-<details><summary>Can an edge cost zero?</summary>
-
-Yes. It cannot reduce a route's cost.
-
-</details>
-
-<details><summary>Why use strict improvement?</summary>
-
-Equal offers can loop forever around zero-cost cycles.
-
-</details>

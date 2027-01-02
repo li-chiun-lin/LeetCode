@@ -99,17 +99,3 @@ V counts vertices and E counts input edges. Two searches each mark on insertion.
 
 - Intersect the sets instead of taking their union.
 - This finds only the component containing 0.
-
-## Quick Self-Check
-
-<details><summary>Can a lone stall form a component?</summary>
-
-Yes. Staying put is a path of length zero.
-
-</details>
-
-<details><summary>Why can't collapsed groups form a cycle?</summary>
-
-A cycle would make the groups mutually reachable and therefore one component.
-
-</details>

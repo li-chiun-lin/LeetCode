@@ -108,17 +108,3 @@ V counts vertices and E counts input edges. Sorting a copy dominates the nearly 
 
 - Sort by weight at index 2.
 - Count successful joins only.
-
-## Quick Self-Check
-
-<details><summary>Can a self-loop help?</summary>
-
-No. It joins a root to itself.
-
-</details>
-
-<details><summary>What happens with ties?</summary>
-
-Any order works among equal weights. The selected trails can differ.
-
-</details>

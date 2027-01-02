@@ -89,17 +89,3 @@ V counts vertices and E counts input edges. Stamp blocked labels with the curren
 
 - A self-loop forbids every label.
 - Reserve −1 for uncolored vertices so slot 0 stays usable.
-
-## Quick Self-Check
-
-<details><summary>Why are V labels enough?</summary>
-
-At most V − 1 earlier vertices can block labels.
-
-</details>
-
-<details><summary>Can bands 1 and 3 share?</summary>
-
-Yes. There is no edge between them.
-
-</details>

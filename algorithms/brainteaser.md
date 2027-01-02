@@ -62,17 +62,3 @@ One Boolean tracks parity across n lamps. An empty room is already dark.
 
 - A flip can leave the count unchanged.
 - Ruling out odd counts proves only half the claim. Explain how to clear every even count too.
-
-## Quick Self-Check
-
-<details><summary>Can a single lit lamp be cleared with spare dark lamps?</summary>
-
-No. Extra dark lamps leave the count odd.
-
-</details>
-
-<details><summary>How many moves clear six lit lamps by pairing them?</summary>
-
-Three moves, each removing two lights.
-
-</details>

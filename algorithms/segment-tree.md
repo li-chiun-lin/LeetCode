@@ -95,17 +95,3 @@ Padding n items to a power of two keeps fewer than twice as many leaves for n po
 
 - An odd right boundary is exclusive. Decrement it before reading.
 - Keep padding outside the public index range.
-
-## Quick Self-Check
-
-<details><summary>What is the sum of [2, 2)?</summary>
-
-Zero. It contains no counters.
-
-</details>
-
-<details><summary>Why can the right half stay unchanged?</summary>
-
-Its leaves exclude index 1.
-
-</details>

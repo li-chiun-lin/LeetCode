@@ -69,17 +69,3 @@ Halving n items creates O(log n) levels. Copying and merging across each level t
 
 - Stop at length zero as well as one.
 - When a side empties, copy everything remaining on the other side.
-
-## Quick Self-Check
-
-<details><summary>What is the split for five items?</summary>
-
-Two on the left and three on the right.
-
-</details>
-
-<details><summary>Why avoid erasing the first element of a `std::vector` repeatedly?</summary>
-
-Each erasure shifts the remaining elements left. Advancing an index avoids that work.
-
-</details>

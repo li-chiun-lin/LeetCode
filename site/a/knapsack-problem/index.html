@@ -149,14 +149,12 @@ long long knapsack_max_value(int capacity, const std::vector&lt;KnapsackItem&gt;
 </tbody></table></div>
 <p>Because runtime depends on the <em>numeric value</em> of <code>W</code>, knapsack DP is called <strong>pseudo-polynomial</strong>: if <code>W</code> is huge (say <code>10^9</code>), swap dimensions or use different methods!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Using greedy <code>value / weight</code> ratios when items cannot be split into fractions.</li><li>Iterating capacity <strong>forward</strong> when you meant <strong>0-1</strong> (forward allows reusing the same item multiple times!).</li><li>Ignoring items with <code>weight == 0</code> (positive-value zero-weight items can be taken separately without affecting capacity).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is <span class="math-inline">O(n \cdot W)</span> called pseudo-polynomial instead of strictly polynomial?</summary><p>Input size measures the <em>number of bits</em> needed to write <code>W</code> (<span class="math-inline">\log W</span>), whereas <span class="math-inline">W</span> itself grows exponentially with its bit length.</p></details>
-<details><summary>2. What separates the four knapsack variants?</summary><p>The allowed copy count per item: at most <code>1</code> (<strong>0-1</strong>), unlimited (<strong>Complete</strong>), per-item cap (<strong>Multiple</strong>), or a mixture of those rules (<strong>Mixed</strong>).</p></details></div>
+<ul><li>Using greedy <code>value / weight</code> ratios when items cannot be split into fractions.</li><li>Iterating capacity <strong>forward</strong> when you meant <strong>0-1</strong> (forward allows reusing the same item multiple times!).</li><li>Ignoring items with <code>weight == 0</code> (positive-value zero-weight items can be taken separately without affecting capacity).</li></ul></div>
     <a class="cta" href="../../../#/algo/knapsack-problem" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (16 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (16 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/279/"><span class="dir-title">279. Perfect Squares</span><span class="badge badge-medium">Viz · M</span></a></li>

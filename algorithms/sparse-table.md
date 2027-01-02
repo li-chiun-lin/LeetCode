@@ -76,17 +76,3 @@ Each doubling adds at most n entries. Queries read two cells using machine-sized
 
 - Rebuild after edits or old minima can survive.
 - Anchor the second block at r + 1 minus its width.
-
-## Quick Self-Check
-
-<details><summary>Can both blocks be identical?</summary>
-
-Yes, when the length is a power of two.
-
-</details>
-
-<details><summary>How would you get maxima?</summary>
-
-Use maximum in both construction and lookup.
-
-</details>

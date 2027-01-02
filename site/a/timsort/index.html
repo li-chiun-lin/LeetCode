@@ -160,14 +160,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Finding runs and extending to a constant minimum takes O(n) time for n receipts. With r runs, each round roughly halves r and costs O(n) at most. Time is O(n) for one run and O(n log n) worst case. Current and next rounds together need O(n) extra space.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Insert after equal keys to keep the new receipt behind older ones.</li><li>Carry an unpaired final run into the next round or its items disappear.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Why stop a descending run at a tie?</summary><p>Reversing it would exchange equal receipts.</p></details>
-<details><summary>How many merge rounds do five runs need here?</summary><p>Three. The run counts go from five to three to two to one.</p></details></div>
+<ul><li>Insert after equal keys to keep the new receipt behind older ones.</li><li>Carry an unpaired final run into the next round or its items disappear.</li></ul></div>
     <a class="cta" href="../../../#/algo/timsort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/881/"><span class="dir-title">881. Boats to Save People</span><span class="badge badge-medium">Viz · M</span></a></li>

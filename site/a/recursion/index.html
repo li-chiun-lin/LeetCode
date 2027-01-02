@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Recursion</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Define a function in terms of smaller copies of itself, anchored by clear base cases that stop the chain of calls.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../stack/">Stack</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../divide-and-conquer/">Divide and Conquer</a><a class="badge badge-tag" href="../memoization/">Memoization</a><a class="badge badge-tag" href="../depth-first-search/">Depth-First Search</a></div>
@@ -142,14 +142,12 @@ long long sum_slice(const std::vector&lt;int&gt;&amp; values, std::size_t idx = 
 </tbody></table></div>
 <p>Remember: <strong>recursion depth equals extra stack memory</strong>, even when you allocate zero arrays yourself! Python also enforces a default recursion limit (often ~1,000 frames), so very deep linear chains are safer written as loops.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking <code>n == 0</code> without guarding negative inputs or empty containers.</li><li>Failing to shrink the problem strictly on every branch (infinite recursion / stack overflow).</li><li>Recomputing identical subcalls repeatedly instead of noticing overlapping subproblems (<strong>Memoization</strong>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does naive recursive Fibonacci still use only <span class="math-inline">O(n)</span> space even though it takes exponential time?</summary><p>Because calls run one branch at a time depth-first; once a branch returns, its stack frames are popped and reused, so at most <span class="math-inline">n</span> frames sit on the call stack simultaneously.</p></details>
-<details><summary>2. What is the difference between a base case and a recursive step?</summary><p>A base case terminates recursion directly for the smallest input(s); a recursive step reduces the current input strictly toward a base case and combines the returned result.</p></details></div>
+<ul><li>Checking <code>n == 0</code> without guarding negative inputs or empty containers.</li><li>Failing to shrink the problem strictly on every branch (infinite recursion / stack overflow).</li><li>Recomputing identical subcalls repeatedly instead of noticing overlapping subproblems (<strong>Memoization</strong>).</li></ul></div>
     <a class="cta" href="../../../#/algo/recursion" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (42 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (42 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/21/"><span class="dir-title">21. Merge Two Sorted Lists</span><span class="badge badge-easy">Viz · E</span></a></li>

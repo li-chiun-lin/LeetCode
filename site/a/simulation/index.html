@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Simulation</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Model a clearly specified process step by step in code, keeping state transitions faithful to the rules.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../design/">Design</a><a class="badge badge-tag" href="../queue/">Queue</a></div>
@@ -142,14 +142,12 @@ std::pair&lt;long long, long long&gt; trace_robot(const std::string&amp; command
 <tr><td>Command replay</td><td><span class="math-inline">O(c)</span></td><td><span class="math-inline">O(1)</span></td><td>Applies each command in constant time using a tiny direction table.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Updating state <strong>halfway through</strong> a simultaneous round so later entities see <em>new</em> values instead of <em>start-of-round</em> values (use a snapshot buffer when updates happen simultaneously!).</li><li>Writing <code>(dir - 1) % 4</code> in C++, where <code>-1 % 4</code> evaluates to <code>-1</code> instead of <code>3</code>! Always write <code>(dir + 3) % 4</code>.</li><li>Writing huge brittle <code>if/else</code> ladders instead of compact direction/transition lookup tables.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does C++ use <code>(dir + 3) % 4</code> instead of <code>(dir - 1) % 4</code> for a left turn?</summary><p>In C++, the remainder operator keeps the dividend&#x27;s sign, so <code>(0 - 1) % 4</code> yields <code>-1</code>, which would index out of bounds. Adding <code>3</code> keeps the dividend non-negative and produces <code>3</code>.</p></details>
-<details><summary>2. When should you double-buffer state during a simulation?</summary><p>Whenever all cells or agents are defined to update <strong>simultaneously</strong> based on the state at the start of the round.</p></details></div>
+<ul><li>Updating state <strong>halfway through</strong> a simultaneous round so later entities see <em>new</em> values instead of <em>start-of-round</em> values (use a snapshot buffer when updates happen simultaneously!).</li><li>Writing <code>(dir - 1) % 4</code> in C++, where <code>-1 % 4</code> evaluates to <code>-1</code> instead of <code>3</code>! Always write <code>(dir + 3) % 4</code>.</li><li>Writing huge brittle <code>if/else</code> ladders instead of compact direction/transition lookup tables.</li></ul></div>
     <a class="cta" href="../../../#/algo/simulation" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (199 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (199 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/67/"><span class="dir-title">67. Add Binary</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -71,17 +71,3 @@ One pass over n machine-sized counts keeps a single XOR value. Empty input leave
 
 - Use ^ for XOR. Ordinary addition carries between columns.
 - Only reduce a tray if its proposed new size is smaller.
-
-## Quick Self-Check
-
-<details><summary>What happens with two equal trays?</summary>
-
-Their XOR is zero. The second player can mirror every removal.
-
-</details>
-
-<details><summary>Can a zero-sized tray affect the result?</summary>
-
-No. XOR with zero preserves every bit.
-
-</details>

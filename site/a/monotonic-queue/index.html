@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Monotonic Queue</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A double-ended queue kept ordered so the maximum or minimum of a moving window stays ready at the front in amortized O(1) per step.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../queue/">Queue</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../sliding-window/">Sliding Window</a></div>
@@ -146,14 +146,12 @@ std::vector&lt;int&gt; window_maximums(const std::vector&lt;int&gt;&amp; values,
 <tr><td>Deque window max</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(k)</span> deque + <span class="math-inline">O(n - k + 1)</span> output</td><td>Each index is pushed once and popped at most once; deque never exceeds <code>k</code> items.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing <code>dq.front() &lt; i - k + 1</code> in C++ with unsigned <code>std::size_t</code> — when <code>i &lt; k - 1</code>, <code>i - k + 1</code> underflows! Writing <code>dq.front() + k &lt;= i</code> avoids underflow completely.</li><li>Forgetting to emit output only once the first full window closes (<code>i + 1 &gt;= k</code>).</li><li>Using a heap when a monotonic queue gives <span class="math-inline">O(n)</span> instead of <span class="math-inline">O(n \log k)</span>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is <code>dq.front() + k &lt;= i</code> safer than <code>dq.front() &lt;= i - k</code> in C++?</summary><p>When <code>i &lt; k</code> with unsigned <code>std::size_t</code>, subtracting <code>k</code> wraps around to a huge number, whereas <code>dq.front() + k &lt;= i</code> stays unsigned-safe for normal array sizes.</p></details>
-<details><summary>2. How would you flip <code>window_maximums</code> to compute window <strong>minimums</strong>?</summary><p>Change <code>values[dq[-1]] &lt;= val</code> to <code>values[dq[-1]] &gt;= val</code> so the deque stays increasing from front to back.</p></details></div>
+<ul><li>Writing <code>dq.front() &lt; i - k + 1</code> in C++ with unsigned <code>std::size_t</code> — when <code>i &lt; k - 1</code>, <code>i - k + 1</code> underflows! Writing <code>dq.front() + k &lt;= i</code> avoids underflow completely.</li><li>Forgetting to emit output only once the first full window closes (<code>i + 1 &gt;= k</code>).</li><li>Using a heap when a monotonic queue gives <span class="math-inline">O(n)</span> instead of <span class="math-inline">O(n \log k)</span>.</li></ul></div>
     <a class="cta" href="../../../#/algo/monotonic-queue" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (19 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (19 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/918/"><span class="dir-title">918. Maximum Sum Circular Subarray</span><span class="badge badge-medium">Viz · M</span></a></li>

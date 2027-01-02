@@ -94,17 +94,3 @@ Insertion follows one path with constant work per level. Independent random prio
 
 - Save the child’s inner subtree during a rotation.
 - Duplicate keys are ignored. Equal priorities leave the parent in place.
-
-## Quick Self-Check
-
-<details><summary>Why does 5 stay below 3?</summary>
-
-Its priority 40 is less than 70.
-
-</details>
-
-<details><summary>What order does an inorder walk give before adding 9?</summary>
-
-3, 5, 8 because rotations preserve search order.
-
-</details>

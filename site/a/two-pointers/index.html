@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Two Pointers</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Move two indices across a sequence in a coordinated way so many nested-loop checks collapse into a single linear pass.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../sliding-window/">Sliding Window</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
@@ -155,14 +155,12 @@ std::vector&lt;int&gt; merge_sorted_lists(const std::vector&lt;int&gt;&amp; firs
 <tr><td>Merging two sorted lists</td><td><span class="math-inline">O(n + m)</span></td><td><span class="math-inline">O(n + m)</span> output</td><td>Every element from <code>first</code> and <code>second</code> is appended exactly once to the result list.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Underflowing an unsigned index (<code>std::size_t right = text.size() - 1</code>) when the string is empty.</li><li>Forgetting the leftover tail elements after one of the two sorted lists finishes first in a merge loop.</li><li>Applying two-pointer elimination when the input is <strong>not</strong> sorted.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. In <code>merge_sorted_lists</code>, why do we use <code>&lt;=</code> (instead of <code>&lt;</code>) when comparing <code>first[i]</code> and <code>second[j]</code>?</summary><p>Using <code>&lt;=</code> takes tied items from <code>first</code> before <code>second</code>, making the merge <strong>stable</strong> — preserving original relative order when equal keys come from earlier halves.</p></details>
-<details><summary>2. What guarantees the <code>is_palindrome</code> loop always terminates cleanly?</summary><p>Every iteration either returns early or strictly decreases <code>right - left</code> (by 2), ensuring termination in at most <span class="math-inline">\lfloor n / 2 \rfloor</span> steps.</p></details></div>
+<ul><li>Underflowing an unsigned index (<code>std::size_t right = text.size() - 1</code>) when the string is empty.</li><li>Forgetting the leftover tail elements after one of the two sorted lists finishes first in a merge loop.</li><li>Applying two-pointer elimination when the input is <strong>not</strong> sorted.</li></ul></div>
     <a class="cta" href="../../../#/algo/two-pointers" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (214 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (214 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/26/"><span class="dir-title">26. Remove Duplicates from Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>

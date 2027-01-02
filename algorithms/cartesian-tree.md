@@ -70,17 +70,3 @@ Each index enters once and leaves at most once. The result and stack each need a
 
 - Reparent only the last popped node. Earlier pops already belong inside its subtree.
 - Strict comparison keeps the earlier equal minimum above the later one.
-
-## Quick Self-Check
-
-<details><summary>Which index is the root?</summary>
-
-Index 1, the only entry with parent −1.
-
-</details>
-
-<details><summary>What shape do increasing prices give?</summary>
-
-A chain of right children because nothing is popped.
-
-</details>

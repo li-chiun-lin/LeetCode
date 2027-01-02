@@ -139,14 +139,12 @@ std::vector&lt;std::string&gt; lyndon_factorization(const std::string&amp; s) {
 <tr><td>Duval&#x27;s algorithm</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span> working (+ <span class="math-inline">O(n)</span> output)</td><td>Every outer step advances <code>i</code> and total comparisons are bounded by <code>2n</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Replacing <code>while i &lt;= j</code> with <code>if</code> (drops repeated identical Lyndon factors like <code>&quot;ab&quot;, &quot;ab&quot;</code>).</li><li>Allowing <code>w</code> equal to its rotation (<code>&quot;aa&quot;</code>) to count as one single Lyndon word (it splits into <code>[&quot;a&quot;, &quot;a&quot;]</code>!).</li><li>Thinking <code>j = i</code> happens on <code>s[j] == s[k]</code> instead of strictly <code>s[j] &lt; s[k]</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What is the Lyndon factorization of <code>&quot;aaaa&quot;</code>?</summary><p><code>[&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;a&quot;]</code>, because <code>&quot;a&quot;</code> is strictly smaller than all its (zero) non-trivial rotations, whereas <code>&quot;aa&quot;</code> equals its own rotation.</p></details>
-<details><summary>2. What does <code>period = k - j</code> represent when the inner <code>while</code> loop stops?</summary><p>The exact length of the repeating Lyndon word forming the prefix <code>s[i .. k - 1]</code>.</p></details></div>
+<ul><li>Replacing <code>while i &lt;= j</code> with <code>if</code> (drops repeated identical Lyndon factors like <code>&quot;ab&quot;, &quot;ab&quot;</code>).</li><li>Allowing <code>w</code> equal to its rotation (<code>&quot;aa&quot;</code>) to count as one single Lyndon word (it splits into <code>[&quot;a&quot;, &quot;a&quot;]</code>!).</li><li>Thinking <code>j = i</code> happens on <code>s[j] == s[k]</code> instead of strictly <code>s[j] &lt; s[k]</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/lyndon-factorization" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1163/"><span class="dir-title">1163. Last Substring in Lexicographical Order</span><span class="badge badge-hard">Viz · H</span></a></li>

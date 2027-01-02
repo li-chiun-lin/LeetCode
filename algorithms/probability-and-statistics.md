@@ -74,17 +74,3 @@ Two passes over n stored readings use running totals. Floating-point results may
 
 - Repeated values still represent separate parcels.
 - Divide by n for this distribution. Dividing by n − 1 serves a different purpose when estimating population variance from independent samples.
-
-## Quick Self-Check
-
-<details><summary>What is the chance of picking a weight above 4 kg?</summary>
-
-One in three, since only 7 qualifies.
-
-</details>
-
-<details><summary>What if every weight is 3 kg?</summary>
-
-The mean is 3 and the variance is zero.
-
-</details>

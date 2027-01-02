@@ -57,17 +57,3 @@ The loops test n(n−1)/2 pairs for n weights, taking O(n²) time. Only indices 
 
 - Subtract in a wider type before taking the absolute value.
 - Starting the best gap at zero prevents any positive answer.
-
-## Quick Self-Check
-
-<details><summary>Why return −1 for one box?</summary>
-
-No pair exists and a real gap cannot be negative.
-
-</details>
-
-<details><summary>Can equal weights win?</summary>
-
-Yes. Two distinct boxes can have gap zero.
-
-</details>

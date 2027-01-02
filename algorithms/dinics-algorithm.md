@@ -109,17 +109,3 @@ For V vertices and E pipes, each of fewer than V successful phases raises the si
 
 - Keep the cursor on a successful edge until its remaining capacity is exhausted or downstream work fails.
 - Reset every cursor after rebuilding levels.
-
-## Quick Self-Check
-
-<details><summary>Can an edge lead back a level during a push?</summary>
-
-No. Only an advance of exactly one is allowed.
-
-</details>
-
-<details><summary>Why can a skipped edge matter later?</summary>
-
-New distances can make it advance one level in another phase.
-
-</details>

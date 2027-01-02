@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Divide and Conquer</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">2 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">1 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Split a task into independent smaller parts, solve each part recursively, and merge the partial results into the final answer.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../meet-in-the-middle/">Meet in the Middle</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
@@ -129,14 +129,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>For n readings, n leaves feed n−1 comparisons, giving O(n) time. Halving limits active calls to O(log n) extra space. The function shares the original array without copying it.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Keep the midpoint in exactly one half.</li><li>Zero is a bad default maximum on a freezing day.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What does a single reading cost?</summary><p>One base case and no comparisons.</p></details>
-<details><summary>Why can the losing half discard its other readings?</summary><p>Every reading there is at most its local winner.</p></details></div>
+<ul><li>Keep the midpoint in exactly one half.</li><li>Zero is a bad default maximum on a freezing day.</li></ul></div>
     <a class="cta" href="../../../#/algo/divide-and-conquer" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (54 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (54 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/108/"><span class="dir-title">108. Convert Sorted Array to Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>

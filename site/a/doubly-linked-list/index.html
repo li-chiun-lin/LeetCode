@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Doubly-Linked List</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A linked list whose nodes store links both forward and backward, allowing constant-time removal of any known node.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
@@ -162,14 +162,12 @@ public:
 </tbody></table></div>
 <p>Each node stores <strong>two</strong> pointers (<code>prev</code>, <code>next</code>) instead of one, doubling link-memory overhead compared to a singly linked list.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Updating <code>tail.prev</code> before wiring <code>node.prev</code> and <code>node.next</code>, losing the reference to the old last node.</li><li>Forgetting to guard against accidentally unlinking the sentinel <code>head</code> or <code>tail</code>.</li><li>Calling <code>delete</code> in C++ without disabling copy construction/assignment (double-free risk — disabled cleanly above!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why do dummy <code>head</code> and <code>tail</code> sentinels make <code>unlink</code> so clean?</summary><p>Every real node is guaranteed to have a non-null <code>prev</code> and non-null <code>next</code>, so removing the first, last, only, or middle node uses the exact same two lines.</p></details>
-<details><summary>2. What extra memory cost does a doubly-linked list pay compared to a singly-linked list?</summary><p>One additional pointer (<code>prev</code>) per node.</p></details></div>
+<ul><li>Updating <code>tail.prev</code> before wiring <code>node.prev</code> and <code>node.next</code>, losing the reference to the old last node.</li><li>Forgetting to guard against accidentally unlinking the sentinel <code>head</code> or <code>tail</code>.</li><li>Calling <code>delete</code> in C++ without disabling copy construction/assignment (double-free risk — disabled cleanly above!).</li></ul></div>
     <a class="cta" href="../../../#/algo/doubly-linked-list" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (9 total · showing first 9)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (9 total · showing first 9)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/3507/"><span class="dir-title">3507. Minimum Pair Removal to Sort Array I</span><span class="badge badge-easy">E</span></a></li>

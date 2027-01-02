@@ -130,14 +130,12 @@ public:
 <tr><td>Under contention</td><td>Serialized per thread</td><td><span class="math-inline">O(1)</span></td><td>Waiting threads block until the holder releases the mutex.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking a shared variable <strong>outside</strong> the lock and then acting on it inside (check-then-act race).</li><li>Using <code>if</code> instead of <code>while</code> when waiting on a condition variable.</li><li>Holding a mutex while running slow I/O or calling unknown user callbacks (deadlock / throughput collapse).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What causes a deadlock between two mutexes <code>A</code> and <code>B</code>?</summary><p>Thread 1 acquires <code>A</code> then waits for <code>B</code> while Thread 2 acquires <code>B</code> then waits for <code>A</code>. Always acquiring locks in one consistent global order prevents it!</p></details>
-<details><summary>2. Why should condition-variable waits always use <code>while</code>, never <code>if</code>?</summary><p>Because operating systems permit spurious wakeups and another thread may invalidate the condition before the woken thread re-acquires the lock.</p></details></div>
+<ul><li>Checking a shared variable <strong>outside</strong> the lock and then acting on it inside (check-then-act race).</li><li>Using <code>if</code> instead of <code>while</code> when waiting on a condition variable.</li><li>Holding a mutex while running slow I/O or calling unknown user callbacks (deadlock / throughput collapse).</li></ul></div>
     <a class="cta" href="../../../#/algo/concurrency" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (5 total · showing first 5)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1115/"><span class="dir-title">1115. Print FooBar Alternately</span><span class="badge badge-medium">Viz · M</span></a></li>

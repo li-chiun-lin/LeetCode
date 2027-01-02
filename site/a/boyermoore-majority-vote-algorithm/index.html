@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Boyer–Moore Majority Vote Algorithm</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Cancel out differing elements in pairs during one pass with constant extra memory to isolate a candidate that appears over half the time.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../counting/">Counting</a></div>
@@ -148,14 +148,12 @@ std::optional&lt;int&gt; strict_majority_vote(const std::vector&lt;int&gt;&amp; 
 <tr><td>Pass 1 (cancellation) + Pass 2 (verify)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Two sequential linear scans using only 3 scalar variables.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Returning <code>candidate</code> directly without Pass 2 when a strict majority is not guaranteed.</li><li>Checking <code>actual &gt;= n / 2</code> instead of strictly <code>actual &gt; n / 2</code> (for <code>n = 4</code>, a <code>2–2</code> tie is <strong>not</strong> a strict majority!).</li><li>Assuming <code>votes</code> at the end of Pass 1 equals the candidate&#x27;s true frequency (it is only the uncancelled surplus).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must Pass 2 count the survivor when a majority is not guaranteed?</summary><p>Because Pass 1 only proves &quot;if a strict majority exists, it must be <code>candidate</code>.&quot; When ballots split evenly or across three candidates, a non-majority item still survives Pass 1.</p></details>
-<details><summary>2. What does <code>strict_majority_vote([5, 5, 8, 8])</code> return?</summary><p><code>None</code> / <code>std::nullopt</code>, because <code>2</code> is not strictly greater than <code>4 // 2 = 2</code>.</p></details></div>
+<ul><li>Returning <code>candidate</code> directly without Pass 2 when a strict majority is not guaranteed.</li><li>Checking <code>actual &gt;= n / 2</code> instead of strictly <code>actual &gt; n / 2</code> (for <code>n = 4</code>, a <code>2–2</code> tie is <strong>not</strong> a strict majority!).</li><li>Assuming <code>votes</code> at the end of Pass 1 equals the candidate&#x27;s true frequency (it is only the uncancelled surplus).</li></ul></div>
     <a class="cta" href="../../../#/algo/boyermoore-majority-vote-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/169/"><span class="dir-title">169. Majority Element</span><span class="badge badge-easy">Viz · E</span></a></li>

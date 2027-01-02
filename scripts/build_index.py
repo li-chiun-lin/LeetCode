@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = ROOT / "site"
 DEMOS_DIR = ROOT / "demos"
 ALGORITHMS_DIR = ROOT / "algorithms"
+EXERCISES_DIR = SITE_DIR / "exercises"
 ALGO_TAXONOMY_PATH = ALGORITHMS_DIR / "_taxonomy.json"
 ALGO_MANIFEST_PATH = SITE_DIR / "algorithms.json"
 STATIC_ALGO_DIR = SITE_DIR / "a"
@@ -52,7 +53,6 @@ REQUIRED_ALGO_HEADINGS = (
     "Standalone Reference Implementation",
     "Complexity Intuition",
     "Common Beginner Pitfalls",
-    "Quick Self-Check",
 )
 
 UNIVERSAL_CONCEPT_ALLOWLIST = frozenset(
@@ -595,6 +595,44 @@ def compute_registry_hash() -> str:
         hasher.update(demo_file.name.encode("utf-8"))
         hasher.update(b"\0")
         hasher.update(demo_file.read_bytes())
+        hasher.update(b"\0")
+    return hasher.hexdigest()[:10]
+
+
+def discover_exercise_slugs(exercises_dir: Path = EXERCISES_DIR) -> set[str]:
+    """Discover site/exercises/<slug>.js modules and assert parity with registry.js EXERCISE_SLUGS."""
+    if not exercises_dir.is_dir():
+        return set()
+    discovered = {
+        p.stem
+        for p in exercises_dir.glob("*.js")
+        if p.name not in ("registry.js", "helpers.js")
+    }
+    reg_path = exercises_dir / "registry.js"
+    if reg_path.is_file():
+        reg_text = reg_path.read_text(encoding="utf-8")
+        m = re.search(r"EXERCISE_SLUGS\s*=\s*new\s+Set\s*\(\s*\[([\s\S]*?)\]\s*\)", reg_text)
+        if not m:
+            raise ValueError("site/exercises/registry.js must declare `export const EXERCISE_SLUGS = new Set([...])`")
+        registered = set(re.findall(r"""["']([a-z0-9-]+)["']""", m.group(1)))
+        if registered != discovered:
+            only_reg = sorted(registered - discovered)
+            only_disk = sorted(discovered - registered)
+            raise ValueError(
+                f"site/exercises/registry.js mismatch: only in registry={only_reg}, only on disk={only_disk}"
+            )
+    elif discovered:
+        raise FileNotFoundError(f"Found exercise modules {sorted(discovered)} but missing {reg_path}")
+    return discovered
+
+
+def compute_exercises_registry_hash(exercises_dir: Path = EXERCISES_DIR) -> str:
+    """Hash site/exercises/registry.js together with helpers.js and all sorted module files."""
+    hasher = hashlib.sha256()
+    for ex_file in sorted(exercises_dir.glob("*.js"), key=lambda p: p.name):
+        hasher.update(ex_file.name.encode("utf-8"))
+        hasher.update(b"\0")
+        hasher.update(ex_file.read_bytes())
         hasher.update(b"\0")
     return hasher.hexdigest()[:10]
 
@@ -1449,6 +1487,7 @@ def generate_static_algo_pages(
     families_list: list[dict],
     solved_problems: list[dict],
     *,
+    exercise_slugs: set[str] | None = None,
     static_algo_dir: Path = STATIC_ALGO_DIR,
     tracker_path: Path = GENERATED_ALGO_TRACKER_PATH,
 ) -> list[str]:
@@ -1530,8 +1569,8 @@ def generate_static_algo_pages(
             )
             related_section_html = "\n".join(
                 [
-                    '  <section class="card" aria-label="Related solved problems">',
-                    f'    <h2>Related Solved Problems ({total_matched:,} total · showing first {len(shown)})</h2>',
+                    '  <section class="card" aria-label="Related problems">',
+                    f'    <h2>Related Problems ({total_matched:,} total · showing first {len(shown)})</h2>',
                     '    <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>',
                     f'    <ul class="dir-list">\n{shown_rows}\n    </ul>',
                     f'    <a class="cta" href="{html.escape(spa_rel_url, quote=True)}" style="margin-top:16px">Browse all {total_matched:,} problems in interactive app →</a>',
@@ -1540,6 +1579,20 @@ def generate_static_algo_pages(
             )
         else:
             related_section_html = ""
+
+        if exercise_slugs and slug in exercise_slugs:
+            ex_rel_url = f"../../../#/algo/{slug}/exercises"
+            practice_section_html = "\n".join(
+                [
+                    '  <section class="card" aria-label="Practice exercises">',
+                    "    <h2>Practice Exercises</h2>",
+                    '    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>',
+                    f'    <a class="cta" href="{html.escape(ex_rel_url, quote=True)}">Open dynamic exercises →</a>',
+                    "  </section>",
+                ]
+            )
+        else:
+            practice_section_html = ""
 
         page_html = "\n".join(
             [
@@ -1583,6 +1636,7 @@ def generate_static_algo_pages(
                 f'    <div class="algo-prose" style="margin-top:20px">{prose_html}</div>',
                 f'    <a class="cta" href="{html.escape(spa_rel_url, quote=True)}" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>',
                 "  </article>",
+                practice_section_html,
                 related_section_html,
                 '  <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>',
                 "</main>",
@@ -1932,20 +1986,35 @@ def verify_local_asset_hashes(
     site_dir: Path = SITE_DIR,
     index_path: Path = INDEX_HTML_PATH,
     demos_dir: Path = DEMOS_DIR,
+    exercises_dir: Path = EXERCISES_DIR,
     expected_registry_hash: str | None = None,
+    expected_exercises_registry_hash: str | None = None,
 ) -> None:
     """Enumerate all local module imports & asset refs, reject unversioned refs, and verify hashes."""
     reg_hash = expected_registry_hash if expected_registry_hash is not None else compute_registry_hash()
+    ex_reg_hash = (
+        expected_exercises_registry_hash
+        if expected_exercises_registry_hash is not None
+        else (compute_exercises_registry_hash(exercises_dir) if exercises_dir.is_dir() else "")
+    )
     seen_state_refs: set[tuple[str, str]] = set()
     failures: list[str] = []
 
     def _expected_hash_for(target_path: Path) -> str:
-        if target_path.resolve() == (demos_dir / "registry.js").resolve():
+        resolved = target_path.resolve()
+        if resolved == (demos_dir / "registry.js").resolve():
             return reg_hash
+        if exercises_dir.is_dir() and resolved == (exercises_dir / "registry.js").resolve():
+            return ex_reg_hash
         return sha256_short(target_path.read_bytes())
 
-    for js_file in sorted(site_dir.glob("*.js"), key=lambda p: p.name):
+    js_files = sorted(site_dir.glob("*.js"), key=lambda p: p.name)
+    if exercises_dir.is_dir():
+        js_files.extend(sorted(exercises_dir.glob("*.js"), key=lambda p: p.name))
+
+    for js_file in js_files:
         text = js_file.read_text(encoding="utf-8")
+        rel_js = js_file.relative_to(site_dir).as_posix()
         # Strip JS comments before scanning imports so comment examples never trigger false positives.
         scan_text = re.sub(r"/\*[\s\S]*?\*/|(?<!:)//[^\n]*", "", text)
 
@@ -1954,11 +2023,11 @@ def verify_local_asset_hashes(
             rel_path, _, query = raw_ref.partition("?v=")
             target = (site_dir.parent / rel_path).resolve()
             if not query:
-                failures.append(f"{js_file.name}: unversioned JSON ref {raw_ref}")
+                failures.append(f"{rel_js}: unversioned JSON ref {raw_ref}")
             elif not target.is_file():
-                failures.append(f"{js_file.name}: missing target for {raw_ref}")
+                failures.append(f"{rel_js}: missing target for {raw_ref}")
             elif query != _expected_hash_for(target):
-                failures.append(f"{js_file.name}: stale hash for {rel_path}: {query} != {_expected_hash_for(target)}")
+                failures.append(f"{rel_js}: stale hash for {rel_path}: {query} != {_expected_hash_for(target)}")
 
         for m in LOCAL_IMPORT_RE.finditer(scan_text):
             spec = m.group(1) or m.group(2)
@@ -1969,14 +2038,14 @@ def verify_local_asset_hashes(
             rel_path, _, query = spec.partition("?v=")
             target = (js_file.parent / rel_path).resolve()
             if not query:
-                failures.append(f"{js_file.name}: unversioned local module import {spec!r}")
+                failures.append(f"{rel_js}: unversioned local module import {spec!r}")
                 continue
             if not target.is_file():
-                failures.append(f"{js_file.name}: missing import target for {spec!r}")
+                failures.append(f"{rel_js}: missing import target for {spec!r}")
                 continue
             expected = _expected_hash_for(target)
             if query != expected:
-                failures.append(f"{js_file.name}: hash mismatch on {rel_path}: {query} != {expected}")
+                failures.append(f"{rel_js}: hash mismatch on {rel_path}: {query} != {expected}")
             if target == (site_dir / "state.js").resolve():
                 seen_state_refs.add((str(target), query))
 
@@ -2054,6 +2123,15 @@ def stamp_assets_and_prerender(
     h_manifest_json = sha256_short(compact_bytes)
     h_algo_json = sha256_short(algo_bytes)
     h_registry = compute_registry_hash()
+    h_exercises_helpers = sha256_short((EXERCISES_DIR / "helpers.js").read_bytes())
+    for ex_file in sorted(EXERCISES_DIR.glob("*.js"), key=lambda p: p.name):
+        if ex_file.name in ("registry.js", "helpers.js"):
+            continue
+        ex_text = ex_file.read_text(encoding="utf-8")
+        if "./helpers.js?v=" in ex_text:
+            ex_text = replace_query_version(ex_text, "./helpers.js", h_exercises_helpers)
+            write_text_if_changed(ex_file, ex_text)
+    h_exercises_registry = compute_exercises_registry_hash(EXERCISES_DIR)
 
     # Layer 1: direct consumers of leaves
     h_styles = stamp_file(
@@ -2124,11 +2202,24 @@ def stamp_assets_and_prerender(
             ("./state.js", h_state),
         ],
     )
+    h_algo_exercises_view = stamp_file(
+        "algo_exercises_view.js",
+        [
+            ("./algo_manifest.js", h_algo_manifest_js),
+            ("./algo_sidebar.js", h_algo_sidebar),
+            ("./exercises/helpers.js", h_exercises_helpers),
+            ("./exercises/registry.js", h_exercises_registry),
+            ("./families.js", h_families),
+            ("./sidebar.js", h_sidebar),
+            ("./state.js", h_state),
+        ],
+    )
     h_algo_view = stamp_file(
         "algo_view.js",
         [
             ("./algo_manifest.js", h_algo_manifest_js),
             ("./algo_sidebar.js", h_algo_sidebar),
+            ("./exercises/registry.js", h_exercises_registry),
             ("./families.js", h_families),
             ("./filters.js", h_filters),
             ("./markdown.js", h_markdown),
@@ -2142,6 +2233,7 @@ def stamp_assets_and_prerender(
     h_app = stamp_file(
         "app.js",
         [
+            ("./algo_exercises_view.js", h_algo_exercises_view),
             ("./algo_manifest.js", h_algo_manifest_js),
             ("./algo_sidebar.js", h_algo_sidebar),
             ("./algo_view.js", h_algo_view),
@@ -2170,7 +2262,10 @@ def stamp_assets_and_prerender(
     )
     write_text_if_changed(INDEX_HTML_PATH, index_text)
 
-    verify_local_asset_hashes(expected_registry_hash=h_registry)
+    verify_local_asset_hashes(
+        expected_registry_hash=h_registry,
+        expected_exercises_registry_hash=h_exercises_registry,
+    )
 
     return {
         "favicon": h_favicon,
@@ -2178,6 +2273,7 @@ def stamp_assets_and_prerender(
         "app": h_app,
         "problem_view": h_problem_view,
         "algo_view": h_algo_view,
+        "algo_exercises_view": h_algo_exercises_view,
         "algo_sidebar": h_algo_sidebar,
         "algo_manifest_js": h_algo_manifest_js,
         "overview": h_overview,
@@ -2190,6 +2286,8 @@ def stamp_assets_and_prerender(
         "state": h_state,
         "player": h_player,
         "registry": h_registry,
+        "exercises_helpers": h_exercises_helpers,
+        "exercises_registry": h_exercises_registry,
         "families": h_families,
         "random_inputs": h_random_inputs,
         "atelier_svg": h_atelier_svg,
@@ -2218,7 +2316,14 @@ def main() -> None:
         ALGO_MANIFEST_PATH.write_bytes(algo_bytes)
 
     solved = [p for p in manifest["problems"] if p["solved"]]
-    removed_algos = generate_static_algo_pages(algo_manifest, bodies_by_slug, families_list, solved)
+    exercise_slugs = discover_exercise_slugs(EXERCISES_DIR)
+    removed_algos = generate_static_algo_pages(
+        algo_manifest,
+        bodies_by_slug,
+        families_list,
+        solved,
+        exercise_slugs=exercise_slugs,
+    )
     generate_static_pages_and_sitemap(manifest, meta_by_id, algo_manifest)
     hashes = stamp_assets_and_prerender(manifest, compact_bytes, algo_bytes, algo_manifest["counts"]["authored"])
 

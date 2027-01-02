@@ -191,14 +191,12 @@ public:
 <tr><td>Count all matches (above)</td><td><span class="math-inline">O(N \log \lvert\Sigma\rvert)</span></td><td><span class="math-inline">O(1)</span></td><td>Failure-link <code>while</code> drops depth at most as often as chars advance it.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Building failure links with <strong>DFS</strong> instead of <strong>BFS</strong> (failure links depend strictly on shorter-depth nodes already being resolved!).</li><li>Forgetting to propagate <code>out[v] += out[fail[v]]</code> (misses suffix-embedded matches).</li><li>Calling <code>count_all_matches</code> after adding new patterns without rebuilding (<code>built_ = false</code> flag prevents stale links!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must failure links be computed in BFS (level-by-level) order?</summary><p>The failure link of node <code>v</code> depends on <code>fail[parent(v)]</code> (and its shorter ancestors), all of which sit at strictly smaller depth and are guaranteed finished first in BFS.</p></details>
-<details><summary>2. What if the exact same pattern is added twice?</summary><p>Incrementing <code>match_count += 1</code> (instead of setting a boolean <code>true</code>) preserves multiplicity accurately.</p></details></div>
+<ul><li>Building failure links with <strong>DFS</strong> instead of <strong>BFS</strong> (failure links depend strictly on shorter-depth nodes already being resolved!).</li><li>Forgetting to propagate <code>out[v] += out[fail[v]]</code> (misses suffix-embedded matches).</li><li>Calling <code>count_all_matches</code> after adding new patterns without rebuilding (<code>built_ = false</code> flag prevents stale links!).</li></ul></div>
     <a class="cta" href="../../../#/algo/ahocorasick-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1032/"><span class="dir-title">1032. Stream of Characters</span><span class="badge badge-hard">Viz · H</span></a></li>

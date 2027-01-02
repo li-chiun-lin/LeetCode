@@ -145,14 +145,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Each partition scans its active range once. On randomly permuted distinct inputs the middle position supplies a random rank, giving O(n) average time for n values. Repeatedly discarding just one value costs O(n²). The loop rearranges the array using O(1) extra space.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Keep k unchanged when moving lo because the indices still refer to the original array.</li><li>After swapping from the right, inspect the incoming value before advancing i.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What if k is 3 in the trace?</summary><p>Return 5 after the first partition.</p></details>
-<details><summary>Is the entire array guaranteed sorted?</summary><p>No. A discarded group can still contain values in any order.</p></details></div>
+<ul><li>Keep k unchanged when moving lo because the indices still refer to the original array.</li><li>After swapping from the right, inspect the incoming value before advancing i.</li></ul></div>
     <a class="cta" href="../../../#/algo/quickselect" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (8 total · showing first 8)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (8 total · showing first 8)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/215/"><span class="dir-title">215. Kth Largest Element in an Array</span><span class="badge badge-medium">Viz · M</span></a></li>

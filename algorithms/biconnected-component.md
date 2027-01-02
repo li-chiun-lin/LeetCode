@@ -103,17 +103,3 @@ With V vertices and E edges, duplicate detection initializes a V by V matrix. Th
 
 - Push a back edge only from descendant to ancestor.
 - Start another traversal for each unseen component.
-
-## Quick Self-Check
-
-<details><summary>How many blocks does a three-edge chain give?</summary>
-
-Three. Each bridge forms its own block here.
-
-</details>
-
-<details><summary>Does every block boundary identify a cut vertex?</summary>
-
-No. A search root with just one child closes a block but is not a cut vertex.
-
-</details>

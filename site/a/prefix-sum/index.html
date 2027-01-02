@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Prefix Sum</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Precompute running totals once so the sum of any contiguous slice can be answered in constant time by subtracting two totals.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
@@ -143,14 +143,16 @@ public:
 <tr><td>Single element update</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Every prefix entry from <code>i + 1</code> onward shifts by the delta.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Mixing up inclusive <code>[l, r]</code> (<code>prefix[r + 1] - prefix[l]</code>) vs. half-open <code>[l, r)</code> (<code>prefix[r] - prefix[l]</code>). Putting a leading <code>0</code> in <code>prefix[0]</code> prevents <code>l - 1 == -1</code> bugs.</li><li>Integer overflow in C++ when summing many large <code>int</code> values — store prefixes in <code>long long</code>.</li><li>Trying to use subtraction for operations without an inverse (such as <code>min</code> or <code>max</code> — use <strong>Sparse Table</strong> or <strong>Segment Tree</strong> instead).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why do most implementations allocate <code>n + 1</code> slots with <code>prefix[0] = 0</code>?</summary><p>It represents the empty prefix sum, so querying any inclusive range <code>[l, r]</code> — including <code>[0, r]</code> — uses one identical formula <code>prefix[r + 1] - prefix[l]</code> with no <code>if (l == 0)</code> branch.</p></details>
-<details><summary>2. Why can&#x27;t you answer range-minimum queries by subtracting two prefix minimums?</summary><p>Addition has an inverse (subtraction), whereas <code>min</code> does not: knowing <code>min(0..r)</code> and <code>min(0..l-1)</code> cannot recover <code>min(l..r)</code> if the overall minimum occurred before <code>l</code>.</p></details></div>
+<ul><li>Mixing up inclusive <code>[l, r]</code> (<code>prefix[r + 1] - prefix[l]</code>) vs. half-open <code>[l, r)</code> (<code>prefix[r] - prefix[l]</code>). Putting a leading <code>0</code> in <code>prefix[0]</code> prevents <code>l - 1 == -1</code> bugs.</li><li>Integer overflow in C++ when summing many large <code>int</code> values — store prefixes in <code>long long</code>.</li><li>Trying to use subtraction for operations without an inverse (such as <code>min</code> or <code>max</code> — use <strong>Sparse Table</strong> or <strong>Segment Tree</strong> instead).</li></ul></div>
     <a class="cta" href="../../../#/algo/prefix-sum" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (221 total · showing first 12)</h2>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/prefix-sum/exercises">Open dynamic exercises →</a>
+  </section>
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (221 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/303/"><span class="dir-title">303. Range Sum Query - Immutable</span><span class="badge badge-easy">Viz · E</span></a></li>
@@ -158,7 +160,7 @@ public:
 <li><a href="../../p/1413/"><span class="dir-title">1413. Minimum Value to Get Positive Step by Step Sum</span><span class="badge badge-easy">Viz · E</span></a></li>
 <li><a href="../../p/1422/"><span class="dir-title">1422. Maximum Score After Splitting a String</span><span class="badge badge-easy">Viz · E</span></a></li>
 <li><a href="../../p/1480/"><span class="dir-title">1480. Running Sum of 1d Array</span><span class="badge badge-easy">Viz · E</span></a></li>
-<li><a href="../../p/1588/"><span class="dir-title">1588. Sum of All Odd Length Subarrays</span><span class="badge badge-easy">E</span></a></li>
+<li><a href="../../p/1588/"><span class="dir-title">1588. Sum of All Odd Length Subarrays</span><span class="badge badge-easy">Viz · E</span></a></li>
 <li><a href="../../p/1732/"><span class="dir-title">1732. Find the Highest Altitude</span><span class="badge badge-easy">E</span></a></li>
 <li><a href="../../p/1854/"><span class="dir-title">1854. Maximum Population Year</span><span class="badge badge-easy">E</span></a></li>
 <li><a href="../../p/1893/"><span class="dir-title">1893. Check if All the Integers in a Range Are Covered</span><span class="badge badge-easy">E</span></a></li>

@@ -152,14 +152,12 @@ int main() {
 </tbody></table></div>
 <p>For L left vertices, R right vertices and E choices, each attempt clears R flags. A right vertex and its unique owner are explored at most once per attempt, so at most E entries are scanned. The stack holds at most L calls.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Reset seen between attempts, keeping it shared during one search.</li><li>This two-group routine needs a bipartition. Arbitrary graphs require different handling.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Can a successful reassignment reduce the pair count?</summary><p>No. Old partners move and one free endpoint becomes occupied.</p></details>
-<details><summary>What if both groups are empty?</summary><p>The largest matching has size zero.</p></details></div>
+<ul><li>Reset seen between attempts, keeping it shared during one search.</li><li>This two-group routine needs a bipartition. Arbitrary graphs require different handling.</li></ul></div>
     <a class="cta" href="../../../#/algo/maximum-matching" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>

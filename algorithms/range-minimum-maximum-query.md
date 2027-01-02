@@ -64,17 +64,3 @@ Each step uses two running records. For many queries on fixed data, a sparse tab
 
 - Starting the high at zero fails on all-negative data.
 - Stopping before r drops the last reading.
-
-## Quick Self-Check
-
-<details><summary>What does [3, 3] return?</summary>
-
-Both records equal −1.
-
-</details>
-
-<details><summary>Does reversing the scan change the answer?</summary>
-
-No. Each record depends only on which values appear.
-
-</details>

@@ -94,17 +94,3 @@ V counts vertices and E counts input edges. Each stop enters the queue once at m
 
 - Mark on enqueue so two parents cannot enqueue the same child.
 - Save a predecessor on first discovery if you need to print a route.
-
-## Quick Self-Check
-
-<details><summary>Why can't a shorter route arrive later?</summary>
-
-The queue processes distances in increasing layers. A shorter route would have reached the preceding layer earlier.
-
-</details>
-
-<details><summary>What if edge 3–4 disappears?</summary>
-
-Stop 4 keeps −1.
-
-</details>

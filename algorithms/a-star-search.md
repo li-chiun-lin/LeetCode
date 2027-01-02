@@ -78,17 +78,3 @@ The fixed demo takes constant resources. For V stops and E rides, including map 
 
 - Wait for the goal to leave the heap before returning.
 - Skip obsolete entries when a cheaper route has replaced their cost.
-
-## Quick Self-Check
-
-<details><summary>What if all estimates are zero?</summary>
-
-The priority becomes g alone, as in Dijkstra’s algorithm.
-
-</details>
-
-<details><summary>What happens when starting at 3?</summary>
-
-The first removal returns zero minutes.
-
-</details>

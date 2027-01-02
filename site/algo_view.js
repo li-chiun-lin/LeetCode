@@ -11,12 +11,13 @@ import {
     getRelatedProblemsForNode,
     loadAlgoManifest,
     resolveCanonicalSlug,
-} from "./algo_manifest.js?v=80e3bd9ea4";
-import { renderAlgoSidebarTree, syncAlgoSidebarControls, updateActiveAlgoSidebarItem } from "./algo_sidebar.js?v=efef411d1f";
+} from "./algo_manifest.js?v=dd24fa95d6";
+import { renderAlgoSidebarTree, syncAlgoSidebarControls, updateActiveAlgoSidebarItem } from "./algo_sidebar.js?v=64f9e71252";
+import { hasExercises } from "./exercises/registry.js?v=11c0c8f0ef";
 import { ALGORITHM_FAMILIES } from "./families.js?v=45809f20bb";
 import { browseConceptProblems } from "./filters.js?v=4ed2c421da";
 import { enhanceCodeAndDiagrams, renderMarkdownWithMath, renderMermaidInto } from "./markdown.js?v=4882303a74";
-import { createDemoLinkCard, getDailyHeroMotto } from "./overview.js?v=94739ad9c4";
+import { createDemoLinkCard, getDailyHeroMotto } from "./overview.js?v=a2e94154cf";
 import { updateActiveSidebarItem } from "./sidebar.js?v=f376fd8e42";
 import { dom, escapeHtml, setFooterVisible, state } from "./state.js?v=26c2e1187b";
 
@@ -704,15 +705,34 @@ export async function renderAlgoDetail(rawSlug) {
     }
     wrap.appendChild(bodySlot);
 
+    if (node.authored && hasExercises(canonicalSlug)) {
+        const practiceCard = document.createElement("section");
+        practiceCard.className = "section-card algo-practice-cta";
+        practiceCard.setAttribute("aria-label", "Practice exercises");
+        const ph = document.createElement("h2");
+        ph.textContent = "Practice Exercises";
+        const psub = document.createElement("p");
+        psub.className = "algo-section-sub";
+        psub.textContent = "Generate fresh random exercises for this topic with worked answers hidden by default.";
+        const link = document.createElement("a");
+        link.className = "action-btn algo-practice-link";
+        link.href = `#/algo/${canonicalSlug}/exercises`;
+        link.textContent = "Open dynamic exercises →";
+        practiceCard.appendChild(ph);
+        practiceCard.appendChild(psub);
+        practiceCard.appendChild(link);
+        wrap.appendChild(practiceCard);
+    }
+
     // Related Problems section strictly outside the explanatory <article>.
     if (state.manifest?.problems) {
         const matched = getRelatedProblemsForNode(node, state.manifest.problems);
         if (matched.length > 0) {
             const relSec = document.createElement("section");
             relSec.className = "section-card related-section algo-related-section";
-            relSec.setAttribute("aria-label", "Related solved problems");
+            relSec.setAttribute("aria-label", "Related problems");
             const rh = document.createElement("h2");
-            rh.textContent = `Related Problems (${matched.length.toLocaleString()} solved)`;
+            rh.textContent = `Related Problems (${matched.length.toLocaleString()})`;
             const rsub = document.createElement("p");
             rsub.className = "algo-section-sub";
             rsub.textContent =

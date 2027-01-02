@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Sweep Line</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Slide an imaginary line across sorted event endpoints, tracking only the intervals or shapes currently intersecting it.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../geometry/">Geometry</a><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
@@ -146,14 +146,12 @@ int peak_overlap_half_open(const std::vector&lt;std::pair&lt;long long, long lon
 </tbody></table></div>
 <p>Unlike a minute-by-minute difference array, sweep line handles <strong>huge coordinates</strong> (like <code>[0, 10^15)</code>) cleanly with zero wasted slots!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Ignoring tie-breaking order (<code>-1</code> vs. <code>+1</code>) for half-open vs. closed intervals.</li><li>Forgetting empty/degenerate intervals (<code>start &gt;= end</code>).</li><li>Updating <code>peak</code> in the wrong place when batching identical timestamps manually.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>events.sort()</code> handle half-open intervals <code>[1, 4)</code> and <code>[4, 7)</code> accurately with <code>(-1, +1)</code> deltas?</summary><p>C++ <code>std::pair</code> values sort lexicographically, so <code>(4, -1)</code> is placed before <code>(4, +1)</code>, releasing the ending booking before activating the starting booking.</p></details>
-<details><summary>2. What is sweep line&#x27;s main advantage over allocating an array over <code>[0..max_time]</code>?</summary><p>Memory and runtime depend only on the number of intervals <code>n</code>, not on how large the coordinate values are.</p></details></div>
+<ul><li>Ignoring tie-breaking order (<code>-1</code> vs. <code>+1</code>) for half-open vs. closed intervals.</li><li>Forgetting empty/degenerate intervals (<code>start &gt;= end</code>).</li><li>Updating <code>peak</code> in the wrong place when batching identical timestamps manually.</li></ul></div>
     <a class="cta" href="../../../#/algo/sweep-line" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/986/"><span class="dir-title">986. Interval List Intersections</span><span class="badge badge-medium">Viz · M</span></a></li>

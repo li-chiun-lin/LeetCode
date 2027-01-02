@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Knuth–Morris–Pratt Algorithm</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Search for a pattern in linear time by precomputing how far a partial match can shift forward without re-reading text characters.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
@@ -157,14 +157,12 @@ std::vector&lt;std::size_t&gt; kmp_search(const std::string&amp; text, const std
 <tr><td>Search scan</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span> (plus output)</td><td><code>i</code> never decrements; <code>j</code> drops at most as many times as it grew.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Resetting <code>j = 0</code> after a full match instead of <code>j = lps[j - 1]</code>, which misses overlapping matches (e.g., <code>&quot;aba&quot;</code> inside <code>&quot;ababa&quot;</code>).</li><li>Resetting <code>len = 0</code> instead of <code>len = lps[len - 1]</code> inside the <code>while</code> loop (loses shorter valid borders!).</li><li>Writing <code>i - pattern.size() + 1</code> in C++ with unsigned <code>size_t</code> before verifying match completion (<code>i + 1 &gt;= pattern.size()</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does KMP reset <code>j = lps[j - 1]</code> after finding a full match?</summary><p>So the longest proper suffix of the matched pattern that matches its own prefix stays aligned, allowing overlapping matches like <code>&quot;aba&quot;</code> at indices <code>0</code> and <code>2</code> of <code>&quot;ababa&quot;</code>.</p></details>
-<details><summary>2. Why is KMP guaranteed <span class="math-inline">O(n + m)</span> even though it has a <code>while</code> loop inside a <code>for</code> loop?</summary><p>Each loop iteration increments <code>j</code> by at most <code>1</code>, while each <code>while</code> fallback strictly decreases <code>j &gt;= 0</code>; therefore total fallbacks cannot exceed total increments!</p></details></div>
+<ul><li>Resetting <code>j = 0</code> after a full match instead of <code>j = lps[j - 1]</code>, which misses overlapping matches (e.g., <code>&quot;aba&quot;</code> inside <code>&quot;ababa&quot;</code>).</li><li>Resetting <code>len = 0</code> instead of <code>len = lps[len - 1]</code> inside the <code>while</code> loop (loses shorter valid borders!).</li><li>Writing <code>i - pattern.size() + 1</code> in C++ with unsigned <code>size_t</code> before verifying match completion (<code>i + 1 &gt;= pattern.size()</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/knuthmorrispratt-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (10 total · showing first 10)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (10 total · showing first 10)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/459/"><span class="dir-title">459. Repeated Substring Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Monotonic Stack</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A stack maintained in strictly rising or falling order by popping conflicting entries, finding nearest greater or smaller neighbors in linear time.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../stack/">Stack</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
@@ -135,14 +135,12 @@ std::vector&lt;int&gt; next_strictly_greater_index(const std::vector&lt;int&gt;&
 <tr><td>Next-greater pass</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each index is pushed <strong>once</strong> and popped <strong>at most once</strong>, capping total work at <code>2n</code> stack operations.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Storing values instead of <strong>indices</strong>, losing the ability to write answers at the original position or compute span widths.</li><li>Worrying the nested <code>while</code> loop makes runtime <span class="math-inline">O(n^2)</span> (amortized push/pop count proves <span class="math-inline">O(n)</span>!).</li><li>Forgetting that elements still sitting in the stack when the scan finishes have no qualifying neighbor (left at <code>-1</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the nested <code>while</code> loop inside <code>next_strictly_greater_index</code> take <span class="math-inline">O(n)</span> total time?</summary><p>Every index enters the stack exactly once and can be popped at most once, so the <code>while</code> body runs at most <code>n</code> times across the entire <code>for</code> loop.</p></details>
-<details><summary>2. What happens to elements remaining on the stack after the loop ends?</summary><p>No later element was strictly greater than them, so their answer stays <code>-1</code>.</p></details></div>
+<ul><li>Storing values instead of <strong>indices</strong>, losing the ability to write answers at the original position or compute span widths.</li><li>Worrying the nested <code>while</code> loop makes runtime <span class="math-inline">O(n^2)</span> (amortized push/pop count proves <span class="math-inline">O(n)</span>!).</li><li>Forgetting that elements still sitting in the stack when the scan finishes have no qualifying neighbor (left at <code>-1</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/monotonic-stack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (56 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (56 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/496/"><span class="dir-title">496. Next Greater Element I</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -73,17 +73,3 @@ Each hide or restore writes two links, taking O(1) time and extra space. For n w
 
 - Only hide an active worker, never the header.
 - Keep removed nodes alive. Their saved links supply the undo information.
-
-## Quick Self-Check
-
-<details><summary>What does an empty ring look like?</summary>
-
-Both header links lead back to the header.
-
-</details>
-
-<details><summary>How does a full solver use this?</summary>
-
-It hides a column header and removes conflicting row entries from other columns, then reverses those edits when backtracking.
-
-</details>

@@ -113,17 +113,3 @@ With V vertices and E original pipes, each queue search scans at most V² cells.
 
 - Update both directions even if the original reverse capacity was zero.
 - A short path may have a small bottleneck. Measure length in edges and flow in units.
-
-## Quick Self-Check
-
-<details><summary>What if the sink is unreachable at first?</summary>
-
-The maximum delivery is zero.
-
-</details>
-
-<details><summary>Can another route improve five?</summary>
-
-No. Only five units can leave 0.
-
-</details>

@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Extended Euclidean Algorithm</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Trace the Euclidean remainder steps backward to produce integers x and y satisfying ax + by = gcd(a, b), enabling modular inverses.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../euclidean-algorithm/">Euclidean Algorithm</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
@@ -148,14 +148,12 @@ std::optional&lt;long long&gt; mod_inverse(long long a, long long m) {
 <tr><td>Iterative <code>extended_gcd</code> / <code>mod_inverse</code></td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Tracks Bézout coefficients alongside the Euclidean remainder loop.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Returning a negative <code>x</code> from <code>mod_inverse</code> without normalizing into <code>[0, m - 1]</code>.</li><li>Forgetting to verify <code>g == 1</code> before treating <code>x</code> as a modular inverse.</li><li>Using <strong>Fermat&#x27;s Little Theorem</strong> (<code>a^(m-2) mod m</code>) when <code>m</code> is composite — Extended GCD works for <strong>any</strong> modulus <code>m</code> coprime to <code>a</code>!</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. When does <code>a</code> have a modular inverse modulo <code>m</code> (<code>m &gt; 1</code>)?</summary><p>Precisely when <code>gcd(a, m) == 1</code> (i.e., <code>a</code> and <code>m</code> are coprime).</p></details>
-<details><summary>2. What is <code>mod_inverse(3, 10)</code>?</summary><p><code>7</code>, because <code>3 * 7 = 21 ≡ 1 (mod 10)</code>.</p></details></div>
+<ul><li>Returning a negative <code>x</code> from <code>mod_inverse</code> without normalizing into <code>[0, m - 1]</code>.</li><li>Forgetting to verify <code>g == 1</code> before treating <code>x</code> as a modular inverse.</li><li>Using <strong>Fermat&#x27;s Little Theorem</strong> (<code>a^(m-2) mod m</code>) when <code>m</code> is composite — Extended GCD works for <strong>any</strong> modulus <code>m</code> coprime to <code>a</code>!</li></ul></div>
     <a class="cta" href="../../../#/algo/extended-euclidean-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (2 total · showing first 2)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/365/"><span class="dir-title">365. Water and Jug Problem</span><span class="badge badge-medium">Viz · M</span></a></li>

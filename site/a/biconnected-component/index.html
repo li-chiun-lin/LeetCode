@@ -169,14 +169,12 @@ int main() {
 </tbody></table></div>
 <p>With V vertices and E edges, duplicate detection initializes a V by V matrix. The traversal itself takes O(V + E) time with O(V) call frames and O(E) stacked edges. The 500-vertex limit keeps recursion modest.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Push a back edge only from descendant to ancestor.</li><li>Start another traversal for each unseen component.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>How many blocks does a three-edge chain give?</summary><p>Three. Each bridge forms its own block here.</p></details>
-<details><summary>Does every block boundary identify a cut vertex?</summary><p>No. A search root with just one child closes a block but is not a cut vertex.</p></details></div>
+<ul><li>Push a back edge only from descendant to ancestor.</li><li>Start another traversal for each unseen component.</li></ul></div>
     <a class="cta" href="../../../#/algo/biconnected-component" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1192/"><span class="dir-title">1192. Critical Connections in a Network</span><span class="badge badge-hard">Viz · H</span></a></li>

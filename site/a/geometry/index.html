@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Geometry</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Reason about points, vectors, angles, distances, and intersections — favoring exact cross products over brittle floating-point slopes.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../convex-hull/">Convex Hull</a><a class="badge badge-tag" href="../polygons/">Polygons</a><a class="badge badge-tag" href="../sweep-line/">Sweep Line</a><a class="badge badge-tag" href="../math/">Math</a></div>
@@ -141,14 +141,12 @@ std::uint64_t squared_distance(const Point2D&amp; a, const Point2D&amp; b) {
 <tr><td><code>orientation</code> / <code>squared_distance</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Exact integer subtractions and multiplications — zero <code>sqrt</code> or trig!</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Comparing Euclidean distances with <code>sqrt</code> when comparing <strong>squared distances</strong> gives the exact same order without floating-point inaccuracy.</li><li>Dividing by <code>dx</code> (slopes) instead of cross-multiplying.</li><li>Overflowing <code>long long</code> in C++ if coordinates exceed <code>±10^9</code> (<code>dx * dy</code> exceeds <code>4e18</code>; use wider arithmetic beyond that range).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why should you compare squared distances instead of calling <code>sqrt</code>?</summary><p>Because <span class="math-inline">f(x) = x^2</span> is strictly increasing for <span class="math-inline">x \ge 0</span>, <code>d1 &lt; d2</code> if and only if <code>d1² &lt; d2²</code>, avoiding both slow <code>sqrt</code> calls and floating-point rounding errors.</p></details>
-<details><summary>2. What does <code>orientation(a, b, c) == 0</code> tell you geometrically?</summary><p>The three points <code>a</code>, <code>b</code>, and <code>c</code> are <strong>collinear</strong> (they lie on a single straight line, including when two points coincide).</p></details></div>
+<ul><li>Comparing Euclidean distances with <code>sqrt</code> when comparing <strong>squared distances</strong> gives the exact same order without floating-point inaccuracy.</li><li>Dividing by <code>dx</code> (slopes) instead of cross-multiplying.</li><li>Overflowing <code>long long</code> in C++ if coordinates exceed <code>±10^9</code> (<code>dx * dy</code> exceeds <code>4e18</code>; use wider arithmetic beyond that range).</li></ul></div>
     <a class="cta" href="../../../#/algo/geometry" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (40 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (40 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/812/"><span class="dir-title">812. Largest Triangle Area</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -3,11 +3,11 @@
  */
 
 import { loadDemo } from "../demos/registry.js?v=1183f97a92";
-import { resolveCanonicalSlug } from "./algo_manifest.js?v=80e3bd9ea4";
+import { resolveCanonicalSlug } from "./algo_manifest.js?v=dd24fa95d6";
 import { getFamiliesForTags } from "./families.js?v=45809f20bb";
 import { setTagFilter } from "./filters.js?v=4ed2c421da";
 import { enhanceCodeAndDiagrams, renderMarkdownWithMath, splitProblemSections } from "./markdown.js?v=4882303a74";
-import { createDemoLinkCard } from "./overview.js?v=94739ad9c4";
+import { createDemoLinkCard } from "./overview.js?v=a2e94154cf";
 import { mountPlayer } from "./player.js?v=7a7143a5cf";
 import { updateActiveSidebarItem } from "./sidebar.js?v=f376fd8e42";
 import {

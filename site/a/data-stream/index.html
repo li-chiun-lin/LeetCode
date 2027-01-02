@@ -142,14 +142,12 @@ public:
 <tr><td><code>push</code> (moving average)</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(k)</span></td><td>One enqueue, at most one dequeue, and one sum update.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Dividing by <code>capacity_</code> instead of <code>window_.size()</code> before the first <code>k</code> readings arrive (warm-up period!).</li><li>Floating-point drift over millions of <code>+=</code> / <code>-=</code> updates on wildly varying scales (periodically recomputing <code>sum_</code> fixes accumulated rounding error).</li><li>Buffering the whole stream into memory when only a fixed summary is required.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must <code>MovingAverage</code> divide by <code>len(self._window)</code> rather than <code>self._capacity</code> on early items?</summary><p>Until <code>k</code> items have arrived, fewer than <code>k</code> values sit in the sum; dividing by <code>k</code> would understate the true average of the observed prefix.</p></details>
-<details><summary>2. What risk arises if a huge outlier enters and later leaves a floating-point running sum?</summary><p>Subtracting a huge value after adding small values can leave noticeable rounding error (catastrophic cancellation) inside <code>sum_</code>.</p></details></div>
+<ul><li>Dividing by <code>capacity_</code> instead of <code>window_.size()</code> before the first <code>k</code> readings arrive (warm-up period!).</li><li>Floating-point drift over millions of <code>+=</code> / <code>-=</code> updates on wildly varying scales (periodically recomputing <code>sum_</code> fixes accumulated rounding error).</li><li>Buffering the whole stream into memory when only a fixed summary is required.</li></ul></div>
     <a class="cta" href="../../../#/algo/data-stream" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (16 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (16 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/703/"><span class="dir-title">703. Kth Largest Element in a Stream</span><span class="badge badge-easy">Viz · E</span></a></li>

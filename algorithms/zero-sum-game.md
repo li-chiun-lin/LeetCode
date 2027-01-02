@@ -71,17 +71,3 @@ Each of r rows has c entries. The scan retains one row minimum at a time.
 
 - A negative guarantee can still be the best available outcome.
 - With simultaneous hidden choices, randomizing over rows may improve the guarantee in expectation.
-
-## Quick Self-Check
-
-<details><summary>What does Red gaining -2 mean?</summary>
-
-Blue gains 2.
-
-</details>
-
-<details><summary>What if only ribbon is available?</summary>
-
-Blue chooses right, leaving Red with -2.
-
-</details>

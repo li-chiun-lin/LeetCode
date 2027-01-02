@@ -170,14 +170,12 @@ int main() {
 </tbody></table></div>
 <p>With V vertices and E pipes, generic push-relabel takes O(V²E) primitive operations when E is positive. Heights rise only O(V) times per vertex. Saturating pushes occur O(VE) times and can each increase the sum of active heights by O(V). Other pushes empty a vertex and decrease that sum. Here each operation scans O(V) entries, after a quadratic copy.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Exclude source and sink from active work.</li><li>Read the final sink excess. Some initial shipments may have returned.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Why can we stop with no active dock?</summary><p>Conservation holds again. Heights drop by at most one per residual edge, so a route from height V to zero would need at least V edges, longer than any simple route.</p></details>
-<details><summary>Can a dock send less than its surplus?</summary><p>Yes. Its outgoing edge may fill first.</p></details></div>
+<ul><li>Exclude source and sink from active work.</li><li>Read the final sink excess. Some initial shipments may have returned.</li></ul></div>
     <a class="cta" href="../../../#/algo/push-relabel-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>

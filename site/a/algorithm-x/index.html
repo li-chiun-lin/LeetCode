@@ -138,14 +138,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>The fixed schedule is constant size. For R offers over C distinct shifts, each call scans up to R rows and can spend O(C²) comparing characters. For T calls, O(T(R+1)C²) bounds time for positive C. T can grow exponentially. Copied choices along a depth-C branch use O(C²) extra space.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Each row must contain distinct known shift labels.</li><li>An uncovered column with no compatible row means failure. No uncovered columns means success.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Why try only rows containing the chosen shift?</summary><p>Every completion must contain exactly one such row.</p></details>
-<details><summary>Which column could reduce branching here?</summary><p>C has only one offer, BC. Choosing it first forces the rest.</p></details></div>
+<ul><li>Each row must contain distinct known shift labels.</li><li>An uncovered column with no compatible row means failure. No uncovered columns means success.</li></ul></div>
     <a class="cta" href="../../../#/algo/algorithm-x" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/37/"><span class="dir-title">37. Sudoku Solver</span><span class="badge badge-hard">Viz · H</span></a></li>

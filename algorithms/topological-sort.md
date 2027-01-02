@@ -91,17 +91,3 @@ V counts vertices and E counts input edges. Each arrow contributes one count and
 
 - Read u → v as u before v.
 - Count duplicate arrows consistently when adding and removing requirements.
-
-## Quick Self-Check
-
-<details><summary>Can 2 come first?</summary>
-
-No. Both 0 and 1 must precede it.
-
-</details>
-
-<details><summary>When is the order unique?</summary>
-
-For a DAG, exactly one vertex must be ready at every choice.
-
-</details>

@@ -124,14 +124,12 @@ unsigned long long compute_gcd(long long a, long long b) {
 <tr><td>Euclidean GCD loop</td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Remainders shrink by at least half every two iterations.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking every divisor from <code>1</code> to <code>min(a, b)</code> (<span class="math-inline">O(\min(a, b))</span>) instead of using the logarithmic remainder loop.</li><li>Neglecting negative inputs or <code>INT64_MIN</code> (converting via unsigned negation <code>0ULL - static_cast&lt;unsigned long long&gt;(a)</code> avoids signed UB!).</li><li>Assuming <code>gcd(a, b) == 0</code> is impossible (it happens for <code>(0, 0)</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What does it mean when two integers are coprime?</summary><p>Their greatest common divisor equals <code>1</code>, meaning they share no prime factor.</p></details>
-<details><summary>2. How does <code>gcd</code> reduce a fraction <code>a / b</code> (with <code>b != 0</code>) to lowest terms?</summary><p>Divide both numerator and denominator by <code>g = gcd(a, b)</code> (keeping any negative sign on the numerator).</p></details></div>
+<ul><li>Checking every divisor from <code>1</code> to <code>min(a, b)</code> (<span class="math-inline">O(\min(a, b))</span>) instead of using the logarithmic remainder loop.</li><li>Neglecting negative inputs or <code>INT64_MIN</code> (converting via unsigned negation <code>0ULL - static_cast&lt;unsigned long long&gt;(a)</code> avoids signed UB!).</li><li>Assuming <code>gcd(a, b) == 0</code> is impossible (it happens for <code>(0, 0)</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/greatest-common-divisor" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (24 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (24 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/914/"><span class="dir-title">914. X of a Kind in a Deck of Cards</span><span class="badge badge-easy">Viz · E</span></a></li>

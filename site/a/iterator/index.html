@@ -151,14 +151,12 @@ public:
 <tr><td>Full iteration (<code>N</code> calls)</td><td><span class="math-inline">O(R + N)</span> total (<span class="math-inline">O(1)</span> amortized if <code>R = O(N)</code>)</td><td><span class="math-inline">O(1)</span></td><td>Cursor skips each empty row once and visits each value once — zero copied buffer!</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Using <code>if</code> instead of <code>while</code> when skipping empty nested containers.</li><li>Failing to call <code>advance_to_valid()</code> in the constructor, causing <code>has_next()</code> to lie (<code>true</code>) on <code>[ [], [] ]</code>.</li><li>Mutating the underlying container while an iterator holds indices into it.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>Grid2DIterator</code> call <code>_advance_to_valid()</code> inside <code>__init__</code>?</summary><p>So <code>has_next()</code> immediately returns <code>False</code> for an input containing only empty rows like <code>[[], []]</code>, without requiring a speculative <code>next()</code> call first.</p></details>
-<details><summary>2. How much extra memory does lazy iteration save compared to pre-flattening?</summary><p>It drops extra space from <span class="math-inline">O(N)</span> (copying all elements) down to <span class="math-inline">O(1)</span> (just <code>row</code> and <code>col</code>).</p></details></div>
+<ul><li>Using <code>if</code> instead of <code>while</code> when skipping empty nested containers.</li><li>Failing to call <code>advance_to_valid()</code> in the constructor, causing <code>has_next()</code> to lie (<code>true</code>) on <code>[ [], [] ]</code>.</li><li>Mutating the underlying container while an iterator holds indices into it.</li></ul></div>
     <a class="cta" href="../../../#/algo/iterator" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (5 total · showing first 5)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/173/"><span class="dir-title">173. Binary Search Tree Iterator</span><span class="badge badge-medium">Viz · M</span></a></li>

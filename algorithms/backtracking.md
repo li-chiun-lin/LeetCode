@@ -62,17 +62,3 @@ Here each first letter forces every later letter. For positive length n there ar
 
 - Check for an empty path before reading its last letter.
 - Use short badges because recursion depth grows with length.
-
-## Quick Self-Check
-
-<details><summary>What prints for length zero?</summary>
-
-One blank line for the empty badge.
-
-</details>
-
-<details><summary>What prints for length three?</summary>
-
-ABA followed by BAB.
-
-</details>

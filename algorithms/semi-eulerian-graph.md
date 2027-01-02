@@ -93,17 +93,3 @@ For V vertices and E edges, building the neighbor lists stores two entries per e
 
 - Start at an odd vertex when there are two. An even start would leave the wrong endpoints.
 - An isolated vertex contributes no edges to cover.
-
-## Quick Self-Check
-
-<details><summary>Can a vertex occur twice?</summary>
-
-Yes. Only edge reuse is forbidden.
-
-</details>
-
-<details><summary>What happens with one edge between distinct vertices?</summary>
-
-The edge itself gives an open trail.
-
-</details>

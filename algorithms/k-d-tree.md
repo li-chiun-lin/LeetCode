@@ -92,17 +92,3 @@ Each of the logarithmically many levels sorts groups costing at most O(n log n) 
 
 - Check both coordinates for membership even when pruning uses one.
 - Include the point stored at each internal node.
-
-## Quick Self-Check
-
-<details><summary>Which axis is used at depth two?</summary>
-
-x, because the cycle repeats every two levels.
-
-</details>
-
-<details><summary>How many points does an empty map contribute?</summary>
-
-Zero, for every well-formed rectangle.
-
-</details>

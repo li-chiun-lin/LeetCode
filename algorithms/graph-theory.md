@@ -80,17 +80,3 @@ V counts vertices and E counts input edges. Building the lists stores two entrie
 
 - Include rooms with zero doors in n.
 - Enter each doorway once since the code adds the reverse entry.
-
-## Quick Self-Check
-
-<details><summary>What is a path from 0 to 3?</summary>
-
-0 → 2 → 3 follows two edges.
-
-</details>
-
-<details><summary>What if room 4 is isolated?</summary>
-
-Its list is empty and its degree is zero.
-
-</details>

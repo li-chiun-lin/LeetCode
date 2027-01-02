@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Z Algorithm</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Compute in linear time how many characters starting at each index match the prefix of the entire string.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string-matching/">String Matching</a></div>
@@ -135,14 +135,12 @@ std::vector&lt;std::size_t&gt; compute_z(const std::string&amp; s) {
 <tr><td><code>compute_z</code></td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span> output</td><td>Every character comparison inside the <code>while</code> either mismatches (once per <code>i</code>) or pushes <code>r</code> strictly right (at most <code>n</code> times total).</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Omitting <code>min(r - i + 1, z[i - l])</code> — reading past the known Z-box <code>[l, r]</code> assumes unverified characters match!</li><li>Updating <code>r = i + z[i] - 1</code> when <code>z[i] == 0</code> in C++ with unsigned <code>std::size_t</code> (underflows if <code>i == 0</code>, guarded safely here since <code>i &gt;= 1</code>).</li><li>Forgetting the sentinel character when combining <code>pattern + sentinel + text</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the inner <code>while</code> loop execute only <span class="math-inline">O(n)</span> times across all <code>i</code>?</summary><p>Whenever <code>s[z[i]] == s[i + z[i]]</code> succeeds past <code>r</code>, the right boundary <code>r</code> strictly increases. Since <code>r &lt; n</code> always, total successful extensions cannot exceed <code>n</code>.</p></details>
-<details><summary>2. How does the sentinel prevent false matches in <code>pattern + sentinel + text</code>?</summary><p>Because the sentinel never matches any character of <code>pattern</code> or <code>text</code>, <code>z[i]</code> can never cross the boundary separating the pattern copy from the text.</p></details></div>
+<ul><li>Omitting <code>min(r - i + 1, z[i - l])</code> — reading past the known Z-box <code>[l, r]</code> assumes unverified characters match!</li><li>Updating <code>r = i + z[i] - 1</code> when <code>z[i] == 0</code> in C++ with unsigned <code>std::size_t</code> (underflows if <code>i == 0</code>, guarded safely here since <code>i &gt;= 1</code>).</li><li>Forgetting the sentinel character when combining <code>pattern + sentinel + text</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/z-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (11 total · showing first 11)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (11 total · showing first 11)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/459/"><span class="dir-title">459. Repeated Substring Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>

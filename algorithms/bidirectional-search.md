@@ -73,17 +73,3 @@ Each side queues each vertex at most once. For V vertices and E links, worst-cas
 
 - Swap the distance arrays along with the queues.
 - Freeze the layer size before adding neighbors. Switching after individual stations can spoil the stopping rule.
-
-## Quick Self-Check
-
-<details><summary>What if the endpoints coincide?</summary>
-
-A valid station needs zero hops to reach itself.
-
-</details>
-
-<details><summary>Why stop when one queue empties?</summary>
-
-That side exhausted its connected region without meeting the other.
-
-</details>

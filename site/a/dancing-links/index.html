@@ -141,14 +141,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Each hide or restore writes two links, taking O(1) time and extra space. For n workers, storing the ring takes O(n) space and displaying it takes O(n) time at most. A full column operation costs time proportional to the links it edits.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Only hide an active worker, never the header.</li><li>Keep removed nodes alive. Their saved links supply the undo information.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What does an empty ring look like?</summary><p>Both header links lead back to the header.</p></details>
-<details><summary>How does a full solver use this?</summary><p>It hides a column header and removes conflicting row entries from other columns, then reverses those edits when backtracking.</p></details></div>
+<ul><li>Only hide an active worker, never the header.</li><li>Keep removed nodes alive. Their saved links supply the undo information.</li></ul></div>
     <a class="cta" href="../../../#/algo/dancing-links" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/37/"><span class="dir-title">37. Sudoku Solver</span><span class="badge badge-hard">Viz · H</span></a></li>

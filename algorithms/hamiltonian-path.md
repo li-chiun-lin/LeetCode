@@ -80,17 +80,3 @@ There are O(n!) ordered prefixes without repetition across all lengths. Each cal
 
 - Undo the path append on failure. The integer mask is already local.
 - An empty result signals empty input or no route.
-
-## Quick Self-Check
-
-<details><summary>Must the last display connect to the first?</summary>
-
-No. That extra requirement makes a cycle.
-
-</details>
-
-<details><summary>Can we permanently mark a failed vertex?</summary>
-
-No. A different prefix leaves different neighbors available.
-
-</details>

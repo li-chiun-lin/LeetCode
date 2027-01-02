@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Tree</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A connected hierarchy with no cycles where one root branches downward into parent-child relationships, like a folder system.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../binary-tree/">Binary Tree</a><a class="badge badge-tag" href="../minimum-spanning-tree/">Minimum Spanning Tree</a><a class="badge badge-tag" href="../palindromic-tree/">Palindromic Tree</a><a class="badge badge-tag" href="../trie/">Trie</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../binary-tree/">Binary Tree</a><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a><a class="badge badge-tag" href="../recursion/">Recursion</a></div>
@@ -146,14 +146,12 @@ int tree_height(const GeneralNode* root) {
 </tbody></table></div>
 <p>Because a tree with <span class="math-inline">n</span> nodes has exactly <span class="math-inline">n - 1</span> edges, traversing all nodes and edges is always linear in <span class="math-inline">n</span>.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Mixing up <strong>height measured in nodes</strong> (single node = <code>1</code>) vs. <strong>height measured in edges</strong> (single node = <code>0</code>). Always state which convention you use.</li><li>Forgetting the <code>root == nullptr</code> / <code>None</code> base case for an empty tree.</li><li>Assuming a tree is always balanced — a tall chain of <span class="math-inline">n</span> nodes is still a valid tree with <span class="math-inline">h = n</span>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. How many edges does a connected tree with <code>12</code> nodes always have?</summary><p><code>11</code> edges (<code>n - 1</code>). Adding even one extra edge creates a cycle; removing even one disconnects the tree.</p></details>
-<details><summary>2. Why doesn&#x27;t a rooted tree traversal need a <code>visited</code> set when moving strictly parent-to-child?</summary><p>Because trees have zero cycles and each child has exactly one parent, so following downward child links can never revisit any node.</p></details></div>
+<ul><li>Mixing up <strong>height measured in nodes</strong> (single node = <code>1</code>) vs. <strong>height measured in edges</strong> (single node = <code>0</code>). Always state which convention you use.</li><li>Forgetting the <code>root == nullptr</code> / <code>None</code> base case for an empty tree.</li><li>Assuming a tree is always balanced — a tall chain of <span class="math-inline">n</span> nodes is still a valid tree with <span class="math-inline">h = n</span>.</li></ul></div>
     <a class="cta" href="../../../#/algo/tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (198 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (198 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/94/"><span class="dir-title">94. Binary Tree Inorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -154,14 +154,16 @@ std::size_t lower_bound_index(const std::vector&lt;int&gt;&amp; sorted_vals, int
 </tbody></table></div>
 <p>Notice the half-open interval <code>[lo, hi)</code> never underflows <code>std::size_t</code> even when <code>sorted_vals</code> is empty (<code>lo = 0, hi = 0</code>), and <code>lo + (hi - lo) / 2</code> avoids signed integer overflow in fixed-width languages.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Infinite loops when <code>hi - lo == 1</code> and neither bound strictly shrinks (half-open <code>[lo, hi)</code> with <code>lo = mid + 1</code> and <code>hi = mid</code> guarantees progress because <code>lo &lt;= mid &lt; hi</code>).</li><li>Using <code>(lo + hi) / 2</code> in C++/Java where large indices could overflow.</li><li>Mixing up inclusive <code>[lo, hi]</code> with half-open <code>[lo, hi)</code> boundary rules mid-function.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>lo = mid + 1</code> and <code>hi = mid</code> always terminate for half-open <code>[lo, hi)</code>?</summary><p>Whenever <code>lo &lt; hi</code>, integer division gives <code>lo &lt;= mid &lt; hi</code>. Setting <code>lo = mid + 1</code> strictly increases <code>lo</code>, and setting <code>hi = mid</code> strictly decreases <code>hi</code>, so <code>hi - lo</code> shrinks every iteration.</p></details>
-<details><summary>2. What does <code>lower_bound_index([2, 4, 4, 4, 9], 4)</code> return?</summary><p>It returns <code>1</code> — the first index whose value is at least <code>4</code> (even when <code>4</code> appears multiple times).</p></details></div>
+<ul><li>Infinite loops when <code>hi - lo == 1</code> and neither bound strictly shrinks (half-open <code>[lo, hi)</code> with <code>lo = mid + 1</code> and <code>hi = mid</code> guarantees progress because <code>lo &lt;= mid &lt; hi</code>).</li><li>Using <code>(lo + hi) / 2</code> in C++/Java where large indices could overflow.</li><li>Mixing up inclusive <code>[lo, hi]</code> with half-open <code>[lo, hi)</code> boundary rules mid-function.</li></ul></div>
     <a class="cta" href="../../../#/algo/binary-search" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (282 total · showing first 12)</h2>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/binary-search/exercises">Open dynamic exercises →</a>
+  </section>
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (282 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/35/"><span class="dir-title">35. Search Insert Position</span><span class="badge badge-easy">Viz · E</span></a></li>

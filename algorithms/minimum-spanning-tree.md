@@ -97,17 +97,3 @@ V counts vertices and E counts input edges. The lists store both directions. Eac
 
 - Count each selected edge once.
 - A disconnected network has no spanning tree.
-
-## Quick Self-Check
-
-<details><summary>How many edges span five sites in a tree?</summary>
-
-Four. Each edge merges two groups until only one remains.
-
-</details>
-
-<details><summary>Can two optimal trees differ?</summary>
-
-Yes. Any two sides of an equal-cost triangle work.
-
-</details>

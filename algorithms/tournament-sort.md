@@ -81,17 +81,3 @@ Round the leaf count up to the next power of two, keeping it below 2n for n posi
 
 - Keep the winning index so duplicate times can be removed separately.
 - Build from the bottom up so both child results are ready before each match.
-
-## Quick Self-Check
-
-<details><summary>How many leaves are reserved for five trains?</summary>
-
-Eight, including three absent entries.
-
-</details>
-
-<details><summary>What happens with a single train?</summary>
-
-The root is its leaf. Clearing it ends the loop without a replay.
-
-</details>

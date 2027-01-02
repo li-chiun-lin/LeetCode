@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>0-1 Knapsack</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">The knapsack variant where each available item may either be taken once or left behind entirely.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../knapsack-problem/">Knapsack Problem</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../knapsack-problem/">Knapsack Problem</a></div>
@@ -155,14 +155,16 @@ long long zero_one_knapsack(int capacity, const std::vector&lt;Artifact&gt;&amp;
 <tr><td>2D DP table (if reconstructing chosen items)</td><td><span class="math-inline">O(n \cdot W)</span></td><td><span class="math-inline">O(n \cdot W)</span></td><td>Stores every row so you can backtrack which items were picked.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Running the inner capacity loop forward instead of backward in the 1D formulation.</li><li>Forgetting to preserve the 2D table (or choice pointers) if you need to print <strong>which</strong> items were selected, not just the best score.</li><li>Assuming all inputs require filling capacity <em>exactly</em> vs. <em>at most</em> <code>W</code> (exact-fill initializes <code>dp[0] = 0</code> and all others to <code>-infinity</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does reverse capacity iteration enforce at-most-once usage in 1D 0-1 knapsack?</summary><p>When updating <code>dp[w]</code>, smaller index <code>w - weight</code> has not been touched during the current item&#x27;s loop yet, so it still represents the previous row excluding the current item.</p></details>
-<details><summary>2. How would you initialize <code>dp</code> if the crate had to be filled to <strong>exact</strong> weight <code>W</code>?</summary><p>Set <code>dp[0] = 0</code> and all <code>dp[1..W] = -infinity</code> so transitions can only build from genuinely reachable weights.</p></details></div>
+<ul><li>Running the inner capacity loop forward instead of backward in the 1D formulation.</li><li>Forgetting to preserve the 2D table (or choice pointers) if you need to print <strong>which</strong> items were selected, not just the best score.</li><li>Assuming all inputs require filling capacity <em>exactly</em> vs. <em>at most</em> <code>W</code> (exact-fill initializes <code>dp[0] = 0</code> and all others to <code>-infinity</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/0-1-knapsack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (8 total · showing first 8)</h2>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/0-1-knapsack/exercises">Open dynamic exercises →</a>
+  </section>
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (8 total · showing first 8)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/416/"><span class="dir-title">416. Partition Equal Subset Sum</span><span class="badge badge-medium">Viz · M</span></a></li>

@@ -61,17 +61,3 @@ For n readings, n leaves feed n−1 comparisons, giving O(n) time. Halving limit
 
 - Keep the midpoint in exactly one half.
 - Zero is a bad default maximum on a freezing day.
-
-## Quick Self-Check
-
-<details><summary>What does a single reading cost?</summary>
-
-One base case and no comparisons.
-
-</details>
-
-<details><summary>Why can the losing half discard its other readings?</summary>
-
-Every reading there is at most its local winner.
-
-</details>

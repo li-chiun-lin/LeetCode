@@ -140,14 +140,12 @@ std::vector&lt;std::vector&lt;std::string&gt;&gt; enumerate_subsets(const std::v
 <tr><td>Enumerate all subsets</td><td><span class="math-inline">O(n \cdot 2^n)</span></td><td><span class="math-inline">O(n \cdot 2^n)</span> output</td><td>Visits <code>2^n</code> masks and inspects <code>n</code> bits per mask.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting that iterating <code>mask</code> from <code>0</code> to <code>(1 &lt;&lt; n) - 1</code> naturally visits every <strong>submask before its supersets</strong> — super convenient for bitmask DP!</li><li>Shifting a signed 32-bit <code>1</code> by <code>&gt;= 31</code> in C++.</li><li>Using <code>n</code> larger than ~<code>20</code> for full <span class="math-inline">2^n</span> state tables.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Which bitwise expression checks whether item <code>i</code> is included in <code>mask</code>?</summary><p><code>((mask &gt;&gt; i) &amp; 1) == 1</code> (or <code>mask &amp; (1 &lt;&lt; i)</code> using unsigned shift in C++).</p></details>
-<details><summary>2. Why does a simple loop <code>for mask in range(1 &lt;&lt; n)</code> work nicely as a DP order for adding elements?</summary><p>Adding an unused bit always strictly increases the integer value of <code>mask</code>, so every smaller subset <code>mask ^ (1 &lt;&lt; i)</code> is guaranteed to be computed before <code>mask</code>.</p></details></div>
+<ul><li>Forgetting that iterating <code>mask</code> from <code>0</code> to <code>(1 &lt;&lt; n) - 1</code> naturally visits every <strong>submask before its supersets</strong> — super convenient for bitmask DP!</li><li>Shifting a signed 32-bit <code>1</code> by <code>&gt;= 31</code> in C++.</li><li>Using <code>n</code> larger than ~<code>20</code> for full <span class="math-inline">2^n</span> state tables.</li></ul></div>
     <a class="cta" href="../../../#/algo/bitmask" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (47 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (47 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/464/"><span class="dir-title">464. Can I Win</span><span class="badge badge-medium">Viz · M</span></a></li>

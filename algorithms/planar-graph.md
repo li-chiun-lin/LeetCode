@@ -69,17 +69,3 @@ Given machine-sized counts, the screen uses a fixed number of arithmetic operati
 
 - Include the unbounded outside face.
 - A crossing in one sketch says nothing about all possible layouts.
-
-## Quick Self-Check
-
-<details><summary>Can five vertices have ten planar edges in a simple graph?</summary>
-
-No. The bound is nine.
-
-</details>
-
-<details><summary>Why skip the bound at two vertices?</summary>
-
-A single connecting edge is planar even though the expression gives zero.
-
-</details>

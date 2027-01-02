@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Abstract Data Types vs. Data Structures</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">4 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">3 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Separate the operations a tool promises (its abstract contract) from how it actually stores data in memory, and see how that choice governs speed.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../algorithms/">Algorithms</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../linked-list/">Linked List</a><a class="badge badge-tag" href="../stack/">Stack</a><a class="badge badge-tag" href="../queue/">Queue</a><a class="badge badge-tag" href="../hash-table/">Hash Table</a></div>
@@ -176,12 +176,10 @@ int main() {
 <tr><td><code>pop()</code></td><td><code>O(1)</code> worst case</td><td><code>O(1)</code></td><td>Advances <code>head_</code> modulo buffer size without shifting elements.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Saying &quot;a queue <em>is</em> a linked list&quot; — no, a queue is the <strong>FIFO behavior</strong>; a ring buffer is usually faster and more cache-friendly!</li><li>Picking an unordered map when you need sorted iteration, predecessor, or successor queries.</li><li>Forgetting to linearize wrapped entries starting at <code>head_</code> when resizing a ring buffer (<code>buf_[(head_ + i) % buf_.size()]</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What happens when <code>head_</code> wraps around in <code>RingTicketQueue</code> and <code>grow()</code> copies elements linearly from index <code>0</code>?</summary><p>Resetting <code>head_ = 0</code> after copying <code>buf_[(head_ + i) % buf_.size()]</code> into <code>next[i]</code> restores contiguous FIFO order so future pushes and pops stay correct.</p></details>
-<details><summary>2. Is &quot;Dictionary (key → value lookup)&quot; an ADT or a specific data structure?</summary><p>An <strong>ADT</strong>. Both a <strong>Hash Table</strong> (<code>std::unordered_map</code>) and a balanced binary search tree (<code>std::map</code>) implement the Dictionary ADT with different speed and ordering trade-offs.</p></details></div>
+<ul><li>Saying &quot;a queue <em>is</em> a linked list&quot; — no, a queue is the <strong>FIFO behavior</strong>; a ring buffer is usually faster and more cache-friendly!</li><li>Picking an unordered map when you need sorted iteration, predecessor, or successor queries.</li><li>Forgetting to linearize wrapped entries starting at <code>head_</code> when resizing a ring buffer (<code>buf_[(head_ + i) % buf_.size()]</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/abstract-data-types" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
+
 
   <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </main>

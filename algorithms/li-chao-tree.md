@@ -108,17 +108,3 @@ X is the number of allowed integers. Each step halves the remaining interval. In
 
 - Evaluate every stored line on the search path. A child may lose at your x.
 - Widen before multiplying in C++ to avoid overflowing an int.
-
-## Quick Self-Check
-
-<details><summary>What happens at x = 4?</summary>
-
-Both quotes cost 9.
-
-</details>
-
-<details><summary>Can a line losing at both endpoints still win inside?</summary>
-
-No. The difference is linear and stays between its endpoint values.
-
-</details>

@@ -135,14 +135,12 @@ std::vector&lt;std::size_t&gt; find_all_naive(const std::string&amp; text, const
 <tr><td>Rolling Hash</td><td><span class="math-inline">O(n + m)</span> expected</td><td><span class="math-inline">O(1)</span></td><td>Slides hash fingerprint in <span class="math-inline">O(1)</span> (verify collisions if exactness is mandatory).</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing <code>i &lt;= text.size() - pattern.size()</code> in C++ without first checking <code>pattern.size() &lt;= text.size()</code> (unsigned underflow!).</li><li>Skipping overlapping matches by jumping <code>i += len(pattern)</code> when overlapping occurrences count.</li><li>Returning <code>0</code> instead of <code>[]</code> for an empty pattern without stating the convention explicitly.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does naive matching perform poorly on <code>&quot;aaaa...ab&quot;</code> vs <code>&quot;aaa...ab&quot;</code>?</summary><p>Every shift compares nearly the entire pattern before mismatching on <code>&#x27;b&#x27;</code>, discarding all prefix knowledge and re-reading the same <code>&#x27;a&#x27;</code> characters repeatedly.</p></details>
-<details><summary>2. How many matches does <code>&quot;aa&quot;</code> have inside <code>&quot;aaaa&quot;</code> when overlaps are allowed?</summary><p><code>3</code> matches — at starting indices <code>0</code>, <code>1</code>, and <code>2</code>.</p></details></div>
+<ul><li>Writing <code>i &lt;= text.size() - pattern.size()</code> in C++ without first checking <code>pattern.size() &lt;= text.size()</code> (unsigned underflow!).</li><li>Skipping overlapping matches by jumping <code>i += len(pattern)</code> when overlapping occurrences count.</li><li>Returning <code>0</code> instead of <code>[]</code> for an empty pattern without stating the convention explicitly.</li></ul></div>
     <a class="cta" href="../../../#/algo/string-matching" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (33 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (33 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/459/"><span class="dir-title">459. Repeated Substring Pattern</span><span class="badge badge-easy">Viz · E</span></a></li>

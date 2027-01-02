@@ -167,14 +167,12 @@ Mat mat_mul_mod(const Mat&amp; a, const Mat&amp; b, long long mod) {
 <tr><td>Matrix power (<code>d × d</code> to power <code>exp</code>)</td><td><span class="math-inline">O(d^3 \log \text{exp})</span></td><td><span class="math-inline">O(d^2)</span></td><td>Binary exponentiation performs <span class="math-inline">O(\log \text{exp})</span> multiplications.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Assuming <code>A * B == B * A</code>.</li><li>Initializing the identity matrix for <code>M^0</code> incorrectly (must be <code>1</code>s on the main diagonal and <code>0</code>s elsewhere).</li><li>Ignoring floating-point tolerances (e.g., <code>abs(x) &lt; 1e-9</code>) during Gaussian elimination.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the loop order <code>i -&gt; t -&gt; j</code> often run faster than <code>i -&gt; j -&gt; t</code>?</summary><p>Row <code>b[t]</code> is read sequentially (cache-friendly), and any zero entry <code>a[i][t] == 0</code> skips an entire inner loop of multiplications.</p></details>
-<details><summary>2. What matrix acts like the number <code>1</code> in matrix exponentiation?</summary><p>The <strong>identity matrix</strong> <span class="math-inline">I_d</span> (<code>1</code> on the diagonal, <code>0</code> everywhere else), satisfying <span class="math-inline">I_d A = A I_d = A</span>.</p></details></div>
+<ul><li>Assuming <code>A * B == B * A</code>.</li><li>Initializing the identity matrix for <code>M^0</code> incorrectly (must be <code>1</code>s on the main diagonal and <code>0</code>s elsewhere).</li><li>Ignoring floating-point tolerances (e.g., <code>abs(x) &lt; 1e-9</code>) during Gaussian elimination.</li></ul></div>
     <a class="cta" href="../../../#/algo/linear-algebra" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/640/"><span class="dir-title">640. Solve the Equation</span><span class="badge badge-medium">Viz · M</span></a></li>

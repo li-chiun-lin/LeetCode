@@ -159,14 +159,12 @@ std::pair&lt;std::size_t, std::size_t&gt; longest_palindromic_span(const std::st
 <tr><td>Manacher&#x27;s algorithm</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Every successful character match inside <code>while</code> pushes <code>right</code> forward at most <code>2n</code> times total.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Using literal <code>&#x27;#&#x27;</code>, <code>&#x27;^&#x27;</code>, <code>&#x27;$&#x27;</code> characters that might collide with input text (using integer sentinel tokens <code>-1, -2, -3</code> avoids collisions completely!).</li><li>Forgetting <code>min(right - i, p[mirror])</code> (mirrors past the verified boundary <code>right</code>!).</li><li>Computing <code>best_center - best_len</code> without dividing by <code>2</code> to map back to the original string index.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does Manacher transform <code>&quot;abba&quot;</code> with separators between every character?</summary><p>Separators give <strong>even-length</strong> palindromes a real center (the separator between the middle pair), unifying odd and even handling into one single loop.</p></details>
-<details><summary>2. Why must the left and right outer sentinels be <em>different</em> (<code>-2</code> vs <code>-3</code>)?</summary><p>So the expansion <code>while</code> loop stops automatically at the string boundaries without ever matching the left sentinel to the right sentinel!</p></details></div>
+<ul><li>Using literal <code>&#x27;#&#x27;</code>, <code>&#x27;^&#x27;</code>, <code>&#x27;$&#x27;</code> characters that might collide with input text (using integer sentinel tokens <code>-1, -2, -3</code> avoids collisions completely!).</li><li>Forgetting <code>min(right - i, p[mirror])</code> (mirrors past the verified boundary <code>right</code>!).</li><li>Computing <code>best_center - best_len</code> without dividing by <code>2</code> to map back to the original string index.</li></ul></div>
     <a class="cta" href="../../../#/algo/manacher" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/5/"><span class="dir-title">5. Longest Palindromic Substring</span><span class="badge badge-medium">Viz · M</span></a></li>

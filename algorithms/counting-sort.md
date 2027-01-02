@@ -62,17 +62,3 @@ For n slips and k possible scores, the two slip scans and one counter scan cost 
 
 - Include score zero when sizing the counter array.
 - Filling from block ends requires backward traversal to preserve ties (stability).
-
-## Quick Self-Check
-
-<details><summary>Where does the last 2 go if its end is 4?</summary>
-
-Index 3, after decrementing.
-
-</details>
-
-<details><summary>What does a repeated running total indicate?</summary>
-
-The corresponding score has no slips.
-
-</details>

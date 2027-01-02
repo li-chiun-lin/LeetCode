@@ -97,17 +97,3 @@ V counts vertices and E counts input edges. The lists store both directions. Eac
 
 - Use the single pipe cost as the priority.
 - Mark a site when taking the cheapest offer, since a better one can arrive after insertion.
-
-## Quick Self-Check
-
-<details><summary>Why seed the heap with cost zero?</summary>
-
-The well needs no incoming pipe.
-
-</details>
-
-<details><summary>Can the starting site change the minimum total?</summary>
-
-No. Each choice is safe for any starting site in a connected graph.
-
-</details>

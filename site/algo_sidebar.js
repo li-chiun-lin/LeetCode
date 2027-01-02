@@ -3,7 +3,7 @@
  * and collapsible family hierarchy tree. Must NOT import algo_view.js.
  */
 
-import { buildFamilyTree } from "./algo_manifest.js?v=80e3bd9ea4";
+import { buildFamilyTree } from "./algo_manifest.js?v=dd24fa95d6";
 import { ALGORITHM_FAMILIES } from "./families.js?v=45809f20bb";
 import { setSidebarOpen } from "./sidebar.js?v=f376fd8e42";
 import { dom, isMobileViewport, state } from "./state.js?v=26c2e1187b";

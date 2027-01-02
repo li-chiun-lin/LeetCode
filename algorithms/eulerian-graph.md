@@ -92,17 +92,3 @@ For V vertices and E edges, building the neighbor lists stores two entries per e
 
 - Even degree need not equal two. Four exits can support two visits.
 - An isolated vertex contributes no edges to cover.
-
-## Quick Self-Check
-
-<details><summary>Can a vertex occur twice?</summary>
-
-Yes. Only edge reuse is forbidden.
-
-</details>
-
-<details><summary>What happens with one edge between distinct vertices?</summary>
-
-Both ends are odd, so no circuit exists.
-
-</details>

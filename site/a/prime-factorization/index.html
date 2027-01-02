@@ -154,14 +154,12 @@ std::vector&lt;std::pair&lt;std::uint64_t, int&gt;&gt; prime_factorize(std::uint
 </tbody></table></div>
 <p>If factoring many integers <code>&lt;= N</code> (say <code>N = 10^6</code>), precompute a <strong>smallest prime factor (SPF)</strong> sieve once in <span class="math-inline">O(N \log \log N)</span>, then factor each query in <span class="math-inline">O(\log n)</span>!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting <code>if n &gt; 1: factors.append((n, 1))</code> after the loop.</li><li>Checking divisibility with <code>if</code> instead of <code>while</code> (misses repeated prime powers like <code>2^3</code>).</li><li>Passing <code>n &lt;= 1</code> without returning an empty factor list.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why can a leftover <code>n &gt; 1</code> after the loop never be composite?</summary><p>Any composite number has at least one prime factor <code>&lt;= sqrt(n)</code>, which the loop would already have divided out before exiting.</p></details>
-<details><summary>2. How many prime factors (with multiplicity) can <code>n</code> have at most?</summary><p>At most <span class="math-inline">\lfloor \log_2 n \rfloor</span>, because the smallest prime is <code>2</code>.</p></details></div>
+<ul><li>Forgetting <code>if n &gt; 1: factors.append((n, 1))</code> after the loop.</li><li>Checking divisibility with <code>if</code> instead of <code>while</code> (misses repeated prime powers like <code>2^3</code>).</li><li>Passing <code>n &lt;= 1</code> without returning an empty factor list.</li></ul></div>
     <a class="cta" href="../../../#/algo/prime-factorization" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (12 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (12 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1952/"><span class="dir-title">1952. Three Divisors</span><span class="badge badge-easy">E</span></a></li>

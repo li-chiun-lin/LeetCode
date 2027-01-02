@@ -136,14 +136,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>For n readings, distribution and collection cost O(n + b) plus the shifts. Bounded bucket sizes give O(n + b) time. A single tray with many high readings followed by many low ones can require O(n² + b) time. Buckets and output take O(n + b) space.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Reject 100 because it maps to index b.</li><li>Keep each bucket as an independent container so insertions into one bucket cannot affect another.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Where does 75 go with four buckets?</summary><p>Index 3 because 300 divided by 100 is 3.</p></details>
-<details><summary>Does one bucket still work?</summary><p>Yes. Insertion sort then handles the entire input.</p></details></div>
+<ul><li>Reject 100 because it maps to index b.</li><li>Keep each bucket as an independent container so insertions into one bucket cannot affect another.</li></ul></div>
     <a class="cta" href="../../../#/algo/bucket-sort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/347/"><span class="dir-title">347. Top K Frequent Elements</span><span class="badge badge-medium">Viz · M</span></a></li>

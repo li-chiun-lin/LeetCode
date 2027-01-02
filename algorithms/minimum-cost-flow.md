@@ -99,17 +99,3 @@ For V vertices, E edges and integer demand F, every successful round sends at le
 
 - Cap the shipment at remaining demand.
 - Store the exact edge index for parallel routes. Flipping its low bit with XOR selects its paired reverse record.
-
-## Quick Self-Check
-
-<details><summary>What does demand zero cost?</summary>
-
-Zero. The loop never starts.
-
-</details>
-
-<details><summary>Why exclude negative input fees?</summary>
-
-A negative-cost cycle could lower the bill even without delivering anything. This version starts from zero flow and assumes no such cycle.
-
-</details>

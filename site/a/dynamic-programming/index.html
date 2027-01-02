@@ -155,14 +155,12 @@ std::optional&lt;long long&gt; max_ribbon_revenue(int n, const std::vector&lt;in
 <pre class="math-block">\text{Time} = \sum_{s} \bigl(\text{transitions checked from } s \times \text{cost per transition}\bigr).</pre>
 <p>That is often estimated as <code>(number of distinct states) × (average transitions examined per state × cost per transition)</code> — forgetting the branching factor (e.g., checking <code>n</code> candidates per state) underestimates <span class="math-inline">O(n^2)</span> DP as <span class="math-inline">O(n)</span>!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Starting to write loops before clearly stating <strong>(a) what <code>dp[state]</code> means in words</strong>, <strong>(b) the base cases</strong>, and <strong>(c) the transition order</strong>.</li><li>Filling the table in the wrong order so a transition reads a cell that has not been computed yet.</li><li>Ignoring negative or out-of-domain inputs (like <code>n &lt; 0</code>) or assuming every DP has a single <span class="math-inline">O(1)</span> transition per state.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What distinguishes DP from plain Divide and Conquer?</summary><p>Both combine solutions to smaller subproblems, while DP pays off specifically when <strong>subproblems overlap</strong> (saving each sub-answer once eliminates repeated work).</p></details>
-<details><summary>2. Does a DP problem always require maximizing or minimizing a value?</summary><p>No — <strong>counting</strong> DP (summing valid ways) and <strong>feasibility</strong> DP (combining true/false states) also rely on overlapping subproblems and clean state definitions.</p></details></div>
+<ul><li>Starting to write loops before clearly stating <strong>(a) what <code>dp[state]</code> means in words</strong>, <strong>(b) the base cases</strong>, and <strong>(c) the transition order</strong>.</li><li>Filling the table in the wrong order so a transition reads a cell that has not been computed yet.</li><li>Ignoring negative or out-of-domain inputs (like <code>n &lt; 0</code>) or assuming every DP has a single <span class="math-inline">O(1)</span> transition per state.</li></ul></div>
     <a class="cta" href="../../../#/algo/dynamic-programming" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (556 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (556 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/70/"><span class="dir-title">70. Climbing Stairs</span><span class="badge badge-easy">Viz · E</span></a></li>

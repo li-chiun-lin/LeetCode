@@ -133,14 +133,12 @@ std::uint64_t euler_totient(std::uint64_t n) {
 <tr><td>Sieve <code>phi[0..N]</code></td><td><span class="math-inline">O(N \log \log N)</span></td><td><span class="math-inline">O(N)</span></td><td>Applies <code>phi[m] -= phi[m] / p</code> across multiples of every prime <code>p</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing <code>result * (1 - 1 / p)</code> in floating point (inaccurate for large integers!) instead of exact integer <code>result -= result / p</code>.</li><li>Forgetting the final <code>if (n &gt; 1)</code> check for a large prime factor.</li><li>Applying the update per prime <em>exponent</em> instead of once per <em>distinct</em> prime.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is <code>result -= result / p</code> guaranteed to be an exact integer division?</summary><p>Because <code>result</code> starts as <code>n</code> (divisible by all its distinct primes) and dividing by <code>p</code> removes only the factor <code>p</code> once, leaving all other prime factors untouched.</p></details>
-<details><summary>2. What is <code>phi(1)</code> and <code>phi(p)</code> for a prime <code>p</code>?</summary><p><code>phi(1) = 1</code>, and <code>phi(p) = p - 1</code>.</p></details></div>
+<ul><li>Writing <code>result * (1 - 1 / p)</code> in floating point (inaccurate for large integers!) instead of exact integer <code>result -= result / p</code>.</li><li>Forgetting the final <code>if (n &gt; 1)</code> check for a large prime factor.</li><li>Applying the update per prime <em>exponent</em> instead of once per <em>distinct</em> prime.</li></ul></div>
     <a class="cta" href="../../../#/algo/eulers-totient-function" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/372/"><span class="dir-title">372. Super Pow</span><span class="badge badge-medium">Viz · M</span></a></li>

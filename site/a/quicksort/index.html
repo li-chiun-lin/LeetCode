@@ -150,14 +150,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>For n randomly permuted distinct values the middle pivot yields O(n log n) average time. Repeated extreme pivots give O(n²) time. Each nested call handles at most half the current range, limiting stack space to O(log n) even with bad pivots.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Copy the pivot value before swapping. Its original slot may change.</li><li>The range from i up to right is unclassified. A value swapped in from the right still needs inspection.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What happens on all equal values?</summary><p>One linear scan settles the entire range.</p></details>
-<details><summary>Why is the right boundary decreased before swapping?</summary><p>It starts just past the last unknown item.</p></details></div>
+<ul><li>Copy the pivot value before swapping. Its original slot may change.</li><li>The range from i up to right is unclassified. A value swapped in from the right still needs inspection.</li></ul></div>
     <a class="cta" href="../../../#/algo/quicksort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/455/"><span class="dir-title">455. Assign Cookies</span><span class="badge badge-easy">Viz · E</span></a></li>

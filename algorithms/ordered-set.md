@@ -55,17 +55,3 @@ For n offers and u unique desks, searching takes O(log(u + 1)) time for nonempty
 
 - Check the end position before reading it, even for an empty collection.
 - An unordered set (`std::unordered_set`) removes duplicates but does not maintain numeric order.
-
-## Quick Self-Check
-
-<details><summary>What is the strict predecessor of 6 here?</summary>
-
-3, the largest desk number below 6.
-
-</details>
-
-<details><summary>What does `lower_bound(10)` return here?</summary>
-
-The end iterator (`free.end()`), so the function returns `std::nullopt`.
-
-</details>

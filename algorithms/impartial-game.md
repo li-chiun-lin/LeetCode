@@ -73,17 +73,3 @@ For n tickets the table has n + 1 entries, each checking at most two moves.
 
 - A losing destination is good for the mover.
 - Check that two tickets exist before looking back two entries.
-
-## Quick Self-Check
-
-<details><summary>Is five winning?</summary>
-
-Yes. Remove two to leave three.
-
-</details>
-
-<details><summary>Does changing who wins on the last move change impartiality?</summary>
-
-No, provided both players still have identical legal moves. The base outcome would change.
-
-</details>

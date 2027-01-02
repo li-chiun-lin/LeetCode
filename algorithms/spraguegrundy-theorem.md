@@ -85,17 +85,3 @@ For a list of n rolls with maximum length m, build one shared table. Each entry 
 
 - Use the Grundy numbers in the XOR. A length of three already has value zero.
 - A win or loss flag alone discards the distinction between values one and two.
-
-## Quick Self-Check
-
-<details><summary>What is the mex of 0 and 2?</summary>
-
-One, the first missing nonnegative integer.
-
-</details>
-
-<details><summary>Are rolls of lengths one and four winning together?</summary>
-
-No. Both have value one, so their XOR is zero.
-
-</details>

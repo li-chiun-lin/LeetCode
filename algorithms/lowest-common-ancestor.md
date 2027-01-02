@@ -72,17 +72,3 @@ Height h is the greatest depth. Walks take at most a few passes up that height. 
 
 - Compare nodes before moving again or you may skip the answer.
 - Compare folder identifiers even if names repeat.
-
-## Quick Self-Check
-
-<details><summary>What is the LCA of 3 and 4?</summary>
-
-3, because it already contains 4.
-
-</details>
-
-<details><summary>Why must equal-depth walks meet?</summary>
-
-At worst both arrive at the root simultaneously.
-
-</details>

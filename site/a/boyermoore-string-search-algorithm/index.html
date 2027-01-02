@@ -143,14 +143,12 @@ std::vector&lt;std::size_t&gt; bmh_search(const std::string&amp; text, const std
 <tr><td>Full Boyer–Moore + good-suffix + Galil</td><td><span class="math-inline">O(n / m)</span></td><td><span class="math-inline">O(n + m)</span></td><td><span class="math-inline">O(m + \lvert\Sigma\rvert)</span></td><td>Good-suffix guarantees progress even on <code>&quot;aaaa...&quot;</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Including the <strong>last</strong> character (<code>i == m - 1</code>) in Horspool&#x27;s shift table — setting <code>shift[pattern[m - 1]] = 0</code> causes an <strong>infinite loop</strong>! Always build for <code>0 &lt;= i &lt; m - 1</code>.</li><li>Casting signed <code>char</code> directly to array index in C++ (use <code>unsigned char</code>).</li><li>Confusing the simple Horspool variant with full Boyer–Moore&#x27;s linear worst-case guarantee.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must the shift table loop stop at <code>m - 2</code> (excluding <code>pattern[m - 1]</code>)?</summary><p>Otherwise <code>shift[pattern[m - 1]]</code> would be <code>0</code>, so matching the final character before mismatching earlier would shift by <code>0</code> and loop forever.</p></details>
-<details><summary>2. Why can Boyer–Moore scan <em>faster</em> than <span class="math-inline">O(n)</span> on typical English text?</summary><p>Mismatches on letters absent from the pattern jump straight past <code>m</code> characters without ever inspecting the intermediate letters.</p></details></div>
+<ul><li>Including the <strong>last</strong> character (<code>i == m - 1</code>) in Horspool&#x27;s shift table — setting <code>shift[pattern[m - 1]] = 0</code> causes an <strong>infinite loop</strong>! Always build for <code>0 &lt;= i &lt; m - 1</code>.</li><li>Casting signed <code>char</code> directly to array index in C++ (use <code>unsigned char</code>).</li><li>Confusing the simple Horspool variant with full Boyer–Moore&#x27;s linear worst-case guarantee.</li></ul></div>
     <a class="cta" href="../../../#/algo/boyermoore-string-search-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/28/"><span class="dir-title">28. Find the Index of the First Occurrence in a String</span><span class="badge badge-medium">Viz · M</span></a></li>

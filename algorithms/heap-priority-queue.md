@@ -57,17 +57,3 @@ Each row roughly doubles capacity, so a repair crosses O(log n) levels for n tic
 
 - C++ defaults to largest first. The greater comparator puts the minimum first.
 - Check for an empty queue before reading or removing its root.
-
-## Quick Self-Check
-
-<details><summary>Can two tickets have the same time?</summary>
-
-Yes. Each insertion creates an entry.
-
-</details>
-
-<details><summary>Why swap down with the smaller child?</summary>
-
-Moving the larger child up could leave the smaller one below a larger parent.
-
-</details>

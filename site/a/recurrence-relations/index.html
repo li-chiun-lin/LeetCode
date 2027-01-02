@@ -162,12 +162,10 @@ int main() {
 <p>Note the three textbook outputs printed by <code>main()</code>:</p>
 <ul><li><code>a = 1, b = 2, f(n) = n</code>: Case 3 (root wins) → <code>Θ(n)</code> (<code>8 + 4 + 2 + 1 = 15</code>).</li><li><code>a = 2, b = 2, f(n) = n</code>: Case 2 (tie) → <code>Θ(n log n)</code> (<code>8 + 8 + 8 + 8 = 32</code>).</li><li><code>a = 4, b = 2, f(n) = n</code>: Case 1 (leaves win) → <code>Θ(n²)</code> (<code>8 + 16 + 32 + 64 = 120</code>).</li></ul>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Comparing <code>f(n)</code> against <code>log_b(a)</code> instead of <code>n^(log_b a)</code>.</li><li>Calling <code>T(n) = 2T(n / 2) + 1</code> quadratic — <code>n^(log_2 2) = n^1</code>, so Case 1 gives <code>Θ(n)</code>!</li><li>Treating subtraction <code>T(n) = T(n - 2) + 1</code> as logarithmic (<code>n - 2</code> shrinks linearly, taking <code>n / 2</code> steps → <code>Θ(n)</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Apply the Master Theorem to <code>T(n) = 2T(n / 2) + 1</code>.</summary><p><code>a = 2, b = 2</code>, so <code>n^(log_2 2) = n</code>. Since <code>f(n) = 1</code> grows polynomially slower than <code>n</code>, Case 1 applies: <code>Θ(n)</code>.</p></details>
-<details><summary>2. What is the complexity of <code>T(n) = 2T(n - 1) + 1</code>?</summary><p><code>Θ(2ⁿ)</code>. The Master Theorem does not apply (it subtracts <code>1</code>, not divides). Each level doubles the number of calls over <code>n</code> levels.</p></details></div>
+<ul><li>Comparing <code>f(n)</code> against <code>log_b(a)</code> instead of <code>n^(log_b a)</code>.</li><li>Calling <code>T(n) = 2T(n / 2) + 1</code> quadratic — <code>n^(log_2 2) = n^1</code>, so Case 1 gives <code>Θ(n)</code>!</li><li>Treating subtraction <code>T(n) = T(n - 2) + 1</code> as logarithmic (<code>n - 2</code> shrinks linearly, taking <code>n / 2</code> steps → <code>Θ(n)</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/recurrence-relations" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
+
 
   <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </main>

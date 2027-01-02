@@ -153,14 +153,12 @@ long long max_independent_score(const WeightedNode* root) {
 </tbody></table></div>
 <p>Notice that unlike a general graph (where picking non-adjacent vertices is NP-hard!), <strong>tree structure</strong> makes it linear!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Returning only one scalar from the recursive helper when the parent needs to know whether the child was taken or skipped.</li><li>Forgetting to pass <code>parent</code> (to avoid bouncing back up) when the tree is given as an <strong>undirected adjacency list</strong> rather than downward <code>children</code> pointers.</li><li>Computing <code>take</code> using <code>max(child_skip, child_take)</code> instead of strictly <code>child_skip</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does postorder traversal guarantee every dependency is ready in Tree DP?</summary><p>In postorder DFS, every child subtree finishes returning its DP state before the parent combines those states.</p></details>
-<details><summary>2. What extra parameter is needed if the tree is stored as an undirected adjacency list?</summary><p>Pass the <code>parent</code> vertex ID and skip <code>neighbor == parent</code> so DFS travels strictly downward and never loops back up to the parent.</p></details></div>
+<ul><li>Returning only one scalar from the recursive helper when the parent needs to know whether the child was taken or skipped.</li><li>Forgetting to pass <code>parent</code> (to avoid bouncing back up) when the tree is given as an <strong>undirected adjacency list</strong> rather than downward <code>children</code> pointers.</li><li>Computing <code>take</code> using <code>max(child_skip, child_take)</code> instead of strictly <code>child_skip</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/dp-on-trees" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (23 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (23 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/543/"><span class="dir-title">543. Diameter of Binary Tree</span><span class="badge badge-easy">Viz · E</span></a></li>
@@ -173,8 +171,8 @@ long long max_independent_score(const WeightedNode* root) {
 <li><a href="../../p/1123/"><span class="dir-title">1123. Lowest Common Ancestor of Deepest Leaves</span><span class="badge badge-medium">Viz · M</span></a></li>
 <li><a href="../../p/1372/"><span class="dir-title">1372. Longest ZigZag Path in a Binary Tree</span><span class="badge badge-medium">Viz · M</span></a></li>
 <li><a href="../../p/1443/"><span class="dir-title">1443. Minimum Time to Collect All Apples in a Tree</span><span class="badge badge-medium">Viz · M</span></a></li>
-<li><a href="../../p/1519/"><span class="dir-title">1519. Number of Nodes in the Sub-Tree With the Same Label</span><span class="badge badge-medium">M</span></a></li>
-<li><a href="../../p/1530/"><span class="dir-title">1530. Number of Good Leaf Nodes Pairs</span><span class="badge badge-medium">M</span></a></li>
+<li><a href="../../p/1519/"><span class="dir-title">1519. Number of Nodes in the Sub-Tree With the Same Label</span><span class="badge badge-medium">Viz · M</span></a></li>
+<li><a href="../../p/1530/"><span class="dir-title">1530. Number of Good Leaf Nodes Pairs</span><span class="badge badge-medium">Viz · M</span></a></li>
     </ul>
     <a class="cta" href="../../../#/algo/dp-on-trees" style="margin-top:16px">Browse all 23 problems in interactive app →</a>
   </section>

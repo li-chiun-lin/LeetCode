@@ -104,17 +104,3 @@ V counts vertices and E counts input edges. Each pass scans every list once. Bot
 
 - Reset visited flags between passes.
 - Record exits, since entry order need not separate groups.
-
-## Quick Self-Check
-
-<details><summary>Why reverse the edges?</summary>
-
-The next upstream group has no reversed edge to another unvisited group.
-
-</details>
-
-<details><summary>How do isolated rooms appear?</summary>
-
-Each starts a separate search and prints on its own line.
-
-</details>

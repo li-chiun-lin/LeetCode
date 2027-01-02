@@ -62,17 +62,3 @@ This fixed game needs two comparisons and one temporary pair. Larger decision tr
 
 - Keep both scores when passing a result back.
 - Bo maximizes his own score. He may happily help Ana too.
-
-## Quick Self-Check
-
-<details><summary>What if fruit pays (4, 5)?</summary>
-
-Bo still picks fruit and Ana delegates because 4 exceeds 3.
-
-</details>
-
-<details><summary>Why keep the flowers branch in the analysis?</summary>
-
-Bo must compare both options even if Ana ultimately settles.
-
-</details>

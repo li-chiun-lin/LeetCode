@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Sliding Window</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">4 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Maintain a moving contiguous slice between two indices, updating running state incrementally as the edges advance.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../two-pointers/">Two Pointers</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string/">String</a></div>
@@ -168,14 +168,12 @@ std::pair&lt;std::size_t, std::size_t&gt; longest_within_budget(
 <tr><td>Variable-size monotonic window</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span> (or <span class="math-inline">O(\lvert\Sigma\rvert)</span> with counts)</td><td>Even with a nested <code>while</code>, <code>left</code> and <code>right</code> each advance at most <span class="math-inline">n</span> times total.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Assuming a nested <code>while</code> inside a <code>for</code> loop automatically makes runtime <span class="math-inline">O(n^2)</span> — count how many times <code>left</code> can ever move!</li><li>Copying a <code>k</code>-element subarray on every step (allocates <span class="math-inline">O(k)</span> extra memory) when an index loop uses <span class="math-inline">O(1)</span> space.</li><li>Applying a shrinking-sum window when <strong>negative</strong> numbers are allowed.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the <code>while</code> loop inside <code>longest_within_budget</code> still run in <span class="math-inline">O(n)</span> total time?</summary><p>Because <code>left</code> starts at <code>0</code>, never moves backward, and never exceeds <code>n</code>, so the inner loop executes at most <span class="math-inline">n</span> iterations across the entire outer loop combined.</p></details>
-<details><summary>2. What edge case occurs when <code>k &gt; len(values)</code> or <code>k == 0</code> in a fixed-size window?</summary><p>No valid window exists, so checking up front and returning <code>None</code> / <code>std::nullopt</code> prevents indexing out of bounds.</p></details></div>
+<ul><li>Assuming a nested <code>while</code> inside a <code>for</code> loop automatically makes runtime <span class="math-inline">O(n^2)</span> — count how many times <code>left</code> can ever move!</li><li>Copying a <code>k</code>-element subarray on every step (allocates <span class="math-inline">O(k)</span> extra memory) when an index loop uses <span class="math-inline">O(1)</span> space.</li><li>Applying a shrinking-sum window when <strong>negative</strong> numbers are allowed.</li></ul></div>
     <a class="cta" href="../../../#/algo/sliding-window" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (141 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (141 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/219/"><span class="dir-title">219. Contains Duplicate II</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -4,6 +4,7 @@
 
 const PROBLEM_HASH_RE = /^#\/(\d+)(?:\?(.*))?$/;
 const ALGO_INDEX_RE = /^#\/algo\/?$/;
+const ALGO_EXERCISES_RE = /^#\/algo\/([a-z0-9-]+)\/exercises\/?$/;
 const ALGO_DETAIL_RE = /^#\/algo\/([a-z0-9-]+)\/?$/;
 
 export function isProblemHash(hash) {
@@ -12,7 +13,7 @@ export function isProblemHash(hash) {
 
 export function isAlgoHash(hash) {
     const h = hash || "";
-    return ALGO_INDEX_RE.test(h) || ALGO_DETAIL_RE.test(h);
+    return ALGO_INDEX_RE.test(h) || ALGO_EXERCISES_RE.test(h) || ALGO_DETAIL_RE.test(h);
 }
 
 export function parseRoute(hash) {
@@ -46,6 +47,11 @@ export function parseRoute(hash) {
         return { type: "algo-index" };
     }
 
+    const algoExMatch = normalized.match(ALGO_EXERCISES_RE);
+    if (algoExMatch) {
+        return { type: "algo-exercises", slug: algoExMatch[1] };
+    }
+
     const algoMatch = normalized.match(ALGO_DETAIL_RE);
     if (algoMatch) {
         return { type: "algo", slug: algoMatch[1] };
@@ -54,7 +60,7 @@ export function parseRoute(hash) {
     return { type: "overview" };
 }
 
-export function initRouter({ onBeforeRoute, onProblem, onOverview, onAlgoIndex, onAlgo }) {
+export function initRouter({ onBeforeRoute, onProblem, onOverview, onAlgoIndex, onAlgo, onAlgoExercises }) {
     const handleRoute = () => {
         const route = parseRoute(window.location.hash);
         onBeforeRoute?.(route);
@@ -62,6 +68,8 @@ export function initRouter({ onBeforeRoute, onProblem, onOverview, onAlgoIndex, 
             onProblem(route.id, route.initialPlayerState);
         } else if (route.type === "algo-index") {
             onAlgoIndex?.();
+        } else if (route.type === "algo-exercises") {
+            onAlgoExercises?.(route.slug);
         } else if (route.type === "algo") {
             onAlgo?.(route.slug);
         } else {

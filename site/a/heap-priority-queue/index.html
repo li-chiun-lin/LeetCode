@@ -124,14 +124,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Each row roughly doubles capacity, so a repair crosses O(log n) levels for n tickets. Reading the root takes O(1). With dynamic array growth amortized across pushes, inserting and draining all tickets costs O(n log n) worst case and O(n) extra storage.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>C++ defaults to largest first. The greater comparator puts the minimum first.</li><li>Check for an empty queue before reading or removing its root.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Can two tickets have the same time?</summary><p>Yes. Each insertion creates an entry.</p></details>
-<details><summary>Why swap down with the smaller child?</summary><p>Moving the larger child up could leave the smaller one below a larger parent.</p></details></div>
+<ul><li>C++ defaults to largest first. The greater comparator puts the minimum first.</li><li>Check for an empty queue before reading or removing its root.</li></ul></div>
     <a class="cta" href="../../../#/algo/heap-priority-queue" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (180 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (180 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/506/"><span class="dir-title">506. Relative Ranks</span><span class="badge badge-easy">Viz · E</span></a></li>

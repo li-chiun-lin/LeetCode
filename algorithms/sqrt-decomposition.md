@@ -85,17 +85,3 @@ Width w costs up to two partial trays plus n/w complete ones. Choosing w near âˆ
 
 - Keep width at least one for empty data.
 - Use a tray total only at its start and only if it fits.
-
-## Quick Self-Check
-
-<details><summary>Which tray contains index 7?</summary>
-
-Tray 2 because floor(7/3) = 2.
-
-</details>
-
-<details><summary>How many trays hold ten parcels at width three?</summary>
-
-Four. The last holds one parcel.
-
-</details>

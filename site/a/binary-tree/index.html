@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Binary Tree</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Trees &amp; Range Queries</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A rooted tree in which every node has at most two children, conventionally labeled left and right.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../tree/">Tree</a></div>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../binary-search-tree/">Binary Search Tree</a><a class="badge badge-tag" href="../cartesian-tree/">Cartesian Tree</a><a class="badge badge-tag" href="../k-d-tree/">K-D Tree</a><a class="badge badge-tag" href="../segment-tree/">Segment Tree</a></div>
@@ -147,14 +147,12 @@ void postorder(const BinaryNode* node, std::vector&lt;std::string&gt;&amp; out) 
 <tr><td>Level-order (BFS)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(w)</span></td><td>Queue holds up to one full level of width <span class="math-inline">w</span> (<span class="math-inline">\le n/2 + 1</span>), and temporarily remnants of two adjacent levels during transitions.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Confusing <strong>full</strong> (0 or 2 children per node), <strong>complete</strong> (levels filled top-to-bottom, left-to-right), and <strong>perfect</strong> (every internal node has exactly 2 children and all leaves share the exact same depth) binary trees.</li><li>Assuming every binary tree is automatically sorted like a <strong>Binary Search Tree</strong>.</li><li>Treating <code>left</code> and <code>right</code> as interchangeable — in a binary tree, a single left child is structurally distinct from a single right child.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Which traversal visits children completely before their parent (useful for freeing memory or computing subtree totals)?</summary><p><strong>Postorder</strong> (Left, Right, Node), because both subtrees finish before the current node runs.</p></details>
-<details><summary>2. What is the maximum number of nodes at depth <code>d</code> (root at depth <code>0</code>) in a binary tree?</summary><p><span class="math-inline">2^d</span> nodes (<code>1</code> at depth <code>0</code>, <code>2</code> at depth <code>1</code>, <code>4</code> at depth <code>2</code>, and so on).</p></details></div>
+<ul><li>Confusing <strong>full</strong> (0 or 2 children per node), <strong>complete</strong> (levels filled top-to-bottom, left-to-right), and <strong>perfect</strong> (every internal node has exactly 2 children and all leaves share the exact same depth) binary trees.</li><li>Assuming every binary tree is automatically sorted like a <strong>Binary Search Tree</strong>.</li><li>Treating <code>left</code> and <code>right</code> as interchangeable — in a binary tree, a single left child is structurally distinct from a single right child.</li></ul></div>
     <a class="cta" href="../../../#/algo/binary-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (131 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (131 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/94/"><span class="dir-title">94. Binary Tree Inorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>

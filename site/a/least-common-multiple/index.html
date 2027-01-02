@@ -139,14 +139,12 @@ std::optional&lt;unsigned long long&gt; compute_lcm(long long a, long long b) {
 <tr><td><code>compute_lcm</code></td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Dominated by one Euclidean GCD call.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Dividing by <code>gcd(0, 0) == 0</code> when forgetting the <code>a == 0 || b == 0</code> guard.</li><li>Computing <code>a * b</code> before dividing by <code>gcd(a, b)</code> in C++/Java.</li><li>Assuming <code>lcm(a, b, c)</code> equals <code>(a * b * c) / gcd(a, b, c)</code> — <strong>FALSE</strong>! Always fold pairwise: <code>lcm(lcm(a, b), c)</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Does <code>lcm(4, 6, 8)</code> equal <code>(4 * 6 * 8) / gcd(4, 6, 8)</code>?</summary><p>No! <code>(192) / 2 = 96</code>, whereas the true <code>lcm(4, 6, 8)</code> is <strong><code>24</code></strong> (<code>lcm(lcm(4, 6), 8) = lcm(12, 8) = 24</code>).</p></details>
-<details><summary>2. Why do we check <code>part &gt; MAX / y</code> before computing <code>part * y</code> in C++?</summary><p>Checking the quotient before multiplying detects overflow cleanly without triggering wrap-around.</p></details></div>
+<ul><li>Dividing by <code>gcd(0, 0) == 0</code> when forgetting the <code>a == 0 || b == 0</code> guard.</li><li>Computing <code>a * b</code> before dividing by <code>gcd(a, b)</code> in C++/Java.</li><li>Assuming <code>lcm(a, b, c)</code> equals <code>(a * b * c) / gcd(a, b, c)</code> — <strong>FALSE</strong>! Always fold pairwise: <code>lcm(lcm(a, b), c)</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/least-common-multiple" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (7 total · showing first 7)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (7 total · showing first 7)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/858/"><span class="dir-title">858. Mirror Reflection</span><span class="badge badge-medium">Viz · M</span></a></li>

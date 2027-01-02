@@ -95,17 +95,3 @@ V counts vertices and E counts input edges. Each tutor starts one search. Each p
 
 - The split rounds down for odd n. Supply edges from tutors to pupils.
 - Change a pupil's owner only after finding a replacement or an empty spot.
-
-## Quick Self-Check
-
-<details><summary>Can two pupils have the same tutor in the result?</summary>
-
-No. Reassignment moves the old tutor before completing the new pair.
-
-</details>
-
-<details><summary>Does this maximize preference scores?</summary>
-
-No. All acceptable pairings count equally.
-
-</details>

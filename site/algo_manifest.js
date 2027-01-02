@@ -5,7 +5,7 @@
 
 import { state, updateTopbarPill } from "./state.js?v=26c2e1187b";
 
-export const ALGO_MANIFEST_URL = "site/algorithms.json?v=17e9b16cb9";
+export const ALGO_MANIFEST_URL = "site/algorithms.json?v=15d94c9c4e";
 
 const DIFF_SORT_RANK = { Easy: 0, Medium: 1, Hard: 2, Unknown: 3 };
 let inflightPromise = null;

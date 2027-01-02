@@ -87,17 +87,3 @@ For positive k, each of n items takes expected constant work. Storage includes t
 
 - Draw over all items seen, including the new one.
 - A uniform subset need not be in random order.
-
-## Quick Self-Check
-
-<details><summary>What if only one caller arrives for two places?</summary>
-
-Keep that caller. An empty stream returns an empty list.
-
-</details>
-
-<details><summary>With three places, how likely is caller ten to enter?</summary>
-
-Three out of ten draws identify stored slots.
-
-</details>

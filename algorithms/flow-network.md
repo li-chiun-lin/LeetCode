@@ -73,17 +73,3 @@ Initialize V balances and update two per pipe for E pipes. C++ limits the pipe c
 
 - Use actual shipments when updating balances.
 - Feasibility alone does not establish maximum delivery.
-
-## Quick Self-Check
-
-<details><summary>Is zero flow valid with no pipes and two terminals?</summary>
-
-Yes. All balances are zero.
-
-</details>
-
-<details><summary>Does a cycle necessarily break conservation?</summary>
-
-No. Sending one unit around a cycle adds and subtracts one at each stop.
-
-</details>

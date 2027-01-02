@@ -171,14 +171,12 @@ public:
 <tr><td>Count distinct substrings</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Sums <code>len[i] - len[link[i]]</code> across states.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Assigning a reference/pointer to <code>q</code>&#x27;s transition map instead of cloning it when splitting a state (sharing transitions corrupts both states!).</li><li>Skipping the <code>clone</code> branch when <code>len[p] + 1 != len[q]</code>.</li><li>Treating suffix-link jumps as regular forward character transitions.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>count_distinct_substrings</code> sum <code>len[i] - len[link[i]]</code>?</summary><p>Each non-root state <code>i</code> owns a contiguous range of substring lengths <code>(len[link[i]], len[i]]</code> sharing the same ending-position set, and those sets partition all distinct non-empty substrings cleanly!</p></details>
-<details><summary>2. What is the maximum number of states in a SAM for a string of length <code>n &gt;= 2</code>?</summary><p>At most <code>2n - 1</code> states — linear, even though there are quadratically many substrings.</p></details></div>
+<ul><li>Assigning a reference/pointer to <code>q</code>&#x27;s transition map instead of cloning it when splitting a state (sharing transitions corrupts both states!).</li><li>Skipping the <code>clone</code> branch when <code>len[p] + 1 != len[q]</code>.</li><li>Treating suffix-link jumps as regular forward character transitions.</li></ul></div>
     <a class="cta" href="../../../#/algo/suffix-automaton" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>

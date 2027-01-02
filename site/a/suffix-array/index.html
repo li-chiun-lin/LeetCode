@@ -158,14 +158,12 @@ std::vector&lt;std::size_t&gt; build_suffix_array(const std::string&amp; s) {
 <tr><td>SA-IS (advanced)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Induced sorting in linear time.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Assigning out-of-bounds second half rank <code>0</code> instead of <code>-1</code> (breaks ordering of shorter suffixes like <code>&quot;a&quot;</code> vs <code>&quot;aa&quot;</code>!).</li><li>Stopping without early-exit when all <code>n</code> ranks are distinct (wasting extra rounds).</li><li>Comparing full slices <code>s[a:] &lt; s[b:]</code> inside the sort comparator (<span class="math-inline">O(n^2)</span> memory/time!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must out-of-bounds <code>rank[i + k]</code> be <code>-1</code> (smaller than every real rank)?</summary><p>In alphabetical order, a shorter suffix that ends early (<code>&quot;a&quot;</code>) must sort <strong>strictly before</strong> any longer suffix sharing the same prefix (<code>&quot;ana&quot;</code>).</p></details>
-<details><summary>2. How can you search for any pattern <code>p</code> of length <code>m</code> once <code>sa</code> is built?</summary><p>Binary search <code>sa</code> for the first and last suffixes whose <code>m</code>-character prefix matches <code>p</code>, in <span class="math-inline">O(m \log n)</span> total time.</p></details></div>
+<ul><li>Assigning out-of-bounds second half rank <code>0</code> instead of <code>-1</code> (breaks ordering of shorter suffixes like <code>&quot;a&quot;</code> vs <code>&quot;aa&quot;</code>!).</li><li>Stopping without early-exit when all <code>n</code> ranks are distinct (wasting extra rounds).</li><li>Comparing full slices <code>s[a:] &lt; s[b:]</code> inside the sort comparator (<span class="math-inline">O(n^2)</span> memory/time!).</li></ul></div>
     <a class="cta" href="../../../#/algo/suffix-array" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>

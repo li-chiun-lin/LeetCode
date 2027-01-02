@@ -61,17 +61,3 @@ Each round removes roughly a third of n remaining positions. O(log n) time and O
 
 - Stop before integer division makes the step zero.
 - Return the position, which may differ from the height.
-
-## Quick Self-Check
-
-<details><summary>What if both probes have equal height?</summary>
-
-Strict slopes put the peak between them, so dropping the right probe and everything beyond it is safe.
-
-</details>
-
-<details><summary>How many settings need the final scan?</summary>
-
-At most three.
-
-</details>

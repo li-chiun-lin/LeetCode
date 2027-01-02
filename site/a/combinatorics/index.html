@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Combinatorics</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Count arrangements, selections, and structured configurations accurately using factorials, symmetry, and recurrences.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a><a class="badge badge-tag" href="../counting/">Counting</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../inclusion-exclusion-principle/">Inclusion-Exclusion Principle</a><a class="badge badge-tag" href="../pigeonhole-principle/">Pigeonhole Principle</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a><a class="badge badge-tag" href="../math/">Math</a></div>
@@ -142,14 +142,12 @@ std::uint64_t n_choose_k(unsigned int n, unsigned int k) {
 <tr><td>Precomputed factorials mod prime <code>p</code></td><td><span class="math-inline">O(N)</span> build, <span class="math-inline">O(1)</span> query</td><td><span class="math-inline">O(N)</span></td><td>Fast when answering many queries modulo a prime.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Confusing <strong>permutations</strong> (order matters) with <strong>combinations</strong> (order ignored).</li><li>Computing <code>n!</code> directly before dividing in fixed-width integer languages.</li><li>Forgetting <code>k &gt; n</code> or <code>k &lt; 0</code> returns <code>0</code> cleanly.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does replacing <code>k</code> with <code>min(k, n - k)</code> never change <span class="math-inline">\binom{n}{k}</span>?</summary><p>Choosing <code>k</code> items to keep is identical to choosing the <code>n - k</code> items to leave behind, so both counts match while halving the worst-case loop count.</p></details>
-<details><summary>2. How many ways can <code>3</code> distinct books be placed in order vs. selected as an unordered bundle from <code>6</code> books?</summary><p>Ordered (permutations): <code>6 × 5 × 4 = 120</code>. Unordered (combinations): <code>120 / 3! = 20</code>.</p></details></div>
+<ul><li>Confusing <strong>permutations</strong> (order matters) with <strong>combinations</strong> (order ignored).</li><li>Computing <code>n!</code> directly before dividing in fixed-width integer languages.</li><li>Forgetting <code>k &gt; n</code> or <code>k &lt; 0</code> returns <code>0</code> cleanly.</li></ul></div>
     <a class="cta" href="../../../#/algo/combinatorics" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (49 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (49 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1863/"><span class="dir-title">1863. Sum of All Subset XOR Totals</span><span class="badge badge-easy">E</span></a></li>

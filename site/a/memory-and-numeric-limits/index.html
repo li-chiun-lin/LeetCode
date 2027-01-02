@@ -163,12 +163,10 @@ int main() {
 <tr><td><code>safe_midpoint</code> / <code>safe_mul_ll</code></td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Constant number of arithmetic checks and comparisons.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing <code>v.size() - 1</code> or <code>i - 1</code> on <code>std::size_t</code> without checking <code>v.size() &gt;= 1</code> / <code>i &gt;= 1</code>.</li><li>Casting the <em>result</em> <code>static_cast&lt;long long&gt;(a * b)</code> instead of casting an <em>operand</em> <code>static_cast&lt;long long&gt;(a) * b</code>.</li><li>Putting huge arrays like <code>int buf[5&#x27;000&#x27;000]</code> on the stack instead of <code>std::vector&lt;int&gt; buf(5&#x27;000&#x27;000)</code> (heap).</li><li>Using <code>==</code> directly on <code>double</code> values computed from sums/divisions.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What happens in <code>long long p = a * b;</code> if <code>a = 50000</code> and <code>b = 50000</code> are 32-bit <code>int</code>s?</summary><p><code>a * b</code> (<code>2,500,000,000</code>) is evaluated as 32-bit signed <code>int</code> first and <strong>overflows</strong> (undefined behavior) before being converted to <code>long long</code>. Cast at least one operand to <code>long long</code> before multiplying.</p></details>
-<details><summary>2. Why does <code>for (std::size_t i = n; i-- &gt; 0; )</code> safely count down from <code>n - 1</code> to <code>0</code>?</summary><p>It tests <code>i &gt; 0</code> <em>before</em> decrementing, so when <code>i</code> is <code>0</code> the loop exits immediately without entering the body on a wrapped <code>SIZE_MAX</code>.</p></details></div>
+<ul><li>Writing <code>v.size() - 1</code> or <code>i - 1</code> on <code>std::size_t</code> without checking <code>v.size() &gt;= 1</code> / <code>i &gt;= 1</code>.</li><li>Casting the <em>result</em> <code>static_cast&lt;long long&gt;(a * b)</code> instead of casting an <em>operand</em> <code>static_cast&lt;long long&gt;(a) * b</code>.</li><li>Putting huge arrays like <code>int buf[5&#x27;000&#x27;000]</code> on the stack instead of <code>std::vector&lt;int&gt; buf(5&#x27;000&#x27;000)</code> (heap).</li><li>Using <code>==</code> directly on <code>double</code> values computed from sums/divisions.</li></ul></div>
     <a class="cta" href="../../../#/algo/memory-and-numeric-limits" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
+
 
   <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </main>

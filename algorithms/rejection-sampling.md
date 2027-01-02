@@ -64,17 +64,3 @@ With s faces and k baskets, success probability k/s gives s/k expected constant-
 
 - A zero basket count would cause endless retries.
 - A loaded die may give unequal probabilities even among accepted faces.
-
-## Quick Self-Check
-
-<details><summary>How many rolls on average for three baskets and six faces?</summary>
-
-Two, because half the faces qualify.
-
-</details>
-
-<details><summary>Can we return basket 1 after ten failures?</summary>
-
-That adds extra probability to basket 1. Keep retrying to preserve fairness.
-
-</details>

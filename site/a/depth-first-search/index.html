@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Depth-First Search</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Explore one branch all the way to its end before stepping back to try the next unexplored choice, using recursion or an explicit stack.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../backtracking/">Backtracking</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../tree/">Tree</a><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
@@ -147,14 +147,12 @@ std::vector&lt;int&gt; dfs_iterative(
 <tr><td>Tree (<span class="math-inline">n</span> nodes, height <span class="math-inline">h</span>)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(h)</span> recursive (<span class="math-inline">O(n)</span> worst case)</td><td>No <code>visited</code> set needed when descending strictly parent-to-child.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting <code>visited</code> on general graphs (or forgetting to handle disconnected graphs with an outer loop over all vertices).</li><li>Hitting recursion-depth limits on deep graphs or long chains (switch to the iterative explicit stack above).</li><li>Using DFS when you actually need the shortest path by hop count (<strong>Breadth-First Search</strong>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>dfs_iterative</code> iterate neighbors in <code>reversed(...)</code> order?</summary><p>Because a stack is LIFO: pushing the first neighbor last puts it on top so it gets popped and explored first, matching natural recursive left-to-right order.</p></details>
-<details><summary>2. Does checking <code>visited</code> on pop (instead of only on push) still prevent infinite loops?</summary><p>Yes — each node is processed and expanded at most once, though duplicate unvisited entries can accumulate on the stack (<span class="math-inline">O(V + E)</span> worst-case stack memory rather than <span class="math-inline">O(V)</span>).</p></details></div>
+<ul><li>Forgetting <code>visited</code> on general graphs (or forgetting to handle disconnected graphs with an outer loop over all vertices).</li><li>Hitting recursion-depth limits on deep graphs or long chains (switch to the iterative explicit stack above).</li><li>Using DFS when you actually need the shortest path by hop count (<strong>Breadth-First Search</strong>).</li></ul></div>
     <a class="cta" href="../../../#/algo/depth-first-search" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (261 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (261 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/94/"><span class="dir-title">94. Binary Tree Inorder Traversal</span><span class="badge badge-easy">Viz · E</span></a></li>

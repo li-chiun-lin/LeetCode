@@ -75,17 +75,3 @@ Queued costs stay sorted across at most two consecutive values. Each room can fi
 
 - Reject equal-cost updates to avoid endless free cycles.
 - A cost of 2 breaks the two-level ordering. Use Dijkstra’s algorithm for general nonnegative costs.
-
-## Quick Self-Check
-
-<details><summary>What marks an unreachable room?</summary>
-
-Its distance stays −1.
-
-</details>
-
-<details><summary>Why put a free move first?</summary>
-
-It belongs to the current cost level, ahead of any higher cost.
-
-</details>

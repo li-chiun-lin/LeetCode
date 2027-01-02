@@ -95,17 +95,3 @@ V counts vertices and E counts input edges. Every sweep copies V values and chec
 
 - Skip unreachable sources before adding to a finite integer sentinel.
 - Use the old row for every departure within a sweep.
-
-## Quick Self-Check
-
-<details><summary>Does one negative edge prove a negative cycle?</summary>
-
-No. The example has no directed cycle at all.
-
-</details>
-
-<details><summary>Will an unreachable negative cycle be reported?</summary>
-
-No. Its vertices retain infinite distances.
-
-</details>

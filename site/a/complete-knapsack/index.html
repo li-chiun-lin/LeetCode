@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Complete Knapsack</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">The unbounded knapsack variant where each item type can be selected any number of times as long as capacity allows.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../knapsack-problem/">Knapsack Problem</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../0-1-knapsack/">0-1 Knapsack</a></div>
@@ -152,14 +152,12 @@ std::optional&lt;long long&gt; complete_knapsack(int capacity, const std::vector
 <tr><td>1D forward DP</td><td><span class="math-inline">O(n \cdot W)</span></td><td><span class="math-inline">O(W)</span></td><td>Each item type updates <code>dp[weight..W]</code> once in ascending order.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Mixing up forward (complete) vs. backward (0-1) loop direction.</li><li>Forgetting to guard against <code>weight == 0</code> with <code>value &gt; 0</code> (infinite score).</li><li>Forgetting that <code>dp[w]</code> already represents &quot;best using items seen so far up to capacity <code>w</code>,&quot; so dominated items (heavier with smaller/equal value) never improve the answer.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does scanning <code>w</code> upward from <code>weight</code> to <code>W</code> allow unlimited copies of one item?</summary><p>By the time the loop reaches <code>w</code>, <code>dp[w - weight]</code> has already been updated during the same item&#x27;s pass, so it may contain one or more copies of that item already.</p></details>
-<details><summary>2. How does the answer behave if an item has <code>weight = 0</code> and <code>value = 5</code>?</summary><p>Taking it infinitely many times adds unbounded value while consuming zero capacity, so there is no finite maximum.</p></details></div>
+<ul><li>Mixing up forward (complete) vs. backward (0-1) loop direction.</li><li>Forgetting to guard against <code>weight == 0</code> with <code>value &gt; 0</code> (infinite score).</li><li>Forgetting that <code>dp[w]</code> already represents &quot;best using items seen so far up to capacity <code>w</code>,&quot; so dominated items (heavier with smaller/equal value) never improve the answer.</li></ul></div>
     <a class="cta" href="../../../#/algo/complete-knapsack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (5 total · showing first 5)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/279/"><span class="dir-title">279. Perfect Squares</span><span class="badge badge-medium">Viz · M</span></a></li>

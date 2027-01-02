@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Hash Table</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">4 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Store key-value pairs in buckets computed by a hash function so lookups, insertions, and deletions take O(1) time on average.</p>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../hash-function/">Hash Function</a><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../ordered-set/">Ordered Set</a></div>
     <div class="algo-prose" style="margin-top:20px"><h2>Everyday Observation &amp; Mental Model</h2>
@@ -178,14 +178,12 @@ public:
 <tr><td>Space</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Stores all entries plus some empty bucket overhead.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Expecting keys in a hash table to stay sorted (use an <strong>Ordered Set</strong> or sorted map when order matters).</li><li>Mutating an object after using it as a key — its hash changes, leaving the entry &quot;lost&quot; in the wrong bucket.</li><li>Accidentally inserting a default entry in C++ by reading <code>counts[missing]</code> instead of calling <code>counts.find(missing)</code> or <code>counts.count(missing)</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does separate chaining still give <span class="math-inline">O(1)</span> average lookup even though collisions happen?</summary><p>With a well-spread hash function and periodic resizing keeping <code>entries / buckets</code> bounded by a small constant (the load factor), the expected length of any single bucket stays constant.</p></details>
-<details><summary>2. What is the difference between a hash table and an ordered set/map?</summary><p>A hash table prioritizes <span class="math-inline">O(1)</span> average lookup with no key ordering, whereas an ordered set/map keeps keys sorted for range and predecessor/successor queries at <span class="math-inline">O(\log n)</span> per operation.</p></details></div>
+<ul><li>Expecting keys in a hash table to stay sorted (use an <strong>Ordered Set</strong> or sorted map when order matters).</li><li>Mutating an object after using it as a key — its hash changes, leaving the entry &quot;lost&quot; in the wrong bucket.</li><li>Accidentally inserting a default entry in C++ by reading <code>counts[missing]</code> instead of calling <code>counts.find(missing)</code> or <code>counts.count(missing)</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/hash-table" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (694 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (694 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1/"><span class="dir-title">1. Two Sum</span><span class="badge badge-easy">Viz · E</span></a></li>

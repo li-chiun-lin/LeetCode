@@ -80,17 +80,3 @@ Each row doubles the jump for every node. A query inspects one bit per iteration
 
 - Use the previous row twice to double distance.
 - A zero step count leaves the node unchanged.
-
-## Quick Self-Check
-
-<details><summary>Which jumps make six?</summary>
-
-Two and four.
-
-</details>
-
-<details><summary>Can one parent table represent every path in a graph with multiple parents?</summary>
-
-No. It selects just one upward route.
-
-</details>

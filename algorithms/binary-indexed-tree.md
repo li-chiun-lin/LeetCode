@@ -78,17 +78,3 @@ Each query clears a set bit. Each update moves to a containing block at least tw
 
 - Updating zero would loop forever because its width is zero.
 - To replace 4 with 7 add the difference 3.
-
-## Quick Self-Check
-
-<details><summary>How many people entered gates 5 and 6?</summary>
-
-prefix(6) − prefix(4) = 17 − 10 = 7.
-
-</details>
-
-<details><summary>Which block ends at 5?</summary>
-
-Just gate 5 because 5 is odd.
-
-</details>

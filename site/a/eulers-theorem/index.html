@@ -161,14 +161,12 @@ std::optional&lt;std::uint64_t&gt; coprime_power_mod(std::uint64_t a, std::uint6
 <tr><td><code>coprime_power_mod</code></td><td><span class="math-inline">O(\sqrt{m} + \log \varphi(m))</span> (extra <span class="math-inline">\log m</span> factor in C++ when <span class="math-inline">m &gt; 2^{32}</span>)</td><td><span class="math-inline">O(1)</span></td><td>Computing <span class="math-inline">\varphi(m)</span> via trial factorization dominates.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Skipping the <code>gcd(a, m) == 1</code> check.</li><li>Confusing <span class="math-inline">\varphi(m)</span> with <code>m - 1</code> when <code>m</code> is composite.</li><li>Forgetting <code>exp == 0</code> (<code>a^0 mod m = 1</code> for <code>m &gt; 1</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does Euler&#x27;s theorem reduce to Fermat&#x27;s Little Theorem when <code>m</code> is prime?</summary><p>Every integer in <code>1..(p - 1)</code> is coprime to prime <code>p</code>, so <span class="math-inline">\varphi(p) = p - 1</span>, yielding <span class="math-inline">a^{p - 1} \equiv 1 \pmod p</span>.</p></details>
-<details><summary>2. What is the prerequisite condition for <span class="math-inline">a^{\varphi(m)} \equiv 1 \pmod m</span>?</summary><p><code>gcd(a, m)</code> must equal <code>1</code> (coprime).</p></details></div>
+<ul><li>Skipping the <code>gcd(a, m) == 1</code> check.</li><li>Confusing <span class="math-inline">\varphi(m)</span> with <code>m - 1</code> when <code>m</code> is composite.</li><li>Forgetting <code>exp == 0</code> (<code>a^0 mod m = 1</code> for <code>m &gt; 1</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/eulers-theorem" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/372/"><span class="dir-title">372. Super Pow</span><span class="badge badge-medium">Viz · M</span></a></li>

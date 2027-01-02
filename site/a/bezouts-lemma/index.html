@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Bézout&#x27;s Lemma</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">The integers reachable by adding multiples of a and b are precisely all multiples of gcd(a, b).</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a></div>
@@ -131,14 +131,12 @@ bool has_integer_linear_combination(long long a, long long b, long long target) 
 <tr><td>Feasibility check</td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Single GCD call plus one modulo check.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking <code>a == 0 &amp;&amp; b == 0</code> too late (modulo by <code>gcd(0, 0) == 0</code> crashes!).</li><li>Confusing integer solutions (<code>x, y</code> may be negative) with non-negative counts (<code>x, y &gt;= 0</code>).</li><li>Assuming <code>g</code> must equal <code>1</code> — any target divisible by <code>g</code> works.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Which integers can be written as <code>15x + 21y</code> for integers <code>x, y</code>?</summary><p>Since <code>gcd(15, 21) = 3</code>, precisely all multiples of <code>3</code> (<code>..., -6, -3, 0, 3, 6, ...</code>).</p></details>
-<details><summary>2. What if <code>a = 0, b = 0</code>, and <code>target = 0</code>?</summary><p>Every pair <code>(x, y)</code> works (<code>0 + 0 = 0</code>), so it returns <code>true</code>; for any nonzero target, it returns <code>false</code>.</p></details></div>
+<ul><li>Checking <code>a == 0 &amp;&amp; b == 0</code> too late (modulo by <code>gcd(0, 0) == 0</code> crashes!).</li><li>Confusing integer solutions (<code>x, y</code> may be negative) with non-negative counts (<code>x, y &gt;= 0</code>).</li><li>Assuming <code>g</code> must equal <code>1</code> — any target divisible by <code>g</code> works.</li></ul></div>
     <a class="cta" href="../../../#/algo/bezouts-lemma" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (2 total · showing first 2)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/365/"><span class="dir-title">365. Water and Jug Problem</span><span class="badge badge-medium">Viz · M</span></a></li>

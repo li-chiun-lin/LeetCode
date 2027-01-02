@@ -139,14 +139,12 @@ void insertion_sort(std::vector&lt;int&gt;&amp; items) {
 </tbody></table></div>
 <p>Any general comparison-based sort needs <span class="math-inline">\Omega(n \log n)</span> comparisons in the worst case because there are <span class="math-inline">n!</span> possible orderings to distinguish.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing a custom comparator that is not transitive or returns <code>true</code> for equal items (<code>a &lt;= b</code> instead of strict weak ordering <code>a &lt; b</code> in C++ <code>std::sort</code>).</li><li>Sorting unnecessarily when a single <span class="math-inline">O(n)</span> scan or <strong>Counting Sort</strong> over a tiny key range is cleaner and faster.</li><li>Forgetting that sorting mutates the input in place unless you copy it first (and loses original element indices unless you store <code>(value, index)</code> pairs).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What does it mean for a sorting algorithm to be stable?</summary><p>Whenever two elements compare equal according to the sort key, the element that appeared earlier in the original input still appears earlier in the sorted output.</p></details>
-<details><summary>2. Why does insertion sort finish in <span class="math-inline">O(n)</span> when the input is already sorted?</summary><p>The inner <code>while</code> condition (<code>items[j - 1] &gt; key</code>) fails immediately on the first check for every item, so only <code>n - 1</code> comparisons occur and zero shifts happen.</p></details></div>
+<ul><li>Writing a custom comparator that is not transitive or returns <code>true</code> for equal items (<code>a &lt;= b</code> instead of strict weak ordering <code>a &lt; b</code> in C++ <code>std::sort</code>).</li><li>Sorting unnecessarily when a single <span class="math-inline">O(n)</span> scan or <strong>Counting Sort</strong> over a tiny key range is cleaner and faster.</li><li>Forgetting that sorting mutates the input in place unless you copy it first (and loses original element indices unless you store <code>(value, index)</code> pairs).</li></ul></div>
     <a class="cta" href="../../../#/algo/sorting" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (451 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (451 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/88/"><span class="dir-title">88. Merge Sorted Array</span><span class="badge badge-easy">Viz · E</span></a></li>

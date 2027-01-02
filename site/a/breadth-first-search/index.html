@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Breadth-First Search</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Search, Backtracking &amp; Recursion</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Visit reachable states outward in expanding rings of equal step count using a queue, finding shortest paths when every move has equal cost.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../tree/">Tree</a><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a><a class="badge badge-tag" href="../matrix/">Matrix</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../queue/">Queue</a></div>
@@ -151,14 +151,12 @@ std::unordered_map&lt;int, int&gt; bfs_distances(
 </tbody></table></div>
 <p>Mark nodes as visited <strong>when enqueueing them</strong> (not when dequeuing them) so the same neighbor never gets added to the queue dozens of times by different parents in the same ring.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Marking <code>visited</code> only upon dequeue instead of enqueue, causing huge duplicate queue growth in dense graphs.</li><li>Using BFS directly on graphs with unequal positive edge weights (use <strong>Dijkstra&#x27;s Algorithm</strong> instead).</li><li>Removing from the front of a <code>std::vector</code> with <code>erase(begin())</code> instead of using <code>std::queue</code> or <code>std::deque</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why should you record <code>dist[neighbor]</code> right when you push <code>neighbor</code> onto the queue?</summary><p>It guarantees each reachable vertex is enqueued exactly once, keeping queue size bounded by <span class="math-inline">V</span> and preventing duplicate work.</p></details>
-<details><summary>2. What property of a queue guarantees BFS finds shortest unweighted paths?</summary><p>FIFO order keeps nodes sorted by non-decreasing distance from <code>start</code>, so every node at distance <code>d</code> is explored before any node at distance <code>d + 1</code>.</p></details></div>
+<ul><li>Marking <code>visited</code> only upon dequeue instead of enqueue, causing huge duplicate queue growth in dense graphs.</li><li>Using BFS directly on graphs with unequal positive edge weights (use <strong>Dijkstra&#x27;s Algorithm</strong> instead).</li><li>Removing from the front of a <code>std::vector</code> with <code>erase(begin())</code> instead of using <code>std::queue</code> or <code>std::deque</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/breadth-first-search" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (202 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (202 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/100/"><span class="dir-title">100. Same Tree</span><span class="badge badge-easy">Viz · E</span></a></li>

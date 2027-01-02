@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Polygons</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Closed flat shapes formed by ordered straight segments; areas, point containment, and convexity follow cleanly from signed cross products.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../convex-hull/">Convex Hull</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../geometry/">Geometry</a></div>
@@ -143,14 +143,12 @@ std::uint64_t double_polygon_area(const std::vector&lt;PolyPoint&gt;&amp; pts) {
 <tr><td>Shoelace <code>double_polygon_area</code></td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Single pass around the <code>n</code> edges.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting to wrap the closing edge from vertex <code>n - 1</code> back to <code>0</code>.</li><li>Forgetting to take <code>abs</code> when vertices happen to be ordered clockwise (negative signed area).</li><li>Losing <code>.5</code> precision by integer-dividing <code>twice // 2</code> prematurely when exact comparison against <code>2 * target</code> suffices.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What extra information does the <em>sign</em> of the shoelace sum tell you before taking <code>abs</code>?</summary><p>Positive means the simple polygon&#x27;s vertices are ordered <strong>counter-clockwise (CCW)</strong>; negative means <strong>clockwise (CW)</strong>.</p></details>
-<details><summary>2. Why does keeping <code>2 * area</code> avoid floating point completely?</summary><p>Every integer polygon&#x27;s area is always a half-integer (integer or integer + <code>0.5</code>), so <code>2 * area</code> is always an exact integer!</p></details></div>
+<ul><li>Forgetting to wrap the closing edge from vertex <code>n - 1</code> back to <code>0</code>.</li><li>Forgetting to take <code>abs</code> when vertices happen to be ordered clockwise (negative signed area).</li><li>Losing <code>.5</code> precision by integer-dividing <code>twice // 2</code> prematurely when exact comparison against <code>2 * target</code> suffices.</li></ul></div>
     <a class="cta" href="../../../#/algo/polygons" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/812/"><span class="dir-title">812. Largest Triangle Area</span><span class="badge badge-easy">Viz · E</span></a></li>

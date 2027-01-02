@@ -132,17 +132,3 @@ This teaching version recomputes potentials in O(V²) for each of at most V remo
 
 - Remove zero-potential vertices too. They cannot relay any flow.
 - Backward bookkeeping still consumes capacity in the original layer direction.
-
-## Quick Self-Check
-
-<details><summary>Why remove the pivot?</summary>
-
-At least one entire side has been exhausted, so no remaining layered route can use it.
-
-</details>
-
-<details><summary>Can it reappear?</summary>
-
-Yes. The next phase rebuilds all layers from residual capacities.
-
-</details>

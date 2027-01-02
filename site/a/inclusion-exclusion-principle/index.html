@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Inclusion-Exclusion Principle</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Count the union of overlapping sets by adding single sets, subtracting pairwise overlaps, adding triple overlaps, and alternating signs.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../combinatorics/">Combinatorics</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../combinatorics/">Combinatorics</a></div>
@@ -151,14 +151,12 @@ long long count_multiples_up_to(long long limit, const std::vector&lt;long long&
 <tr><td>Full subset alternating sum</td><td><span class="math-inline">O(m \cdot 2^m)</span></td><td><span class="math-inline">O(1)</span></td><td>Inspects every non-empty subset mask.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Multiplying divisors instead of taking <code>lcm</code> (breaks whenever divisors share a factor).</li><li>Forgetting <code>step &gt; limit / curr_lcm</code> overflow guard in C++ before computing <code>curr_lcm *= step</code>.</li><li>Wrong sign parity: odd subset sizes <strong>add</strong>, even subset sizes <strong>subtract</strong>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why do odd-sized subsets add and even-sized subsets subtract?</summary><p>An element belonging to <code>r</code> sets is counted <span class="math-inline">\binom{r}{1} - \binom{r}{2} + \binom{r}{3} - \dots = 1 - (1 - 1)^r = 1</span> time total!</p></details>
-<details><summary>2. Why do we bail out early once <code>curr_lcm &gt; limit</code>?</summary><p>Zero integers in <code>[1, limit]</code> are divisible by a number larger than <code>limit</code>, saving work and preventing integer overflow.</p></details></div>
+<ul><li>Multiplying divisors instead of taking <code>lcm</code> (breaks whenever divisors share a factor).</li><li>Forgetting <code>step &gt; limit / curr_lcm</code> overflow guard in C++ before computing <code>curr_lcm *= step</code>.</li><li>Wrong sign parity: odd subset sizes <strong>add</strong>, even subset sizes <strong>subtract</strong>.</li></ul></div>
     <a class="cta" href="../../../#/algo/inclusion-exclusion-principle" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1201/"><span class="dir-title">1201. Ugly Number III</span><span class="badge badge-medium">Viz · M</span></a></li>

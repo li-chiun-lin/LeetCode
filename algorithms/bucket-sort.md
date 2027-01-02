@@ -67,17 +67,3 @@ For n readings, distribution and collection cost O(n + b) plus the shifts. Bound
 
 - Reject 100 because it maps to index b.
 - Keep each bucket as an independent container so insertions into one bucket cannot affect another.
-
-## Quick Self-Check
-
-<details><summary>Where does 75 go with four buckets?</summary>
-
-Index 3 because 300 divided by 100 is 3.
-
-</details>
-
-<details><summary>Does one bucket still work?</summary>
-
-Yes. Insertion sort then handles the entire input.
-
-</details>

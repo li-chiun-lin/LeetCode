@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Counting</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Tally how often each category, value, or pattern occurs to simplify comparisons, filtering, and frequency queries.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string/">String</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../hash-table/">Hash Table</a></div>
@@ -149,14 +149,12 @@ std::optional&lt;std::string&gt; most_frequent(const std::vector&lt;std::string&
 <tr><td>Fixed alphabet array (size <code>A</code>)</td><td><span class="math-inline">O(n + A)</span></td><td><span class="math-inline">O(A)</span></td><td>Direct array indexing with zero hashing overhead.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting tie-breaking rules when returning &quot;the most frequent item&quot; (our helper breaks ties deterministically by alphabetical order).</li><li>Using a <code>26</code>-element letter array without checking input casing or non-letter characters.</li><li>Checking <code>freq[missing]</code> in C++ <code>std::unordered_map</code> by accident, which silently inserts a zero-count entry.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. When does a fixed-size counting array beat a hash table?</summary><p>When all possible keys fit inside a small, known contiguous range (such as bytes <code>0..255</code> or lowercase ASCII <code>&#x27;a&#x27;..&#x27;z&#x27;</code>), avoiding hashing overhead and dynamic allocations.</p></details>
-<details><summary>2. Why does the tie-break <code>item &lt; best_item</code> matter in <code>most_frequent</code>?</summary><p>Hash-table iteration order is unspecified (in C++), so an explicit tie-break guarantees deterministic results across runs and languages.</p></details></div>
+<ul><li>Forgetting tie-breaking rules when returning &quot;the most frequent item&quot; (our helper breaks ties deterministically by alphabetical order).</li><li>Using a <code>26</code>-element letter array without checking input casing or non-letter characters.</li><li>Checking <code>freq[missing]</code> in C++ <code>std::unordered_map</code> by accident, which silently inserts a zero-count entry.</li></ul></div>
     <a class="cta" href="../../../#/algo/counting" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (185 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (185 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/169/"><span class="dir-title">169. Majority Element</span><span class="badge badge-easy">Viz · E</span></a></li>

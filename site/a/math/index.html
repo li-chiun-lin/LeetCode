@@ -157,14 +157,12 @@ std::uint64_t mod_pow(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) 
 <tr><td>Binary exponentiation (<code>mod_pow</code>)</td><td><span class="math-inline">O(\log \text{exp})</span> (extra <span class="math-inline">\log(\text{mod})</span> in C++ when <span class="math-inline">\text{mod} &gt; 2^{32}</span>)</td><td><span class="math-inline">O(1)</span></td><td>Halves exponent each loop iteration.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Using floating-point <code>n * (n + 1) / 2.0</code> for huge integers (loses exact precision past <span class="math-inline">2^{53}</span>!).</li><li>Forgetting <code>mod == 1</code> (<code>result</code> must be <code>0</code>, not <code>1</code>!).</li><li>Writing C++ <code>(a * b) % mod</code> without overflow protection when <code>mod &gt; 2^32</code> (use an overflow-safe <code>mul_mod</code> helper in portable C++).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does dividing the even factor of <code>n * (n + 1)</code> before multiplying help in C++?</summary><p>Because one of two consecutive integers is always even, dividing it first shrinks the intermediate product by half and avoids unnecessary overflow.</p></details>
-<details><summary>2. What should <code>mod_pow(7, 0, 1)</code> return?</summary><p><code>0</code>, because every integer modulo <code>1</code> equals <code>0</code>.</p></details></div>
+<ul><li>Using floating-point <code>n * (n + 1) / 2.0</code> for huge integers (loses exact precision past <span class="math-inline">2^{53}</span>!).</li><li>Forgetting <code>mod == 1</code> (<code>result</code> must be <code>0</code>, not <code>1</code>!).</li><li>Writing C++ <code>(a * b) % mod</code> without overflow protection when <code>mod &gt; 2^32</code> (use an overflow-safe <code>mul_mod</code> helper in portable C++).</li></ul></div>
     <a class="cta" href="../../../#/algo/math" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (588 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (588 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/9/"><span class="dir-title">9. Palindrome Number</span><span class="badge badge-easy">Viz · E</span></a></li>

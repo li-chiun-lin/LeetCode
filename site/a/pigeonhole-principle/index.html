@@ -131,14 +131,12 @@ bool guaranteed_same_remainder(const std::vector&lt;int&gt;&amp; values, int mod
 <tr><td>Pigeonhole bound / shortcut check</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Pure arithmetic comparison without inspecting items.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing <code>(items + buckets - 1) / buckets</code> in C++ (can overflow near <code>LLONG_MAX</code>) instead of <code>1 + (items - 1) / buckets</code> after checking <code>items &gt; 0</code>.</li><li>Forgetting the non-constructive caveat: knowing a collision exists doesn&#x27;t tell you its value until you locate it.</li><li>Passing <code>buckets == 0</code> (division by zero!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. If <code>25</code> parcels are sorted into <code>6</code> delivery bins, what is the minimum possible load of the fullest bin?</summary><p><code>ceil(25 / 6) = 5</code> parcels (<code>1 + (25 - 1) // 6 = 5</code>).</p></details>
-<details><summary>2. Why can&#x27;t a hash function eliminate all collisions when mapping arbitrary strings to 64-bit integers?</summary><p>There are vastly more possible strings than <span class="math-inline">2^{64}</span> possible hash buckets, so by the pigeonhole principle collisions must exist.</p></details></div>
+<ul><li>Writing <code>(items + buckets - 1) / buckets</code> in C++ (can overflow near <code>LLONG_MAX</code>) instead of <code>1 + (items - 1) / buckets</code> after checking <code>items &gt; 0</code>.</li><li>Forgetting the non-constructive caveat: knowing a collision exists doesn&#x27;t tell you its value until you locate it.</li><li>Passing <code>buckets == 0</code> (division by zero!).</li></ul></div>
     <a class="cta" href="../../../#/algo/pigeonhole-principle" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (5 total · showing first 5)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/961/"><span class="dir-title">961. N-Repeated Element in Size 2N Array</span><span class="badge badge-easy">Viz · E</span></a></li>

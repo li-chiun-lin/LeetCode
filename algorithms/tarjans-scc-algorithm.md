@@ -106,17 +106,3 @@ V counts vertices and E counts input edges. Every station enters and leaves the 
 
 - A recursive call can finish while its station remains pending.
 - For a previously discovered active neighbor use its discovery time.
-
-## Quick Self-Check
-
-<details><summary>Why pop through the root itself?</summary>
-
-The root is the earliest pending member of this group.
-
-</details>
-
-<details><summary>Is a reversed graph needed?</summary>
-
-No. The low-link updates identify groups in one traversal.
-
-</details>

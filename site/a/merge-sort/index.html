@@ -138,14 +138,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Halving n items creates O(log n) levels. Copying and merging across each level takes O(n) time, giving O(n log n) total. Live copies along a call path shrink geometrically. Peak extra space is O(n), including copied halves, output and O(log n) stack frames.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Stop at length zero as well as one.</li><li>When a side empties, copy everything remaining on the other side.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What is the split for five items?</summary><p>Two on the left and three on the right.</p></details>
-<details><summary>Why avoid erasing the first element of a <code>std::vector</code> repeatedly?</summary><p>Each erasure shifts the remaining elements left. Advancing an index avoids that work.</p></details></div>
+<ul><li>Stop at length zero as well as one.</li><li>When a side empties, copy everything remaining on the other side.</li></ul></div>
     <a class="cta" href="../../../#/algo/merge-sort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (11 total · showing first 11)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (11 total · showing first 11)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/148/"><span class="dir-title">148. Sort List</span><span class="badge badge-medium">Viz · M</span></a></li>

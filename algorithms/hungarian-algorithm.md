@@ -107,17 +107,3 @@ Each of n new rows can reach n columns. Every step scans n entries twice. Only o
 
 - Exclude the dummy column from the final sum.
 - Keep the best slack across all reached rows during one search.
-
-## Quick Self-Check
-
-<details><summary>What is the cost of an empty square table?</summary>
-
-Zero. There are no assignments to make.
-
-</details>
-
-<details><summary>Can two zero-slack cells in the same column both be selected?</summary>
-
-No. The matching must use each column once.
-
-</details>

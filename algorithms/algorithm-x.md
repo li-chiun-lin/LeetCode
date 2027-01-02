@@ -69,17 +69,3 @@ The fixed schedule is constant size. For R offers over C distinct shifts, each c
 
 - Each row must contain distinct known shift labels.
 - An uncovered column with no compatible row means failure. No uncovered columns means success.
-
-## Quick Self-Check
-
-<details><summary>Why try only rows containing the chosen shift?</summary>
-
-Every completion must contain exactly one such row.
-
-</details>
-
-<details><summary>Which column could reduce branching here?</summary>
-
-C has only one offer, BC. Choosing it first forces the rest.
-
-</details>

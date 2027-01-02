@@ -95,17 +95,3 @@ Let P count all generated prefixes, including queued ones. It can grow factorial
 
 - Check membership within the current path only.
 - If the queue empties early, return the available routes.
-
-## Quick Self-Check
-
-<details><summary>Does a zero-cost loop generate infinite alternatives?</summary>
-
-No. Reusing its vertex is forbidden.
-
-</details>
-
-<details><summary>What happens for a single vertex and positive k?</summary>
-
-The only path is [0] at cost zero.
-
-</details>

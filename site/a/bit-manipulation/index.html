@@ -133,14 +133,12 @@ bool is_power_of_two(long long n) {
 <tr><td><code>is_power_of_two</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Single bitwise test after checking <code>n &gt; 0</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Missing parentheses around <code>(x &amp; mask) == 0</code>.</li><li>Forgetting <code>n &gt; 0</code> in <code>is_power_of_two</code> (<code>0 &amp; -1 == 0</code>, yet <code>0</code> is <strong>not</strong> a power of two!).</li><li>Writing <code>1 &lt;&lt; k</code> as signed 32-bit <code>int</code> in C++ when <code>k &gt;= 31</code> (use <code>1ULL &lt;&lt; k</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>n &amp; (n - 1)</code> equal <code>0</code> precisely for powers of two when <code>n &gt; 0</code>?</summary><p>A positive power of two has <strong>exactly one</strong> <code>1</code>-bit in binary; subtracting <code>1</code> flips that bit to <code>0</code> and all lower bits to <code>1</code>, leaving zero overlapping <code>1</code>-bits with <code>n</code>.</p></details>
-<details><summary>2. Why is <code>(x &amp; 1) == 0</code> written with parentheses?</summary><p>Because <code>==</code> has higher precedence than <code>&amp;</code> in C++, so <code>x &amp; 1 == 0</code> evaluates <code>1 == 0</code> first.</p></details></div>
+<ul><li>Missing parentheses around <code>(x &amp; mask) == 0</code>.</li><li>Forgetting <code>n &gt; 0</code> in <code>is_power_of_two</code> (<code>0 &amp; -1 == 0</code>, yet <code>0</code> is <strong>not</strong> a power of two!).</li><li>Writing <code>1 &lt;&lt; k</code> as signed 32-bit <code>int</code> in C++ when <code>k &gt;= 31</code> (use <code>1ULL &lt;&lt; k</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/bit-manipulation" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (252 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (252 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/67/"><span class="dir-title">67. Add Binary</span><span class="badge badge-easy">Viz · E</span></a></li>

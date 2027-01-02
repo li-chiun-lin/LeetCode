@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Mixed Knapsack</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">4 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A combined knapsack model in which some items appear once, others have unlimited supply, and others carry a finite stock count.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../knapsack-problem/">Knapsack Problem</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../0-1-knapsack/">0-1 Knapsack</a><a class="badge badge-tag" href="../complete-knapsack/">Complete Knapsack</a><a class="badge badge-tag" href="../multiple-knapsack/">Multiple Knapsack</a></div>
@@ -188,14 +188,12 @@ std::optional&lt;long long&gt; mixed_knapsack(int capacity, const std::vector&lt
 </tbody></table></div>
 <p>Space complexity stays <span class="math-inline">O(W)</span> regardless of the mix!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Thinking item order changes the maximum value — knapsack DP over a shared <code>dp[0..W]</code> array is commutative across item types.</li><li>Forgetting to handle the unbounded <code>weight == 0</code> case when <code>count == -1</code>.</li><li>Accidentally writing <code>for w in range(weight, capacity + 1)</code> inside the bounded branch.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Does the order in which you process single, unlimited, and bounded items affect the final <code>dp[W]</code>?</summary><p>No — each item type transitions <code>dp</code> from &quot;best using previous items&quot; to &quot;best including this item type&#x27;s allowed copies,&quot; so all valid combinations are explored regardless of item order.</p></details>
-<details><summary>2. How many 0-1 updates happen for a bounded item with <code>count = 1</code>?</summary><p>Just <code>1</code> (the <code>while rem &gt; 0</code> loop runs a single iteration with <code>bundle = 1</code>), matching standard 0-1 knapsack cleanly.</p></details></div>
+<ul><li>Thinking item order changes the maximum value — knapsack DP over a shared <code>dp[0..W]</code> array is commutative across item types.</li><li>Forgetting to handle the unbounded <code>weight == 0</code> case when <code>count == -1</code>.</li><li>Accidentally writing <code>for w in range(weight, capacity + 1)</code> inside the bounded branch.</li></ul></div>
     <a class="cta" href="../../../#/algo/mixed-knapsack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1774/"><span class="dir-title">1774. Closest Dessert Cost</span><span class="badge badge-medium">M</span></a></li>

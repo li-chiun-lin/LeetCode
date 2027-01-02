@@ -99,17 +99,3 @@ V counts vertices and E counts input edges. Each dancer gets a label once. The q
 
 - Restart for disconnected groups so a separate triangle cannot hide.
 - Check already labeled neighbors for conflicts.
-
-## Quick Self-Check
-
-<details><summary>Can the groups differ in size?</summary>
-
-Yes. One instructor paired with three students gives sizes one and three.
-
-</details>
-
-<details><summary>Does a self-loop work?</summary>
-
-No. It requires a dancer to be opposite themselves.
-
-</details>

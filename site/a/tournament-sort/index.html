@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Tournament Sort</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Sorting, Selection &amp; Heaps</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Sorting, Selection &amp; Heaps</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Pair elements in a knockout bracket tree so each minimum winner pops cleanly and only its bracket path needs replaying.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../sorting/">Sorting</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
@@ -150,14 +150,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Round the leaf count up to the next power of two, keeping it below 2n for n positive entries. Building the bracket takes O(n). Each of n removals replays O(log n) matches, for O(n log n) total time and O(n) extra space including output.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Keep the winning index so duplicate times can be removed separately.</li><li>Build from the bottom up so both child results are ready before each match.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>How many leaves are reserved for five trains?</summary><p>Eight, including three absent entries.</p></details>
-<details><summary>What happens with a single train?</summary><p>The root is its leaf. Clearing it ends the loop without a replay.</p></details></div>
+<ul><li>Keep the winning index so duplicate times can be removed separately.</li><li>Build from the bottom up so both child results are ready before each match.</li></ul></div>
     <a class="cta" href="../../../#/algo/tournament-sort" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/23/"><span class="dir-title">23. Merge k Sorted Lists</span><span class="badge badge-hard">Viz · H</span></a></li>

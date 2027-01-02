@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Bellman–Ford Algorithm</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Repeatedly relax every edge to handle negative edge weights and detect reachable negative-weight cycles.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a><a class="badge badge-tag" href="../shortest-path/">Shortest Path</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../shortest-path/">Shortest Path</a></div>
@@ -159,14 +159,12 @@ int main() {
 <tr><td>O(V(V + E))</td><td>O(V)</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Skip unreachable sources before adding to a finite integer sentinel.</li><li>Use the old row for every departure within a sweep.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Does one negative edge prove a negative cycle?</summary><p>No. The example has no directed cycle at all.</p></details>
-<details><summary>Will an unreachable negative cycle be reported?</summary><p>No. Its vertices retain infinite distances.</p></details></div>
+<ul><li>Skip unreachable sources before adding to a finite integer sentinel.</li><li>Use the old row for every departure within a sweep.</li></ul></div>
     <a class="cta" href="../../../#/algo/bellmanford-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (2 total · showing first 2)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/399/"><span class="dir-title">399. Evaluate Division</span><span class="badge badge-medium">Viz · M</span></a></li>

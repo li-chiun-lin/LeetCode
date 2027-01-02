@@ -60,17 +60,3 @@ For n values, a sorted input needs one scan, O(n). Reverse order needs (n − 1)
 
 - Start j at 1 so j − 1 exists. Empty and singleton inputs skip the loops.
 - Swap only on strict inequality to keep equal parcels in arrival order (stability).
-
-## Quick Self-Check
-
-<details><summary>Why shrink the prefix?</summary>
-
-The last item of each pass is already in its final position.
-
-</details>
-
-<details><summary>How many comparisons for five already ordered items?</summary>
-
-Four, followed by an early exit.
-
-</details>

@@ -165,14 +165,12 @@ int main() {
 </tbody></table></div>
 <p>For V vertices, E edges and integer demand F, every successful round sends at least one unit. Each round initializes V entries and scans 2E records V − 1 times. Paired records and two vertex arrays hold the working state.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Cap the shipment at remaining demand.</li><li>Store the exact edge index for parallel routes. Flipping its low bit with XOR selects its paired reverse record.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What does demand zero cost?</summary><p>Zero. The loop never starts.</p></details>
-<details><summary>Why exclude negative input fees?</summary><p>A negative-cost cycle could lower the bill even without delivering anything. This version starts from zero flow and assumes no such cycle.</p></details></div>
+<ul><li>Cap the shipment at remaining demand.</li><li>Store the exact edge index for parallel routes. Flipping its low bit with XOR selects its paired reverse record.</li></ul></div>
     <a class="cta" href="../../../#/algo/minimum-cost-flow" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (2 total · showing first 2)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1947/"><span class="dir-title">1947. Maximum Compatibility Score Sum</span><span class="badge badge-medium">M</span></a></li>

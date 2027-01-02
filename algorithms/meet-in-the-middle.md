@@ -66,17 +66,3 @@ Let M = 2^⌈n/2⌉ for n parcels. Each list doubles per item, with at most M en
 
 - Freeze the old length to avoid using one parcel repeatedly.
 - A set loses multiplicity if you need to count all ways.
-
-## Quick Self-Check
-
-<details><summary>What can an empty input make?</summary>
-
-Only zero, from the empty subset.
-
-</details>
-
-<details><summary>Why avoid comparing all pairs of totals?</summary>
-
-Their product brings the work back to 2^n comparisons.
-
-</details>

@@ -140,14 +140,12 @@ std::size_t remove_value_in_place(std::vector&lt;int&gt;&amp; items, int target)
 </tbody></table></div>
 <p>Memory usage for <span class="math-inline">n</span> elements is <span class="math-inline">O(n)</span>, with zero per-element pointer overhead.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li><strong>Off-by-one errors:</strong> valid indices run from <code>0</code> to <code>n - 1</code>, never <code>n</code>.</li><li><strong>Looping backward vs. forward when shifting:</strong> inserting right requires shifting from the <strong>back</strong> toward <code>index</code> so you do not overwrite unread values.</li><li><strong>Hidden copying in loops:</strong> repeatedly slicing or erasing from the front inside a loop silently creates <span class="math-inline">O(n^2)</span> runtime.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must the shift loop in <code>insert_at</code> count downward?</summary><p>If you shifted upward (<code>items[i + 1] = items[i]</code>), the value placed in <code>items[i + 1]</code> would overwrite the original element before you had a chance to copy it further right.</p></details>
-<details><summary>2. What is the advantage of a separate <code>read</code> and <code>write</code> index when filtering out a value?</summary><p>Each element is visited and copied at most once, reducing the work from repeated <span class="math-inline">O(n)</span> shifts (<span class="math-inline">O(n^2)</span> total) down to a single <span class="math-inline">O(n)</span> pass using <span class="math-inline">O(1)</span> extra space.</p></details></div>
+<ul><li><strong>Off-by-one errors:</strong> valid indices run from <code>0</code> to <code>n - 1</code>, never <code>n</code>.</li><li><strong>Looping backward vs. forward when shifting:</strong> inserting right requires shifting from the <strong>back</strong> toward <code>index</code> so you do not overwrite unread values.</li><li><strong>Hidden copying in loops:</strong> repeatedly slicing or erasing from the front inside a loop silently creates <span class="math-inline">O(n^2)</span> runtime.</li></ul></div>
     <a class="cta" href="../../../#/algo/array" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1,860 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1,860 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1/"><span class="dir-title">1. Two Sum</span><span class="badge badge-easy">Viz · E</span></a></li>

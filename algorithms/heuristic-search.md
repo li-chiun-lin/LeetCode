@@ -77,17 +77,3 @@ The fixed demo takes constant resources. For V stops and E rides, including map 
 
 - Mark stops when inserting to avoid cycling.
 - Treat −1 as failure. A zero-minute trip can be real.
-
-## Quick Self-Check
-
-<details><summary>Why restrict the destination to 3?</summary>
-
-The estimates refer specifically to that goal.
-
-</details>
-
-<details><summary>What happens when starting at 3?</summary>
-
-The first removal returns zero minutes.
-
-</details>

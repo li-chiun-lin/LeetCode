@@ -86,17 +86,3 @@ Each letter costs one expected constant-time dictionary step. Array growth costs
 
 - A lookup should never create a missing child.
 - An empty word marks the root. An empty trie starts with that marker off.
-
-## Quick Self-Check
-
-<details><summary>How many new nodes does inserting in create?</summary>
-
-Zero. Only its marker changes.
-
-</details>
-
-<details><summary>Where do ink and inn diverge?</summary>
-
-At the third letter, leaving the node for in.
-
-</details>

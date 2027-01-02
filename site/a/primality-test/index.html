@@ -136,14 +136,12 @@ bool is_prime(long long n) {
 </tbody></table></div>
 <p>For 64-bit numbers around <span class="math-inline">10^{18}</span>, probabilistic/deterministic <strong>Miller–Rabin</strong> runs in <span class="math-inline">O(k \log^3 n)</span> — much faster than <span class="math-inline">\sqrt{10^{18}} = 10^9</span> steps!</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Calling <code>1</code> a prime number.</li><li>Writing <code>d &lt; n / d</code> instead of <code>d &lt;= n / d</code> (misses prime squares like <code>25</code>).</li><li>Running trial division in a loop for <code>10^6</code> queries up to <code>10^6</code> instead of precomputing a <strong>Prime Number Sieve</strong>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why do all primes greater than <code>3</code> take the form <code>6k - 1</code> or <code>6k + 1</code>?</summary><p>Every integer leaves remainder <code>0, 1, 2, 3, 4,</code> or <code>5</code> modulo <code>6</code>: remainders <code>0, 2, 4</code> are divisible by <code>2</code>, and remainder <code>3</code> is divisible by <code>3</code>, leaving only <code>1</code> and <code>5</code> (i.e., <code>6k ± 1</code>).</p></details>
-<details><summary>2. What does <code>is_prime(49)</code> return if the loop stops at <code>d &lt; n / d</code> instead of <code>d &lt;= n / d</code>?</summary><p>It mistakenly returns <code>True</code>, because <code>d = 7</code> equals <code>49 / 7 = 7</code> and gets skipped!</p></details></div>
+<ul><li>Calling <code>1</code> a prime number.</li><li>Writing <code>d &lt; n / d</code> instead of <code>d &lt;= n / d</code> (misses prime squares like <code>25</code>).</li><li>Running trial division in a loop for <code>10^6</code> queries up to <code>10^6</code> instead of precomputing a <strong>Prime Number Sieve</strong>.</li></ul></div>
     <a class="cta" href="../../../#/algo/primality-test" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (10 total · showing first 10)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (10 total · showing first 10)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/762/"><span class="dir-title">762. Prime Number of Set Bits in Binary Representation</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Eulerian Circuit</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Graphs &amp; Network Flow</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">An Eulerian path that finishes at the exact same vertex where it began, closing the tour into a loop.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../eulerian-path/">Eulerian Path</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../graph-theory/">Graph Theory</a></div>
@@ -163,14 +163,12 @@ int main() {
 </tbody></table></div>
 <p>For V vertices and E edges, building the neighbor lists stores two entries per edge. Each entry is examined once at most. The walk stack can hold E + 1 vertices.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Even degree need not equal two. Four exits can support two visits.</li><li>Remove each neighbor entry even when its edge was already taken.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Can a vertex occur twice?</summary><p>Yes. Only edge reuse is forbidden.</p></details>
-<details><summary>What happens with one edge between distinct vertices?</summary><p>Both ends are odd, so no circuit exists.</p></details></div>
+<ul><li>Even degree need not equal two. Four exits can support two visits.</li><li>Remove each neighbor entry even when its edge was already taken.</li></ul></div>
     <a class="cta" href="../../../#/algo/eulerian-circuit" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/332/"><span class="dir-title">332. Reconstruct Itinerary</span><span class="badge badge-hard">Viz · H</span></a></li>

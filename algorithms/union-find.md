@@ -98,17 +98,3 @@ V counts vertices and E counts input edges. The two arrays cost O(V). With size 
 
 - Compare roots instead of immediate parents.
 - Read sizes only at roots.
-
-## Quick Self-Check
-
-<details><summary>Does joining a table to itself change the count?</summary>
-
-No. The roots already match.
-
-</details>
-
-<details><summary>Is the root always the smallest ID?</summary>
-
-No. A larger tree can absorb a smaller ID.
-
-</details>

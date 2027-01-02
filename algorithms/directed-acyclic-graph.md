@@ -91,17 +91,3 @@ V counts vertices and E counts input edges. Each arrow contributes one count and
 
 - Keep arrow directions when testing cycles.
 - Include isolated stages in the initial queue.
-
-## Quick Self-Check
-
-<details><summary>Can a DAG have two sources?</summary>
-
-Yes. Both 0 and 1 have no incoming edges.
-
-</details>
-
-<details><summary>Is every DAG a tree?</summary>
-
-No. A DAG may have disconnected parts or several parents per vertex.
-
-</details>

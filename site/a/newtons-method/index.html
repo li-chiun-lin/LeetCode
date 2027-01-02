@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Newton&#x27;s Method</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Refine a root estimate for a smooth function by following its tangent line to the axis; near a simple root with a good starting guess, accurate digits roughly double per step.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../math/">Math</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a></div>
@@ -141,14 +141,12 @@ std::optional&lt;double&gt; newton_sqrt(double s, double eps = 1e-12, int max_it
 <tr><td>Binary search on real interval</td><td><span class="math-inline">O(\log(1/\text{eps}))</span></td><td><span class="math-inline">O(1)</span></td><td>One bit of accuracy gained per step, always safe.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Starting at <code>x = 0.0</code> for <code>newton_sqrt</code> (immediate division by zero!).</li><li>Omitting <code>max_iters</code> (risks an infinite loop on oscillating functions or overly tight <code>eps</code> below float precision).</li><li>Comparing absolute step difference <code>|next - x| &lt;= eps</code> on huge <code>s</code> where ULP spacing exceeds <code>eps</code> (scaling by <code>max(1.0, next)</code> prevents hanging!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the convergence check multiply <code>eps</code> by <code>max(1.0, next)</code>?</summary><p>IEEE-754 floating-point numbers have relative precision (~<code>1e-16</code>), so for very large <code>s</code>, adjacent floats can be farther apart than an unscaled absolute <code>eps</code>.</p></details>
-<details><summary>2. What conditions allow Newton&#x27;s method to converge quadratically?</summary><p>A smooth function near a <strong>simple root</strong> (<code>f&#x27;(root) != 0</code>) with a sufficiently close initial guess.</p></details></div>
+<ul><li>Starting at <code>x = 0.0</code> for <code>newton_sqrt</code> (immediate division by zero!).</li><li>Omitting <code>max_iters</code> (risks an infinite loop on oscillating functions or overly tight <code>eps</code> below float precision).</li><li>Comparing absolute step difference <code>|next - x| &lt;= eps</code> on huge <code>s</code> where ULP spacing exceeds <code>eps</code> (scaling by <code>max(1.0, next)</code> prevents hanging!).</li></ul></div>
     <a class="cta" href="../../../#/algo/newtons-method" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/69/"><span class="dir-title">69. Sqrt(x)</span><span class="badge badge-easy">Viz · E</span></a></li>

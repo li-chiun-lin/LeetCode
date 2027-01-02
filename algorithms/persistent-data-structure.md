@@ -77,17 +77,3 @@ Each push allocates one node. Pop follows one link, printing 1 in the identity c
 
 - Keep a reference to each version you want to revisit.
 - Popping an empty version has no defined predecessor.
-
-## Quick Self-Check
-
-<details><summary>Does C contain lime?</summary>
-
-No. C branches directly from A.
-
-</details>
-
-<details><summary>How many nodes would one more push onto B create?</summary>
-
-One. Its previous link would point to B.
-
-</details>

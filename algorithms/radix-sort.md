@@ -64,17 +64,3 @@ For n machine-sized codes with at most d decimal digits, each pass distributes n
 
 - Negative values need separate handling and are rejected here.
 - Check before multiplying the C++ place by ten to avoid overflow.
-
-## Quick Self-Check
-
-<details><summary>Which digit does 307 contribute at place 10?</summary>
-
-Zero, since 30 leaves remainder zero on division by ten.
-
-</details>
-
-<details><summary>Why can short codes use leading zeros?</summary>
-
-Leading zeros preserve numeric value and put shorter codes before larger ones at higher places.
-
-</details>

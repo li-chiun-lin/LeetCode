@@ -154,14 +154,12 @@ std::vector&lt;std::size_t&gt; rabin_karp_search(const std::string&amp; text, co
 <tr><td>Rabin–Karp with verify</td><td><span class="math-inline">O(n + m)</span></td><td><span class="math-inline">O(n \cdot m)</span></td><td><span class="math-inline">O(1)</span> (plus output)</td><td>Window rolls in <span class="math-inline">O(1)</span>; rare collisions check <code>m</code> chars.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Multiplying by <code>base^m</code> instead of <code>base^(m - 1)</code> when subtracting the outgoing leading character!</li><li>Forgetting <code>+ MOD</code> before subtracting <code>lead</code> in unsigned C++ arithmetic (wrap-around bug!).</li><li>Skipping the exact equality verification when a collision would corrupt output.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is <code>high_pow</code> equal to <code>base^(m - 1)</code> rather than <code>base^m</code>?</summary><p>The leftmost character in a window of length <code>m</code> has been multiplied by <code>base</code> exactly <code>m - 1</code> times by the time the rightmost character enters.</p></details>
-<details><summary>2. How does double hashing reduce collision risk further?</summary><p>By maintaining two hashes with different large prime moduli (or bases) simultaneously; two unequal strings must collide on both independently.</p></details></div>
+<ul><li>Multiplying by <code>base^m</code> instead of <code>base^(m - 1)</code> when subtracting the outgoing leading character!</li><li>Forgetting <code>+ MOD</code> before subtracting <code>lead</code> in unsigned C++ arithmetic (wrap-around bug!).</li><li>Skipping the exact equality verification when a collision would corrupt output.</li></ul></div>
     <a class="cta" href="../../../#/algo/rolling-hash" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (26 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (26 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/3042/"><span class="dir-title">3042. Count Prefix and Suffix Pairs I</span><span class="badge badge-easy">E</span></a></li>

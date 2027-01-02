@@ -191,14 +191,12 @@ public:
 <tr><td><code>contains(pattern)</code></td><td><span class="math-inline">O(m)</span> (with <code>map</code>: <span class="math-inline">O(m \log \lvert\Sigma\rvert)</span>)</td><td><span class="math-inline">O(1)</span></td><td>Walks edges matching one character at a time.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Storing actual copied edge substrings instead of <code>(start, length)</code> indices (blows memory up to <span class="math-inline">O(n^2)</span>!).</li><li>Omitting the unique sentinel terminator (<code>&#x27;\0&#x27;</code> — watch out if binary inputs can contain <code>&#x27;\0&#x27;</code>).</li><li>Confusing <strong>Suffix Tree</strong> with a <strong>Suffix Array</strong> when memory constants matter.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why do compressed suffix trees store <code>(start, length)</code> pairs on edges?</summary><p>Because every edge label is a contiguous slice of <code>text</code>, referencing indices keeps total edge storage <span class="math-inline">O(n)</span> instead of <span class="math-inline">O(n^2)</span>!</p></details>
-<details><summary>2. What is the role of the unique end sentinel?</summary><p>It guarantees no suffix is a proper prefix of another suffix, so every suffix ends at its own distinct leaf node.</p></details></div>
+<ul><li>Storing actual copied edge substrings instead of <code>(start, length)</code> indices (blows memory up to <span class="math-inline">O(n^2)</span>!).</li><li>Omitting the unique sentinel terminator (<code>&#x27;\0&#x27;</code> — watch out if binary inputs can contain <code>&#x27;\0&#x27;</code>).</li><li>Confusing <strong>Suffix Tree</strong> with a <strong>Suffix Array</strong> when memory constants matter.</li></ul></div>
     <a class="cta" href="../../../#/algo/suffix-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1044/"><span class="dir-title">1044. Longest Duplicate Substring</span><span class="badge badge-hard">Viz · H</span></a></li>

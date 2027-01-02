@@ -162,14 +162,12 @@ std::vector&lt;HPoint&gt; convex_hull(std::vector&lt;HPoint&gt; pts) {
 <tr><td>Lower &amp; upper hull sweeps</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(n)</span></td><td>Each point is pushed once and popped at most once per half.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting <code>lower.pop_back()</code> / <code>upper.pop_back()</code>, duplicating both extreme points (<code>min</code> and <code>max</code>).</li><li>Using <code>&lt;= 0</code> when you actually wanted collinear boundary points kept (<code>&lt; 0</code>).</li><li>Overflowing 64-bit <code>cross</code> if coordinates exceed <code>±10^9</code> (switch to wider arithmetic such as GCC/Clang <code>__int128</code> or a big-integer library beyond that range).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does dropping <code>lower[-1]</code> and <code>upper[-1]</code> avoid duplicate vertices?</summary><p>The rightmost point ends <code>lower</code> and starts <code>upper</code>; the leftmost point ends <code>upper</code> and starts <code>lower</code>. Removing each half&#x27;s final element keeps both endpoints exactly once!</p></details>
-<details><summary>2. What does <code>convex_hull</code> return for 3 collinear points <code>[(0,0), (1,1), (2,2)]</code>?</summary><p><code>[(0, 0), (2, 2)]</code> — the two extreme endpoints, because <code>&lt;= 0</code> pops the collinear middle point.</p></details></div>
+<ul><li>Forgetting <code>lower.pop_back()</code> / <code>upper.pop_back()</code>, duplicating both extreme points (<code>min</code> and <code>max</code>).</li><li>Using <code>&lt;= 0</code> when you actually wanted collinear boundary points kept (<code>&lt; 0</code>).</li><li>Overflowing 64-bit <code>cross</code> if coordinates exceed <code>±10^9</code> (switch to wider arithmetic such as GCC/Clang <code>__int128</code> or a big-integer library beyond that range).</li></ul></div>
     <a class="cta" href="../../../#/algo/convex-hull" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/587/"><span class="dir-title">587. Erect the Fence</span><span class="badge badge-hard">Viz · H</span></a></li>

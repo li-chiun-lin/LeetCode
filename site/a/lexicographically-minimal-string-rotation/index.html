@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Lexicographically Minimal String Rotation</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Pick the cyclic shift of a string that appears earliest in alphabetical order in linear time without storing all shifts.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../string/">String</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../string/">String</a><a class="badge badge-tag" href="../two-pointers/">Two Pointers</a></div>
@@ -145,14 +145,12 @@ std::size_t minimal_rotation_index(const std::string&amp; s) {
 <tr><td>Minimal rotation (above)</td><td><span class="math-inline">O(n)</span></td><td><span class="math-inline">O(1)</span></td><td>Uses modulo wrap instead of copying <code>s + s</code>; each reset advances <code>i + j</code> by <code>k + 1</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting <code>if (i == j) ++j;</code> after jumping (comparing a candidate against itself loops <code>k</code> up to <code>n</code> prematurely!).</li><li>Leaving <code>k</code> non-zero after jumping <code>i</code> or <code>j</code> (<code>k = 0</code> reset is required!).</li><li>Returning <code>s[i:] + s[:i]</code> before checking <code>i &lt; n</code> and <code>j &lt; n</code> (return <code>min(i, j)</code>!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is it safe to jump <code>i</code> all the way to <code>i + k + 1</code> when <code>s[i + k] &gt; s[j + k]</code>?</summary><p>For any offset <code>d</code> in <code>0..k</code>, starting at <code>i + d</code> matches <code>j + d</code> for <code>k - d</code> characters and then hits <code>s[i + k] &gt; s[j + k]</code>, so <code>j + d</code> beats <code>i + d</code> automatically!</p></details>
-<details><summary>2. What does <code>minimal_rotation_index(&quot;aaaa&quot;)</code> return?</summary><p><code>0</code> — all characters match, so <code>k</code> reaches <code>n</code> and <code>min(0, 1)</code> returns <code>0</code>.</p></details></div>
+<ul><li>Forgetting <code>if (i == j) ++j;</code> after jumping (comparing a candidate against itself loops <code>k</code> up to <code>n</code> prematurely!).</li><li>Leaving <code>k</code> non-zero after jumping <code>i</code> or <code>j</code> (<code>k = 0</code> reset is required!).</li><li>Returning <code>s[i:] + s[:i]</code> before checking <code>i &lt; n</code> and <code>j &lt; n</code> (return <code>min(i, j)</code>!).</li></ul></div>
     <a class="cta" href="../../../#/algo/lexicographically-minimal-string-rotation" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/899/"><span class="dir-title">899. Orderly Queue</span><span class="badge badge-hard">Viz · H</span></a></li>

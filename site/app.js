@@ -3,14 +3,15 @@
  * fault-isolated algorithm guide loading, and hash routing.
  */
 
-import { loadAlgoManifest } from "./algo_manifest.js?v=80e3bd9ea4";
-import { initAlgoSidebar, renderAlgoSidebarTree } from "./algo_sidebar.js?v=efef411d1f";
-import { renderAlgoDetail, renderAlgoHub } from "./algo_view.js?v=2f3b545844";
+import { renderAlgoExercises } from "./algo_exercises_view.js?v=f61b573f28";
+import { loadAlgoManifest } from "./algo_manifest.js?v=dd24fa95d6";
+import { initAlgoSidebar, renderAlgoSidebarTree } from "./algo_sidebar.js?v=64f9e71252";
+import { renderAlgoDetail, renderAlgoHub } from "./algo_view.js?v=4e357fc6c3";
 import { applyFilters, initFilters, populateTagFilter, updateDemoFilterButton } from "./filters.js?v=4ed2c421da";
-import { loadManifest } from "./manifest.js?v=758deb2f0b";
-import { refreshOverviewTopicsIfActive, renderOverview, updateOverviewDemos } from "./overview.js?v=94739ad9c4";
-import { refreshActiveProblemTags, renderProblem } from "./problem_view.js?v=c41550de15";
-import { initRouter, isAlgoHash, isProblemHash, parseRoute } from "./router.js?v=3f177844c5";
+import { loadManifest } from "./manifest.js?v=a58649ed35";
+import { refreshOverviewTopicsIfActive, renderOverview, updateOverviewDemos } from "./overview.js?v=a2e94154cf";
+import { refreshActiveProblemTags, renderProblem } from "./problem_view.js?v=249b736d2e";
+import { initRouter, isAlgoHash, isProblemHash, parseRoute } from "./router.js?v=ed78b7a94f";
 import { closeMobileSidebarIfOpen, initSidebarDrawer } from "./sidebar.js?v=f376fd8e42";
 import {
     destroyActivePlayers,
@@ -60,6 +61,7 @@ async function initAlgorithmsInBackground(routerStarted) {
         refreshOverviewTopicsIfActive();
     } else if (!routerStarted) {
         if (route.type === "algo-index") renderAlgoHub();
+        else if (route.type === "algo-exercises") renderAlgoExercises(route.slug);
         else if (route.type === "algo") renderAlgoDetail(route.slug);
     }
 }
@@ -83,6 +85,7 @@ async function boot() {
             renderAlgoSidebarTree();
             const route = parseRoute(window.location.hash);
             if (route.type === "algo-index") renderAlgoHub();
+            else if (route.type === "algo-exercises") renderAlgoExercises(route.slug);
             else if (route.type === "algo") renderAlgoDetail(route.slug);
             else if (route.type === "problem") refreshActiveProblemTags();
             else refreshOverviewTopicsIfActive();
@@ -108,7 +111,9 @@ async function boot() {
                 state.renderToken += 1;
                 destroyActivePlayers();
                 const nextMode =
-                    route?.type === "algo-index" || route?.type === "algo" ? "algorithms" : "problems";
+                    route?.type === "algo-index" || route?.type === "algo" || route?.type === "algo-exercises"
+                        ? "algorithms"
+                        : "problems";
                 const changed = setAppMode(nextMode);
                 if (changed) {
                     state.activeId = null;
@@ -120,6 +125,7 @@ async function boot() {
             onOverview: renderOverview,
             onAlgoIndex: renderAlgoHub,
             onAlgo: renderAlgoDetail,
+            onAlgoExercises: renderAlgoExercises,
         });
         routerStarted = true;
     } catch (err) {

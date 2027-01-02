@@ -151,14 +151,12 @@ public:
 </tbody></table></div>
 <p>Space complexity is <span class="math-inline">O(n)</span> for <span class="math-inline">n</span> currently stacked items.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Calling <code>pop()</code> or <code>peek()</code> on an empty stack without guarding with <code>empty()</code>.</li><li>Choosing the <strong>front</strong> (index <code>0</code>) of an array as the stack top instead of the back — turning every <code>push</code>/<code>pop</code> into an <span class="math-inline">O(n)</span> shift.</li><li>Mixing up nested-order checks (stack) with level-by-level exploration (<strong>Queue</strong>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does backing a stack with the end of a dynamic array beat using index <code>0</code>?</summary><p>Adding or removing at the end touches zero neighboring slots (<span class="math-inline">O(1)</span> amortized), whereas inserting or deleting at index <code>0</code> shifts all remaining elements (<span class="math-inline">O(n)</span>).</p></details>
-<details><summary>2. What output order do you get if you push <code>1, 2, 3, 4</code> onto a stack and then pop everything?</summary><p><code>4, 3, 2, 1</code> — the exact reverse order (LIFO).</p></details></div>
+<ul><li>Calling <code>pop()</code> or <code>peek()</code> on an empty stack without guarding with <code>empty()</code>.</li><li>Choosing the <strong>front</strong> (index <code>0</code>) of an array as the stack top instead of the back — turning every <code>push</code>/<code>pop</code> into an <span class="math-inline">O(n)</span> shift.</li><li>Mixing up nested-order checks (stack) with level-by-level exploration (<strong>Queue</strong>).</li></ul></div>
     <a class="cta" href="../../../#/algo/stack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (146 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (146 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/20/"><span class="dir-title">20. Valid Parentheses</span><span class="badge badge-easy">Viz · E</span></a></li>

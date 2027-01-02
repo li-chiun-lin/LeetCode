@@ -128,14 +128,16 @@ unsigned long long euclidean_gcd(long long a, long long b) {
 <tr><td>Iterative modulo form</td><td><span class="math-inline">O(\log(\min(|a|, |b|)))</span></td><td><span class="math-inline">O(1)</span></td><td>Every two iterations reduce the smaller operand by more than half (worst case: consecutive Fibonacci numbers!).</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking <code>a &lt; b</code> unnecessarily (if <code>a &lt; b</code>, the very first step computes <code>a % b == a</code>, swapping them automatically!).</li><li>Using repeated subtraction on huge unbalanced inputs.</li><li>Forgetting <code>abs</code> on negative integers.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What happens on the very first iteration of <code>euclidean_gcd(15, 21)</code> when <code>x &lt; y</code>?</summary><p><code>15 % 21 == 15</code>, so <code>(x, y)</code> becomes <code>(21, 15)</code> automatically — no manual swap needed.</p></details>
-<details><summary>2. Which input pairs trigger the maximum number of iterations for a fixed magnitude?</summary><p>Consecutive <strong>Fibonacci numbers</strong> (e.g., <code>(89, 55)</code>), because every remainder step makes the smallest possible shrinkage.</p></details></div>
+<ul><li>Checking <code>a &lt; b</code> unnecessarily (if <code>a &lt; b</code>, the very first step computes <code>a % b == a</code>, swapping them automatically!).</li><li>Using repeated subtraction on huge unbalanced inputs.</li><li>Forgetting <code>abs</code> on negative integers.</li></ul></div>
     <a class="cta" href="../../../#/algo/euclidean-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (22 total · showing first 12)</h2>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/euclidean-algorithm/exercises">Open dynamic exercises →</a>
+  </section>
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (22 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/914/"><span class="dir-title">914. X of a Kind in a Deck of Cards</span><span class="badge badge-easy">Viz · E</span></a></li>

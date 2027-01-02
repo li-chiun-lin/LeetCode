@@ -143,14 +143,12 @@ int main() {
 <h2>Complexity Intuition</h2>
 <p>Queued costs stay sorted across at most two consecutive values. Each room can first enter at the higher cost and improve once before processing. With V rooms and E corridors, scanning each reachable room once costs O(V + E) time and O(V) extra space.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Reject equal-cost updates to avoid endless free cycles.</li><li>A cost of 2 breaks the two-level ordering. Use Dijkstra’s algorithm for general nonnegative costs.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What marks an unreachable room?</summary><p>Its distance stays −1.</p></details>
-<details><summary>Why put a free move first?</summary><p>It belongs to the current cost level, ahead of any higher cost.</p></details></div>
+<ul><li>Reject equal-cost updates to avoid endless free cycles.</li><li>A cost of 2 breaks the two-level ordering. Use Dijkstra’s algorithm for general nonnegative costs.</li></ul></div>
     <a class="cta" href="../../../#/algo/0-1-bfs" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (2 total · showing first 2)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1368/"><span class="dir-title">1368. Minimum Cost to Make at Least One Valid Path in a Grid</span><span class="badge badge-hard">Viz · H</span></a></li>

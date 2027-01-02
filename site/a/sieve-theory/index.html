@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Sieve Theory</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Filter sets of integers systematically by removing multiples of selected factors to count or identify primes and coprime elements.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../prime-number-sieve/">Prime Number Sieve</a></div>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
@@ -139,14 +139,12 @@ std::vector&lt;int&gt; build_spf_sieve(int limit) {
 <tr><td>Factor one query <code>x &lt;= N</code></td><td><span class="math-inline">O(\log x)</span></td><td><span class="math-inline">O(1)</span></td><td>Divides <code>x</code> by <code>spf[x]</code> until <code>x == 1</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Overflowing <code>p * p</code> in 32-bit <code>int</code> when <code>limit</code> nears <code>10^8</code> (<code>static_cast&lt;long long&gt;(p) * p</code> fixes it).</li><li>Overwriting <code>spf[m]</code> even when a smaller prime already claimed <code>m</code>.</li><li>Using a sieve when <code>N = 10^9</code> (memory limit exceeded — use segmented sieve or trial division / Miller–Rabin instead).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why can the inner marking loop start at <code>p * p</code> instead of <code>2 * p</code>?</summary><p>Every multiple <code>k * p</code> with <code>k &lt; p</code> has a prime factor strictly smaller than <code>p</code>, so an earlier pass already marked it!</p></details>
-<details><summary>2. How fast can you factor <code>100,000</code> numbers each <code>&lt;= 1,000,000</code> once <code>spf</code> is built?</summary><p>In <span class="math-inline">O(\log x)</span> per number — roughly 20 array lookups each at most!</p></details></div>
+<ul><li>Overflowing <code>p * p</code> in 32-bit <code>int</code> when <code>limit</code> nears <code>10^8</code> (<code>static_cast&lt;long long&gt;(p) * p</code> fixes it).</li><li>Overwriting <code>spf[m]</code> even when a smaller prime already claimed <code>m</code>.</li><li>Using a sieve when <code>N = 10^9</code> (memory limit exceeded — use segmented sieve or trial division / Miller–Rabin instead).</li></ul></div>
     <a class="cta" href="../../../#/algo/sieve-theory" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (10 total · showing first 10)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (10 total · showing first 10)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1175/"><span class="dir-title">1175. Prime Arrangements</span><span class="badge badge-easy">Viz · E</span></a></li>

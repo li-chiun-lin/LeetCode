@@ -54,17 +54,3 @@ For n entries there are n(n−1)/2 pairs. With short fixed-size labels, printing
 
 - Storing the output would require space for every pair.
 - An empty or single-entry menu correctly prints nothing.
-
-## Quick Self-Check
-
-<details><summary>How many pairs from four entries?</summary>
-
-Three plus two plus one gives six.
-
-</details>
-
-<details><summary>What if serving order matters?</summary>
-
-Visit every j except i for each i. Both orders now count.
-
-</details>

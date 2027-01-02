@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Amortized Analysis</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">4 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">3 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Show why occasional expensive operations still average out to cheap per-step cost over a long sequence of actions.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../time-and-space-complexity/">Time and Space Complexity (Big-O)</a><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../union-find/">Union-Find</a><a class="badge badge-tag" href="../monotonic-stack/">Monotonic Stack</a><a class="badge badge-tag" href="../queue/">Queue</a></div>
@@ -170,12 +170,14 @@ int main() {
 <tr><td><code>simulate_doubling_pushes(n)</code></td><td><code>O(n)</code> on a resize</td><td><code>O(1)</code> per push (<code>O(n)</code> total)</td><td><code>O(n)</code> (<code>capacity &lt; 2n</code> for <code>n ≥ 1</code>)</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Confusing <strong>amortized</strong> (worst-case over any sequence) with <strong>average-case</strong> (depends on random input probabilities).</li><li>Thinking <code>O(1)</code> amortized guarantees <em>every</em> individual call is fast — real-time systems still feel the occasional <code>O(n)</code> resize spike!</li><li>Forgetting that <strong>both</strong> doubling (<code>2×</code>) and shrinking at half-full can thrash if you shrink right at <code>size == capacity / 2</code> (shrink at <code>capacity / 4</code> instead!).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. In the accounting method, why does charging 3 coins per push pay for every doubling resize?</summary><p>Each new item spends 1 coin to write itself and banks 2 coins. When the array doubles from <code>k</code> to <code>2k</code>, the <code>k / 2</code> newest items carry <code>k</code> banked coins — enough to copy all <code>k</code> elements into the new buffer!</p></details>
-<details><summary>2. Why can shrinking at <code>size == capacity / 2</code> cause <code>O(n)</code> thrashing?</summary><p>Alternating one push and one pop right at the half-full boundary would double and halve the entire array on every single operation. Waiting until <code>size &lt;= capacity / 4</code> leaves a buffer gap that restores <code>O(1)</code> amortized cost.</p></details></div>
+<ul><li>Confusing <strong>amortized</strong> (worst-case over any sequence) with <strong>average-case</strong> (depends on random input probabilities).</li><li>Thinking <code>O(1)</code> amortized guarantees <em>every</em> individual call is fast — real-time systems still feel the occasional <code>O(n)</code> resize spike!</li><li>Forgetting that <strong>both</strong> doubling (<code>2×</code>) and shrinking at half-full can thrash if you shrink right at <code>size == capacity / 2</code> (shrink at <code>capacity / 4</code> instead!).</li></ul></div>
     <a class="cta" href="../../../#/algo/amortized-analysis" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/amortized-analysis/exercises">Open dynamic exercises →</a>
+  </section>
 
   <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </main>

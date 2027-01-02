@@ -177,14 +177,16 @@ int main() {
 </tbody></table></div>
 <p>With V vertices and E original pipes, each queue search scans at most V² cells. The <strong>Edmonds–Karp Algorithm</strong> uses O(VE) augmentations because a saturated directed edge must move at least two layers farther from the source before becoming critical again. One final search confirms completion. The residual matrix dominates storage.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Update both directions even if the original reverse capacity was zero.</li><li>A short path may have a small bottleneck. Measure length in edges and flow in units.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What if the sink is unreachable at first?</summary><p>The maximum delivery is zero.</p></details>
-<details><summary>Can another route improve five?</summary><p>No. Only five units can leave 0.</p></details></div>
+<ul><li>Update both directions even if the original reverse capacity was zero.</li><li>A short path may have a small bottleneck. Measure length in edges and flow in units.</li></ul></div>
     <a class="cta" href="../../../#/algo/edmondskarp-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/edmondskarp-algorithm/exercises">Open dynamic exercises →</a>
+  </section>
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>

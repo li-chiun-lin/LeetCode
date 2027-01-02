@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Matrix</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Arrays, Windows &amp; Linear Scans</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A rectangular grid of values organized into rows and columns, ideal for tables, boards, images, and coordinate maps.</p>
 <div class="rel-row"><span class="rel-label">Broader:</span><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
@@ -145,14 +145,12 @@ long long main_diagonal_sum(const std::vector&lt;std::vector&lt;int&gt;&gt;&amp;
 <tr><td>Main diagonal sum</td><td><span class="math-inline">O(\min(m, n))</span></td><td><span class="math-inline">O(1)</span></td><td>Visits only entries <code>(i, i)</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Passing mismatched row lengths (jagged vectors) when a rectangular <code>rows × cols</code> matrix is expected.</li><li>Mixing up <code>grid[r][c]</code> (row first, column second) with <code>(x, y)</code> Cartesian coordinates.</li><li>Forgetting empty-grid checks (<code>grid.empty()</code> or <code>grid[0].empty()</code>).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. How do you allocate a <code>2 × 3</code> zero-initialized matrix safely in C++?</summary><p><code>std::vector&lt;std::vector&lt;int&gt;&gt; m(2, std::vector&lt;int&gt;(3, 0));</code> creates two independent row vectors of length <code>3</code>.</p></details>
-<details><summary>2. What is the shape of the transpose of a <code>4 × 7</code> matrix?</summary><p><code>7 × 4</code> — rows and columns trade roles.</p></details></div>
+<ul><li>Passing mismatched row lengths (jagged vectors) when a rectangular <code>rows × cols</code> matrix is expected.</li><li>Mixing up <code>grid[r][c]</code> (row first, column second) with <code>(x, y)</code> Cartesian coordinates.</li><li>Forgetting empty-grid checks (<code>grid.empty()</code> or <code>grid[0].empty()</code>).</li></ul></div>
     <a class="cta" href="../../../#/algo/matrix" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (228 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (228 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/463/"><span class="dir-title">463. Island Perimeter</span><span class="badge badge-easy">Viz · E</span></a></li>

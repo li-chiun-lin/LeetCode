@@ -91,17 +91,3 @@ Finding runs and extending to a constant minimum takes O(n) time for n receipts.
 
 - Insert after equal keys to keep the new receipt behind older ones.
 - Carry an unpaired final run into the next round or its items disappear.
-
-## Quick Self-Check
-
-<details><summary>Why stop a descending run at a tie?</summary>
-
-Reversing it would exchange equal receipts.
-
-</details>
-
-<details><summary>How many merge rounds do five runs need here?</summary>
-
-Three. The run counts go from five to three to two to one.
-
-</details>

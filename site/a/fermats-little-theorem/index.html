@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Fermat&#x27;s Little Theorem</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">For any prime p and integer a not divisible by p, a^(p-1) ≡ 1 (mod p), giving a clean formula for modular inverses modulo a prime.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../number-theory/">Number Theory</a></div>
@@ -158,17 +158,15 @@ std::optional&lt;std::uint64_t&gt; prime_mod_inverse(long long a, std::uint64_t 
 <tr><td><code>prime_mod_inverse(a, p)</code></td><td><span class="math-inline">O(\log p)</span> (extra <span class="math-inline">\log p</span> factor in C++ when <span class="math-inline">p &gt; 2^{32}</span>)</td><td><span class="math-inline">O(1)</span></td><td>Single binary exponentiation of <code>a^(p - 2) mod p</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Using <code>p - 2</code> when <code>p</code> is <strong>composite</strong> (must verify <code>p</code> is prime, or use <strong>Extended Euclidean Algorithm</strong>!).</li><li>Forgetting to reject <code>a % p == 0</code> (zero has no multiplicative inverse).</li><li>Computing <code>pow(a, p - 2)</code> first and taking <code>% p</code> afterward instead of modular exponentiation.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. When is <code>a^(p - 2) mod p</code> guaranteed to equal the modular inverse of <code>a</code>?</summary><p>When <code>p</code> is <strong>prime</strong> and <code>a</code> is <strong>not</strong> divisible by <code>p</code>.</p></details>
-<details><summary>2. What is the inverse of <code>2</code> modulo <code>1,000,000,007</code> (a prime)?</summary><p><code>500,000,004</code>, since <code>2 × 500,000,004 = 1,000,000,008 ≡ 1 (mod 1,000,000,007)</code>.</p></details></div>
+<ul><li>Using <code>p - 2</code> when <code>p</code> is <strong>composite</strong> (must verify <code>p</code> is prime, or use <strong>Extended Euclidean Algorithm</strong>!).</li><li>Forgetting to reject <code>a % p == 0</code> (zero has no multiplicative inverse).</li><li>Computing <code>pow(a, p - 2)</code> first and taking <code>% p</code> afterward instead of modular exponentiation.</li></ul></div>
     <a class="cta" href="../../../#/algo/fermats-little-theorem" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (9 total · showing first 9)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (9 total · showing first 9)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
-<li><a href="../../p/1569/"><span class="dir-title">1569. Number of Ways to Reorder Array to Get Same BST</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1569/"><span class="dir-title">1569. Number of Ways to Reorder Array to Get Same BST</span><span class="badge badge-hard">Viz · H</span></a></li>
 <li><a href="../../p/1622/"><span class="dir-title">1622. Fancy Sequence</span><span class="badge badge-hard">H</span></a></li>
 <li><a href="../../p/1735/"><span class="dir-title">1735. Count Ways to Make Array With Product</span><span class="badge badge-hard">H</span></a></li>
 <li><a href="../../p/1830/"><span class="dir-title">1830. Minimum Number of Operations to Make String Sorted</span><span class="badge badge-hard">H</span></a></li>

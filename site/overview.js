@@ -2,7 +2,7 @@
  * Overview landing page rendering, daily mottos, Atelier hero layer, and paginated grids.
  */
 
-import { resolveCanonicalSlug } from "./algo_manifest.js?v=80e3bd9ea4";
+import { resolveCanonicalSlug } from "./algo_manifest.js?v=dd24fa95d6";
 import { ALGORITHM_FAMILIES, getFamiliesForTags, getFamilyForTag } from "./families.js?v=45809f20bb";
 import {
     applyFilters,

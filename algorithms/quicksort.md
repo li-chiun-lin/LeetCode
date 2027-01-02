@@ -81,17 +81,3 @@ For n randomly permuted distinct values the middle pivot yields O(n log n) avera
 
 - Copy the pivot value before swapping. Its original slot may change.
 - The range from i up to right is unclassified. A value swapped in from the right still needs inspection.
-
-## Quick Self-Check
-
-<details><summary>What happens on all equal values?</summary>
-
-One linear scan settles the entire range.
-
-</details>
-
-<details><summary>Why is the right boundary decreased before swapping?</summary>
-
-It starts just past the last unknown item.
-
-</details>

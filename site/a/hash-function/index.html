@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Hash Function</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Map arbitrary keys such as words or tuples into compact integers so data can be bucketed, compared, or fingerprinted quickly.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../rolling-hash/">Rolling Hash</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../hash-table/">Hash Table</a><a class="badge badge-tag" href="../rolling-hash/">Rolling Hash</a></div>
@@ -143,14 +143,12 @@ std::uint64_t polynomial_hash(const std::string&amp; text, std::uint64_t base = 
 <tr><td><code>polynomial_hash</code></td><td><span class="math-inline">O(L)</span> (with default prime mod; extra <span class="math-inline">\log(\text{mod})</span> in C++ if <code>mod * base</code> overflows <code>uint64_t</code>)</td><td><span class="math-inline">O(1)</span></td><td>Single Horner-method pass over the characters.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Mapping the smallest character to <code>0</code> (causes <code>&quot;a&quot;</code>, <code>&quot;aa&quot;</code>, <code>&quot;aaa&quot;</code> to collide identically).</li><li>Choosing <code>base</code> smaller than or equal to the alphabet size (creates algebraic collisions across characters).</li><li>Confusing <strong>equal hash ⇒ guaranteed equal string</strong> (false — collisions can occur! Compare strings or use double hashing when exact equality is required).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does mapping characters to <code>ord(ch) + 1</code> prevent leading-character collisions?</summary><p>It guarantees no character behaves like digit <code>0</code>, distinguishing <code>&quot;a&quot;</code> from <code>&quot;aa&quot;</code> and <code>&quot;ab&quot;</code> from <code>&quot;b&quot;</code>.</p></details>
-<details><summary>2. If two different strings produce the same hash, is that a bug?</summary><p>No — by the <strong>Pigeonhole Principle</strong>, mapping unbounded strings into a finite modulus guarantees collisions exist; good hash functions simply make them rare.</p></details></div>
+<ul><li>Mapping the smallest character to <code>0</code> (causes <code>&quot;a&quot;</code>, <code>&quot;aa&quot;</code>, <code>&quot;aaa&quot;</code> to collide identically).</li><li>Choosing <code>base</code> smaller than or equal to the alphabet size (creates algebraic collisions across characters).</li><li>Confusing <strong>equal hash ⇒ guaranteed equal string</strong> (false — collisions can occur! Compare strings or use double hashing when exact equality is required).</li></ul></div>
     <a class="cta" href="../../../#/algo/hash-function" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (32 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (32 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/572/"><span class="dir-title">572. Subtree of Another Tree</span><span class="badge badge-easy">Viz · E</span></a></li>

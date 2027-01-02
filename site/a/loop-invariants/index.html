@@ -140,12 +140,10 @@ int main() {
 <tr><td><code>find_minimum_verified</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Visits each weight once and keeps one scalar <code>best</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking <strong>Maintenance</strong> while forgetting <strong>Initialization</strong> (like <code>best = 0</code> or <code>best = -1</code> for negative inputs).</li><li>Checking <strong>correctness</strong> without proving <strong>termination</strong> (for example, forgetting <code>lo = mid + 1</code> in binary search can loop forever even when the invariant holds!).</li><li>Writing an invariant that is <em>too weak</em> (saying &quot;the array contains the answer&quot; without saying <em>where</em> it sits or how the interval shrinks).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Which of the three invariant steps is violated by initializing <code>best = 0</code> on <code>[5, 2, 9]</code>?</summary><p><strong>Initialization.</strong> Before the loop begins, <code>best = 0</code> is not equal to the minimum of the non-empty prefix <code>[5]</code>.</p></details>
-<details><summary>2. Does a valid loop invariant automatically prove a <code>while</code> loop finishes?</summary><p>No. A loop invariant proves <strong>partial correctness</strong> (if it stops, the answer is right). You also need a <strong>progress measure</strong> (such as <code>hi - lo</code> strictly shrinking every step) to prove it terminates.</p></details></div>
+<ul><li>Checking <strong>Maintenance</strong> while forgetting <strong>Initialization</strong> (like <code>best = 0</code> or <code>best = -1</code> for negative inputs).</li><li>Checking <strong>correctness</strong> without proving <strong>termination</strong> (for example, forgetting <code>lo = mid + 1</code> in binary search can loop forever even when the invariant holds!).</li><li>Writing an invariant that is <em>too weak</em> (saying &quot;the array contains the answer&quot; without saying <em>where</em> it sits or how the interval shrinks).</li></ul></div>
     <a class="cta" href="../../../#/algo/loop-invariants" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
+
 
   <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </main>

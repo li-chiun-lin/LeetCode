@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>String</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Strings &amp; Pattern Matching</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">An ordered sequence of characters representing words, text, symbols, or encoded data, supporting indexing, slicing, and scanning.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../array/">Array</a><a class="badge badge-tag" href="../string-matching/">String Matching</a><a class="badge badge-tag" href="../trie/">Trie</a></div>
@@ -137,14 +137,12 @@ std::string normalize_label(const std::string&amp; raw) {
 <tr><td>Repeated immutable concatenation</td><td><span class="math-inline">O(n^2)</span></td><td><span class="math-inline">O(n)</span></td><td>Each <code>+</code> copies the entire prefix built so far.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Confusing <strong>substring</strong> (must be contiguous) with <strong>subsequence</strong> (may skip characters).</li><li>Calling <code>std::tolower</code> in C++ directly on a signed <code>char</code> (casting to <code>unsigned char</code> avoids undefined behavior for non-ASCII bytes).</li><li>Assuming one character always equals one byte when handling Unicode text (emoji or accented letters can span multiple bytes).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is <code>&quot;&quot;.join(parts)</code> faster than <code>out += ch</code> in immutable-string languages?</summary><p>Appending to a mutable list takes amortized <span class="math-inline">O(1)</span> per character and <code>join</code> allocates the exact final string once, keeping total work <span class="math-inline">O(n)</span> instead of repeatedly copying prefixes.</p></details>
-<details><summary>2. Is <code>&quot;nbe&quot;</code> a substring or a subsequence of <code>&quot;sun-beam&quot;</code>?</summary><p>It is a <strong>subsequence</strong> — the letters appear in order, but <code>&#x27;-&#x27;</code> sits between <code>&#x27;n&#x27;</code> and <code>&#x27;b&#x27;</code>, so it is not contiguous.</p></details></div>
+<ul><li>Confusing <strong>substring</strong> (must be contiguous) with <strong>subsequence</strong> (may skip characters).</li><li>Calling <code>std::tolower</code> in C++ directly on a signed <code>char</code> (casting to <code>unsigned char</code> avoids undefined behavior for non-ASCII bytes).</li><li>Assuming one character always equals one byte when handling Unicode text (emoji or accented letters can span multiple bytes).</li></ul></div>
     <a class="cta" href="../../../#/algo/string" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (762 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (762 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/13/"><span class="dir-title">13. Roman to Integer</span><span class="badge badge-easy">Viz · E</span></a></li>

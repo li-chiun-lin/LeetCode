@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Number Theory</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Math, Bits &amp; Geometry</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Study whole numbers, divisibility, primes, and modular arithmetic — the backbone of exact integer algorithms.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../math/">Math</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../greatest-common-divisor/">Greatest Common Divisor</a><a class="badge badge-tag" href="../prime-factorization/">Prime Factorization</a><a class="badge badge-tag" href="../eulers-theorem/">Euler&#x27;s Theorem</a><a class="badge badge-tag" href="../math/">Math</a></div>
@@ -145,14 +145,12 @@ long long mod_sub(long long a, long long b, long long mod) {
 <tr><td><code>mod_sub</code></td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(1)</span></td><td>Fixed arithmetic operations.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Writing <code>d * d &lt;= n</code> in C++ (overflows for large <code>uint64_t</code>) instead of <code>d &lt;= n / d</code>!</li><li>Double-counting <code>sqrt(n)</code> when <code>n</code> is a perfect square (<code>d == n / d</code>).</li><li>Trying to divide directly under <code>% mod</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does <code>d &lt;= n / d</code> beat <code>d * d &lt;= n</code> in C++?</summary><p>Squaring <code>d</code> near <code>2^32</code> overflows 64-bit unsigned integers, whereas dividing <code>n / d</code> never overflows for <code>d &gt;= 1</code>.</p></details>
-<details><summary>2. Why can&#x27;t you compute <code>(a / b) % m</code> by dividing remainders?</summary><p>Division cancels factors over real numbers, not modular rings; you must multiply by the modular inverse of <code>b</code> modulo <code>m</code> (which exists only when <code>gcd(b, m) == 1</code>).</p></details></div>
+<ul><li>Writing <code>d * d &lt;= n</code> in C++ (overflows for large <code>uint64_t</code>) instead of <code>d &lt;= n / d</code>!</li><li>Double-counting <code>sqrt(n)</code> when <code>n</code> is a perfect square (<code>d == n / d</code>).</li><li>Trying to divide directly under <code>% mod</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/number-theory" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (89 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (89 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/258/"><span class="dir-title">258. Add Digits</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -164,14 +164,12 @@ long long multiple_knapsack(int capacity, const std::vector&lt;BoundedItem&gt;&a
 <tr><td>Monotonic-queue optimization (advanced)</td><td><span class="math-inline">O(n \cdot W)</span></td><td><span class="math-inline">O(W)</span></td><td>Slides over each remainder class mod <code>weight</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Letting the final bundle push the sum of bundles above <code>count[i]</code>: always bundle the exact leftover <code>rem</code>.</li><li>Forgetting integer overflow when computing <code>bundle * weight</code> or <code>bundle * value</code> in C++ (<code>long long</code> promotion prevents it!).</li><li>Forgetting to cap <code>count</code> at <code>capacity // weight</code> (extra copies can never fit anyway).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. How does binary splitting break <code>13</code> copies of an item into bundles?</summary><p><code>1, 2, 4</code>, then the remaining <code>6</code> — four bundles total (<code>1 + 2 + 4 + 6 = 13</code>) representing every count <code>0..13</code>.</p></details>
-<details><summary>2. Why can we safely cap <code>rem = min(count, capacity // weight)</code>?</summary><p>Taking more than <code>floor(capacity / weight)</code> copies of a positive-weight item always exceeds <code>capacity</code>, so those extra copies are unusable.</p></details></div>
+<ul><li>Letting the final bundle push the sum of bundles above <code>count[i]</code>: always bundle the exact leftover <code>rem</code>.</li><li>Forgetting integer overflow when computing <code>bundle * weight</code> or <code>bundle * value</code> in C++ (<code>long long</code> promotion prevents it!).</li><li>Forgetting to cap <code>count</code> at <code>capacity // weight</code> (extra copies can never fit anyway).</li></ul></div>
     <a class="cta" href="../../../#/algo/multiple-knapsack" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (2 total · showing first 2)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (2 total · showing first 2)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/2585/"><span class="dir-title">2585. Number of Ways to Earn Points</span><span class="badge badge-hard">H</span></a></li>

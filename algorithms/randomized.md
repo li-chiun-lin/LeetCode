@@ -68,17 +68,3 @@ For n cards there are at most n − 1 swaps when n is positive. Each bounded dra
 
 - Allow a card to swap with itself.
 - Leave the fixed suffix alone. Empty and single-card lists need no draws.
-
-## Quick Self-Check
-
-<details><summary>Can a fair shuffle leave three cards unchanged?</summary>
-
-Yes, with probability 1/6 for distinct cards.
-
-</details>
-
-<details><summary>Why stop at one candidate?</summary>
-
-The last slot has only one possible occupant.
-
-</details>

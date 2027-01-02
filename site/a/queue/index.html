@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Queue</h1>
-    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-beginner">Beginner</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">A first-in, first-out (FIFO) waiting line where items join at the back and leave in the exact same order from the front.</p>
 <div class="rel-row"><span class="rel-label">Subtopics:</span><a class="badge badge-tag" href="../monotonic-queue/">Monotonic Queue</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../stack/">Stack</a><a class="badge badge-tag" href="../monotonic-queue/">Monotonic Queue</a><a class="badge badge-tag" href="../breadth-first-search/">Breadth-First Search</a></div>
@@ -163,14 +163,12 @@ public:
 </tbody></table></div>
 <p>Space complexity is <span class="math-inline">O(n)</span> for <span class="math-inline">n</span> queued items.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Using <code>vector::erase(begin())</code> inside a queue loop.</li><li>Confusing a FIFO <strong>Queue</strong> with a <strong>Heap (Priority Queue)</strong> (which pops by priority, not arrival time).</li><li>Forgetting to handle empty-queue checks before dequeuing.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. How does a circular buffer avoid shifting when an item leaves the front?</summary><p>It keeps a moving <code>head_</code> index and wraps positions modulo the buffer&#x27;s capacity, so dequeuing simply advances <code>head_</code> by 1 in <span class="math-inline">O(1)</span> time.</p></details>
-<details><summary>2. Which structure explores shortest unweighted paths ring by ring — a stack or a queue?</summary><p>A <strong>queue</strong>, because every distance-<code>d</code> state finishes before any distance-<code>(d + 1)</code> state leaves the front (<strong>Breadth-First Search</strong>).</p></details></div>
+<ul><li>Using <code>vector::erase(begin())</code> inside a queue loop.</li><li>Confusing a FIFO <strong>Queue</strong> with a <strong>Heap (Priority Queue)</strong> (which pops by priority, not arrival time).</li><li>Forgetting to handle empty-queue checks before dequeuing.</li></ul></div>
     <a class="cta" href="../../../#/algo/queue" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (43 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (43 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/225/"><span class="dir-title">225. Implement Stack using Queues</span><span class="badge badge-easy">Viz · E</span></a></li>

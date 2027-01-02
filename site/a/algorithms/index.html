@@ -140,14 +140,12 @@ std::optional&lt;int&gt; find_maximum(const std::vector&lt;int&gt;&amp; readings
 </tbody></table></div>
 <p>Common growth rates from fastest to slowest: <span class="math-inline">O(1)</span> (constant) &lt; <span class="math-inline">O(\log n)</span> (halving each step) &lt; <span class="math-inline">O(n)</span> (one pass) &lt; <span class="math-inline">O(n \log n)</span> (efficient sorting) &lt; <span class="math-inline">O(n^2)</span> (checking every pair).</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Picking an arbitrary sentinel like <code>0</code> or <code>9999</code> instead of deriving initial state from the input or using an explicit empty check.</li><li>Jumping straight to code before stating the loop invariant or checking the smallest possible input (length <code>0</code> or <code>1</code>).</li><li>Optimizing before measuring: a clear <span class="math-inline">O(n)</span> algorithm beats a fragile trick every time.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the loop invariant guarantee correctness for <code>find_maximum</code>?</summary><p>After checking the first <span class="math-inline">k</span> elements, <code>best</code> equals the maximum among those first <span class="math-inline">k</span> elements. When <span class="math-inline">k = n</span>, <code>best</code> equals the maximum of the entire sequence.</p></details>
-<details><summary>2. What should happen when <code>readings</code> is empty?</summary><p>There is no maximum element to return, so returning an explicit &quot;missing&quot; value (<code>std::nullopt</code> in C++) avoids crashing or fabricating a fake answer.</p></details></div>
+<ul><li>Picking an arbitrary sentinel like <code>0</code> or <code>9999</code> instead of deriving initial state from the input or using an explicit empty check.</li><li>Jumping straight to code before stating the loop invariant or checking the smallest possible input (length <code>0</code> or <code>1</code>).</li><li>Optimizing before measuring: a clear <span class="math-inline">O(n)</span> algorithm beats a fragile trick every time.</li></ul></div>
     <a class="cta" href="../../../#/algo/algorithms" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (3 total · showing first 3)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (3 total · showing first 3)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/4078/"><span class="dir-title">4078. Three Fibonacci Sum</span><span class="badge badge-easy">E</span></a></li>

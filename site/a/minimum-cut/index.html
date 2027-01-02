@@ -180,14 +180,12 @@ int main() {
 </tbody></table></div>
 <p>With V vertices and E original pipes, each queue search scans at most V² cells. The <strong>Edmonds–Karp Algorithm</strong> uses O(VE) augmentations because a saturated directed edge must move at least two layers farther from the source before becoming critical again. One final search confirms completion. The residual matrix dominates storage.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Sum original capacities. Residual exits have value zero by construction.</li><li>Count only edges leaving the reachable side.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What if the sink is unreachable at first?</summary><p>The reachable side already has a cut of cost zero.</p></details>
-<details><summary>Is the cheapest cut unique?</summary><p>No. Either edge of a chain with equal capacities gives the same price.</p></details></div>
+<ul><li>Sum original capacities. Residual exits have value zero by construction.</li><li>Count only edges leaving the reachable side.</li></ul></div>
     <a class="cta" href="../../../#/algo/minimum-cut" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>

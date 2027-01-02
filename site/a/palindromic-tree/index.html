@@ -171,14 +171,12 @@ public:
 <tr><td>Append <code>n</code> chars (map transitions)</td><td><span class="math-inline">O(n \log \lvert\Sigma\rvert)</span> (<span class="math-inline">O(n)</span> fixed array)</td><td><span class="math-inline">O(n)</span></td><td>At most <code>n + 2</code> nodes; amortized <code>find_link</code> steps are <span class="math-inline">O(n)</span> total.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking <code>pos - l - 1</code> directly with unsigned <code>size_t</code> in C++ (underflows when <code>pos &lt; l + 1</code>! Guard with <code>pos &gt;= static_cast&lt;std::size_t&gt;(l + 1)</code> — note when <code>l == -1</code>, <code>l + 1 == 0</code>, so <code>pos &gt;= 0</code> holds and <code>s_[pos] == s_[pos]</code> terminates!).</li><li>Forgetting to set <code>link[fresh] = 0</code> when <code>new_len == 1</code> (single-character palindromes link to even root <code>0</code>, not back to odd root <code>1</code>).</li><li>Forgetting to subtract the <code>2</code> sentinel roots when reporting <code>distinct_count()</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does the <code>find_link</code> loop always terminate when <code>u</code> reaches node <code>1</code> (<code>len = -1</code>)?</summary><p>At <code>len = -1</code>, <code>pos - (-1) - 1 == pos</code>, so the comparison becomes <code>s[pos] == s[pos]</code>, which is unconditionally true!</p></details>
-<details><summary>2. At most how many distinct non-empty palindromic substrings can any string of length <code>n</code> contain?</summary><p>At most <strong><code>n</code></strong>, because appending one character can create at most one new longest palindromic suffix (every shorter one appeared earlier by mirror symmetry).</p></details></div>
+<ul><li>Checking <code>pos - l - 1</code> directly with unsigned <code>size_t</code> in C++ (underflows when <code>pos &lt; l + 1</code>! Guard with <code>pos &gt;= static_cast&lt;std::size_t&gt;(l + 1)</code> — note when <code>l == -1</code>, <code>l + 1 == 0</code>, so <code>pos &gt;= 0</code> holds and <code>s_[pos] == s_[pos]</code> terminates!).</li><li>Forgetting to set <code>link[fresh] = 0</code> when <code>new_len == 1</code> (single-character palindromes link to even root <code>0</code>, not back to odd root <code>1</code>).</li><li>Forgetting to subtract the <code>2</code> sentinel roots when reporting <code>distinct_count()</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/palindromic-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1960/"><span class="dir-title">1960. Maximum Product of the Length of Two Palindromic Substrings</span><span class="badge badge-hard">H</span></a></li>

@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Interactive</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Specialized &amp; Misc</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Adapt your strategy dynamically in response to answers from a hidden oracle, making every query narrow down the remaining possibilities.</p>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a></div>
 <div class="rel-row"><span class="rel-label">Related:</span><a class="badge badge-tag" href="../randomized/">Randomized</a></div>
@@ -140,14 +140,12 @@ std::optional&lt;long long&gt; find_secret(
 <tr><td>Midpoint binary query</td><td><span class="math-inline">\lceil \log_2(N + 1) \rceil</span></td><td><span class="math-inline">O(1)</span></td><td>Cuts candidate range roughly in half every turn.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Forgetting to flush output buffers (<code>std::flush</code> / <code>flush=True</code>) when talking to an external interactive process.</li><li>Ignoring the possibility of an inconsistent oracle (returning <code>std::nullopt</code> / <code>None</code> cleanly once <code>lo &gt; hi</code>).</li><li>Writing <code>(lo + hi) / 2</code> in C++ when <code>lo</code> and <code>hi</code> are large.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. At most how many yes/no comparison queries find any secret integer in <code>[1, 1,000,000]</code>?</summary><p><code>20</code> queries, because <span class="math-inline">2^{20} = 1{,}048{,}576 \ge 1{,}000{,}000</span>.</p></details>
-<details><summary>2. Why can interactive stdio programs hang even when the algorithm logic is right?</summary><p>Buffered stdout holds the query in memory instead of sending it to the oracle, so both processes wait indefinitely for input.</p></details></div>
+<ul><li>Forgetting to flush output buffers (<code>std::flush</code> / <code>flush=True</code>) when talking to an external interactive process.</li><li>Ignoring the possibility of an inconsistent oracle (returning <code>std::nullopt</code> / <code>None</code> cleanly once <code>lo &gt; hi</code>).</li><li>Writing <code>(lo + hi) / 2</code> in C++ when <code>lo</code> and <code>hi</code> are large.</li></ul></div>
     <a class="cta" href="../../../#/algo/interactive" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (5 total · showing first 5)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (5 total · showing first 5)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/278/"><span class="dir-title">278. First Bad Version</span><span class="badge badge-easy">Viz · E</span></a></li>

@@ -137,14 +137,12 @@ std::vector&lt;int&gt; sieve_primes(int limit) {
 <tr><td>Sieve of Eratosthenes</td><td><span class="math-inline">O(N \log \log N)</span></td><td><span class="math-inline">O(N)</span></td><td>Nearly linear — processes <code>N/2 + N/3 + N/5 + ...</code> marks.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Leaving <code>is_prime[0]</code> or <code>is_prime[1]</code> set to <code>true</code>.</li><li>Starting the marking loop at <code>2 * p</code> instead of <code>p * p</code> (redundant work).</li><li>Forgetting <code>long long</code> for <code>p * p</code> in C++ when <code>limit</code> is large.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is <code>p * p &lt;= limit</code> sufficient as the outer loop condition?</summary><p>If a composite number <code>c &lt;= limit</code> had no prime factor <code>&lt;= sqrt(limit)</code>, the product of its factors would exceed <code>limit</code> — a contradiction.</p></details>
-<details><summary>2. What does <code>sieve_primes(1)</code> return?</summary><p>An empty list <code>[]</code>, because there are zero prime numbers less than or equal to <code>1</code>.</p></details></div>
+<ul><li>Leaving <code>is_prime[0]</code> or <code>is_prime[1]</code> set to <code>true</code>.</li><li>Starting the marking loop at <code>2 * p</code> instead of <code>p * p</code> (redundant work).</li><li>Forgetting <code>long long</code> for <code>p * p</code> in C++ when <code>limit</code> is large.</li></ul></div>
     <a class="cta" href="../../../#/algo/prime-number-sieve" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (7 total · showing first 7)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (7 total · showing first 7)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1175/"><span class="dir-title">1175. Prime Arrangements</span><span class="badge badge-easy">Viz · E</span></a></li>

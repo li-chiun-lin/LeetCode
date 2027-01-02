@@ -181,12 +181,14 @@ int main() {
 <tr><td><code>quadratic_steps</code> loops</td><td><code>O(n²)</code></td><td><code>O(1)</code></td><td>Runs <code>n(n - 1) / 2</code> times; dominates the whole function.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Confusing <strong>different inputs</strong> <code>a</code> and <code>b</code> as <code>O(n)</code> or <code>O(n²)</code> instead of <code>O(a + b)</code> or <code>O(a · b)</code>.</li><li>Forgetting hidden work inside library calls (for example, passing a <code>std::vector</code> by value instead of <code>const&amp;</code> adds an <code>O(n)</code> copy on every call).</li><li>Treating Big-O as an exact speed benchmark — <code>O(n)</code> with a huge constant factor can still be slower than <code>O(n log n)</code> on small inputs.</li><li>Mixing up <strong>worst case</strong> with <strong>Big-O</strong> (Big-O is a mathematical upper bound; you can give a Big-O bound for best case, average case, <em>or</em> worst case).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. What is the simplified Big-O of an algorithm taking <code>4n² + 30n + 200</code> steps?</summary><p><code>O(n²)</code>. As <code>n</code> grows large, <code>n²</code> dominates <code>30n</code> and <code>200</code>, and constant multiplier <code>4</code> is dropped.</p></details>
-<details><summary>2. A function loops <code>n</code> times and passes a <code>std::vector</code> of <code>n</code> integers <strong>by value</strong> into a helper call on each iteration. What is its real time complexity?</summary><p><code>O(n²)</code>, because each of the <code>n</code> iterations silently copies all <code>n</code> elements. Passing by <code>const std::vector&lt;int&gt;&amp;</code> restores <code>O(n)</code>.</p></details></div>
+<ul><li>Confusing <strong>different inputs</strong> <code>a</code> and <code>b</code> as <code>O(n)</code> or <code>O(n²)</code> instead of <code>O(a + b)</code> or <code>O(a · b)</code>.</li><li>Forgetting hidden work inside library calls (for example, passing a <code>std::vector</code> by value instead of <code>const&amp;</code> adds an <code>O(n)</code> copy on every call).</li><li>Treating Big-O as an exact speed benchmark — <code>O(n)</code> with a huge constant factor can still be slower than <code>O(n log n)</code> on small inputs.</li><li>Mixing up <strong>worst case</strong> with <strong>Big-O</strong> (Big-O is a mathematical upper bound; you can give a Big-O bound for best case, average case, <em>or</em> worst case).</li></ul></div>
     <a class="cta" href="../../../#/algo/time-and-space-complexity" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/time-and-space-complexity/exercises">Open dynamic exercises →</a>
+  </section>
 
   <p class="foot">Original general CS guide · <a href="../">All Algorithm Guides</a> · <a href="https://github.com/li-chiun-lin/LeetCode" target="_blank" rel="noopener noreferrer">GitHub</a></p>
 </main>

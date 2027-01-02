@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Sprague–Grundy Theorem</h1>
-    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Greedy, Game Theory &amp; Randomized</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-advanced">Advanced</span><span class="badge badge-tag">Greedy, Game Theory &amp; Randomized</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Assign every position of an impartial game an equivalent Nim pile size (Grundy number) so independent subgames combine via XOR.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../impartial-game/">Impartial Game</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../impartial-game/">Impartial Game</a><a class="badge badge-tag" href="../nim-game/">Nim Game</a></div>
@@ -149,17 +149,19 @@ int main() {
 </tbody></table></div>
 <p>For a list of n rolls with maximum length m, build one shared table. Each entry checks at most two destinations. Empty input returns zero.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Use the Grundy numbers in the XOR. A length of three already has value zero.</li><li>A win or loss flag alone discards the distinction between values one and two.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>What is the mex of 0 and 2?</summary><p>One, the first missing nonnegative integer.</p></details>
-<details><summary>Are rolls of lengths one and four winning together?</summary><p>No. Both have value one, so their XOR is zero.</p></details></div>
+<ul><li>Use the Grundy numbers in the XOR. A length of three already has value zero.</li><li>A win or loss flag alone discards the distinction between values one and two.</li></ul></div>
     <a class="cta" href="../../../#/algo/spraguegrundy-theorem" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+  <section class="card" aria-label="Practice exercises">
+    <h2>Practice Exercises</h2>
+    <p class="section-sub">Generate fresh random exercises for this topic with worked answers hidden by default.</p>
+    <a class="cta" href="../../../#/algo/spraguegrundy-theorem/exercises">Open dynamic exercises →</a>
+  </section>
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
-<li><a href="../../p/1510/"><span class="dir-title">1510. Stone Game IV</span><span class="badge badge-hard">H</span></a></li>
+<li><a href="../../p/1510/"><span class="dir-title">1510. Stone Game IV</span><span class="badge badge-hard">Viz · H</span></a></li>
     </ul>
     <a class="cta" href="../../../#/algo/spraguegrundy-theorem" style="margin-top:16px">Browse all 1 problems in interactive app →</a>
   </section>

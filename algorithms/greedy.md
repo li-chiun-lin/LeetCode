@@ -77,17 +77,3 @@ Sorting n bookings dominates the scan. The function takes a working vector by va
 
 - Sorting by start can select a long booking that blocks several others.
 - Only update the free time after accepting a booking.
-
-## Quick Self-Check
-
-<details><summary>Can bookings touch?</summary>
-
-Yes. The previous end may equal the next start.
-
-</details>
-
-<details><summary>What if two candidates finish together?</summary>
-
-Either compatible candidate leaves exactly the same time for later bookings.
-
-</details>

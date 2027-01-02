@@ -198,14 +198,12 @@ int main() {
 </tbody></table></div>
 <p>This teaching version recomputes potentials in O(V²) for each of at most V removals per phase. Routing also costs O(V²) per removal since each vertex belongs to one layer. Each blocking phase raises the sink distance, giving fewer than V successful phases. Optimized MPM maintains totals and lists incrementally for O(V²) per phase.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Remove zero-potential vertices too. They cannot relay any flow.</li><li>Backward bookkeeping still consumes capacity in the original layer direction.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>Why remove the pivot?</summary><p>At least one entire side has been exhausted, so no remaining layered route can use it.</p></details>
-<details><summary>Can it reappear?</summary><p>Yes. The next phase rebuilds all layers from residual capacities.</p></details></div>
+<ul><li>Remove zero-potential vertices too. They cannot relay any flow.</li><li>Backward bookkeeping still consumes capacity in the original layer direction.</li></ul></div>
     <a class="cta" href="../../../#/algo/mpm-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (1 total · showing first 1)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (1 total · showing first 1)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/1349/"><span class="dir-title">1349. Maximum Students Taking Exam</span><span class="badge badge-hard">Viz · H</span></a></li>

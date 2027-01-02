@@ -75,17 +75,3 @@ For n leaves the full tree has n − 1 decisions. Only one path of recursive cal
 
 - Alternate the decision rule at every level.
 - Keep scores in the same player's units even on minimizing turns.
-
-## Quick Self-Check
-
-<details><summary>Why ignore the chance of scoring 8?</summary>
-
-The rival can force 2 on that branch.
-
-</details>
-
-<details><summary>How many nodes does this trace visit?</summary>
-
-Seven, including four leaves and three decisions.
-
-</details>

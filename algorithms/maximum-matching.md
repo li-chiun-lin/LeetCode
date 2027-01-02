@@ -85,17 +85,3 @@ For L left vertices, R right vertices and E choices, each attempt clears R flags
 
 - Reset seen between attempts, keeping it shared during one search.
 - This two-group routine needs a bipartition. Arbitrary graphs require different handling.
-
-## Quick Self-Check
-
-<details><summary>Can a successful reassignment reduce the pair count?</summary>
-
-No. Old partners move and one free endpoint becomes occupied.
-
-</details>
-
-<details><summary>What if both groups are empty?</summary>
-
-The largest matching has size zero.
-
-</details>

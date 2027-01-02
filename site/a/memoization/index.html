@@ -157,14 +157,12 @@ public:
 <tr><td>Extra Space</td><td><span class="math-inline">O(m + n)</span> stack</td><td><span class="math-inline">O(m \cdot n)</span> cache + <span class="math-inline">O(m + n)</span> stack</td><td>Stores one entry per visited state plus active call frames.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Caching <strong>mutable objects</strong> or omitting a parameter that affects the return value from the cache key.</li><li>Reusing a stale cache across two different grid dimensions without clearing it first.</li><li>Hitting recursion-depth limits on very long paths (switch to bottom-up tabulation when depth grows huge).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must a memoized function be pure with respect to its cache key?</summary><p>If two calls pass the same key yet produce different results because of external mutable state, returning the stored answer from the first call silently corrupts the second call.</p></details>
-<details><summary>2. When can bottom-up tabulation outperform memoization?</summary><p>When every state must be visited anyway and deep recursion risks call-stack overflow or hash-lookup overhead.</p></details></div>
+<ul><li>Caching <strong>mutable objects</strong> or omitting a parameter that affects the return value from the cache key.</li><li>Reusing a stale cache across two different grid dimensions without clearing it first.</li><li>Hitting recursion-depth limits on very long paths (switch to bottom-up tabulation when depth grows huge).</li></ul></div>
     <a class="cta" href="../../../#/algo/memoization" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (42 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (42 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/70/"><span class="dir-title">70. Climbing Stairs</span><span class="badge badge-easy">Viz · E</span></a></li>

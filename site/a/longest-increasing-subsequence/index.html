@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Longest Increasing Subsequence</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Dynamic Programming</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Find the longest strictly rising chain of elements keeping their original left-to-right order, solvable in O(n^2) or O(n log n).</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../array/">Array</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../binary-search/">Binary Search</a><a class="badge badge-tag" href="../dynamic-programming/">Dynamic Programming</a></div>
@@ -139,14 +139,12 @@ std::size_t lis_length(const std::vector&lt;int&gt;&amp; values) {
 <tr><td>Patience tails + binary search</td><td><span class="math-inline">O(n \log n)</span></td><td><span class="math-inline">O(n)</span></td><td>One <code>lower_bound</code> search per element on a sorted <code>tails</code> list.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Returning <code>tails</code> directly instead of <code>len(tails)</code> (only the length is guaranteed, not the sequence itself).</li><li>Mixing up <strong>strictly increasing</strong> (<code>lower_bound</code> / <code>bisect_left</code>) with <strong>non-decreasing</strong> (<code>upper_bound</code> / <code>bisect_right</code>).</li><li>Forgetting the empty-list case (returns <code>0</code> naturally here).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why is replacing a larger tail with a smaller value <code>x</code> always safe?</summary><p>A smaller ending value for a chain of the exact same length can only make it <strong>easier</strong> for future elements to extend that chain, never harder.</p></details>
-<details><summary>2. What changes if equal elements are allowed (non-decreasing subsequence)?</summary><p>Replace <code>lower_bound</code> / <code>bisect_left</code> with <code>upper_bound</code> / <code>bisect_right</code> so equal values append after identical tails instead of overwriting them.</p></details></div>
+<ul><li>Returning <code>tails</code> directly instead of <code>len(tails)</code> (only the length is guaranteed, not the sequence itself).</li><li>Mixing up <strong>strictly increasing</strong> (<code>lower_bound</code> / <code>bisect_left</code>) with <strong>non-decreasing</strong> (<code>upper_bound</code> / <code>bisect_right</code>).</li><li>Forgetting the empty-list case (returns <code>0</code> naturally here).</li></ul></div>
     <a class="cta" href="../../../#/algo/longest-increasing-subsequence" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (12 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (12 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/944/"><span class="dir-title">944. Delete Columns to Make Sorted</span><span class="badge badge-easy">Viz · E</span></a></li>

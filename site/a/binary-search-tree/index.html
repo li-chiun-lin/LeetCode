@@ -159,14 +159,12 @@ void bst_destroy(BstNode* root) {
 </tbody></table></div>
 <p>Note that even in a skewed tree, looking up the root takes <span class="math-inline">O(1)</span> — it is the <strong>worst-case</strong> path length <span class="math-inline">h</span> that grows linearly to <span class="math-inline">n</span>.</p>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Claiming a plain BST guarantees <span class="math-inline">O(\log n)</span> operations without rebalancing.</li><li>Validating BST ordering by checking only immediate children (<code>left &lt; node &lt; right</code>) instead of passing full allowed <code>(low, high)</code> bounds down each subtree — a deep node in the left subtree must stay smaller than <strong>every</strong> ancestor it sits left of.</li><li>Mixing duplicate-key policies inconsistently between <code>insert</code> and <code>search</code>.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why does BST lookup take <span class="math-inline">O(h)</span> rather than always <span class="math-inline">O(\log n)</span>?</summary><p>Because height <span class="math-inline">h</span> depends on insertion order. A balanced tree keeps <span class="math-inline">h = O(\log n)</span>, whereas sorted insertion into a plain BST produces a chain of height <span class="math-inline">h = n</span>, making worst-case lookups <span class="math-inline">O(n)</span>.</p></details>
-<details><summary>2. In the skewed chain <code>3 -&gt; 5 -&gt; 9 -&gt; 14 -&gt; 18 -&gt; 29</code>, how many comparisons find <code>3</code> versus <code>29</code>?</summary><p>Finding root <code>3</code> takes just <code>1</code> comparison (<span class="math-inline">O(1)</span>), whereas finding deepest key <code>29</code> takes <code>6</code> comparisons (<span class="math-inline">O(n)</span>).</p></details></div>
+<ul><li>Claiming a plain BST guarantees <span class="math-inline">O(\log n)</span> operations without rebalancing.</li><li>Validating BST ordering by checking only immediate children (<code>left &lt; node &lt; right</code>) instead of passing full allowed <code>(low, high)</code> bounds down each subtree — a deep node in the left subtree must stay smaller than <strong>every</strong> ancestor it sits left of.</li><li>Mixing duplicate-key policies inconsistently between <code>insert</code> and <code>search</code>.</li></ul></div>
     <a class="cta" href="../../../#/algo/binary-search-tree" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (30 total · showing first 12)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (30 total · showing first 12)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/108/"><span class="dir-title">108. Convert Sorted Array to Binary Search Tree</span><span class="badge badge-easy">Viz · E</span></a></li>

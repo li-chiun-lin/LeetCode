@@ -86,7 +86,7 @@ a.badge-tag:hover{border-color:var(--brass);text-decoration:none}
   </nav>
   <article class="card">
     <h1>Floyd&#x27;s Cycle Finding Algorithm</h1>
-    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">3 min read</span></div>
+    <div class="meta"><span class="badge badge-intermediate">Intermediate</span><span class="badge badge-tag">Linear Structures &amp; Design</span><span class="badge badge-viz">2 min read</span></div>
     <p style="margin:0 0 12px;color:var(--muted)">Move a slow pointer one step and a fast pointer two steps at a time to detect a loop and locate its entry using constant memory.</p>
 <div class="rel-row"><span class="rel-label">Applies to:</span><a class="badge badge-tag" href="../linked-list/">Linked List</a></div>
 <div class="rel-row"><span class="rel-label">Learn first:</span><a class="badge badge-tag" href="../linked-list/">Linked List</a><a class="badge badge-tag" href="../two-pointers/">Two Pointers</a></div>
@@ -141,14 +141,12 @@ LoopNode* find_cycle_entry(LoopNode* head) {
 <tr><td>Extra Space</td><td><span class="math-inline">O(1)</span></td><td><span class="math-inline">O(n)</span></td><td>Uses only 3 pointer variables.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Checking <code>slow == fast</code> <strong>before</strong> advancing on the initial step (they both start at <code>head</code>!).</li><li>Comparing <strong>node values</strong> instead of <strong>node identity/addresses</strong> (<code>slow == fast</code> pointers in C++): two distinct nodes can share the same value without forming a cycle!</li><li>Missing the <code>fast != nullptr &amp;&amp; fast-&gt;next != nullptr</code> guard.</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. Why must we compare pointer identity (<code>is</code> / <code>==</code> on pointers) rather than node values?</summary><p>A straight list <code>5 -&gt; 5 -&gt; null</code> has duplicate values yet zero cycle; only revisiting the <strong>exact same node object</strong> proves a cycle exists.</p></details>
-<details><summary>2. Why does the tortoise-and-hare loop terminate in linear time when a cycle of length <code>C</code> exists?</summary><p>Once both pointers are inside the cycle, each step decreases the hare-to-tortoise distance around the loop by <code>1</code> modulo <code>C</code>, so they must meet within at most <code>C</code> iterations.</p></details></div>
+<ul><li>Checking <code>slow == fast</code> <strong>before</strong> advancing on the initial step (they both start at <code>head</code>!).</li><li>Comparing <strong>node values</strong> instead of <strong>node identity/addresses</strong> (<code>slow == fast</code> pointers in C++): two distinct nodes can share the same value without forming a cycle!</li><li>Missing the <code>fast != nullptr &amp;&amp; fast-&gt;next != nullptr</code> guard.</li></ul></div>
     <a class="cta" href="../../../#/algo/floyds-cycle-finding-algorithm" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/141/"><span class="dir-title">141. Linked List Cycle</span><span class="badge badge-easy">Viz · E</span></a></li>

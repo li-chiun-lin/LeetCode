@@ -146,14 +146,12 @@ std::size_t lcs_length(const std::string&amp; a, const std::string&amp; b) {
 <tr><td>Full 2D DP (for backtracking the actual string)</td><td><span class="math-inline">O(m \cdot n)</span></td><td><span class="math-inline">O(m \cdot n)</span></td><td>Keeps all cells so you can walk back from <code>(m, n)</code> to <code>(0, 0)</code>.</td></tr>
 </tbody></table></div>
 <h2>Common Beginner Pitfalls</h2>
-<ul><li>Confusing <strong>subsequence</strong> (<code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code> on mismatch) with <strong>common substring</strong> (resets to <code>0</code> on mismatch!).</li><li>Overwriting <code>prev[j]</code> before saving <code>prev[j - 1]</code> when attempting a single-row optimization without a <code>diag</code> variable.</li><li>Passing <code>prev, curr = curr, prev</code> without resetting <code>curr[0] = 0</code> (explicitly reset here for clarity).</li></ul>
-<h2>Quick Self-Check</h2>
-<details><summary>1. On a mismatch, why do we take <code>max(dp[i - 1][j], dp[i][j - 1])</code> instead of <code>0</code>?</summary><p>Because subsequences allow gaps, dropping a mismatched character from either <code>A</code> or <code>B</code> keeps any earlier matched characters intact.</p></details>
-<details><summary>2. What is the space cost if you also need to reconstruct the actual LCS string?</summary><p><span class="math-inline">O(m \cdot n)</span> for the full 2D table (so you can follow diagonals/max neighbors back from <code>(m, n)</code> to <code>(0, 0)</code>).</p></details></div>
+<ul><li>Confusing <strong>subsequence</strong> (<code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code> on mismatch) with <strong>common substring</strong> (resets to <code>0</code> on mismatch!).</li><li>Overwriting <code>prev[j]</code> before saving <code>prev[j - 1]</code> when attempting a single-row optimization without a <code>diag</code> variable.</li><li>Passing <code>prev, curr = curr, prev</code> without resetting <code>curr[0] = 0</code> (explicitly reset here for clarity).</li></ul></div>
     <a class="cta" href="../../../#/algo/longest-common-subsequence" style="margin-top:18px">Open interactive guide (diagrams &amp; syntax highlighting) →</a>
   </article>
-  <section class="card" aria-label="Related solved problems">
-    <h2>Related Solved Problems (6 total · showing first 6)</h2>
+
+  <section class="card" aria-label="Related problems">
+    <h2>Related Problems (6 total · showing first 6)</h2>
     <p class="section-sub">Explanation above is general and independent of any problem set. Practice below starts with Easy and visualized problems.</p>
     <ul class="dir-list">
 <li><a href="../../p/583/"><span class="dir-title">583. Delete Operation for Two Strings</span><span class="badge badge-medium">Viz · M</span></a></li>

@@ -4128,3 +4128,258 @@ a.topic-chip:hover {
         animation: none !important;
     }
 }
+
+/* Algorithm Guide dedicated dynamic exercises page & CTA */
+.algo-practice-cta {
+    margin-top: 22px;
+    border-top: 3px solid var(--brass);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.algo-practice-link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.algo-exercises-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.algo-exercises-header h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+}
+
+.algo-exercises-sub {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 72ch;
+}
+
+.algo-exercises-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.algo-exercises-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.algo-exercises-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.algo-exercise-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.algo-exercise-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.algo-exercise-title-wrap {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.algo-exercise-num {
+    font-family: var(--font-mono);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.algo-exercise-label {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.algo-exercise-prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 78ch;
+}
+
+.algo-ex-text {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.algo-ex-code {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.algo-ex-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.algo-ex-table {
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    font-family: var(--font-mono);
+    min-width: min(100%, 260px);
+}
+
+.algo-ex-table caption {
+    caption-side: top;
+    text-align: left;
+    font-family: var(--font-sans, inherit);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.algo-ex-table th,
+.algo-ex-table td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.algo-ex-table th {
+    background: var(--surface-2);
+    font-weight: 600;
+}
+
+.algo-ex-list {
+    margin: 0;
+    padding-left: 22px;
+    line-height: 1.55;
+}
+
+.algo-exercise-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.algo-exercise-input {
+    min-width: 180px;
+    max-width: 280px;
+    flex: 1 1 200px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+}
+
+.algo-exercise-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.algo-exercise-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.algo-exercise-feedback {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    border: 1px solid var(--border);
+}
+
+.algo-exercise-feedback.is-correct {
+    border-color: #16a34a;
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--text);
+}
+
+.algo-exercise-feedback.is-incorrect {
+    border-color: #dc2626;
+    background: rgba(220, 38, 38, 0.08);
+    color: var(--text);
+}
+
+.algo-exercise-feedback.is-invalid {
+    border-color: var(--brass);
+    background: rgba(201, 122, 36, 0.09);
+    color: var(--text);
+}
+
+.algo-exercise-answer {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+}
+
+.algo-exercise-answer summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.algo-exercise-answer summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.algo-exercise-answer-body {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.algo-exercise-answer-summary {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+@media (max-width: 640px) {
+    .algo-exercises-toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .algo-exercise-input {
+        min-width: 0;
+        width: 100%;
+        max-width: none;
+    }
+}
